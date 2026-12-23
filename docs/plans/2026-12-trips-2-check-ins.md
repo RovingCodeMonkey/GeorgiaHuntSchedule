@@ -6,6 +6,7 @@ status: Todo
 next: After stage 1, build as five PRs, `feat/trip-checkins` first (next free migration)
 mockups: yes
 build: Opus, high
+gemini: Gemini Pro, high
 -->
 
 Status: **Todo** (Dec 22, 2026). Read the [shared design](2026-12-trips/README.md) first, above all "Who sees what" and
@@ -42,11 +43,12 @@ In [mockups](2026-12-trips/mockups/). Pages 3 to 6 of the canvas.
 
 Five PRs in this order. Each is safe to merge alone.
 
-1. `feat/trip-checkins` (Opus, high): sections 1 to 3 (migration).
-2. `feat/trip-overdue` (Opus, high): sections 4 and 5 (migration).
-3. `feat/trip-followers` (Opus, high): section 6 (migration).
-4. `feat/push-notifications` (Opus, medium): section 7 (migration).
-5. `feat/trip-offline` (Opus, high): section 8.
+1. `feat/trip-checkins` (Opus, high / Gemini Pro, high): sections 1 to 3 (migration).
+2. `feat/trip-overdue` (Opus, high / Gemini Pro, high): sections 4, 5, and **9 (`clean-up.ts` on the shared daily
+   housekeeping runner)** (migration).
+3. `feat/trip-followers` (Opus, high / Gemini Pro, high): section 6 (migration).
+4. `feat/push-notifications` (Opus, high / Gemini Pro, high): section 7 (migration).
+5. `feat/trip-offline` (Opus, high / Gemini Pro, high): section 8.
 
 **Don't announce trips until all five are in.** A check-in button that looks like a safety net and tells nobody is worse
 than none, so until then the sheet says "Only people on the trip see this".
@@ -292,3 +294,20 @@ time.
 - The same evening with the phone in airplane mode and back shows the right times.
 - Someone at home, without an account, can say where the person was last, what they drive, and which county to give 911.
 - `npm run check` and `npm run test:e2e` pass.
+
+## Notes from the Dec 23 review
+
+- **Rural no-signal camp UX:** Warn when setting a short back-by time at a dead-zone camp (suggest choosing when back on
+  the highway / in signal), and show a persistent amber/red warning on **iOS** while a check-in is queued offline
+  (since iOS Safari has no Background Sync).
+- **Flaky "lie-fi" signal & inline GPS:** Add a 2–3 s fallback timeout in `signedInRoute` for `/trips/$tripId` (don't
+  wait 30 s for `/api/me` or trust `navigator.onLine`). Capture GPS at tap time and allow sending `place` inline on
+  offline `POST /check-ins` rather than a separate 10-minute `PUT` hours later.
+- **Separate offline queue store:** Store queued offline check-ins in a dedicated IndexedDB store **separate from
+  `ga-hunts-query-cache`** so a deploy (`PERSIST_BUSTER`) never wipes queued safety check-ins.
+- **10 s Undo & overdue safety:** Add an explicit `deliver_after` timestamp column on `outbox` for the 10 s Undo;
+  disallow bulk "Mark all home safe" for anyone currently overdue (require explicit per-person confirmation).
+- **Timer resilience & outage recovery:** Isolate per-row failures with try/catch + dead-lettering so a bad row cannot
+  turn `/health` into a site-wide crash loop, and send an explicit "server was unavailable" notice when `now - due_at`
+  already exceeds T+3h.
+- **COPPA / age gate:** Resolve Terms + age attestation before shipping Stage 2.

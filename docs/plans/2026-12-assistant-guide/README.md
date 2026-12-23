@@ -5,7 +5,8 @@ index: Guide and prompts for using an AI assistant
 status: Todo
 next: Build `feat/ask-ai-from-search` at any time (no migration); `feat/assistant-guide` follows PR 3 of the AI assistant plan
 mockups: yes
-build: Sonnet, medium
+build: Opus, medium
+gemini: Gemini Pro, medium
 -->
 
 Status: **Todo** (Dec 22, 2026). Two PRs, no migration. Builds on
@@ -42,7 +43,7 @@ The mockups leave out the site's full header and quick filters. The last one was
 
 ## PR 1: `feat/ask-ai-from-search`
 
-Build with: Sonnet, medium.
+Build with: Opus, medium (Antigravity: Gemini Pro, medium).
 
 Works with any assistant that accepts a file, so it needs neither the planning plan nor a public address.
 
@@ -69,21 +70,23 @@ the labels `ActiveChips` already uses. An active filter that has no wording must
 
 ### Three more export columns
 
-The file has no rut, notices or links today, so an assistant can't plan around the rut from it. In `exportResponse`
-(`API/src/http/routes/hunts.ts`), add to every export:
+The file has no rut, notices or links today, so an assistant can't plan around the rut from it. Exports now run in a
+worker thread (`HuntExportJob` and `ExportColumnKey` in `API/src/domain/hunt-export.ts` and
+`API/src/services/hunt-export.ts`), so pre-fetch ruts, notices and land names on the main thread and pass plain data
+into the job (no DB calls or closures in the worker). Add to every export:
 
 | Column            | Holds                                                                                                              |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------ |
 | `Peak rut (est.)` | Deer only: each peak period with its counties, `2026-11-24 to 2026-12-07 (Irwin)`; "less certain" where it applies |
 | `Notices`         | Rule notices such as CWD, by title                                                                                 |
-| `Area page`       | The area's address, from `APP_URL`; empty when that is unset                                                       |
+| `Area page`       | The area's slugged address (`/hunt/georgia/area/<id>-<slug>` via `addresses.ts`), from `APP_URL`; empty when unset |
 
 They go after the existing columns, so spreadsheets people already have keep their layout. The dates come from
 `rutStages`, never from the Web.
 
 ## PR 2: `feat/assistant-guide`
 
-Build with: Sonnet, medium.
+Build with: Opus, medium (Antigravity: Gemini Pro, medium).
 
 Needs PR 3 of the planning plan (the `/mcp` address), and ships with or after it.
 

@@ -3,9 +3,10 @@
 <!-- plan
 index: Caching on the server and in the browser
 status: In progress
-next: PR 1 `feat/server-cache` (#192: server cache, migration 0043) waits for review; then `feat/near-lists` and `feat/browser-cache` (no migrations); all before the July launch
+next: PR 1 `feat/server-cache` (#192) is merged; next is PR 2 `feat/near-lists`, then PR 3 `feat/browser-cache` (no migrations); all before the July launch
 mockups: no
 build: Opus, high
+gemini: Gemini Pro, high
 -->
 
 Status: **In progress** (Dec 23, 2026). The first PR, `feat/server-cache` (#192), is built (sections 2 and 3; what differs is in
@@ -368,3 +369,14 @@ raised for the test, and write the numbers here. Expect at least twice today's c
   `docs/architecture/api-search-and-ranking.md` (cache, headers, hunt lists), `docs/design/screens/filters.md` (whole miles),
   `docs/architecture/web-features.md` (offline mode, rounded location),
   `Web/CLAUDE.md` ("Offline field mode"), `README.md` and `API/.env.example` (`SEARCH_CACHE_MB`).
+
+## Notes from the Dec 23 review
+
+- **PR 2 (`feat/near-lists`):** `Opus, high` / `Gemini Pro, high`. Keep JS sorting/clustering/marks-boost in parity
+  with merged `trophy` sort (#181, #187, #188), NULL ordering, and tie-breakers. Cap non-evicting `Long` hunt-card cache
+  to the latest 1–2 seasons (keep older seasons in bounded LRU) on the 2 GB Lightsail host.
+- **PR 3 (`feat/browser-cache`):** bumped to `Opus, high` / `Gemini Pro, high`. Fix **midnight date rollover** with
+  `staleTime: Infinity`: "Open now", "This weekend", "Open soon", and `between-seasons` depend on today's date (no
+  `data_version` change), so include `georgiaToday()` in query keys or invalidate on calendar-day change. Also verify
+  `/api/me` and 304s always carry `X-Data-Version`, handle Safari private mode without `localStorage` loops, and keep
+  Trips Stage 2's offline check-in queue in a separate IndexedDB store unaffected by `PERSIST_BUSTER`.

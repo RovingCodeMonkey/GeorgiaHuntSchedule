@@ -3,9 +3,10 @@
 <!-- plan
 index: Trips, stage 1: the trip page, pins, area borders, and inviting friends
 status: In progress
-next: PR 2 `feat/trips` (the pages, for one person) waits for review; then PR 3 `feat/trip-people` (no migration)
+next: PR 1 (`feat/trips-api`, #177) and PR 2 (`feat/trips`, #183) are merged; next is PR 3 `feat/trip-people` (no migration)
 mockups: yes
-build: Opus, medium
+build: Opus, high
+gemini: Gemini Pro, high
 -->
 
 Status: **In progress** (Dec 22, 2026). The owner asked that day to start building now, before the launch. The first
@@ -297,3 +298,14 @@ What `feat/trips` did differently from sections 4 to 6, and why:
 - A friend joins for part of the trip with their own place to stay, and only the hunts they ticked are on their
   calendar.
 - `npm run check` and `npm run test:e2e` pass.
+
+## Notes from the Dec 23 review (PR 3 `feat/trip-people` checklist)
+
+- Wire `user.notices.trip_invites` badge and accessible count in `Web/src/components/layout/AccountMenu.tsx`.
+- Wire `GET /api/trips/:tripId/changes?after=<rev>` polling on open `TripPage` views so concurrent edits appear before
+  hitting a `409 STALE`.
+- Fix `tripInviteEmail` (`API/src/infra/mail/templates.ts`): stop including default place-derived `tripName(places)` in
+  emails (which contradicts the "never the trip's places" privacy promise).
+- Update `tripNow()` (`API/src/infra/db/sqlite/trip-store.ts`) to respect per-member `from_date`/`to_date` and
+  overlapping trips.
+- Note: `TripsPage` currently groups `data.now` and `data.coming` together and ignores `data.invites`.

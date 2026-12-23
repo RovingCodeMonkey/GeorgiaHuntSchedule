@@ -6,6 +6,7 @@ status: Todo
 next: Build as `feat/map-edge-labels-and-hover` (no migration)
 mockups: no
 build: Opus, medium
+gemini: Gemini Pro, medium
 -->
 
 Status: **Todo** (Dec 23, 2026). Branch: `feat/map-edge-labels-and-hover` (no migration, Web only).
@@ -82,3 +83,10 @@ Files: `Web/src/map/labels.ts`, `Web/src/map/layers.ts`, `Web/src/components/map
 - On merge: update [docs/design/screens/map.md](../design/screens/map.md) and
   [docs/architecture/web-features.md](../architecture/web-features.md), move this plan to `docs/history/`, and run
   `npm run plans`.
+
+## Notes from the Dec 23 review
+
+- Memoize client-side `name` enrichment on `(outlines, byId)` so it never re-runs on hover changes (pairs with Phase 0's
+  `setFeatureState` hover refactor in [hot-path perf](2026-12-hot-path-performance-and-pwa-hygiene.md)).
+- Guard the desktop hover pill with `@media (hover: hover) and (pointer: fine)` (and clear on touch) so tablet taps
+  never leave a stuck pill, and check polygon interior-hole line labels visually on jagged river/multi-parcel WMAs.

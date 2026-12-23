@@ -6,6 +6,7 @@ status: Todo
 next: After stages 1 to 4 and a season of real trips, try the home circle on two real phones, then build `feat/app-sign-in`
 mockups: no
 build: none
+gemini: none
 -->
 
 Status: **Todo** (Dec 22, 2026), with no date. Read the [shared design](2026-12-trips/README.md) first. Its section
@@ -167,3 +168,11 @@ A phone's own automations can do some of it today, and show whether noticing by 
 - The same with the phone off for the last hour: nobody is told they are home, and the overdue steps run as before.
 - A check-in tapped without signal arrives with the phone locked in a pocket, on both kinds of phone.
 - Both stores accept it.
+
+## Notes from the Dec 23 review
+
+- **Section 5 promoted:** iOS Shortcuts / Samsung Routines automatic "home safe" is now its own plan right after
+  Stage 2: [2026-12-trips-home-safe-shortcuts.md](2026-12-trips-home-safe-shortcuts.md) (`Opus, medium` /
+  `Gemini Pro, medium`).
+- **Per-PR tiers when unblocked:** `feat/app-sign-in`, `feat/app-shell`, and `feat/app-home` → `Opus, high` /
+  `Gemini Pro, high`; `feat/app-notifications` → `Opus, medium`–`high` / `Gemini Pro, medium`–`high`.
