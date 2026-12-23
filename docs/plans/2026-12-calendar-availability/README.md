@@ -175,6 +175,8 @@ Beside the calendar on desktop, and a **Calendar | My free dates** tab on phones
 ## Not included
 
 - Sharing free dates with friends, or finding days that suit two people. It would need its own privacy choice.
+- Putting free days into a trip. [Trips](../2026-12-trips-1-plan.md) come after the launch and offer them there; friends
+  aren't told that a day came from someone's free dates.
 - Free dates as a choice in the **When** filter. Each set has its own button instead, so search keeps its one date range.
 - Hunts open only on certain weekdays count on every day of their dates, as in the List today. In 2026 that is 470 of
   4,890 hunts ("Days: Wed, Sat"), none of them deer, bear or turkey.

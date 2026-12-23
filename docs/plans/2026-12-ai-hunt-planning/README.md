@@ -427,4 +427,6 @@ for" list before deer quota applications close on September 1.
 - Google or Outlook sync.
 - Marking free dates from the chat, or a button on the Availability tab that builds a plan without an assistant. PR 1 would
   make the second small, but it needs its own design.
+- Turning a saved plan into a trip with friends, pins and check-ins. [Trips](../2026-12-trips/README.md) come after the
+  launch and add that button to the page. No assistant ever sees a trip.
 - Applying for quota hunts for the hunter. DNR's site does that.
