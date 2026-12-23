@@ -159,7 +159,7 @@ The owner first asked for [trips](2026-12-trips/README.md) right after the launc
 built now. They must not hold up Phase 3: the August booklet comes first. Check-ins are wanted for archery deer in
 mid-September, and for firearms deer in mid-October at the latest.
 
-1. **Done (#177, #183, #PRNUM):** [Trips and pins](../history/2026-12-trips-1-plan.md), including inviting friends.
+1. **Done (#177, #183, #198):** [Trips and pins](../history/2026-12-trips-1-plan.md), including inviting friends.
 2. [Check-ins, following from home and overdue notices](2026-12-trips-2-check-ins.md): five PRs, four of them with a migration.
    It can be built before then, but only works for real on the live server, with its emails and its uptime check.
 

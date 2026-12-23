@@ -1,7 +1,7 @@
 # Plan: Trips, stage 1: trips and pins
 
 Status: **Done** (Dec 23, 2026), as three PRs: `feat/trips-api` (#177, migration `0040_trips`), `feat/trips` (#183) and
-the people on a trip (#PRNUM, sections 7 and 8). Built before the launch at the owner's request, instead of after it.
+the people on a trip (#198, sections 7 and 8). Built before the launch at the owner's request, instead of after it.
 
 > Historical record, kept for the reasoning and how each PR differed from the plan. The current rules are in
 > [the trips screen file](../design/screens/trips.md) and [Trips](../architecture/trips.md). The later stages are still
