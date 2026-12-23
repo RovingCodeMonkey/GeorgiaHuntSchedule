@@ -44,6 +44,8 @@ interface UiState {
   filtersHidden: boolean;
   /** The filter sections the user opened (remembered on this device; never in the URL or on the account). */
   filterSections: readonly FilterSection[];
+  /** Whether someone was signed in here at the last answer, so the first search waits for theirs (`useSearchViewer`). */
+  wasSignedIn: boolean;
   /** Filter values dropped after switching hunt years (shown once). */
   removedOnSeasonChange: readonly string[];
   setUserLocation: (location: UserLocation) => void;
@@ -54,6 +56,7 @@ interface UiState {
   setShareWithLocation: (share: boolean) => void;
   setFiltersHidden: (hidden: boolean) => void;
   toggleFilterSection: (section: FilterSection) => void;
+  setWasSignedIn: (signedIn: boolean) => void;
   setRemovedOnSeasonChange: (values: readonly string[]) => void;
 }
 
@@ -67,6 +70,7 @@ export const useUiStore = create<UiState>()(
       shareWithLocation: false,
       filtersHidden: false,
       filterSections: [],
+      wasSignedIn: false,
       removedOnSeasonChange: [],
       setUserLocation: (userLocation) => {
         set({ userLocation, pickingLocation: false });
@@ -96,6 +100,9 @@ export const useUiStore = create<UiState>()(
             : [...s.filterSections, section],
         }));
       },
+      setWasSignedIn: (wasSignedIn) => {
+        set({ wasSignedIn });
+      },
       setRemovedOnSeasonChange: (removedOnSeasonChange) => {
         set({ removedOnSeasonChange });
       },
@@ -111,6 +118,7 @@ export const useUiStore = create<UiState>()(
         shareWithLocation: s.shareWithLocation,
         filtersHidden: s.filtersHidden,
         filterSections: s.filterSections,
+        wasSignedIn: s.wasSignedIn,
       }),
       // Ignore an unknown saved accent or filter section (e.g. one removed in a later version).
       merge: (persisted, current) => {

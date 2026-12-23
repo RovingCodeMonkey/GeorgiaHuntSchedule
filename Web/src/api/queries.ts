@@ -30,6 +30,7 @@ import {
 } from './client';
 import { saveBlob } from './download';
 import { isPersonalBody, useViewerScope, type ViewerScope } from '../marks/useMarks';
+import { useUiStore } from '../state/ui';
 
 /**
  * The unscoped options of every hunt year: the years, the animal groups over every year's animals and
@@ -66,12 +67,13 @@ export function useFilterOptions(season: number | null, scope?: SearchScope): Us
 
 /**
  * Whose cache a search belongs to, and whether it may start. A search that is the same for everyone doesn't wait for
- * `/api/me`: it is asked, and kept, as signed out. When a user turns out to be signed in, their own search (with `marks`)
- * follows under the other scope.
+ * `/api/me`: it is asked, and kept, as signed out. Where someone was signed in last time it does wait: their own search
+ * (with `marks`) would replace it, so hunts they ignore would show for a moment and the map would move twice.
  */
 function useSearchViewer(body: ApiSearchBody | null): { readonly scope: ViewerScope; readonly ready: boolean } {
   const viewer = useViewerScope();
-  return { scope: viewer.scope, ready: viewer.ready || (body !== null && !isPersonalBody(body)) };
+  const wasSignedIn = useUiStore((s) => s.wasSignedIn);
+  return { scope: viewer.scope, ready: viewer.ready || (!wasSignedIn && body !== null && !isPersonalBody(body)) };
 }
 
 /**

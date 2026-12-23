@@ -226,6 +226,36 @@ describe('SearchPage (phone layout)', () => {
       expect(queryClient.getQueryData(['hunts', 'anon', searches[1]])).toBeUndefined();
     });
 
+    it("waits for the sign-in answer where someone was signed in, so hunts they ignore don't show first", async () => {
+      useUiStore.setState({ wasSignedIn: true });
+      const slow = slowStart(meUser({ role: 'user', staff: false }));
+      server.use(...marksHandlers([]).handlers);
+      renderAt('/hunt/georgia');
+      await screen.findByRole('button', { name: 'Filters' });
+      slow.years();
+      await waitFor(() => {
+        expect(screen.getByRole('combobox', { name: 'Hunt year' })).toHaveValue('2026–27');
+      });
+      expect(searches).toHaveLength(0);
+      slow.me();
+      await screen.findByText('3 hunts');
+      expect(searches).toHaveLength(1);
+      expect(searches[0]).toMatchObject({ marks: ['none', 'interested', 'going'] });
+    });
+
+    it('remembers whether someone is signed in, for the next visit', async () => {
+      renderAt('/hunt/georgia');
+      await screen.findByText('3 hunts');
+      expect(useUiStore.getState().wasSignedIn).toBe(false);
+      cleanup();
+      slowStart(meUser({ role: 'user', staff: false })).me();
+      server.use(...marksHandlers([]).handlers);
+      renderAt('/hunt/georgia');
+      await waitFor(() => {
+        expect(useUiStore.getState().wasSignedIn).toBe(true);
+      });
+    });
+
     it('waits for both when animals are picked: their sort depends on the options and on who asks', async () => {
       const slow = slowStart();
       renderAt('/hunt/georgia?animal=Bear');

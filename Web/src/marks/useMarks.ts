@@ -9,6 +9,7 @@ import { api, ApiError, unwrap, type AnimalIconKey } from '../api/client';
 import { meQuery, useMe, type MeResponse } from '../auth/session';
 import { dropFriendQueries, HUNT_INVITES_KEY } from '../friends/useFriends';
 import { resetCalendarFriends } from '../state/calendarFriends';
+import { useUiStore } from '../state/ui';
 import { dropFreeDays } from './useFreeDays';
 import { showIgnoredToast } from './ignoredToast';
 import {
@@ -344,6 +345,7 @@ export function useMarksOwner(): void {
     if (userId === undefined) return;
     if (previous.current !== undefined && previous.current !== userId) dropPersonalQueries(queryClient);
     previous.current = userId;
+    useUiStore.getState().setWasSignedIn(userId !== null);
   }, [queryClient, userId]);
 }
 

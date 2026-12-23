@@ -12,8 +12,8 @@ configure({ asyncUtilTimeout: 10_000 });
 afterEach(() => {
   cleanup();
   localStorage.clear();
-  // Opened filter sections are remembered on the device: each test starts with all closed.
-  useUiStore.setState({ filterSections: [] });
+  // Remembered on the device: opened filter sections, and that someone was signed in, which holds back the first search.
+  useUiStore.setState({ filterSections: [], wasSignedIn: false });
   // Bars opened in place are kept in memory for the browser's Back: each test starts with all closed.
   resetCalendarOpen();
 });
