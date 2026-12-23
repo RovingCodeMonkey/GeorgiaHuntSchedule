@@ -22,9 +22,9 @@ Going hunt; desktop with My free dates).
   all friends, and signing out forgets it. Friend names are personal (rule 1).
 - **Month rail:** under the first row, the hunt year's months **Aug … May** in one row (scrolling sideways on phones),
   the month shown pressed. Each month shows **•** when hunts matching the filters are open in it (All hunts), **2✓** for
-  Going hunts, **★** for shortlisted ones and **👥** for friends' trips; on Availability, **8 free** for the free days
+  Going hunts, **★** for shortlisted ones and **👥** for friends' hunts; on Availability, **8 free** for the free days
   in it (and **2✓**, but no ★ or 👥); its accessible name says it in words ("September
-  2026, 1,240 hunts open, 1 going, 1 on your shortlist, 2 friends' trips"). A tap opens that month (Month), or the
+  2026, 1,240 hunts open, 1 going, 1 on your shortlist, 2 friends' hunts"). A tap opens that month (Month), or the
   week of the first planned day in it, else its first week (Week). No season-long Gantt: the rail is the way across the
   season.
 - **Toolbar:** ‹ › (44px, "Previous week" / "Next month"…), the week or month as a heading ("Sep 7 – 13, 2026",
@@ -58,7 +58,7 @@ Going hunt; desktop with My free dates).
     16", last season's figures ("1,335 hunters · 151 deer"), then the star and **Plan** (signed in). Notices, land
     changes and a Corps permit line stay on the row. Phones put the name on one line and "until … · where" under it.
   - **The user's own first:** their Going and Interested hunts on the bar come first, once (a second search with
-    `marks`, skipped when My marks hides both). Shown friends' Going trips on the bar sit above the rows, with **Join**.
+    `marks`, skipped when My marks hides both). Shown friends' Going hunts on the bar sit above the rows, with **Join**.
   - **10 at a time** with **Show 10 more of 138**, a **Filter by area** box (over 10 hunts), else "7 hunts at 7 areas";
     and **Open all in List ↗**, remembering the calendar (below).
 - **The user's plans on the bars** (signed in): a bar holding a hunt the user marked, on days the mark covers, or one
@@ -66,7 +66,7 @@ Going hunt; desktop with My free dates).
   Lee** (the accessible name adds "you're going; friends: Sam").
 - **This week's plans** (signed in): a strip above the bars, "My hunts & friends this week": the user's Going (✓) and
   shortlisted (★) hunts on these days, **⚠** on Going hunts that share a day with another, and shown friends' Going
-  trips (👥, dashed). Each opens the plan sheet: the user's own to change it, a friend's to join.
+  hunts (👥, dashed). Each opens the plan sheet: the user's own to change it, a friend's to join.
 - **A busy week folds:** past 18 bars over several animals, every section but big game (the profile's first animal
   group: Deer, Bear, Turkey) starts folded to its heading, a button with `aria-expanded` and a summary ("Squirrel · 9
   bars · 27 hunts · 9 areas").
@@ -94,7 +94,7 @@ A tap on a month's day (or a day in My hunts' header) opens the **drawer** (righ
 in the drawer.
 
 - **Plans first:** the user's Going and shortlisted hunts on that day ("✓ Going · Allatoona WMA · Deer · Archery ·
-  Sep 12–16", with **Plan**) and shown friends' trips ("👥 Sam · Going · Piedmont NWR …", with **Join** when the user
+  Sep 12–16", with **Plan**) and shown friends' hunts ("👥 Sam · Going · Piedmont NWR …", with **Join** when the user
   isn't going).
 - **A busy day** (over 15 hunts) lists its **kinds of hunt** first, big game first: "**Deer · Firearms** — 65 hunts ·
   40 areas · opens ▸". A kind opens its hunts, with **All of Sep 12** to go back.
@@ -110,7 +110,7 @@ in the drawer.
 
 ## My hunts (`cal=mine`)
 
-The user's own plan: only their Interested and Going hunts (never Ignored ones), and the shown friends' Going trips.
+The user's own plan: only their Interested and Going hunts (never Ignored ones), and the shown friends' Going hunts.
 
 - **The search's filters step aside:** no sidebar, no filters button, no quick filters and no active chips; only the
   header's hunt year and **Both | Going | Interested** apply, so a forgotten filter can't hide a planned hunt.
@@ -131,16 +131,18 @@ The user's own plan: only their Interested and Going hunts (never Ignored ones),
     **Interested | Going**, a one-month day picker (Whole hunt, All weekends, or days), and **Save**. A close button
     leaves without saving; **Invite friends, more…** hands what was picked to the full plan sheet. It closes before
     saving and focus returns to the bar; a failed save puts the bar back and says "Could not save your mark".
-- **Friends' trips:** under their own heading (👥 "Friends' trips"), shown friends' Going trips on hunts the user hasn't
+- **Friends' hunts:** under their own heading (👥 "Friends' hunts"), shown friends' Going hunts the user hasn't
   marked, as dashed bars: the place's name links to its area page, and the dashed bar, reading **Join Sam**, opens the
   plan sheet on that hunt, Going, with the friend's days picked: **join in one step**.
 - **My season** (beside the calendar on desktop, 20rem; a **Calendar | My season** tab on phones):
   - the season in numbers: "3 going · 84 days · 1 with friends · 1 interested";
   - each clash as a yellow card, "⚠ Overlap Nov 7", naming both hunts, with **Fix** (the later hunt's plan sheet);
+  - **Trips** in the hunt year that aren't over: invites first ("Sam invited you", **Answer**), then "Dec 26–30 · 2
+    hunts · w/ Sam", each with **Open**, and **New trip** ([Trips](trips.md));
   - **Going**, each with **Plan** and "w/ Lee" when friends go too;
   - **Interested**, each with **Pick days** (the plan sheet set to Going);
   - names link to their area pages, and the buttons never shrink beside a long name;
-  - **Friends' trips you can join**, each with **Join**.
+  - **Friends' hunts you can join**, each with **Join**.
   - at the foot, **Export .ics** ("Your Going hunts, as a file for your phone's calendar"): the account menu's **Add
     my Going hunts to my calendar** file (see [Hunt marks](marks-and-friends.md#hunt-marks-signed-in-users)), every hunt year's Going hunts. Disabled without any.
 - **No search:** the bars come from the user's marks (`['marks']`) and friends' marks (`['friend-marks', season]`),

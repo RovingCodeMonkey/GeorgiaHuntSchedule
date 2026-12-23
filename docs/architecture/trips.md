@@ -1,10 +1,10 @@
 # Trips
 
 Reference for what is built. The owner's decisions, who sees what and why, and the later stages are in the
-[shared design](../plans/2026-12-trips/README.md) and the [stage 1 plan](../plans/2026-12-trips-1-plan.md).
+[shared design](../plans/2026-12-trips/README.md) and the [stage 1 plan](../history/2026-12-trips-1-plan.md).
 
-**Built so far:** stage 1's API (`feat/trips-api`, migration `0040_trips`) and its pages for one person
-(`feat/trips`). Invites, the People tab and joining are stage 1's third PR (`feat/trip-people`).
+**Built so far:** stage 1, whole: the API (migration `0040_trips`), the pages, and inviting friends. Check-ins are
+[stage 2](../plans/2026-12-trips-2-check-ins.md).
 
 ## Rules (`API/src/domain/trips.ts`, pure)
 
@@ -14,15 +14,19 @@ Reference for what is built. The owner's decisions, who sees what and why, and t
 - **`visibleTrip(state, viewer)`** is the only way a trip leaves the API. It returns null for anyone not going or
   invited (the routes answer 404, as for a trip that doesn't exist). Someone invited sees the name, dates, people and
   the plans for everyone. A member also sees the plans they added or are on, and others' plans seen by the trip; others' plans seen by
-  followers or only their people come as `private_spots`: the area's name and nothing else.
+  followers or only their people come as `private_spots`: the area's name and nothing else. An invite's note, and who
+  sent it, shows while it waits; the note only to the person invited and whoever wrote it.
 - **Who changes what:** `canEditTrip` (maker, editors), `canAddItem` (plans for everyone: editors; some or one: any
   member), `canChangeItem` (a plan for everyone: editors; any other: its owner only), `isMaker` (letting others edit,
   removing someone, deleting the trip). The store calls these inside its transaction, so no route can skip them.
 - **Who is on a plan (`peopleOn`):** for everyone, every member going except those who took themselves off; on a hunt,
-  only those whose own mark is Going. For some or one, the people named. `unanswered` lists members who haven't said
+  only those whose own mark is Going; at a place to stay, not a member who stays elsewhere (`stay` is `own` or `none`)
+  unless they said they are in for it. For some or one, the people named. `unanswered` lists members who haven't said
   whether they are in for a hunt for everyone.
 - **A hunt's days are never copied:** `daysOnHunt` is the member's mark days (the whole hunt when none) inside their own
   dates. Own dates may run up to 30 days past the trip's (`ownDatesFit`).
+- **The days someone gets on joining (`joiningDays`):** the days the others are on the hunt (`othersDaysOnHunt`) inside
+  their own dates; with nobody on it, the whole hunt inside them. So a season-long hunt isn't marked Going for a week.
 - **Leaving (`handOver`):** their own plans go; a plan for some passes to the next person on it (or goes with nobody
   left); a plan for everyone passes to the maker. When the maker leaves, the member who joined first becomes maker; a
   trip with nobody else going is deleted. Leaving, being removed and account deletion all use it.
@@ -57,27 +61,28 @@ Personal data: never audited, never in a search or an export, `no-store` on ever
 minute) on every change, and 30 invites an hour (`trip-invite-send`, kept in `limit_hits`) on `POST /` and
 `POST /:id/invites`. Changes answer `{ trip }`: the trip as the user sees it then, or null once they aren't on it.
 
-| Route                          | Does                                                                                                                                       |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `GET /`                        | `{ now, invites, coming, past }` (past: the latest 50): name, dates, areas of plans for everyone, people                                   |
-| `POST /`                       | `{ name, from, to, hunts: [{ hunt_id, days? }], invite?, note? }`: the hunts are marked Going for the maker                                |
-| `GET /:id`                     | `{ trip }` (`TripDto`)                                                                                                                     |
-| `GET /:id/changes?after=<rev>` | `{ rev, plan_changed }`                                                                                                                    |
-| `PATCH /:id`                   | `{ rev, name?, from?, to? }` (editors)                                                                                                     |
-| `DELETE /:id`                  | The maker                                                                                                                                  |
-| `POST /:id/items`              | A hunt `{ kind: 'hunt', hunt_id, audience, people?, seen_by?, note? }` or a pin `{ kind, spot: { lat, lon, radius_m? }, name?, days?, … }` |
-| `PATCH /:id/items/:itemId`     | `{ rev, … }`; a hunt keeps its own place and days                                                                                          |
-| `DELETE /:id/items/:itemId`    | `{ rev }` in the body                                                                                                                      |
-| `PUT /:id/items/:itemId/me`    | `{ on }`: in for a plan (a hunt is then marked Going), or off it                                                                           |
-| `PUT /:id/me`                  | `{ status: going \| declined \| left, from?, to?, stay?, hunts?, note? }`                                                                  |
-| `POST /:id/invites`            | `{ user_ids }`: friends of the person asking (editors)                                                                                     |
-| `PATCH /:id/people/:userId`    | `{ can_edit }` (the maker)                                                                                                                 |
-| `DELETE /:id/people/:userId`   | Removes someone (the maker); they get a 404 from then on                                                                                   |
+| Route                          | Does                                                                                                                                                                               |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /`                        | `{ now, invites, coming, past }` (past: the latest 50): name, dates, areas of plans for everyone, people, `waiting` (invited, no answer), `hunt_ids` (for everyone, and one's own) |
+| `POST /`                       | `{ name, from, to, hunts: [{ hunt_id, days? }], invite?, note? }`: the hunts are marked Going for the maker                                                                        |
+| `GET /:id`                     | `{ trip }` (`TripDto`)                                                                                                                                                             |
+| `GET /:id/changes?after=<rev>` | `{ rev, plan_changed }`                                                                                                                                                            |
+| `PATCH /:id`                   | `{ rev, name?, from?, to? }` (editors)                                                                                                                                             |
+| `DELETE /:id`                  | The maker                                                                                                                                                                          |
+| `POST /:id/items`              | A hunt `{ kind: 'hunt', hunt_id, audience, people?, seen_by?, note? }` or a pin `{ kind, spot: { lat, lon, radius_m? }, name?, days?, … }`                                         |
+| `PATCH /:id/items/:itemId`     | `{ rev, … }`; a hunt keeps its own place and days                                                                                                                                  |
+| `DELETE /:id/items/:itemId`    | `{ rev }` in the body                                                                                                                                                              |
+| `PUT /:id/items/:itemId/me`    | `{ on }`: in for a plan (a hunt is then marked Going), or off it                                                                                                                   |
+| `PUT /:id/me`                  | `{ status: going \| declined \| left, from?, to?, stay?, hunts?, note? }`                                                                                                          |
+| `POST /:id/invites`            | `{ user_ids, note? }`: friends of the person asking (editors)                                                                                                                      |
+| `PATCH /:id/people/:userId`    | `{ can_edit }` (the maker)                                                                                                                                                         |
+| `DELETE /:id/people/:userId`   | Removes someone (the maker); they get a 404 from then on                                                                                                                           |
 
 - **Joining** (`PUT /:id/me` with `going`) is one transaction: own dates, where they stay, and the hunts for everyone
-  they are in for (all of them when `hunts` is left out on joining). A ticked hunt is marked Going for its days inside
-  their dates, unless it already is (it keeps its own days), and a pending hunt invite to them for it counts as
-  accepted.
+  they are in for (all of them when `hunts` is left out on joining). A ticked hunt is marked Going for `joiningDays`,
+  unless it already is (it keeps its own days), and a pending hunt invite to them for it counts as
+  accepted. The invite's note goes. "I'm in" for a hunt added later (`PUT …/items/:itemId/me`) gives the same days.
+- **Changing where one stays** clears one's own answers on every place to stay for everyone, so the new choice counts.
 - **Adding a hunt** marks it Going for the person adding it; the others are asked ("are you in?", `unanswered`).
 - **A pin's place** travels only in the request body. `placeOf` (`services/trips/place.ts`) stores the land under it
   (`PublicLandStore.landsAt`: the R\*Tree on `public_land_geometries`, then point in polygon; the smaller land wins, a
@@ -96,18 +101,29 @@ minute) on every change, and 30 invites an hour (`trip-invite-send`, kept in `li
 The screens are described in [the trips screen file](../design/screens/trips.md).
 
 - **Routes** (under `signedInRoute`, lazy): `/trips` (`TripsPage`), `/trips/new` (`NewTripPage`, `?hunt=` ticks the
-  hunt it was opened from) and `/trips/$tripId` (`TripPage`, `?add=pin` opens the pin placer once, then leaves the
-  URL). **Trips** is in the account menu. Nothing about a trip goes in the URL but its id.
+  hunt it was opened from) and `/trips/$tripId` (`TripPage`, `?add=pin` or `?add=stay` opens the pin placer once,
+  then leaves the URL; `stay` pins the user's own place). For someone invited, the same address shows `TripInvitePage`.
+  **Trips** is in the account menu, with the number of invites (`notices.trip_invites`). Nothing about a trip goes in the URL but its id.
 - **Queries** (`trips/useTrips.ts`): `['trips']` for the list and `['trip', id]` for one trip, neither persisted
   offline (only allowlisted public queries are) and both dropped on sign-out (`dropPersonalQueries`). `{ trip: null }`
   becomes a 404 `ApiError`, shown as "You're not on this trip". `useTripChange` runs a change and puts the answer in
-  the cache; a 409 `STALE` puts the trip from its body (`ApiError.body`) in the cache and shows a yellow notice.
-  `useCreateTrip` refreshes the marks (the hunts become Going).
+  the cache; a 409 `STALE` puts the trip from its body (`ApiError.body`) in the cache and shows a yellow notice; a
+  404 (removed meanwhile) asks for the trip again. Its options say what else to refresh: `marks`, and `me` for the
+  invites counted there. `useCreateTrip` refreshes the marks (the hunts become Going).
 - **The plan** (`trips/plan.ts`, pure): `stopsOf(trip, me, day?)` groups the days that have the same plans into stops;
   in each, the hunts with the shared pins in their area, other shared pins, places to stay, own plans, nights without
   a place to stay (never the last day) and whether the day is open. `planDays` is a hunt's days (anyone's on it), a
   stay's nights (the day each night starts) or a pin's days (all when none). Words: `namesOf`, `stopLabel`,
   `tripDatesLabel`, `whenLabel`, `pinWhat`, `stayNights`, `whoChanges`.
+- **Each person's part** (`plan.ts`): `pageDays` is the trip's days and this user's own outside them (`isExtraDay`,
+  dashed); others' extra days show only on the People tab (`personDatesLabel`). A stop's `there` is who is on the trip
+  those days and `leaving` whose last day it is ("Driving home"). `MyPart` (`myPart`, `partBody`) is what
+  `YourPart.tsx` edits for both Your dates and the invite page; a one-day visit sends `stay: 'none'`. `huntInDates` and
+  `huntChoiceLabel` work out the invite page's hunts with the API's own `joiningDays`.
+- **People** (`PeopleTab.tsx`): the list, `YourDatesSheet`, `InviteFriendsSheet`, `FriendTicks` (New trip uses it too)
+  and `LeaveTripModal`.
+- **Elsewhere:** `MySeasonPanel` lists the hunt year's trips; `PlanHuntModal`'s Trip field offers `tripsForHunt` (`trips={false}`
+  on a trip's own pages); `FriendsPage` asks first when `sharedTrips` finds one (`trips/newTrip.ts`).
 - **New trip** (`trips/newTrip.ts`): `goingHunts` (Going hunts not yet over, their days from today on), `freeSets` (saved free days from today
   less the days Going hunts book), `pickedRanges` and `datesFrom` (the dates follow what is ticked), `datesProblem`
   (60 days at most). A hunt's Change days opens the plan sheet, so its days stay its mark's.
@@ -132,10 +148,13 @@ The screens are described in [the trips screen file](../design/screens/trips.md)
 - `API/test/http/trips.test.ts`: the same through HTTP, the invite email, the hidden stand's coordinates absent from
   the JSON, the 409 body, `trip_now`, and account deletion passing the trip on.
 - `Web/test/trips/plan.test.ts` and `helpers.test.ts`: stops, gaps, own plans, words, New trip's picks and dates, point
-  in polygon, sunrise, and the `.ics` (no places).
+  in polygon, sunrise, the `.ics` (no places), own dates and extra days, who is there and who is leaving.
 - `Web/test/app/trips.test.tsx` (MSW: `test/msw/trips.ts`; the map and placer are stand-ins): the list, the account
   menu item, New trip (name and dates following, Create, Somewhere else), the plan, a day picked, a tent for everyone,
   a spot for one, a pin for some, Everyone and Own plans, a stale change, Take off the trip, and a trip the user isn't on.
+- `Web/test/app/trip-people.test.tsx`: the People tab and its menus, inviting, Your dates, answering an invite (a hunt
+  unticked, a hunt outside the dates, a stranger named, decline), "are you in?", leaving, and the menu's number.
 - `Web/e2e/trips.spec.ts` (phone and desktop, the sign-in server): two Going hunts made a trip, a camp from the gap and
-  a stand for one, its card, and a reload. `e2e/a11y.spec.ts` checks New trip, the trip, the placer, the pin sheet and
-  Trips.
+  a stand for one, its card, and a reload; then a friend invited, who joins with a hunt unticked and stays longer, and
+  both calendars. `e2e/a11y.spec.ts` checks New trip, the trip, the placer, the pin sheet, People, Your dates, Invite
+  friends, the invite page and Trips.

@@ -210,6 +210,8 @@ the server, so drafting a plan writes nothing, and a plan can be shared or bookm
   to plan.
 - **Signed out:** the button reads "Sign in to save 10 hunts" and goes to `/login` with the plan as `redirect`. The page
   itself never loads the sign-in code (design rule 8). Nothing saves by itself after sign-in; the hunter presses Save.
+- **Make a trip** (signed in, after Save): opens New trip with those hunts ticked ([Trips](../../design/screens/trips.md)).
+  New trip's `?hunt=` takes one hunt today, so it needs to take several.
 - **Saving:** new `PUT /api/me/marks` takes up to 60 marks and writes all or none, in one transaction, with the same
   checks as a single mark. The response has what was there before, for Undo.
 - Errors, offline and an unreadable link each have their own state, with a way to the search.

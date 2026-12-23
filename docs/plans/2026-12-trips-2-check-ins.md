@@ -3,13 +3,13 @@
 <!-- plan
 index: Trips, stage 2: check-ins, home safe, following from home, overdue notices, phone notifications, no signal
 status: Todo
-next: After stage 1, build as five PRs, `feat/trip-checkins` first (next free migration)
+next: Build as five PRs, `feat/trip-checkins` first (next free migration)
 mockups: yes
 build: Opus, high
 -->
 
 Status: **Todo** (Dec 22, 2026). Read the [shared design](2026-12-trips/README.md) first, above all "Who sees what" and
-"The overdue steps". Needs [stage 1](2026-12-trips-1-plan.md).
+"The overdue steps". Needs [stage 1](../history/2026-12-trips-1-plan.md) (done).
 
 ## What the user gets
 
