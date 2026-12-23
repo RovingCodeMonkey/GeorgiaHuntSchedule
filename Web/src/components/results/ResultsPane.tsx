@@ -335,6 +335,7 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
               sort={sort}
               showDistance={hasLocation}
               showRut={scopeOf(search) === 'public'}
+              sortBestBuck={trophyAvailable(search, recommend)}
               nearby={nearbyColumn(selectedAnimals(search, groups) ?? search.animal, scopeOf(search) === 'public')}
               dates={dates}
               onSort={sortByColumn}

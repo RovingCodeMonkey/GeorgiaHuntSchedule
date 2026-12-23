@@ -70,13 +70,16 @@ export function HuntCard({
   const preview = useMapPreview(onPreviewOnMap);
   const dates = dateRangeLabel(hunt.start_date, hunt.end_date);
   const distance = milesLabel(hunt.distance_miles);
-  const history = (bucks ? buckHistoryLine(hunt) : null) ?? historyLine(hunt);
+  const buckLine = bucks ? buckHistoryLine(hunt) : null;
+  const history = buckLine ?? historyLine(hunt);
+  // The hint describes the all-deer average, so the buck line goes without.
+  const historyHint = buckLine ? undefined : (averageHint(hunt) ?? undefined);
   const marks = useMarkLookup();
 
   // Data lines below the dates, by priority: the rut first while a rut stage is picked, else harvest
   // history first. At most CARD_DATA_LINES show; the rest go in Details (the line budget).
   const historyNode = history && (
-    <Group key="history" gap={4} wrap="nowrap" align="flex-start" title={averageHint(hunt) ?? undefined}>
+    <Group key="history" gap={4} wrap="nowrap" align="flex-start" title={historyHint}>
       <IconChartBar size={15} aria-hidden style={{ flexShrink: 0, marginTop: 2 }} />
       <Text size="sm" c="dimmed">
         {history}

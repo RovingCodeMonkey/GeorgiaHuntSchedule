@@ -38,6 +38,8 @@ export interface HuntsTableProps {
   readonly showDistance: boolean;
   /** The Rut column (the public-land side: statewide hunts have no area to place in the rut). */
   readonly showRut: boolean;
+  /** Whether "Best buck" can be sorted by (`trophyAvailable`: Deer alone on public land). */
+  readonly sortBestBuck?: boolean;
   /** The harvest-nearby column (`nearbyColumn`: the public-land side with Bear or Turkey picked), or null. */
   readonly nearby: NearbyColumn | null;
   /** The search's dates, which the Rut column describes (or the user's Going days). */
@@ -49,6 +51,7 @@ export interface HuntsTableProps {
 }
 
 const NONE = '—';
+const BEST_BUCK_HINT = 'Best buck on record in the area, in inches. NT: a non-typical rack. "~": an estimate';
 
 /**
  * Desktop results. Headers sort; the first sort key shows its direction. One Dates column (sorting
@@ -65,6 +68,7 @@ export function HuntsTable({
   sort,
   showDistance,
   showRut,
+  sortBestBuck = false,
   nearby,
   dates,
   onSort,
@@ -125,11 +129,11 @@ export function HuntsTable({
               header('rut', 'Rut', 'Deer rut stage in the area on your dates; sorts by the earliest peak week')}
             {nearby && header('nearby_harvest', nearby.label, nearby.hint)}
             {columns.bestBuck &&
-              header(
-                'antlers',
-                'Best buck',
-                'Best buck on record in the area, in inches. NT: a non-typical rack. "~": an estimate',
-              )}
+              (sortBestBuck ? (
+                header('antlers', 'Best buck', BEST_BUCK_HINT)
+              ) : (
+                <Table.Th title={BEST_BUCK_HINT}>Best buck</Table.Th>
+              ))}
             {columns.buckSuccess && (
               <Table.Th ta="right" title="Bucks taken ÷ hunters, weighted toward recent seasons; does never count">
                 Buck success

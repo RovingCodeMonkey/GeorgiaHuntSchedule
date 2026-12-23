@@ -14,7 +14,11 @@ function scoreNote(trophy: LandTrophy): string | null {
   const a = trophy.antlers;
   if (!a) return null;
   if (a.kind === 'parent') return 'From the larger area this tract belongs to';
-  if (a.kind === 'estimate') return 'Worked out from records nearby: see "About these scores"';
+  if (a.kind === 'estimate') {
+    if (a.source === 'staff') return 'An estimate set by our staff';
+    if (a.source === 'list') return `An estimate from ${trophy.publishers.list}`;
+    return 'Worked out from records nearby: see "About these scores"';
+  }
   const place =
     trophy.place === null
       ? null

@@ -69,6 +69,9 @@ describe('HuntCard antlers', () => {
   });
 });
 
+const makeAntlerless = (): HuntDto =>
+  huntDto({ id: 3, specifications: ['Antlerless Only'], buck_history: { ...bucks, last_hunters: 900 } });
+
 describe('AreaTrophy', () => {
   const trophy: PublicLandDto['trophy'] = {
     antlers: { ...scored, source: 'list' },
@@ -83,7 +86,8 @@ describe('AreaTrophy', () => {
       huntDto({ id: 1, buck_history: { ...bucks, last_hunters: 20, avg_success: 0.5 } }),
       huntDto({ id: 2, start_date: '2026-11-19', end_date: '2026-11-21', buck_history: bucks }),
     ];
-    expect(bestAttendedHunt(hunts)?.id).toBe(2);
+    const antlerless = makeAntlerless();
+    expect(bestAttendedHunt([...hunts, antlerless])?.id).toBe(2);
     render(<InRouter>{<AreaTrophy trophy={trophy} hunts={hunts} />}</InRouter>);
     const panel = await screen.findByRole('region', { name: 'Trophy bucks' });
     expect(panel).toHaveTextContent('Firearms · 5th of 91 areas with a scored buck');

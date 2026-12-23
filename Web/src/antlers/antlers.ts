@@ -66,6 +66,8 @@ export function ordinal(n: number): string {
 export function bestAttendedHunt(hunts: readonly HuntDto[]): HuntDto | null {
   let best: HuntDto | null = null;
   for (const hunt of hunts) {
+    // No buck to take there: its rate says nothing about the area.
+    if (hunt.specifications.includes('Antlerless Only')) continue;
     if (hunt.buck_history && hunt.buck_history.last_hunters > (best?.buck_history?.last_hunters ?? -1)) best = hunt;
   }
   return best;
