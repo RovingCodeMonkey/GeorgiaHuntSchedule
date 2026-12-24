@@ -6,7 +6,7 @@
  */
 import type { BookletProfile } from '../config/profile.js';
 import type { LocationType } from '../domain/hunt.js';
-import type { LocationIndex } from '../domain/location.js';
+import type { LocationIndex, LocationInfo } from '../domain/location.js';
 import type { HuntLandRelink, HuntLandRelinkSummary, Stores } from '../domain/stores.js';
 import type { Logger } from '../lib/logger.js';
 import { relinkHarvestStats } from './harvest-stats.js';
@@ -21,9 +21,14 @@ export const LAND_LINK_VERSION = '2026-12-15.2';
 /** Location types that can match a public land. */
 const PUBLIC_LAND_TYPES: ReadonlySet<LocationType> = new Set(['WMA', 'PFA', 'VPA', 'State Park', 'Federal Land']);
 
-/** The land key a booklet listing links to, or null (statewide and zone listings never link). */
+/** The land a booklet listing links to, or null (statewide and zone listings never link). */
+function landOf(index: LocationIndex, locationType: LocationType, locationName: string): LocationInfo | null {
+  return PUBLIC_LAND_TYPES.has(locationType) ? index.find(locationName, locationType) : null;
+}
+
+/** The key of the land a booklet listing links to, or null. */
 export function landKeyOf(index: LocationIndex, locationType: LocationType, locationName: string): string | null {
-  return PUBLIC_LAND_TYPES.has(locationType) ? (index.find(locationName, locationType)?.key ?? null) : null;
+  return landOf(index, locationType, locationName)?.key ?? null;
 }
 
 /** One listing whose land changes. */
@@ -90,17 +95,20 @@ export async function relinkStoredHunts(
 ): Promise<{ readonly changes: LandLinkChange[]; readonly summary: HuntLandRelinkSummary }> {
   const index = buildLocationIndex(await stores.publicLands.list(), profile.landLinks);
   const changes: LandLinkChange[] = [];
+  const relinks: HuntLandRelink[] = [];
   for (const link of await stores.hunts.landLinks()) {
-    const after = landKeyOf(index, link.locationType, link.locationName);
+    const land = landOf(index, link.locationType, link.locationName);
+    const after = land?.key ?? null;
     if (after === link.publicLandKey) continue;
     changes.push({ ...link, before: link.publicLandKey, after });
+    relinks.push({
+      seasonStartYear: link.seasonStartYear,
+      locationType: link.locationType,
+      locationName: link.locationName,
+      publicLandKey: after,
+      counties: land?.counties ?? [],
+    });
   }
-  const relinks: HuntLandRelink[] = changes.map((c) => ({
-    seasonStartYear: c.seasonStartYear,
-    locationType: c.locationType,
-    locationName: c.locationName,
-    publicLandKey: c.after,
-  }));
   const summary =
     relinks.length === 0 ? { rows: 0, landIds: [], seasons: [] } : await stores.hunts.relinkLands(relinks);
   // Harvest statistics are linked to hunts by place: a hunt that moved land may now match others.

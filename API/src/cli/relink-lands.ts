@@ -1,8 +1,11 @@
 /**
  * Links every committed hunt year's listings to public lands again, with today's rule
  * (`buildLocationIndex` and the profile's `landLinks`), gives them those lands' counties, and rewrites
- * `seed/hunts-YYYY.json`. Run it after changing the rule or `seed/public-lands.json`. No booklets, LLM or network: it reads only the seeds and `seed/public-lands.json` (the lands a fresh
- * database is seeded with; the locations file without it), so it runs anywhere. Databases follow at their next start-up
+ * `seed/hunts-YYYY.json`. Run it after changing the rule or `seed/public-lands.json`. It leaves the dates alone: a
+ * "State seasons" listing whose land got other zones needs its booklet imported again.
+ *
+ * No booklets, LLM or network: it reads only the seeds and `seed/public-lands.json` (the lands a fresh database is
+ * seeded with; the locations file without it), so it runs anywhere. Databases follow at their next start-up
  * (`syncHuntLandLinks`, once per `LAND_LINK_VERSION`).
  *   npm run relink-lands -- [--dry-run]
  */

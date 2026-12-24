@@ -236,8 +236,9 @@ export interface BookletProfile {
      */
     readonly parents: Readonly<Record<string, string>>;
     /**
-     * A sub-area that only borrows its parent's outline → its own counties, read from its published map:
-     * the parent's outline also covers counties the sub-area doesn't reach.
+     * A sub-area with no outline of its own (see `parents`) → its counties, read from its published map: the
+     * parent's outline also covers counties it doesn't reach. These always win, so take an entry out once a map
+     * outlines the sub-area itself.
      */
     readonly unitCounties: Readonly<Record<string, readonly string[]>>;
     /**

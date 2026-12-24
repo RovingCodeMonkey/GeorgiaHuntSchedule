@@ -9,8 +9,8 @@
  * (`outlines.unions`), or when a map outlines the parent the profile gives it (`outlines.parents`: a
  * refuge's hunt unit). It is named as the newest booklet spells it (without trailing brackets; a
  * renamed place under the name `landLinks.aliases` gives it), takes the listing's type, and its
- * counties are those its outline covers (a unit that only borrows its parent's outline gets the profile's:
- * `outlines.unitCounties`). Lands an earlier run added stay, so a land never disappears from the file.
+ * counties are those its outline covers, unless the profile names them (`outlines.unitCounties`, for a unit that only
+ * borrows its parent's outline). Lands an earlier run added stay, so a land never disappears from the file.
  */
 import bbox from '@turf/bbox';
 import intersect from '@turf/intersect';

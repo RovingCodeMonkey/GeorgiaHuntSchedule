@@ -9,8 +9,8 @@ which changed only the statewide notes and left everything below for this plan.
 ## How the build differed
 
 - **The cause was the relinking command, not an old export.** When places were linked to lands added later,
-  `npm run relink-lands` set the land and left the counties. It now sets both, so it alone gives what a re-import gives,
-  for all four years. No Gemini request was needed.
+  `npm run relink-lands` set the land and left the counties. It now sets both, and only the 2023 rows below still needed
+  a re-import. No Gemini request was needed.
 - **The filled counties are right, except Okefenokee's.** They were worked out again from the official outlines and the
   Census county lines. The refuge's three hunt units had all three of its counties. They now have their own, from the
   Fish and Wildlife Service's 2026-2027 hunting brochure (`outlines.unitCounties`).
@@ -19,8 +19,9 @@ which changed only the statewide notes and left everything below for this plan.
   season follows Zone Green, to January 14, and so do Chattahoochee Fall Line WMA's VPA tracts, whose extra row for the
   other zones merges away. The 2025 and 2026 rows no longer differ.
 - **The two Oconee excerpt links** pointed at hunts no seed holds. Dropping them is right.
-- **Two more causes of drift are fixed:** the export wrote excerpts in another order than `extract-booklet`, and
-  the start after a re-import put the committed file's older excerpts back.
+- **More causes of drift are fixed:** the export wrote excerpts in another order than `extract-booklet`, the start
+  after a re-import put the committed file's older excerpts back, an import could keep counties Gemini guessed for a
+  place, and a stored hunt that start-up moved to another land kept the old land's counties.
 - **Who reads a hunt's counties:** the county search and the Statewide map's filter look only at statewide hunts, and
   notices, rut dates and acorns go by the land. So no search starts matching more hunts.
 - **Checked:** rebuilt twice with the same result; loaded over a database made from the old seeds (13,314 hunts to

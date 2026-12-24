@@ -48,7 +48,7 @@ describe('importBooklet', () => {
     expect((await d.stores.hunts.listImports()).map((i) => i.seasonStartYear)).toEqual([2025]);
   });
 
-  it("keeps its own excerpts at the next start-up, until the committed file changes", async () => {
+  it('keeps its own excerpts at the next start-up, until the committed file changes', async () => {
     const d = deps();
     await importBooklet(partialBooklet, file, d, opts, true);
     const imported = await bookletSeedOf(d.stores, 2025);

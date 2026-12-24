@@ -35,11 +35,11 @@ export function resolveStateSeasons(
   const out: DraftHunt[] = [];
 
   for (const draft of drafts) {
-    const location = PUBLIC_AREA_TYPES.has(draft.location_type)
-      ? locations.find(draft.location_name, draft.location_type)
-      : null;
-    const counties = draft.counties.length > 0 ? draft.counties : (location?.counties ?? []);
-    const enriched: DraftHunt = { ...draft, counties };
+    const isPlace = PUBLIC_AREA_TYPES.has(draft.location_type);
+    const location = isPlace ? locations.find(draft.location_name, draft.location_type) : null;
+    // The booklet prints no counties for a place, so any on the draft are the LLM's guess: a place has its land's
+    // counties or none, which is what `relinkRecords` gives it too.
+    const enriched: DraftHunt = isPlace ? { ...draft, counties: location?.counties ?? [] } : draft;
 
     if (!draft.follows_state_season) {
       out.push(enriched);

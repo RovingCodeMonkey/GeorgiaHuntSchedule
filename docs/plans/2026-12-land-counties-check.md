@@ -49,7 +49,8 @@ Filling them also gives both lands rut dates, harvest figures and zones, so look
 
 1. Print every land whose file counties and outline differ, with the share of the land in each county.
 2. The owner picks, per land. Correct the CSV, then run `npm run import-locations`, `npm run import-lands` and
-   `npm run relink-lands`, and commit the seeds.
+   `npm run relink-lands`. A land whose deer zone changes also needs each year's booklet imported again, because relinking
+   leaves the dates alone. Commit the seeds.
 3. **Databases that already exist:** start-up never changes a land it already holds (`addSeedLands`), so the corrected
    counties reach only new databases and the hunts. Either correct those lands in the admin area too, or let the seed
    update a land staff never edited. This also covers Okefenokee's three hunt units, corrected in the seed by the drift
