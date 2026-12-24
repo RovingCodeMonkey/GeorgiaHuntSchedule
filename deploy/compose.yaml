@@ -96,6 +96,7 @@ services:
       EXPORT_WORKERS: ${EXPORT_WORKERS:-}
       PUBLIC_REQUESTS_PER_MINUTE: ${PUBLIC_REQUESTS_PER_MINUTE:-}
       STATS_URL: ${STATS_URL:-}
+      ASSISTANTS: ${ASSISTANTS:-}
     volumes:
       - data:/data
     healthcheck:

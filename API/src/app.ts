@@ -17,6 +17,7 @@ import { requestLog } from './http/middleware/request-log.js';
 import { ResponseCache } from './http/response-cache.js';
 import { healthRoutes } from './http/routes/health.js';
 import type { AppDeps, AppEnv } from './http/types.js';
+import { mountMcp } from './http/mcp/route.js';
 import { mountWeb } from './http/web.js';
 
 /** Better Auth endpoints that check an authenticator code against the stored (encrypted) key. */
@@ -113,6 +114,11 @@ export function createApp(deps: AppDeps): Hono<AppEnv> {
     app.use('/api/*', csrf({ origin: (origin) => origins.has(origin) }));
   }
   app.route('/api', apiRoutes);
+
+  if (deps.config.assistants) {
+    mountMcp(app, deps);
+    deps.logger.info('assistant endpoint mounted at /mcp');
+  }
 
   // Production: the built Web app from the same origin (registered last, after the API).
   if (mountWeb(app, deps.config, publicRateLimit(requestsPerMinute)))
