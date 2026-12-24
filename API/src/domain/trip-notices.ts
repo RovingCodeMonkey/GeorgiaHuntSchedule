@@ -149,7 +149,7 @@ export function noticeStands(facts: NoticeFacts): boolean {
     return facts.wasTold && event !== null && due?.nonce !== notice.nonce && due?.step !== DUE_STEP.told;
   }
   if (!goingMember(trip, notice.aboutId)) return false;
-  const asking = due !== null && due.nonce === notice.nonce ? due.step : DUE_STEP.waiting;
+  const asking = due?.nonce === notice.nonce ? due.step : DUE_STEP.waiting;
   const status = statusIn(trip, notice.aboutId);
   switch (notice.kind) {
     case 'asked':

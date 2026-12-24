@@ -69,5 +69,4 @@ export function acornsValue(acorns: HuntAcornsDto): { ratings: MastRating[]; sco
 }
 
 /** The area page shows the survey only in the hunt year it belongs to. */
-export const showsMast = (mast: LandMastDto | null, season: number): mast is LandMastDto =>
-  mast !== null && mast.season === season;
+export const showsMast = (mast: LandMastDto | null, season: number): mast is LandMastDto => mast?.season === season;
