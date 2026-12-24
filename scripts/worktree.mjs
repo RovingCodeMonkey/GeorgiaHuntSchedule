@@ -97,7 +97,7 @@ export function create(here, { folder, branch, base }, { install = true } = {}) 
     throw new Error(`The branch ${branch} exists already: pick another name`);
   }
   git(main, 'fetch', '--quiet', 'origin');
-  git(main, 'worktree', 'add', '--no-track', '-b', branch, dir, base);
+  git(main, '-c', 'core.longpaths=true', 'worktree', 'add', '--no-track', '-b', branch, dir, base);
   say(`${dir} on ${branch}, from ${base}`);
   copyIncluded(main, dir);
   const slot = slotFor(checkoutOf(dir), {});
@@ -159,8 +159,8 @@ export function reasonsToKeep(main, worktree, { commandLines = allCommandLines()
 }
 
 /**
- * Whether something has this folder open. Windows refuses to rename a folder that a program works in, which finds a terminal
- * or a session whose command line doesn't name it. Elsewhere, Linux says each process's folder in /proc.
+ * Whether something has this folder open. Windows refuses to rename a folder that a program works in, which finds a
+ * session or PowerShell window whose command line doesn't name it (but not one that Git Bash changed into with `cd`). Elsewhere, Linux says each process's folder in /proc.
  */
 function inUse(dir) {
   if (WINDOWS) {
@@ -221,7 +221,14 @@ export function remove(here, name, options = {}) {
   if (reasons.length > 0) throw new Error(`Kept ${worktree.dir}:\n${reasons.map((r) => `  - ${r}`).join('\n')}`);
   say(`Removing ${worktree.dir} (on Windows this can take a minute or two)`);
   removeWorkspaceLinks(worktree.dir);
-  git(main, 'worktree', 'remove', worktree.dir);
+  try {
+    // Windows limits a path to 260 characters unless git is told otherwise, and node_modules goes deep.
+    git(main, '-c', 'core.longpaths=true', 'worktree', 'remove', worktree.dir);
+  } catch (err) {
+    throw new Error(`${String(err.stderr).trim()}\nIt held no work, but part of it may be left in ${worktree.dir}`, {
+      cause: err,
+    });
+  }
   if (worktree.branch === null) return;
   // `-d` checks that a branch is merged into the one it follows, so it follows main first: its own is often deleted by now.
   git(main, 'branch', '--quiet', '--set-upstream-to=origin/main', worktree.branch);

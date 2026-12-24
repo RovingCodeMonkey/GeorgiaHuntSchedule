@@ -98,6 +98,8 @@ test('a finished worktree is removed with its branch, and what npm linked to sta
   writeFileSync(join(linked, 'keep.txt'), 'x');
   mkdirSync(join(dir, 'node_modules', '@ga-hunts'), { recursive: true });
   symlinkSync(linked, join(dir, 'node_modules', '@ga-hunts', 'api'), 'junction');
+  // Deeper than the 260 characters Windows allows a path by default.
+  mkdirSync(join(dir, 'node_modules', ...Array(6).fill('a'.repeat(50))), { recursive: true });
   remove(here, 'thing', NOBODY);
   assert.equal(existsSync(dir), false);
   assert.equal(git(main, 'branch', '--list', 'fix/thing'), '');

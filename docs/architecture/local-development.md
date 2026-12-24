@@ -24,7 +24,8 @@ forces, and keeps a worktree that:
 - is locked. Claude Code locks the worktree of each session, and Remote Control leaves the lock on after the session ends. The lock names
   Remote Control's own process, so a running process doesn't prove that the session is. Only the owner decides to
   `git worktree unlock` it.
-- is in use: a program's command line names it, or (Windows and Linux) a program has it as its folder.
+- is in use: a program's command line names it, or (Windows and Linux) a program was started in it. A Git Bash window that
+  changed into it with `cd` isn't noticed on Windows.
 - holds work: uncommitted or untracked files, commits not on `origin/main`, or ignored files that no command makes again. A copied
   `API/.env` counts only when it differs from the main checkout's. The worktree's own `API/data/` goes with it.
 
