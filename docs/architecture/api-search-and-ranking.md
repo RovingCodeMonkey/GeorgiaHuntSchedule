@@ -82,6 +82,7 @@ Mounted in `src/http/api.ts` (each route file's header comment has full details)
 - `GET /api/public-lands/near` (lands within a radius, closest first), `GET /api/public-lands/outlines` (every drawn outline, for the search map; see [Land outlines](api-domain-features.md#land-outlines)), and `GET /api/public-lands/:id` (one land, for the area page; see [One public land](api-domain-features.md#one-public-land)).
 - `GET /api/hunts/:id/booklet` and `GET /api/public-lands/:id/booklet?season=` (see [Booklet excerpts](api-domain-features.md#booklet-excerpts)).
 - `GET /api/statewide/zones?season=` (the county map; see [Zone maps](api-domain-features.md#zone-maps)), `GET /api/rut`, `GET /api/county-notices`, `GET /api/county-harvest`, and `GET /api/harvest-stats` (see [api-data-sources.md](api-data-sources.md)).
+- `POST /api/plans/build` and `POST /api/plans/resolve` (a season plan, and a plan's hunts as they are now; see [Season planner](api-domain-features.md#season-planner)).
 - The signed-in user's own data (`/api/me/marks`, `settings`, `profile`, `friends`, `invites`: see [api-auth-and-social.md](api-auth-and-social.md)).
 - Staff endpoints are under `/api/admin` (see [api-auth-and-social.md](api-auth-and-social.md)); `/api/auth/*` is Better Auth's own.
 
