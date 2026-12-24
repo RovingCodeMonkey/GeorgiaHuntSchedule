@@ -1,6 +1,6 @@
 # Plan: raw source files in S3, and seed files reaching git on their own
 
-Status: **Done** (Dec 24, 2026), as PR #PENDING (no migration), except the optional step 5, which is parked as
+Status: **Done** (Dec 24, 2026), as PR #225 (no migration), except the optional step 5, which is parked as
 [a plan of its own](../plans/2026-12-reparse-archived-files.md). The bucket, keys and role (step 1) came with the
 [AWS deployment](../plans/2026-12-aws-deployment.md). Split out of the
 [admin data-sources plan](2026-12-admin-data-sources.md) (its step 3) when the rest of that plan was built; its sections 7 and
