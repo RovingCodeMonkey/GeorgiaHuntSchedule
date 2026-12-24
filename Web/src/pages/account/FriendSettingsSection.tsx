@@ -78,7 +78,8 @@ function FriendSettingsForm({ profile }: { readonly profile: FriendProfile }): J
           {...form.getInputProps('share_marks', { type: 'checkbox' })}
         />
         <Switch
-          label="Email me about friend requests and invitations"
+          label="Email me about friend requests, invitations and trips"
+          description="Emails about someone overdue on a trip with you always come."
           key={form.key('email_notices')}
           {...form.getInputProps('email_notices', { type: 'checkbox' })}
         />

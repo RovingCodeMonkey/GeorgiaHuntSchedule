@@ -323,6 +323,7 @@ describe('the strip', () => {
     state: null,
     place: null,
     back_by: null,
+    question: null,
   };
   it('says the day and where they are', () => {
     expect(stripLine(on, new Date('2026-12-25T20:00:00Z'))).toBe('Starts tomorrow');

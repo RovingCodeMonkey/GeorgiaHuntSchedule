@@ -25,7 +25,7 @@ import { createShutdown } from './lib/shutdown.js';
 import { startCheckTimer } from './services/data-sources/check-timer.js';
 import { startHeartbeat } from './services/heartbeat.js';
 import { housekeepingTasks, startHousekeeping } from './services/housekeeping.js';
-import { startPhonePlaceTimer } from './services/trips/clean-up.js';
+import { startDueTimer } from './services/trips/due-timer.js';
 
 async function main(): Promise<void> {
   let config;
@@ -43,7 +43,7 @@ async function main(): Promise<void> {
   if (config.llm.provider === 'none' && config.llm.missingKey) {
     logger.warn('GEMINI_API_KEY is not set: search works, but booklet imports run without LLM gap filling');
   }
-  const { stores, auth } = await openServices(config, georgiaProfile, logger);
+  const { stores, auth, sender } = await openServices(config, georgiaProfile, logger);
   // This start may bring another release or setting: browsers check the answers they keep once more.
   await stores.renewDataVersion();
   // One ArcGIS client, so harvest fetches and the daily check keep to one pace.
@@ -59,6 +59,7 @@ async function main(): Promise<void> {
   if (!auth) logger.info('sign-in is off (BETTER_AUTH_SECRET unset): the admin area and its API are disabled');
   else if (config.auth?.smtpUrl === null) logger.warn('SMTP_URL is not set: sign-in emails are written to the log');
   const huntExporter = new ExportPool({ workers: config.exportWorkers });
+  const dueTimer = startDueTimer({ stores, sender, logger });
   const app = createApp({
     config,
     logger,
@@ -75,6 +76,7 @@ async function main(): Promise<void> {
     sourceProbes,
     huntExporter,
     sharePictures: canvasSharePictures(),
+    dueTimer,
   });
   const checkTimer =
     sourceProbes &&
@@ -96,7 +98,6 @@ async function main(): Promise<void> {
 
   const heartbeat = config.nodeEnv === 'production' ? startHeartbeat(stores, logger) : null;
   const housekeeping = startHousekeeping(housekeepingTasks(stores), logger);
-  const phonePlaces = startPhonePlaceTimer(stores, logger);
 
   const server = serve({ fetch: app.fetch, port: config.port }, (info) => {
     logger.info('server listening', { port: info.port, llm: config.llm.provider });
@@ -108,9 +109,7 @@ async function main(): Promise<void> {
     stop: [
       () => checkTimer?.stop(),
       () => housekeeping.stop(),
-      () => {
-        phonePlaces.stop();
-      },
+      () => dueTimer.stop(),
       () => heartbeat?.stop(),
       // Downloads still being built would hold up their requests.
       () => huntExporter.close(),

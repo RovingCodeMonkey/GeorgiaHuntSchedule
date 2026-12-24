@@ -1,6 +1,10 @@
-/** Where everyone on a trip is, and the trip's log, as `routes/trips.ts` answers them. A phone's place is in neither. */
-import { tripClock, tripSentence, type TripEventKind, type VisiblePlace } from '../../domain/trip-events.js';
-import type { VisibleEvent, VisibleStatus } from '../../domain/trips.js';
+/**
+ * Where everyone on a trip is, the trip's log, and what the site asks someone overdue, as `routes/trips.ts` answers them.
+ * A phone's place is only in `TripLateDto.search`: for the others, once its person is 3 hours overdue.
+ */
+import { tellsAt } from '../../domain/trip-due.js';
+import { tripClock, tripSentence, type TripStateKind, type VisiblePlace } from '../../domain/trip-events.js';
+import type { VisibleEvent, VisibleLate, VisibleQuestion, VisibleStatus } from '../../domain/trips.js';
 import type { FriendDto } from './friends.js';
 
 /** A place someone named. `private`: one this user may not see, with its area's name and nothing else. */
@@ -23,14 +27,61 @@ export interface TripVehicleDto {
 /** Where someone on the trip is. Times are ISO timestamps. */
 export interface TripStatusDto {
   readonly user_id: string;
-  /** Null when only their vehicle is known. `out`: heard from, but they never said where they are. */
-  readonly state: TripEventKind | null;
+  /** Null when they haven't checked in. `out`: heard from, but they never said where they are. */
+  readonly state: TripStateKind | null;
   readonly place: TripPlaceDto | null;
   readonly since: string | null;
   readonly back_by: string | null;
   /** The latest word came from someone else (`by` null once their account is gone). */
   readonly heard: { readonly by: FriendDto | null; readonly at: string } | null;
   readonly vehicle: TripVehicleDto | null;
+  readonly late: TripLateDto | null;
+}
+
+/** Someone an hour or more past the time they gave. */
+export interface TripLateDto {
+  /** Due back at a place, or home from the trip. */
+  readonly what: 'back' | 'home';
+  /** The time they gave. */
+  readonly at: string;
+  readonly place: TripPlaceDto | null;
+  readonly asked_at: string | null;
+  readonly overdue_at: string | null;
+  /** When the others were told; null before that. */
+  readonly told_at: string | null;
+  /** For the others, once they are told. */
+  readonly search: {
+    readonly phone: {
+      readonly lat: number;
+      readonly lon: number;
+      readonly accuracy_m: number | null;
+      readonly at: string;
+    } | null;
+    /** The Georgia counties to name to 911; empty: give the last place, or its coordinates. */
+    readonly counties: readonly string[];
+    readonly contact: TripContactDto;
+  } | null;
+}
+
+/** How to reach someone, and what they drive ('' = not said). */
+export interface TripContactDto {
+  readonly phone: string;
+  readonly vehicle: string;
+  readonly tag: string;
+}
+
+/** What the site is asking this user: "Are you back?" */
+export interface TripQuestionDto {
+  readonly what: 'back' | 'home';
+  readonly at: string;
+  readonly place: TripPlaceDto | null;
+  /** 1 asked, 2 overdue, 3 the others were told. */
+  readonly step: 1 | 2 | 3;
+  /** When the next step comes, and when the others are told; null once they are. */
+  readonly next_at: string | null;
+  readonly tells_at: string | null;
+  /** They never checked in, so "I didn't go" can be the answer. */
+  readonly can_say_not_going: boolean;
 }
 
 /** One line of the trip's log. */
@@ -64,6 +115,38 @@ export const statusDto = (s: VisibleStatus): TripStatusDto => ({
     note: s.vehicle.note,
     since: s.vehicle.since,
   },
+  late: s.late && lateDto(s.late),
+});
+
+const lateDto = (l: VisibleLate): TripLateDto => ({
+  what: l.due.what,
+  at: l.due.at,
+  place: l.place && placeDto(l.place),
+  asked_at: l.askedAt,
+  overdue_at: l.overdueAt,
+  told_at: l.toldAt,
+  search: l.search && {
+    phone: l.search.phone && {
+      lat: l.search.phone.lat,
+      lon: l.search.phone.lon,
+      accuracy_m: l.search.phone.accuracyM,
+      at: l.search.phone.at,
+    },
+    counties: l.search.counties,
+    contact: contactDto(l.search.contact),
+  },
+});
+
+export const contactDto = (c: TripContactDto): TripContactDto => ({ phone: c.phone, vehicle: c.vehicle, tag: c.tag });
+
+export const questionDto = (q: VisibleQuestion): TripQuestionDto => ({
+  what: q.due.what,
+  at: q.due.at,
+  place: q.place && placeDto(q.place),
+  step: q.step,
+  next_at: q.nextAt,
+  tells_at: tellsAt(q),
+  can_say_not_going: q.canSayNotGoing,
 });
 
 export const eventDto = (e: VisibleEvent): TripEventDto => ({

@@ -8,7 +8,7 @@ Run these from `API/`. The everyday ones (`dev`, `check`, `test`) are in [API/AG
   - `npm run extract -- <pdf> [--force]`: one-off import writing an output file; stores only a booklet that passes verification (`--force` overrides, exit 1 when refused).
   - `npm run extract-booklet -- <pdf> [--no-save]`: build booklet excerpts from PDF into `seed/booklet-YYYY.json` ([Booklet excerpts](api-domain-features.md#booklet-excerpts)); saving also draws the staff page pictures into the source archive ([Booklet page pictures](api-domain-features.md#booklet-page-pictures-staff)).
   - `npm run import-locations [csv]` / `npm run import-lands [-- --dry-run]`: import owner locations CSV or rebuild `seed/public-lands.json` ([Public lands](api-domain-features.md#public-lands)).
-  - `npm run relink-lands [-- --dry-run]`: re-link committed hunt seeds after `LAND_LINK_VERSION` changes ([Land links](api-domain-features.md#land-links)).
+  - `npm run relink-lands [-- --dry-run]`: give committed hunt seeds the lands and counties an import would (never the dates), after `public-lands.json` or `LAND_LINK_VERSION` changes ([Land links](api-domain-features.md#land-links)).
   - `npm run import-geometries -- <file.geojson>`: upload staff area polygons.
   - `npm run import-land-shapes [-- --no-save] [--cache <file>]`: fetch DNR/FWS/DoD/PAD-US boundaries & designated areas into `seed/land-{shapes,areas}.geojson` ([Land outlines](api-domain-features.md#land-outlines)).
   - `npm run import-corps-maps -- --maps <folder> [--land "<land>"] [--no-fetch] [--dry-run]`: extract USACE GeoPDF/fitted/ArcGIS hunting areas into `seed/corps-hunting-areas.geojson` ([Corps hunting areas](api-domain-features.md#corps-of-engineers-lakes-and-hunting-areas)).

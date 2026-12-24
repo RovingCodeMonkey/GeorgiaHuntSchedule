@@ -236,6 +236,12 @@ export interface BookletProfile {
      */
     readonly parents: Readonly<Record<string, string>>;
     /**
+     * A sub-area with no outline of its own (see `parents`) → its counties, read from its published map: the
+     * parent's outline also covers counties it doesn't reach. These always win, so take an entry out once a map
+     * outlines the sub-area itself.
+     */
+    readonly unitCounties: Readonly<Record<string, readonly string[]>>;
+    /**
      * A land the booklet lists as several of our lands at once ("Chattahoochee Fall Line WMA—Almo,
      * Ft. Perry, Hilliard") → those lands: its outline is theirs together (still `own`).
      */

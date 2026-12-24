@@ -3,7 +3,7 @@
 <!-- plan
 index: Trips: the shared design (who sees what, the overdue steps, data, messaging)
 status: In progress
-next: Stage 1 is built (#177, #183, #198), and check-ins of stage 2; `feat/trip-overdue` is next
+next: Stage 1 is built (#177, #183, #198), and check-ins and late notices of stage 2; `feat/trip-followers` is next
 mockups: yes
 build: none
 gemini: none

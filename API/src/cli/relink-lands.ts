@@ -1,8 +1,11 @@
 /**
  * Links every committed hunt year's listings to public lands again, with today's rule
- * (`buildLocationIndex` and the profile's `landLinks`), and rewrites `seed/hunts-YYYY.json`.
- * No booklets, LLM or network: it reads only the seeds and `seed/public-lands.json` (the lands a fresh
- * database is seeded with; the locations file without it), so it runs anywhere. Databases follow at their next start-up
+ * (`buildLocationIndex` and the profile's `landLinks`), gives them those lands' counties, and rewrites
+ * `seed/hunts-YYYY.json`. Run it after changing the rule or `seed/public-lands.json`. It leaves the dates alone: a
+ * "State seasons" listing whose land got other zones needs its booklet imported again.
+ *
+ * No booklets, LLM or network: it reads only the seeds and `seed/public-lands.json` (the lands a fresh database is
+ * seeded with; the locations file without it), so it runs anywhere. Databases follow at their next start-up
  * (`syncHuntLandLinks`, once per `LAND_LINK_VERSION`).
  *   npm run relink-lands -- [--dry-run]
  */
@@ -33,12 +36,19 @@ async function main(): Promise<void> {
   const seeds = seedFiles(config.seedDir);
   for (const year of await seeds.seasons()) {
     const season = await seeds.read(year);
-    const { records, changes } = relinkRecords(year, season.records, index);
+    const { records, changes, countyChanges } = relinkRecords(year, season.records, index);
     for (const c of changes) {
       console.log(`${String(year)}  ${c.locationType}  ${c.locationName}: ${c.before ?? '—'} → ${c.after ?? '—'}`);
     }
+    for (const c of countyChanges) {
+      const [before, after] = [c.before, c.after].map((names) => names.join(', ') || '—');
+      console.log(`${String(year)}  ${c.locationType}  ${c.locationName}: counties ${before ?? ''} → ${after ?? ''}`);
+    }
     const rows = records.filter((r, i) => r !== season.records[i]).length;
-    console.log(`${String(year)}: ${String(changes.length)} listings, ${String(rows)} rows relinked`);
+    console.log(
+      `${String(year)}: ${String(changes.length)} listings relinked, ${String(countyChanges.length)} with other ` +
+        `counties, ${String(rows)} rows changed`,
+    );
     if (rows > 0 && !values['dry-run']) await seeds.write({ ...season, records });
   }
 }

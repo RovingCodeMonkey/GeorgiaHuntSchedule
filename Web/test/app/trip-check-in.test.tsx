@@ -60,6 +60,7 @@ const ON: TripNowDto = {
   state: 'arrived',
   place: 'Food plot stand',
   back_by: null,
+  question: null,
 };
 
 const camp = pinPlan(10, { people: [SAM.id, DALE.id] });
@@ -145,6 +146,7 @@ describe('checking in', () => {
     expect(within(sheet).getByText('You’re at Food plot stand since 12:10 PM.')).toBeInTheDocument();
     expect(within(sheet).getByRole('radio', { name: 'Leaving' })).toBeChecked();
     expect(within(sheet).getByRole('radio', { name: /^Camp, site 14\./ })).toBeChecked();
+    expect(within(sheet).getByText(/^We ask you then, and tell the others 3 hours later\./)).toBeInTheDocument();
     const reading = within(sheet).getByRole('region', { name: 'What the others will see' });
     expect(reading).toHaveTextContent('Dale will see');
     expect(reading).toHaveTextContent('Sam is leaving Food plot stand, heading to Camp, site 14. Back by 6:45 PM.');
@@ -179,6 +181,7 @@ describe('checking in', () => {
     await user.type(within(sheet).getByRole('textbox', { name: 'Where is it? (optional)' }), 'The boat ramp');
     await user.click(within(sheet).getByRole('checkbox', { name: 'Save where my phone is' }));
     await user.click(within(sheet).getByRole('button', { name: 'Clear the time' }));
+    expect(within(sheet).getByText('No time: we won’t check on you.')).toBeInTheDocument();
     await user.click(within(sheet).getByRole('button', { name: 'Check in' }));
     await user.click(await screen.findByRole('button', { name: 'Undo' }));
     await waitFor(() => {
@@ -307,6 +310,16 @@ describe('the strip', () => {
     await waitFor(() => {
       expect(sent[0]?.route).toBe('POST check-in');
     });
+  });
+
+  it('has the question instead of Check in while the site asks', async () => {
+    const at = '2026-12-27T18:00:00.000Z';
+    useTripServer(() => onTrip(), {}, { ...ON, back_by: at, question: { what: 'back', at, place: 'Camp', step: 1 } });
+    renderAt('/trips');
+    const strip = await screen.findByRole('region', { name: 'Your trip now' });
+    expect(strip).toHaveTextContent('Are you back? You said 1:00 PM');
+    expect(within(strip).getByRole('link', { name: 'Answer' })).toHaveAttribute('href', '/trips/5');
+    expect(within(strip).queryByRole('button', { name: 'Check in' })).not.toBeInTheDocument();
   });
 
   it('isn’t there without one', async () => {

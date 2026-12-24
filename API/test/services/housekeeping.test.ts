@@ -1,4 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Stores } from '../../src/domain/stores.js';
+import { georgiaToday } from '../../src/lib/georgia-today.js';
 import { createLogger } from '../../src/lib/logger.js';
 import {
   housekeepingTasks,
@@ -37,11 +39,16 @@ describe('a housekeeping run', () => {
     expect(second.run).not.toHaveBeenCalled();
   });
 
-  it('clears expired sign-ins', async () => {
+  it('clears expired sign-ins and finished trips, and writes the day’s reminders', async () => {
     const clearExpiredSignIns = vi.fn(() => Promise.resolve({ sessions: 1, verifications: 2, rateLimits: 3 }));
+    const clearOldTrips = vi.fn(() => Promise.resolve({ events: 4, people: 1 }));
+    const remindNotHome = vi.fn(() => Promise.resolve(2));
+    const outbox = { clearOldTrips, remindNotHome } as unknown as Stores['outbox'];
     const signal = new AbortController().signal;
-    await runHousekeeping(housekeepingTasks({ clearExpiredSignIns }), logger, { now: MIDNIGHT, signal });
+    await runHousekeeping(housekeepingTasks({ clearExpiredSignIns, outbox }), logger, { now: MIDNIGHT, signal });
     expect(clearExpiredSignIns).toHaveBeenCalledExactlyOnceWith(MIDNIGHT);
+    expect(clearOldTrips).toHaveBeenCalledExactlyOnceWith(MIDNIGHT);
+    expect(remindNotHome).toHaveBeenCalledExactlyOnceWith(georgiaToday(MIDNIGHT));
   });
 });
 

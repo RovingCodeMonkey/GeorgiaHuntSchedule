@@ -102,20 +102,22 @@ describe('buildLocationIndex', () => {
 
 describe('relinkRecords', () => {
   it('relinks booklet records, keeps staff rows and reports each listing once', () => {
+    const forest = {
+      location_type: 'Federal Land' as const,
+      location_name: 'Oconee National Forest',
+      counties: [],
+      publicLandKey: 'OCONEE WMA',
+    };
     const records = [
-      { location_type: 'Federal Land' as const, location_name: 'Oconee National Forest', publicLandKey: 'OCONEE WMA' },
-      { location_type: 'Federal Land' as const, location_name: 'Oconee National Forest', publicLandKey: 'OCONEE WMA' },
-      {
-        location_type: 'Federal Land' as const,
-        location_name: 'Oconee National Forest',
-        publicLandKey: 'OCONEE WMA',
-        origin: 'manual',
-      },
-      { location_type: 'WMA' as const, location_name: 'Oconee WMA', publicLandKey: 'OCONEE WMA' },
+      forest,
+      { ...forest },
+      { ...forest, origin: 'manual' },
+      { location_type: 'WMA' as const, location_name: 'Oconee WMA', counties: [], publicLandKey: 'OCONEE WMA' },
     ];
-    const { records: out, changes } = relinkRecords(2026, records, index);
+    const { records: out, changes, countyChanges } = relinkRecords(2026, records, index);
     expect(out.map((r) => r.publicLandKey)).toEqual([null, null, 'OCONEE WMA', 'OCONEE WMA']);
     expect(out[3]).toBe(records[3]);
+    expect(countyChanges).toEqual([]);
     expect(changes).toEqual([
       {
         seasonStartYear: 2026,
@@ -124,6 +126,34 @@ describe('relinkRecords', () => {
         before: 'OCONEE WMA',
         after: null,
       },
+    ]);
+  });
+
+  it("gives each listing its land's counties, as an import does", () => {
+    const lands = buildLocationIndex([{ ...land('Oconee WMA'), counties: ['Hancock', 'Greene'] }]);
+    const wma = { location_type: 'WMA' as const, location_name: 'Oconee WMA', publicLandKey: 'OCONEE WMA' };
+    const records = [
+      { ...wma, counties: [] },
+      { ...wma, counties: ['Greene', 'Hancock'] },
+      { ...wma, counties: ['Clarke'], origin: 'manual' },
+      // Left from a land it no longer links to.
+      { ...wma, location_name: 'Chattahoochee Bend WMA', counties: ['Towns'], publicLandKey: null },
+      // A statewide hunt prints its own counties.
+      { location_type: 'Statewide' as const, location_name: 'Statewide', counties: ['Fulton'], publicLandKey: null },
+    ];
+    const { records: out, changes, countyChanges } = relinkRecords(2026, records, lands);
+    expect(out.map((r) => r.counties)).toEqual([
+      ['Greene', 'Hancock'],
+      ['Greene', 'Hancock'],
+      ['Clarke'],
+      [],
+      ['Fulton'],
+    ]);
+    expect(out[1]).toBe(records[1]);
+    expect(changes).toEqual([]);
+    expect(countyChanges.map((c) => [c.locationName, c.before, c.after])).toEqual([
+      ['Oconee WMA', [], ['Greene', 'Hancock']],
+      ['Chattahoochee Bend WMA', ['Towns'], []],
     ]);
   });
 });
@@ -142,7 +172,7 @@ const CROSS_TYPE_LINKS = new Set([
 ]);
 
 describe('committed hunt seeds', () => {
-  it('are linked by the current rule, and cross types only where known', async () => {
+  it("are linked by the current rule with their lands' counties, and cross types only where known", async () => {
     const committed = await publicLandsSeedFiles(join(API_ROOT, 'seed')).read();
     if (!committed) throw new Error('seed/public-lands.json is missing');
     const typed = seedLandInfos(committed.seed);
@@ -152,10 +182,13 @@ describe('committed hunt seeds', () => {
     const stale: string[] = [];
     const crossed = new Set<string>();
     for (const year of await seeds.seasons()) {
-      for (const r of (await seeds.read(year)).records) {
+      const { records } = await seeds.read(year);
+      const { changes, countyChanges } = relinkRecords(year, records, csvIndex);
+      for (const c of changes) stale.push(`${String(year)} ${c.locationName}: ${String(c.before)}`);
+      for (const c of countyChanges) stale.push(`${String(year)} ${c.locationName}: counties ${c.before.join(', ')}`);
+      for (const r of records) {
         if (r.origin === 'manual') continue;
         const key = landKeyOf(csvIndex, r.location_type, r.location_name);
-        if (key !== r.publicLandKey) stale.push(`${String(year)} ${r.location_name}: ${String(r.publicLandKey)}`);
         const type = key === null ? null : typeOf.get(key);
         if (type != null && type !== r.location_type) crossed.add(`${r.location_type}|${r.location_name}`);
       }

@@ -3,7 +3,12 @@ import { Hono, type Context, type TypedResponse } from 'hono';
 import { NotFoundError, StaleChangeError } from '../../domain/errors.js';
 import type { DayRange } from '../../domain/mark-days.js';
 import type { TripSpot, TripSummary } from '../../domain/stores.js';
-import { CheckInBodySchema, HeardBodySchema, PhonePlaceBodySchema } from '../../domain/trip-events.js';
+import {
+  CheckInBodySchema,
+  DueAnswerBodySchema,
+  HeardBodySchema,
+  PhonePlaceBodySchema,
+} from '../../domain/trip-events.js';
 import {
   nameTellsPlace,
   TripChangesQuerySchema,
@@ -42,8 +47,18 @@ import { onceADay } from '../once-a-day.js';
 import type { AppEnv } from '../types.js';
 import { rejectInvalid } from '../validation.js';
 import type { FriendDto } from './friends.js';
+import { dueAnswerInput } from './answers.js';
 import { MARK_WRITE_LIMIT } from './me.js';
-import { eventDto, statusDto, type TripEventDto, type TripStatusDto } from './trip-now-dto.js';
+import {
+  contactDto,
+  eventDto,
+  questionDto,
+  statusDto,
+  type TripContactDto,
+  type TripEventDto,
+  type TripQuestionDto,
+  type TripStatusDto,
+} from './trip-now-dto.js';
 
 export interface TripPersonDto {
   readonly user: FriendDto;
@@ -119,6 +134,9 @@ export interface TripDto {
   readonly now: readonly TripStatusDto[];
   /** When this user expects to be home from the trip (ISO timestamp). */
   readonly home_by: string | null;
+  /** This user's own, for the others if they are 3 hours overdue. */
+  readonly contact: TripContactDto;
+  readonly question: TripQuestionDto | null;
 }
 
 /** A check-in's answer: the trip as it is now, and the line's id, to take it back or add the phone's place. */
@@ -230,6 +248,8 @@ const tripDto = (t: VisibleTrip): TripDto => ({
   private_spots: t.privateSpots,
   now: t.now.map(statusDto),
   home_by: t.homeBy,
+  contact: contactDto(t.contact),
+  question: t.question && questionDto(t.question),
 });
 
 const summaryDto = (s: TripSummary): TripSummaryDto => ({
@@ -335,8 +355,9 @@ async function emailInvites(c: Context<AppEnv>, tripId: number, invited: readonl
  * GET    /:tripId/changes?after=n  { rev, plan_changed, events, removed }: the log's lines since that `rev`
  * POST   /:tripId/check-ins        { client_id, what, where?, at, sent_at?, back_by?, vehicle?, note? } → { trip, check_in }
  * DELETE /:tripId/check-ins/:id    takes one's own line back, within 10 seconds
- * PUT    /:tripId/check-ins/:id/place { lat, lon, accuracy_m?, at? }: the phone's place, once; in no answer
+ * PUT    /:tripId/check-ins/:id/place { lat, lon, accuracy_m?, at? }: the phone's place, once; only in `search`
  * POST   /:tripId/people/:userId/heard { client_id, how: out | home, back_by? } → { trip, check_in }
+ * POST   /:tripId/due              { client_id, answer: back | later | not_going, at, sent_at? } → { trip, check_in }
  * PUT    /:tripId/me/vehicle       { spot, seen_by?, note? }
  * PATCH  /:tripId                  { rev, name?, from?, to? } (editors)
  * DELETE /:tripId                  (the maker)
@@ -344,7 +365,8 @@ async function emailInvites(c: Context<AppEnv>, tripId: number, invited: readonl
  * PATCH  /:tripId/items/:itemId    { rev, … }
  * DELETE /:tripId/items/:itemId    { rev }
  * PUT    /:tripId/items/:itemId/me { on }
- * PUT    /:tripId/me               { status: going | declined | left, from?, to?, stay?, hunts?, note?, home_by? }
+ * PUT    /:tripId/me               { status: going | declined | left, from?, to?, stay?, hunts?, note?, home_by?,
+ *                                    phone?, vehicle?, tag? }
  * POST  /:tripId/invites          { user_ids, note? } (editors; friends only)
  * PATCH  /:tripId/people/:userId   { can_edit } (the maker)
  * DELETE /:tripId/people/:userId   (the maker)
@@ -451,8 +473,24 @@ export const tripRoutes = new Hono<AppEnv>()
         lon: body.lon,
         accuracyM: body.accuracy_m === undefined ? null : Math.round(body.accuracy_m),
         at: body.at ?? null,
+        county: (await placeAt(c, body)).county,
       });
       return c.json({ saved: true as const });
+    },
+  )
+  .post(
+    '/:tripId/due',
+    writeLimit,
+    zValidator('param', TripIdParamSchema, rejectInvalid),
+    zValidator('json', DueAnswerBodySchema, rejectInvalid),
+    async (c) => {
+      const { tripId } = c.req.valid('param');
+      const id = await c.var.deps.stores.trips.answerDue(
+        tripId,
+        c.var.session.user.id,
+        dueAnswerInput(c.req.valid('json')),
+      );
+      return c.json<TripCheckInResponse>({ trip: await viewOf(c, tripId), check_in: { id } });
     },
   )
   .post(
