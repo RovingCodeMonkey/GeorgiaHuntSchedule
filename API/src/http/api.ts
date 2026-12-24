@@ -10,6 +10,7 @@ import { huntRoutes } from './routes/hunts.js';
 import { myDataRoutes } from './routes/me.js';
 import { countyHarvestRoutes } from './routes/county-harvest.js';
 import { noticeRoutes } from './routes/notices.js';
+import { planRoutes } from './routes/plans.js';
 import { publicLandRoutes } from './routes/public-lands.js';
 import { rutRoutes } from './routes/rut.js';
 import { statewideRoutes } from './routes/statewide.js';
@@ -32,6 +33,7 @@ export const apiRoutes = new Hono<AppEnv>()
   .route('/answers', answerRoutes)
   .route('/follow', followRoutes)
   .route('/hunts', huntRoutes)
+  .route('/plans', planRoutes)
   .route('/public-lands', publicLandRoutes)
   .route('/statewide', statewideRoutes)
   .route('/rut', rutRoutes)

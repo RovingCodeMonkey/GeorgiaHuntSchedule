@@ -82,15 +82,17 @@ Mounted in `src/http/api.ts` (each route file's header comment has full details)
 - `GET /api/public-lands/near` (lands within a radius, closest first), `GET /api/public-lands/outlines` (every drawn outline, for the search map; see [Land outlines](api-domain-features.md#land-outlines)), and `GET /api/public-lands/:id` (one land, for the area page; see [One public land](api-domain-features.md#one-public-land)).
 - `GET /api/hunts/:id/booklet` and `GET /api/public-lands/:id/booklet?season=` (see [Booklet excerpts](api-domain-features.md#booklet-excerpts)).
 - `GET /api/statewide/zones?season=` (the county map; see [Zone maps](api-domain-features.md#zone-maps)), `GET /api/rut`, `GET /api/county-notices`, `GET /api/county-harvest`, and `GET /api/harvest-stats` (see [api-data-sources.md](api-data-sources.md)).
+- `POST /api/plans/build` and `POST /api/plans/resolve` (a season plan, and a plan's hunts as they are now; see [Season planner](api-domain-features.md#season-planner)).
 - The signed-in user's own data (`/api/me/marks`, `settings`, `profile`, `friends`, `invites`: see [api-auth-and-social.md](api-auth-and-social.md)).
 - Staff endpoints are under `/api/admin` (see [api-auth-and-social.md](api-auth-and-social.md)); `/api/auth/*` is Better Auth's own.
 
 ## Server cache
 
-Finished, compressed public answers are kept in the app's memory (`ResponseCache`, `http/response-cache.ts`), so a hit runs no query, builds no JSON and compresses nothing. Reasons and measurements: [the caching plan](../plans/2026-12-caching.md).
+Finished, compressed public answers are kept in the app's memory (`ResponseCache`, `http/response-cache.ts`), so a hit runs no query, builds no JSON and compresses nothing. Reasons and measurements: [the caching plan](../history/2026-12-caching.md).
 
 - **The public data's version:** one row in `data_version` holds a random token. Triggers replace it on every write to a public table (`PUBLIC_TABLES` in `infra/db/sqlite/data-version.ts`; `PRIVATE_TABLES` are accounts, marks, trips, limits and staff bookkeeping). `Stores.dataVersion()` reads it on each request (about 1 µs).
-  - Every `/api/*` answer carries it as `X-Data-Version`, read before the work: an answer may be newer than it says, never older. The Web doesn't read it yet.
+  - Every `/api/*` answer carries it as `X-Data-Version`, read before the work: an answer may be newer than it says, never older. A 304 and a refusal carry it too. The Web keeps public answers until it changes ([Offline Field Mode](web-features.md#offline-field-mode--pwa)).
+  - Every server start renews it (`renewDataVersion`, `API/src/index.ts`): public answers also hold settings and are worked out by code, and both change only with a restart. The ETag then spares browsers what didn't change.
   - `DataVersion` also notices a commit by another connection (`PRAGMA data_version`) and then clears the shapes the public-land store keeps in memory.
 - **Two parts:**
   - **Long:** a short, fixed list of answers, kept until the data changes: filter options, zone maps and season harvest results (only for a hunt year the database holds, else they count as a search), rut, county notices, county harvest.
@@ -146,7 +148,8 @@ The server fills in `Web/index.html` for the public pages before sending it (`ht
 
 `POST /api/hunts/export` takes the search body plus `format` (`csv` or `xlsx`) and answers with every match, up to `MAX_EXPORT_ROWS`.
 
-- The route runs the search on the main thread, then hands the rows to `AppDeps.huntExporter` as a `HuntExportJob` (`domain/hunt-export.ts`): plain data, with the extra columns named by key (`distance`, `history`, `antlers`) because functions can't be posted to a thread.
+- The route runs the search on the main thread, then hands the rows to `AppDeps.huntExporter` as a `HuntExportJob` (`domain/hunt-export.ts`): plain data, with the extra columns named by key (`ExportColumnKey`) because functions can't be posted to a thread. What the columns need from the database is read first, by `exportFacts` (`services/export-facts.ts`).
+- **Columns:** the booklet's, then Distance (only with a search point), harvest history, trophy bucks, `Peak rut (est.)` (deer: each peak period from `rutStages` with its counties, "less certain" where it applies), `Notices` (`NOTICE_TITLES`) and `Area page` (from `siteUrl`; empty without an https `APP_URL`). A new column goes last, so spreadsheets people already have keep their layout.
 - `ExportPool` (`infra/workers/export-pool.ts`) builds the file in `export-worker.ts`, which calls `buildHuntExport` (`services/hunt-export.ts`, on `toCsv` / `toXlsx`). A season as Excel is most of a second of CPU, which would otherwise hold up every other request.
 - **Limits:** `EXPORTS_PER_MINUTE` per address; `EXPORT_WORKERS` (1 to 4, default 1) files built at once across all visitors, with `EXPORT_QUEUE_LENGTH` = 4 waiting, and `EXPORTS_PER_VISITOR` = 2 of those per address. Beyond that the answer is `429 RATE_LIMITED` with `Retry-After: 5`. The route takes its place (`reserve`) before the search, so a refused download costs no search; it still counts towards `EXPORTS_PER_MINUTE`. Each thread may use 384 MB (`WORKER_HEAP`; 20,000 rows as Excel fit in 256); a file that needs more fails alone.
 - **A download has `EXPORT_TIMEOUT_MS`** (25 s), waiting included, then answers `503 EXPORT_STOPPED`; that is shorter than `PUBLIC_TIMEOUT_MS`, so the request's own `504` doesn't come first. It also stops when the visitor cancels or the server shuts down. A thread stopped mid-file is replaced; one that crashes, or can't start, fails only its own download.

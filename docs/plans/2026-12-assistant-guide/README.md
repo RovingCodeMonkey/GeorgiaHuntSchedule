@@ -2,14 +2,14 @@
 
 <!-- plan
 index: Guide and prompts for using an AI assistant
-status: Todo
-next: Build `feat/ask-ai-from-search` at any time (no migration); `feat/assistant-guide` follows PR 3 of the AI assistant plan
+status: In progress
+next: PR 1 is built; `feat/assistant-guide` follows PR 3 of the AI assistant plan
 mockups: yes
 build: Opus, medium
 gemini: Orchestrator (Neon)
 -->
 
-Status: **Todo** (Dec 22, 2026). Two PRs, no migration. Builds on
+Status: **In progress**. PR 1 is built (Dec 24, 2026); PR 2 waits for the planning plan. Two PRs, no migration. Builds on
 [Plan hunts with an AI assistant](../2026-12-ai-hunt-planning/README.md), called "the planning plan" below.
 
 ## Why
@@ -41,7 +41,7 @@ Open them in a browser: the controls work and need no network. The 141 hunts are
 The mockups leave out the site's full header and quick filters. The last one was added with the
 [Availability tab's plan](../../history/2026-12-calendar-availability/README.md), and the owner approved it that day.
 
-## PR 1: `feat/ask-ai-from-search`
+## PR 1: `feat/ask-ai-from-search` (built Dec 24, 2026)
 
 Build with: Opus, medium (Antigravity: Orchestrator (Neon)).
 

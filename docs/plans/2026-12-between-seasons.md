@@ -18,8 +18,8 @@ migration.
 - Design together with item 8 ("A better first page of results") in
   [2026-12-design-open-questions.md](2026-12-design-open-questions.md).
 - Keep `/hunt/georgia` SSR HTML (`analytics-and-seo` Part 2) and `season-pages` (Part 3) wording aligned.
-- Ensure June 1 / Aug 14 date transitions invalidate cleanly under `caching` PR 3's `staleTime: Infinity` (query key
-  includes `georgiaToday()` or refreshes on day change).
+- June 1 and Aug 14 need a new question: public answers never go stale by themselves, so a query that depends on the day has
+  it in its key, from `useToday` (`Web/src/hooks/useToday.ts`).
 - Verify Statewide tab behaviour in July and ensure a default remembered search doesn't hide the off-season view.
 
 ## Why

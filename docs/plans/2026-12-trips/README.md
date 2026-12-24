@@ -325,7 +325,7 @@ Decision 15 means that the website is only the first of several things that use 
 - **[Launch readiness](../2026-12-launch-readiness.md):** the privacy page gains a trips section in stages 1, 2, 3 and 4. The terms gain "not an emergency service" (stage 2) and what may not be posted (stage 3).
 - **[Analytics and SEO](../2026-12-analytics-and-seo/README.md):** `/trips` and `/t` stay at the site's root, are
   `noindex`, and are never counted.
-- **[Caching](../2026-12-caching.md):** none of these tables is public, so they never clear or fill its caches.
+- **[Caching](../../history/2026-12-caching.md):** none of these tables is public, so they never clear or fill its caches.
 - **[AWS deployment](../2026-12-aws-deployment.md):** one app process, which holds the open connections in memory. A
   second one would need "something is new" shared between them. Stage 3 adds a bucket for photos.
 
