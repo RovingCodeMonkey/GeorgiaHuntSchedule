@@ -4,16 +4,14 @@
  * Mantine component a file uses, and every component Mantine builds it from, has its style loaded.
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-const mantineDir = (pkg: string): string => {
-  const local = resolve(import.meta.dirname, '../../node_modules/@mantine', pkg);
-  return existsSync(local) ? local : resolve(import.meta.dirname, '../../../node_modules/@mantine', pkg);
-};
-
 const SRC = resolve(import.meta.dirname, '../../src');
-const STYLES = readdirSync(join(mantineDir('core'), 'styles'))
+// npm puts Mantine in the root's node_modules or in Web's own, so Node looks it up.
+const MANTINE = resolve(dirname(createRequire(import.meta.url).resolve('@mantine/core/styles.css')), '..');
+const STYLES = readdirSync(join(MANTINE, 'core/styles'))
   .filter((file) => file.endsWith('.layer.css'))
   .map((file) => file.replace('.layer.css', ''));
 
@@ -23,7 +21,7 @@ const filesUnder = (folder: string, extension: RegExp): string[] =>
     .map((file) => join(folder, file));
 
 const coreModules = new Map(
-  filesUnder(join(mantineDir('core'), 'esm'), /\.mjs$/).map((file) => [basename(file, '.mjs'), file] as const),
+  filesUnder(join(MANTINE, 'core/esm'), /\.mjs$/).map((file) => [basename(file, '.mjs'), file] as const),
 );
 
 const read = remembered((file: string) => readFileSync(file, 'utf8'));
@@ -58,8 +56,8 @@ const stylesNeeded = remembered((start: string): Set<string> => {
     if (seen.has(file)) continue;
     seen.add(file);
     const name = basename(file, '.mjs');
-    if (/\.module(\.css)?$/.test(name)) {
-      needed.add(name.replace(/\.module(\.css)?$/, ''));
+    if (name.endsWith('.module.css')) {
+      needed.add(name.replace('.module.css', ''));
       continue;
     }
     const code = read(file);
@@ -104,7 +102,7 @@ describe('Mantine styles', () => {
   });
 
   it('are loaded for the notifications and date pickers too', () => {
-    const packages = ['notifications', 'dates'].flatMap((pkg) => filesUnder(join(mantineDir(pkg), 'esm'), /\.mjs$/));
+    const packages = ['notifications', 'dates'].flatMap((pkg) => filesUnder(join(MANTINE, pkg, 'esm'), /\.mjs$/));
     const needed = new Set(packages.flatMap((file) => [...stylesNeeded(file)]));
     expect([...needed].filter((style) => !firstPage.includes(style))).toEqual([]);
   });

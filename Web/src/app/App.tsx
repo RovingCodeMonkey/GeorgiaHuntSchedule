@@ -45,7 +45,13 @@ export function App({ router, queryClient, SavedAnswers }: AppProps): JSX.Elemen
   }, [queryClient]);
   const content = <RouterProvider router={router} context={{ queryClient }} />;
   return (
-    <MantineProvider theme={theme} defaultColorScheme="auto" cssVariablesResolver={cssVariablesResolver}>
+    <MantineProvider
+      theme={theme}
+      defaultColorScheme="auto"
+      cssVariablesResolver={cssVariablesResolver}
+      // Mantine hides a dropdown until its field is measured, and jsdom measures nothing. Vite fills in the mode at build time.
+      env={import.meta.env.MODE === 'test' ? 'test' : 'default'}
+    >
       <ThemeColorMeta />
       <Notifications position="top-center" />
       {SavedAnswers ? (
