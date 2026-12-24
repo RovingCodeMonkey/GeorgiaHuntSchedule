@@ -46,24 +46,16 @@ describe('request log', () => {
     rmSync(dist, { recursive: true, force: true });
   });
 
-  it('keeps files, pages and passing health checks out of the normal log', async () => {
+  it('keeps files, pages sent as they were built and passing health checks out of the normal log', async () => {
     const { app, lines } = appWithLog(dist);
-    for (const path of ['/assets/app-1a2b3c.js', '/login', '/hunt/georgia', '/health', '/apiary.png']) {
-      await app.request(path);
-    }
-    expect(lines).toEqual([
-      'debug /assets/app-1a2b3c.js 200',
-      'debug /login 200',
-      'debug /hunt/georgia 200',
-      'debug /health 200',
-      'info /apiary.png 404',
-    ]);
+    for (const path of ['/assets/app-1a2b3c.js', '/login', '/health']) await app.request(path);
+    expect(lines).toEqual(['debug /assets/app-1a2b3c.js 200', 'debug /login 200', 'debug /health 200']);
   });
 
-  it('logs one line, without the query, for each address that answers with data', async () => {
+  it('logs one line, without the query, for each address answered from the data', async () => {
     const { app, lines } = appWithLog(dist);
-    await app.request('/api/hunts/filters?season=2026');
-    expect(lines).toEqual(['info /api/hunts/filters 200']);
+    for (const path of ['/api/hunts/filters?season=2026', '/hunt/georgia?near=33.75,-84.39']) await app.request(path);
+    expect(lines).toEqual(['info /api/hunts/filters 200', 'info /hunt/georgia 200']);
   });
 
   it('logs whatever fails', async () => {

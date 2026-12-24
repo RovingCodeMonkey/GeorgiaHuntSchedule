@@ -80,6 +80,7 @@ describe('public API limits', () => {
       expect(await statusFor('203.0.113.9')).toBe(200);
       expect(await statusFor('203.0.113.10')).toBe(200);
       expect(await statusFor('::ffff:203.0.113.10')).toBe(429);
+      expect(await statusFor('::ffff:cb00:710a')).toBe(429); // the same address again
     } finally {
       server?.close();
     }

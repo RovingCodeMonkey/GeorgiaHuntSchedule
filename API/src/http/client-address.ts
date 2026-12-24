@@ -3,11 +3,14 @@ import { getConnInfo } from '@hono/node-server/conninfo';
 import type { Context } from 'hono';
 import type { AppEnv } from './types.js';
 
+/** `::ffff:203.0.113.9` as `203.0.113.9`, so it can be compared with the trusted proxies. */
+const unwrapped = (address: string): string => address.replace(/^::ffff:(?=\d+\.)/i, '');
+
 /** The connection's remote address (IPv4-mapped IPv6 unwrapped), or null outside a Node server (tests). */
 export function peerAddress(c: Context<AppEnv>): string | null {
   try {
     const address = getConnInfo(c).remote.address;
-    return address ? address.replace(/^::ffff:/i, '') : null;
+    return address ? unwrapped(address) : null;
   } catch {
     return null;
   }
@@ -23,7 +26,7 @@ export function clientAddress(c: Context<AppEnv>, header: string, trustedProxies
   if (peer === null || !trustedProxies.includes(peer)) return peer;
   const chain = (c.req.header(header) ?? '')
     .split(',')
-    .map((a) => a.trim().replace(/^::ffff:/i, ''))
+    .map((a) => unwrapped(a.trim()))
     .filter(Boolean);
   for (let i = chain.length - 1; i >= 0; i--) {
     const address = chain[i];

@@ -178,9 +178,11 @@ Dependabot opens pull requests with new versions of the packages ([settings](.gi
 
 - **Every week:** one with all small updates for `API/` and `Web/`, and one for each new major version, which may need changes to the
   code. A version is at least a week old before it is offered.
+  - And one for each new version of Caddy, Litestream or the AWS command line on the server. GitHub sends no security alerts for these,
+    so don't leave them waiting.
 - **Every month:** one for the actions the workflows use, and one for Terraform's providers. Merging the second changes nothing in
   AWS by itself.
-- **Any day:** a security fix.
+- **Any day:** a security fix for a package.
 
 Review and merge them like any other: the same checks run, and once there is a server, a merge deploys.
 

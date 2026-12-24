@@ -1,12 +1,12 @@
 import type { MiddlewareHandler } from 'hono';
 import type { AppEnv } from '../types.js';
 
-/** Addresses that answer with data, whose every request is logged. */
-const DATA_ADDRESS = /^\/(?:(?:api|mcp|og)(?:\/|$)|sitemap\.xml$)/;
+/** Addresses answered from the data (`/hunt` holds the public pages), whose every request is logged. */
+const DATA_ADDRESS = /^\/(?:(?:api|mcp|og|hunt)(?:\/|$)|sitemap\.xml$)/i;
 
 /**
- * One line per request, with its path and never its query. The site's own files and pages, and health checks that pass,
- * are most requests and say little: they are logged at `debug`, unless they fail. The rest is `info`.
+ * One line per request, with its path and never its query. The site's files, the pages sent as they were built and health
+ * checks that pass are most requests and say little: they are logged at `debug`, unless they fail. The rest is `info`.
  */
 export function requestLog(): MiddlewareHandler<AppEnv> {
   return async (c, next) => {

@@ -11,11 +11,15 @@ Status: **Done** (Dec 24, 2026), as PR #213 (no migration), except item 6, which
 - **The notes at the end won over the items** where the two differ: `npm audit` runs once a week by itself
   (`.github/workflows/audit.yml`) and holds up no pull request, and `index.html` isn't kept in memory for the sake of it.
 - **One npm pull request for both workspaces,** not one each. They share the lockfile at the root, which Dependabot updates from
-  there. Mantine, React and ESLint keep a group each for major versions, because their packages only work at the same one.
-- **New versions wait a week** before Dependabot offers them, so a hijacked release is likely found first. Security fixes don't
-  wait. TypeScript 7 is left out until `typescript-eslint` supports it.
-- **The request log follows one rule everywhere,** not only in production: the site's files and pages, and health checks that
-  pass, are logged at `debug`. In development Vite serves the files anyway. `/sitemap.xml` is logged like `/og/*`.
+  there. Mantine, React, ESLint, TanStack Query and Vite keep a group each for major versions, because their packages only work
+  together. TypeScript stays at 6.0, the newest `typescript-eslint` supports.
+- **New versions of packages wait a week** before Dependabot offers them, so a hijacked release is likely found first. Security
+  fixes don't wait.
+- **The images of `deploy/compose.yaml` get updates too** (Caddy, Litestream, the AWS command line). The plan forgot them, and
+  neither GitHub's alerts nor `npm audit` look at images.
+- **The request log follows one rule everywhere,** not only in production: the site's files, the pages sent as they were built, and
+  health checks that pass are logged at `debug`. In development Vite serves the files anyway. `/sitemap.xml` and the public
+  pages (`/hunt/…`) are logged like `/og/*`, because the server fills them from the database since #211.
 - **`LOG_LEVEL=debug`** shows every request again, but only where it can be set: `deploy/compose.yaml` doesn't pass it on, so the
   live server logs at `info`.
 - **The limit on downloads being built** (two per address) uses the same key, so it counts IPv6 by network too.

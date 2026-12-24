@@ -27,10 +27,24 @@ updates:
         patterns: [react, react-dom, '@types/react', '@types/react-dom']
       eslint:
         patterns: [eslint, '@eslint/js']
+      tanstack-query:
+        patterns: ['@tanstack/react-query*']
+      vite:
+        patterns: [vite, vitest, '@vitejs/*', vite-plugin-pwa]
     ignore:
-      # typescript-eslint doesn't support TypeScript 7 (AGENTS.md). Remove this when it does.
+      # typescript-eslint supports TypeScript only below 6.1, so the workspaces ask for ~6.0. Change both together.
       - dependency-name: typescript
-        update-types: ['version-update:semver-major']
+        versions: ['>=6.1']
+
+  # Caddy, Litestream and the AWS command line on the server. GitHub sends no security alerts for images, so these come every
+  # week with only Dependabot's usual 3 days of waiting. Node's image needs no entry: every build takes the newest 24.
+  - package-ecosystem: docker-compose
+    directory: /deploy
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore
+      include: scope
 
   - package-ecosystem: github-actions
     directory: /
