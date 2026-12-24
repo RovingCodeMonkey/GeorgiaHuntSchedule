@@ -264,7 +264,9 @@ Either way the season is fetched, previewed and then applied. The preview shows 
 [docs/architecture/api-data-sources.md](docs/architecture/api-data-sources.md)). Start
 each year's round on the admin **Data sources** page: each source's badge says what is waiting for review, what is due
 ("Expected") and what the daily check noticed. Each source is also a committed seed file under `API/seed/` that other
-databases load at their next start; after applying a load, download its seed file and commit it.
+databases load at their next start. What you apply on the live site reaches it by itself, as a
+[weekly pull request](docs/ops/runbook.md#the-weekly-seed-file-pull-request); after applying a load anywhere else,
+download its seed file and commit it.
 
 - **CWD Management Area counties**, whenever DNR's [CWD page](https://georgiawildlife.com/CWD) changes (with the daily check on, a changed page's county list is staged for review on its own): edit the list in the admin area (Data sources → CWD Management Area → Edit the list), check the preview (the public lands and deer hunts that gain or lose the notice) and apply it. Download the load's seed file into `county-notices.json` and commit it, so new databases start with it.
 - **Deer rut map**, when DNR and UGA publish a new one (about once a decade; with the daily check on, a replaced PDF leaves a note on the source): transcribe it into a CSV (`county,peak_start,low_sample`, one row per county) and upload it in the admin area (Data sources → Deer rut map → Upload a file), with a new map key so the old map stays stored and can be restored. To fix one county's week, use Fix a county. Check the preview, apply it, then download the load's seed file into `rut-ga.json` and commit it.

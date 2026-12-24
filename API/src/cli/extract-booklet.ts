@@ -21,7 +21,7 @@ import { loadConfig } from '../config/env.js';
 import { georgiaProfile } from '../config/profiles/georgia.js';
 import { BOOKLET_SEED_FORMAT, identityKey, type BookletSeed } from '../domain/booklet.js';
 import { bookletSeedFiles } from '../infra/data/booklet-files.js';
-import { folderSourceArchive } from '../infra/data/source-archive.js';
+import { createSourceArchive } from '../infra/data/source-archive.js';
 import { pdfPageRenderer } from '../infra/pdf/page-pictures.js';
 import { PdfSource } from '../infra/pdf/pdf-source.js';
 import { createLogger } from '../lib/logger.js';
@@ -131,14 +131,14 @@ async function main(): Promise<void> {
     console.log(`  Wrote ${written}`);
     // Staff's printed page pictures, kept in the source archive (skipped when this booklet's are stored).
     const pictures = await drawBookletPages(
-      { stores, archive: folderSourceArchive(config.sourceArchiveDir), renderer: pdfPageRenderer(), logger },
+      { stores, archive: createSourceArchive(config), renderer: pdfPageRenderer(), logger },
       season,
       bytes,
     );
     console.log(
       pictures.skipped
         ? '  Page pictures: already stored for this booklet'
-        : `  Page pictures: ${String(pictures.drawn)} drawn into ${config.sourceArchiveDir}` +
+        : `  Page pictures: ${String(pictures.drawn)} drawn into ${config.sourceBucket?.bucket ?? config.sourceArchiveDir}` +
             (pictures.failed.length > 0 ? `, pages ${pictures.failed.join(', ')} failed` : ''),
     );
   } finally {

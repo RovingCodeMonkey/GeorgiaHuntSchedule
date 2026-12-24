@@ -1,17 +1,27 @@
 # Plan: raw source files in S3, and seed files reaching git on their own
 
-<!-- plan
-index: Raw source files in S3
-status: Todo
-next: The S3 adapter, seeds written on apply, `seed-sync.yml` (the bucket, key and role are in Terraform)
-mockups: no
-build: Opus, medium
-gemini: Orchestrator (Neon)
--->
+Status: **Done** (Dec 24, 2026), as PR #PENDING (no migration), except the optional step 5, which is parked as
+[a plan of its own](../plans/2026-12-reparse-archived-files.md). The bucket, keys and role (step 1) came with the
+[AWS deployment](../plans/2026-12-aws-deployment.md). Split out of the
+[admin data-sources plan](2026-12-admin-data-sources.md) (its step 3) when the rest of that plan was built; its sections 7 and
+11 hold the reasoning.
 
-Status: **Todo**. Waits for the [AWS deployment](2026-12-aws-deployment.md)'s Terraform. Split out of the
-[admin data-sources plan](../history/2026-12-admin-data-sources.md) (its step 3) when the rest of that plan was built;
-its sections 7 and 11 hold the reasoning.
+> Historical record, kept for the reasoning. The current rules are in
+> [API data sources](../architecture/api-data-sources.md#data-sources-framework) and the
+> [runbook](../ops/runbook.md#the-weekly-seed-file-pull-request).
+
+## How the build differed from the plan
+
+- **`aws4fetch`, not the AWS SDK:** one small package without dependencies signs the requests, and the app only needs "put" and "get".
+- **Only what staff applied is saved,** not every apply: a load that came from `API/seed/` is in git already.
+- **A failed save has a retry:** it is logged and never undoes the apply, and the daily housekeeping writes every seed file that is
+  missing or out of date.
+- **A file that several loads share** (bear and acorns) now holds every season staff applied. Before, two seasons applied before a
+  commit gave a file with only the second.
+- **`place-aliases.json` is a record only.** Nothing loads it at start-up.
+- **The pull request warns** about a file that was changed in git after the site saved its own, because merging would undo that change.
+- **Two things only the owner can do:** allow GitHub Actions to create pull requests, and approve the checks of each one. The first run
+  on the real bucket is a step in the runbook.
 
 ## What exists
 

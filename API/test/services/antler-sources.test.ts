@@ -109,6 +109,11 @@ describe('the trophy antler sources', () => {
       },
       putAt: () => Promise.resolve(),
       get: () => Promise.resolve(null),
+      putSeed: (_name, text) => {
+        archived.push(new TextEncoder().encode(text));
+        return Promise.resolve();
+      },
+      getSeed: () => Promise.resolve(null),
     };
     const probes: SourceProbes = {
       layerEdited: () => Promise.reject(new Error('no layers')),

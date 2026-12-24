@@ -13,6 +13,7 @@ What to do with the production server, step by step. How it is built is in the
 | A deploy says that a migration damaged the database | [A damaged database](#a-migration-damaged-the-database)     |
 | The server is lost, broken or out of date           | [Rebuild](#rebuild-the-server)                              |
 | The weekly restore test failed                      | [The copy in S3](#the-weekly-restore-test-failed)           |
+| A pull request "seed files from the live site" came | [Seed files](#the-weekly-seed-file-pull-request)            |
 | GitHub says that the package audit failed           | [Package updates](../../README.md#package-updates)          |
 | A key or secret leaked                              | [Change a key](#change-a-key-or-secret)                     |
 | The phone with the authenticator app is lost        | [Lost phone](#the-phone-with-the-authenticator-app-is-lost) |
@@ -78,6 +79,7 @@ About an hour, plus a day or so of waiting for DNS and for Amazon's answer about
 
 8. **Actions, restore test, Run workflow.** It must pass.
 9. Turn on the [uptime check](#uptime-check).
+10. Turn on the [weekly seed-file pull request](#the-weekly-seed-file-pull-request).
 
 Before the site opens to the public, practise each of these once on the real server: going [back to an earlier
 moment](#back-to-an-earlier-moment) (and `undo`), a [rebuild](#rebuild-the-server), and going [back to an earlier
@@ -245,6 +247,34 @@ might not come back, so look the same day. The site itself is fine meanwhile.
 
 Run the test again after any repair.
 
+## The weekly seed-file pull request
+
+When staff apply data on the live site, or change a place alias, the site saves the matching seed file in S3. Every Tuesday GitHub
+compares those files with `API/seed/` and opens a pull request when any differ, so that a new copy of the site starts with the same
+data. It never merges anything.
+
+**Turn it on once,** at the first deploy:
+
+1. The variables `SOURCE_ARCHIVE_BUCKET` and `SEED_SYNC_ROLE_ARN` and the two `SOURCES_…` secrets are set
+   ([what GitHub needs](../../infra/terraform/README.md#what-github-needs)). Without the two variables the workflow does nothing.
+2. On GitHub: Settings, Actions, General, at the bottom: tick **Allow GitHub Actions to create and approve pull requests**.
+3. **Check the first run by hand.** Apply something on the admin area's Data sources page. `aws s3 ls s3://ga-hunts-sources/seeds/` on
+   your own computer should list its file. Then Actions, seed sync, Run workflow: it opens a pull request, or says "Everything is in
+   git already".
+
+**When one comes:**
+
+1. Press **Approve workflows to run** in its merge box. GitHub holds back the checks of pull requests that a workflow made.
+2. Look at the changed files. They should be what staff applied since the last one, and nothing else.
+3. **"Look closely at …"** in its text means that somebody changed that file in git after the site saved its own. Merging may undo
+   that change. To keep the one in git, close the pull request, and apply the newer file on the Data sources page.
+4. Merge it. The site already has this data, so nothing changes there.
+
+A closed pull request comes back the next week, as long as the files differ. While one is open, no second one is made.
+
+**Something is missing?** `docker compose logs app | grep 'seed file not saved'` on the server says why S3 refused a file. The site
+tries again every night. A refused key: [change it](#change-a-key-or-secret).
+
 ## The phone with the authenticator app is lost
 
 First try one of the backup codes. Without them, on the server:
@@ -280,7 +310,8 @@ hand:** the next deploy overwrites it. After changing one, re-run the job "deplo
    couldn't copy its last changes.
 5. `docker compose logs --tail 20 litestream` shows no errors. An hour later, run the restore test.
 
-The email key is the same with `["mail"]` and `SMTP_URL`.
+The email key is the same with `["mail"]` and `SMTP_URL`. So is the key to the source files, with `["app"]`, `SOURCES_ACCESS_KEY_ID` and
+`SOURCES_SECRET_ACCESS_KEY`.
 
 ### `BETTER_AUTH_SECRET`
 

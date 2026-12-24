@@ -18,7 +18,7 @@ test('deploy.yml passes on every setting of the server', () => {
 });
 
 test('actions beside the keys are pinned to a commit, which a moved tag cannot change', () => {
-  for (const name of ['release', 'deploy', 'rebuild', 'restore-test']) {
+  for (const name of ['release', 'deploy', 'rebuild', 'restore-test', 'seed-sync']) {
     const uses = [...workflow(name).matchAll(/uses: (\S+)/g)].map((m) => m[1]);
     const loose = uses.filter((action) => !action.startsWith('./') && !/@[0-9a-f]{40}$/.test(action));
     assert.deepEqual(loose, [], name);

@@ -20,7 +20,8 @@ import { sourceBadge } from '../../domain/data-checks.js';
 import type { AuditActor } from '../../domain/stores.js';
 import { georgiaToday } from '../../lib/georgia-today.js';
 import { adapterOf } from './registry.js';
-import type { AnySourceAdapter, DataSourceDeps, Fetched, SeedFiles, SeedFileText, UploadedFile } from './types.js';
+import { saveSeeds, seedFilesOfLoad } from './seed-archive.js';
+import type { AnySourceAdapter, DataSourceDeps, Fetched, SeedFileText, UploadedFile } from './types.js';
 
 /** Who start-up's seed loads are recorded as. */
 export const SEED_LOAD_ACTOR: AuditActor = { userId: null, label: 'seed', requestId: null };
@@ -233,11 +234,12 @@ export async function currentInput(
 
 /**
  * Applies a staged load: refuses one with errors, or one previewed against a load that is no
- * longer the applied one (409: preview it again). Takes a database backup first.
+ * longer the applied one (409: preview it again). Takes a database backup first, and saves the load's
+ * seed files afterwards (`seed-archive.ts`).
  */
 export async function applyLoad(id: number, deps: DataSourceDeps, actor: AuditActor): Promise<StoredDataLoad> {
   const load = await loadById(id, deps);
-  return serially(load.sourceKey, async () => {
+  const applied = await serially(load.sourceKey, async () => {
     const fresh = await loadById(id, deps);
     if (fresh.status !== 'staged') throw new ConflictError(`This load was already ${fresh.status}`);
     if (fresh.preview.errors.length > 0) {
@@ -263,6 +265,8 @@ export async function applyLoad(id: number, deps: DataSourceDeps, actor: AuditAc
     await adapter.apply(fresh.input, fresh.seasonStartYear, deps, actor, fresh.choices);
     return deps.stores.dataLoads.markApplied(id, actor);
   });
+  await saveSeeds(applied.sourceKey, applied.seasonStartYear, deps);
+  return applied;
 }
 
 export async function discardLoad(id: number, deps: DataSourceDeps, actor: AuditActor): Promise<StoredDataLoad> {
@@ -361,18 +365,7 @@ export async function seedFileOf(id: number, deps: DataSourceDeps, part = 0): Pr
 
 /** Every seed file of a load, in its source's `seedFileLabels` order. */
 export async function seedFilesOf(id: number, deps: DataSourceDeps): Promise<readonly SeedFileText[]> {
-  const load = await loadById(id, deps);
-  const files = await adapterOf(load.sourceKey).seedFile(
-    load.input,
-    load.seasonStartYear,
-    { sourceUrl: load.sourceUrl, createdAt: load.createdAt },
-    deps,
-  );
-  return isSeedFileList(files) ? files : [files];
-}
-
-function isSeedFileList(files: SeedFiles): files is readonly SeedFileText[] {
-  return Array.isArray(files);
+  return seedFilesOfLoad(await loadById(id, deps), deps);
 }
 
 export interface SeedSyncResult {

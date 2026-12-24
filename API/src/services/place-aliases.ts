@@ -7,7 +7,7 @@
  * them through `areaAliasesOf` too.
  */
 import type { BookletProfile } from '../config/profile.js';
-import type { PlaceAliasInput } from '../domain/data-sources.js';
+import type { PlaceAlias, PlaceAliasInput } from '../domain/data-sources.js';
 import type { PlaceAliasWrite, Stores } from '../domain/stores.js';
 import { areaKey } from '../parser/text.js';
 
@@ -33,6 +33,26 @@ export async function areaAliasesOf(stores: Stores, profile: BookletProfile): Pr
     if (name !== null) byKey.set(key, name);
   }
   return { aliases: Object.fromEntries(byKey), ignored };
+}
+
+export const PLACE_ALIASES_FILE = 'place-aliases.json';
+
+/**
+ * Staff's aliases as a file for git (`API/seed/place-aliases.json`), one per line. A record of what they
+ * decided: nothing loads it, and lands are named because their ids differ between databases.
+ */
+export function placeAliasText(aliases: readonly PlaceAlias[]): string {
+  const lines = aliases.map(
+    (a) =>
+      `    ${JSON.stringify({
+        source_name: a.sourceName,
+        public_land: a.publicLandName,
+        location_name: a.locationName,
+        ignore: a.ignore,
+      })}`,
+  );
+  const list = lines.length > 0 ? `[\n${lines.join(',\n')}\n  ]` : '[]';
+  return `{\n  "format": "ga-place-aliases/1",\n  "aliases": ${list}\n}\n`;
 }
 
 /** A validated request body as the store writes it. */

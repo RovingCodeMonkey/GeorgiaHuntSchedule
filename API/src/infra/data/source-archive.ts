@@ -1,23 +1,43 @@
 /**
- * The raw source archive in a folder (`SOURCE_ARCHIVE_DIR`, git-ignored under `data/`): developers,
- * tests and e2e. Production will use S3 behind the same port (admin data-sources plan, step 3).
+ * The raw source archive: S3 when `SOURCE_ARCHIVE_BUCKET` is set (production), else a folder
+ * (`SOURCE_ARCHIVE_DIR`, git-ignored under `data/`) for developers, tests and e2e.
  */
 import { createHash, randomUUID } from 'node:crypto';
 import { mkdir, readFile, rename, stat, unlink, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve, sep } from 'node:path';
-import { archiveKey, isArchiveKey, type SourceArchive } from '../../domain/data-sources.js';
+import type { AppConfig } from '../../config/env.js';
+import { archiveKey, isArchiveKey, seedKey, type SourceArchive } from '../../domain/data-sources.js';
+import { s3SourceArchive } from './s3-source-archive.js';
+
+/** The archive the settings name. Everything that needs one (server, commands, worker threads) makes it here. */
+export function createSourceArchive(config: Pick<AppConfig, 'sourceArchiveDir' | 'sourceBucket'>): SourceArchive {
+  return config.sourceBucket ? s3SourceArchive(config.sourceBucket) : folderSourceArchive(config.sourceArchiveDir);
+}
 
 export function folderSourceArchive(dir: string): SourceArchive {
   const root = resolve(dir);
   const pathOf = (key: string): string => {
-    if (!isArchiveKey(key)) throw new Error(`Not an archive key: ${key}`);
     const target = resolve(join(root, ...key.split('/')));
     if (!target.startsWith(`${root}${sep}`)) throw new Error(`Archive path escapes root: ${key}`);
     return target;
   };
 
+  /** Writes beside the file, then renames, so nobody reads half of one. */
+  const write = async (path: string, bytes: Uint8Array | string): Promise<void> => {
+    await mkdir(dirname(path), { recursive: true });
+    const partial = `${path}.${String(process.pid)}.${randomUUID()}.partial`;
+    try {
+      await writeFile(partial, bytes);
+      await rename(partial, path);
+    } catch (err) {
+      await unlink(partial).catch(() => undefined);
+      throw err;
+    }
+  };
+
   /** Writes the file unless it is there already (keys name their content, so it is the same file). */
   const writeOnce = async (key: string, bytes: Uint8Array): Promise<void> => {
+    if (!isArchiveKey(key)) throw new Error(`Not an archive key: ${key}`);
     const path = pathOf(key);
     try {
       await stat(path);
@@ -25,23 +45,20 @@ export function folderSourceArchive(dir: string): SourceArchive {
     } catch (err) {
       if ((err as NodeJS.ErrnoException).code !== 'ENOENT') throw err;
     }
-    await mkdir(dirname(path), { recursive: true });
-    const partial = `${path}.${String(process.pid)}.${randomUUID()}.partial`;
     try {
-      await writeFile(partial, bytes);
-      try {
-        await rename(partial, path);
-      } catch (err) {
-        const code = (err as NodeJS.ErrnoException).code;
-        if (code === 'EEXIST' || code === 'EPERM' || code === 'EACCES') {
-          await stat(path); // Another concurrent writer placed the same content-addressed file.
-          await unlink(partial).catch(() => undefined);
-          return;
-        }
-        throw err;
-      }
+      await write(path, bytes);
     } catch (err) {
-      await unlink(partial).catch(() => undefined);
+      const code = (err as NodeJS.ErrnoException).code;
+      if (code !== 'EEXIST' && code !== 'EPERM' && code !== 'EACCES') throw err;
+      await stat(path); // Another concurrent writer placed the same content-addressed file.
+    }
+  };
+
+  const read = async (key: string): Promise<Uint8Array<ArrayBuffer> | null> => {
+    try {
+      return new Uint8Array(await readFile(pathOf(key)));
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code === 'ENOENT') return null;
       throw err;
     }
   };
@@ -52,19 +69,14 @@ export function folderSourceArchive(dir: string): SourceArchive {
       await writeOnce(key, bytes);
       return key;
     },
-
-    async putAt(key, bytes) {
-      await writeOnce(key, bytes);
+    putAt: writeOnce,
+    get: (key) => (isArchiveKey(key) ? read(key) : Promise.resolve(null)),
+    async putSeed(name, text) {
+      await write(pathOf(seedKey(name)), text);
     },
-
-    async get(key) {
-      if (!isArchiveKey(key)) return null;
-      try {
-        return new Uint8Array(await readFile(pathOf(key)));
-      } catch (err) {
-        if ((err as NodeJS.ErrnoException).code === 'ENOENT') return null;
-        throw err;
-      }
+    async getSeed(name) {
+      const bytes = await read(seedKey(name));
+      return bytes && new TextDecoder().decode(bytes);
     },
   };
 }

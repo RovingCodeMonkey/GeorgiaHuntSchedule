@@ -197,6 +197,8 @@ describe('data sources over HTTP', () => {
       cookie,
     });
     expect(put.status).toBe(200);
+    const saved = await folderSourceArchive(dir).getSeed('place-aliases.json');
+    expect(JSON.parse(saved ?? '')).toMatchObject({ aliases: [{ source_name: 'Zzyzx Tract', ignore: true }] });
     const ignored = await post(`${DATA}/loads/${String(load.id)}/preview`);
     expect(ignored.body.preview.notMatched).toEqual([]);
     expect(ignored.body.preview.counts.added).toBe(1);

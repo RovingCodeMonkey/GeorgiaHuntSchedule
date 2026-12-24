@@ -5,6 +5,8 @@
 import { nextTimeInWindow } from '../domain/data-checks.js';
 import type { Stores } from '../domain/stores.js';
 import type { Logger } from '../lib/logger.js';
+import { saveAllSeeds } from './data-sources/seed-archive.js';
+import type { DataSourceDeps } from './data-sources/types.js';
 
 export interface HousekeepingTask {
   /** Names it in the log. */
@@ -19,9 +21,15 @@ export interface HousekeepingTask {
 /** The hours (Georgia time) a run starts in, before the daily check for new data. */
 export const HOUSEKEEPING_WINDOW = { fromHour: 1, toHour: 2 } as const;
 
-/** Every task of the daily run, in order. */
-export function housekeepingTasks(stores: Pick<Stores, 'clearExpiredSignIns'>): HousekeepingTask[] {
+/** Every task of the daily run, in order. `sourceDeps` (the server gives it): seed files are saved again too. */
+export function housekeepingTasks(
+  stores: Pick<Stores, 'clearExpiredSignIns'>,
+  sourceDeps: DataSourceDeps | null = null,
+): HousekeepingTask[] {
   return [
+    ...(sourceDeps
+      ? [{ name: 'seed-files', run: ({ signal }: { signal: AbortSignal }) => saveAllSeeds(sourceDeps, signal) }]
+      : []),
     {
       name: 'expired-sign-ins',
       run: async ({ now }) => ({ ...(await stores.clearExpiredSignIns(now)) }),

@@ -15,7 +15,7 @@ import { dataSourceDeps, openStores } from '../bootstrap.js';
 import { loadConfig } from '../config/env.js';
 import { georgiaProfile } from '../config/profiles/georgia.js';
 import type { AuditActor } from '../domain/stores.js';
-import { folderSourceArchive } from '../infra/data/source-archive.js';
+import { createSourceArchive } from '../infra/data/source-archive.js';
 import { createWmaInfoSource } from '../infra/harvest/index.js';
 import { createLogger } from '../lib/logger.js';
 import { applyLoad, seedFileOf, stageFetch, toDataLoad } from '../services/data-sources/loads.js';
@@ -45,7 +45,7 @@ async function main(): Promise<void> {
     turkeySource: null,
     wmaInfoSource: source,
     landOutlineSource: null,
-    archive: folderSourceArchive(config.sourceArchiveDir),
+    archive: createSourceArchive(config),
     probes: null,
   });
   try {
