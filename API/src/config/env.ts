@@ -230,6 +230,11 @@ export interface AppConfig {
   readonly requireExistingDb: boolean;
   readonly backup: BackupConfig;
   readonly nodeEnv: 'development' | 'test' | 'production';
+  /**
+   * The site's public origin (APP_URL), for addresses search engines and shared links read. null unless it is `https`:
+   * a test site is never listed.
+   */
+  readonly siteUrl: string | null;
   /** null: sign-in and the admin area are off (their endpoints return 404). */
   readonly auth: AuthConfig | null;
   readonly webDistPath: string;
@@ -291,6 +296,7 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): AppConfig {
     requireExistingDb: env.REQUIRE_EXISTING_DB === 'true',
     backup: { dir: env.BACKUP_DIR ?? null, keep: env.BACKUP_KEEP },
     nodeEnv: env.NODE_ENV,
+    siteUrl: publicOrigin(env.APP_URL),
     auth: authConfig(env),
     webDistPath: env.WEB_DIST,
     harvestStats: env.HARVEST_STATS_URL === 'off' ? null : { url: env.HARVEST_STATS_URL, rpm: env.HARVEST_STATS_RPM },
@@ -307,6 +313,12 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): AppConfig {
 }
 
 type Env = z.infer<typeof EnvSchema>;
+
+function publicOrigin(appUrl: string | undefined): string | null {
+  if (appUrl === undefined) return null;
+  const { protocol, origin } = new URL(appUrl);
+  return protocol === 'https:' ? origin : null;
+}
 
 function authConfig(env: Env): AuthConfig | null {
   if (!env.BETTER_AUTH_SECRET) return null;

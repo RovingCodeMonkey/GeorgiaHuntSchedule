@@ -72,7 +72,9 @@ describe('serving the built Web app', () => {
 
     const home = await app.request('/hunt/georgia');
     expect(home.status).toBe(200);
-    expect(await home.text()).toContain('<title>Hunts</title>');
+    // A public page gets its own title (pages.test.ts); any other is the page as it was built.
+    expect(await home.text()).toContain('<title>Georgia Hunting Seasons');
+    expect(await (await app.request('/login')).text()).toContain('<title>Hunts</title>');
     // The app shell is always revalidated, served at a page's address or by name, so a deploy shows at once.
     expect(home.headers.get('cache-control')).toBe('no-cache');
     expect((await app.request('/index.html')).headers.get('cache-control')).toBe('no-cache');
@@ -109,13 +111,19 @@ describe('serving the built Web app', () => {
     expect(await (await get('/assets/app-1a2b3c.js', 'gzip')).text()).toBe('gzip copy');
     expect(await (await app.request('/assets/app-1a2b3c.js')).text()).toBe('console.log("app")');
 
-    // Pages have no file of their own: they get the app's one page.
-    const home = await get('/hunt/georgia', 'br');
-    expect(home.headers.get('content-encoding')).toBe('br');
-    expect(home.headers.get('content-type')).toContain('text/html');
-    expect(await home.text()).toBe('brotli page');
-    expect(home.headers.get('cache-control')).toBe('no-cache');
-    expect(home.headers.get('content-security-policy')).toContain("script-src 'self'");
+    // Pages have no file of their own: they get the app's one page, also with a 404 (a public page is filled in first).
+    for (const [path, status] of [
+      ['/login', 200],
+      ['/nonsense', 404],
+    ] as const) {
+      const page = await get(path, 'br');
+      expect(page.status).toBe(status);
+      expect(page.headers.get('content-encoding')).toBe('br');
+      expect(page.headers.get('content-type')).toContain('text/html');
+      expect(await page.text()).toBe('brotli page');
+      expect(page.headers.get('cache-control')).toBe('no-cache');
+      expect(page.headers.get('content-security-policy')).toContain("script-src 'self'");
+    }
   });
 
   it('keeps JSON 404s for unknown API paths and still serves the API', async () => {
@@ -132,14 +140,15 @@ describe('serving the built Web app', () => {
     const inline = "document.documentElement.dataset.theme = 'dark';";
     writeFileSync(
       join(root, 'index.html'),
-      `<!doctype html><script>${inline}</script><script type="module" src="/assets/app-1a2b3c.js"></script>`,
+      `<!doctype html><script>${inline}</script><script type="application/ld+json">{}</script><script type="module" src="/assets/app-1a2b3c.js"></script>`,
     );
     writeFileSync(join(root, 'sw.js'), '// sw');
     writeFileSync(join(root, 'manifest.webmanifest'), '{"name":"GA Hunts"}');
     const { app } = appWith({ WEB_DIST: root });
     const csp = (await app.request('/some/client/route')).headers.get('content-security-policy') ?? '';
     const hash = createHash('sha256').update(inline).digest('base64');
-    expect(csp).toContain(`script-src 'self' 'sha256-${hash}'`);
+    // Structured data never runs, so it needs no hash.
+    expect(csp).toContain(`script-src 'self' 'sha256-${hash}';`);
     expect(csp).toContain("manifest-src 'self'");
     expect(csp).toContain("frame-ancestors 'none'");
     expect(csp).toContain('connect-src');
@@ -188,13 +197,14 @@ describe('serving the built Web app', () => {
           `${current}?season=2026`,
         ]);
       }
-      for (const path of [
-        '/area/999999',
-        '/area/abc',
-        '/hunt/georgia/area/999999',
-        `/hunt/florida/area/${String(near?.id)}`,
-      ])
-        expect((await app.request(path)).status, path).toBe(200);
+      // The address from before the state was in it always moves; whether the land exists is then the new one's to say.
+      expect(where(await app.request('/area/999999?tab=notes'))).toEqual([301, '/hunt/georgia/area/999999?tab=notes']);
+      expect(where(await app.request('/area/a%2F%3Fb'))).toEqual([301, '/hunt/georgia/area/a%2F%3Fb']);
+      for (const path of ['/hunt/georgia/area/999999', `/hunt/florida/area/${String(near?.id)}`]) {
+        const res = await app.request(path);
+        expect(res.status, path).toBe(404);
+        expect(await res.text(), path).toContain('<div id="root">');
+      }
     });
 
     it('still opens an area when its name cannot be read', async () => {

@@ -12,6 +12,9 @@ export const PUBLIC_E2E_PORT = e2ePort('E2E_PUBLIC_PORT', 3200);
 export const PUBLIC_E2E_URL = `http://127.0.0.1:${String(PUBLIC_E2E_PORT)}`;
 export const PUBLIC_E2E_DIR = join(tmpdir(), `ga-hunts-e2e-public${E2E_SLOT_SUFFIX}`);
 
+/** The address the server believes it has; nothing answers there. */
+export const PUBLIC_E2E_SITE = 'https://hunts.example.org';
+
 /** As ADMIN_E2E_ENV: every outward-facing setting given, blank where it must be off. */
 export const PUBLIC_E2E_ENV: Readonly<Record<string, string>> = {
   NODE_ENV: 'development',
@@ -20,6 +23,8 @@ export const PUBLIC_E2E_ENV: Readonly<Record<string, string>> = {
   DATABASE_URL: `sqlite:${join(PUBLIC_E2E_DIR, 'hunts.db')}`,
   BACKUP_DIR: join(PUBLIC_E2E_DIR, 'backups'),
   WEB_DIST: resolve(API_DIR, '..', 'Web', 'dist'),
+  // As a public site, so pages carry what search engines read (e2e/page-heads.spec.ts).
+  APP_URL: PUBLIC_E2E_SITE,
   BETTER_AUTH_SECRET: '', // sign-in off
   SMTP_URL: '',
   GOOGLE_CLIENT_ID: '',

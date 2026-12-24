@@ -42,6 +42,9 @@ export interface BookletProfile {
   /** The state's name in page addresses: `/hunt/<webName>`. */
   readonly webName: string;
 
+  /** The state's name in page titles and text ("Georgia"). */
+  readonly stateName: string;
+
   /** Upper-case substrings used by heuristic page triage. Checked in this order. */
   readonly triage: {
     readonly nonHunting: readonly string[];

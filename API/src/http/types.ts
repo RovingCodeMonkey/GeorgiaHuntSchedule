@@ -10,6 +10,7 @@ import type { LandOutlineSource } from '../domain/land-outlines.js';
 import type { WmaInfoSource } from '../domain/wma-info.js';
 import type { HarvestSource } from '../domain/harvest.js';
 import type { HuntExporter } from '../domain/hunt-export.js';
+import type { SharePictures } from '../domain/share-picture.js';
 import type { LlmProvider } from '../infra/llm/index.js';
 import type { Logger } from '../lib/logger.js';
 import type { Stores } from '../domain/stores.js';
@@ -41,6 +42,8 @@ export interface AppDeps {
   readonly sourceProbes?: SourceProbes | null;
   /** Builds hunt downloads in worker threads; absent or null: built in the request (tests only). */
   readonly huntExporter?: HuntExporter | null;
+  /** Draws the pictures shared links show; absent or null: links have none (tests). */
+  readonly sharePictures?: SharePictures | null;
 }
 
 export interface AppEnv {

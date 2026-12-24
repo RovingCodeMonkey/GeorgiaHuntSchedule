@@ -1,0 +1,129 @@
+/**
+ * The public pages as the server sends them: `Web/index.html` with the page's own head and text, which React replaces
+ * when the app has loaded (docs/architecture/api-search-and-ranking.md, "Pages for search engines"). With them,
+ * `robots.txt`, `sitemap.xml` and the pictures of shared links.
+ *
+ * Everything here is kept in the server cache, which empties itself when the public data changes, so a staff edit or an
+ * import shows at once.
+ */
+import { every } from 'hono/combine';
+import type { Context, Hono, MiddlewareHandler } from 'hono';
+import { areaParam, areaPath, harvestPath, parseLandId, searchPath, type PageMatch } from '../../domain/addresses.js';
+import type { SharePictureText } from '../../domain/share-picture.js';
+import { areaFacts, latestSeason, listedAreas } from '../../services/public-pages.js';
+import { EncodedJson } from '../encoded-json.js';
+import { apiSecurityHeaders, publicBodyAndTimeout } from '../middleware/api-defaults.js';
+import type { AppEnv } from '../types.js';
+import { areaContent, areaPictureText, harvestContent, searchContent, siteName, sitePictureText } from './content.js';
+import { fillPage, type PageContent } from './html.js';
+
+/** The page filled in for its address; null when there is no such state or land. */
+export async function publicPage(c: Context<AppEnv>, template: string, match: PageMatch): Promise<EncodedJson | null> {
+  const { deps, responseCache } = c.var;
+  const { stores, profile, config } = deps;
+  if (match.params.state?.toLowerCase() !== profile.webName) return null;
+
+  const kept = (key: string, build: () => Promise<PageContent>): Promise<EncodedJson> =>
+    responseCache.keepWhileUsed(
+      `page:${key}`,
+      async () => {
+        const content = await build();
+        // Without a drawer there is no picture to name.
+        const page = deps.sharePictures ? content : { ...content, picture: null };
+        return EncodedJson.html(fillPage(template, page, config.siteUrl, siteName(profile)));
+      },
+      (body) => body.pack(),
+    );
+
+  switch (match.route) {
+    case '/hunt/$state':
+      return kept('search', async () => searchContent(profile, await latestSeason(stores)));
+    case '/hunt/$state/harvest':
+      return kept('harvest', async () => harvestContent(profile, await stores.harvestStats.seasons()));
+    case '/hunt/$state/area/$area': {
+      const id = parseLandId(match.params.area ?? '');
+      // Asked first, so made-up numbers never take room in the cache.
+      if (id === null || (await stores.publicLands.nameOf(id)) === null) return null;
+      return kept(`area:${String(id)}`, async () => {
+        const area = await areaFacts(stores, id);
+        if (!area) throw new Error(`Land ${String(id)} was deleted while its page was made`);
+        return areaContent(profile, area);
+      });
+    }
+    default:
+      return null;
+  }
+}
+
+/** A day: links keep their picture for longer than that anyway. */
+const PICTURE_CACHE = 'public, max-age=86400';
+
+/** `robots.txt`, `sitemap.xml` and `/og/*`. `limit` is the public limit per visitor. */
+export function mountSiteFiles(app: Hono<AppEnv>, limit: MiddlewareHandler<AppEnv>): void {
+  const guard = every(apiSecurityHeaders(), publicBodyAndTimeout(), limit);
+
+  app.get('/robots.txt', (c) => {
+    const { siteUrl } = c.var.deps.config;
+    // `/api/` stays open: Google needs it to draw the pages. AI crawlers are welcome too (owner, Dec 22, 2026).
+    return c.text(
+      siteUrl === null
+        ? 'User-agent: *\nDisallow: /\n'
+        : `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}/sitemap.xml\n`,
+      200,
+      { 'Cache-Control': 'no-cache' },
+    );
+  });
+
+  app.get('/sitemap.xml', guard, async (c) => {
+    const { config, profile, stores } = c.var.deps;
+    const { siteUrl } = config;
+    if (siteUrl === null) return c.notFound();
+    const xml = await c.var.responseCache.keep('sitemap', async () => {
+      const state = profile.webName;
+      const areas = await listedAreas(stores);
+      const paths = [
+        searchPath(state),
+        harvestPath(state),
+        ...areas.map(({ id, name }) => areaPath(state, areaParam(id, name))),
+      ];
+      // Addresses are lower-case letters, digits, "-" and "/", so there is nothing to escape.
+      const urls = paths.map((path) => `  <url><loc>${siteUrl}${path}</loc></url>`);
+      return [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+        ...urls,
+        '</urlset>',
+        '',
+      ].join('\n');
+    });
+    return c.body(xml, 200, { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'no-cache' });
+  });
+
+  app.get('/og/site.png', guard, (c) => {
+    const { profile, stores } = c.var.deps;
+    return picture(c, 'site', async () => sitePictureText(profile, await latestSeason(stores)));
+  });
+  app.get('/og/area/:file', guard, async (c) => {
+    const { stores } = c.var.deps;
+    const id = Number(/^([1-9]\d{0,8})\.png$/.exec(c.req.param('file'))?.[1]);
+    if (Number.isNaN(id) || (await stores.publicLands.nameOf(id)) === null) return c.notFound();
+    return picture(c, `area:${String(id)}`, async () => {
+      const area = await areaFacts(stores, id);
+      if (!area) throw new Error(`Land ${String(id)} was deleted while its picture was made`);
+      return areaPictureText(area);
+    });
+  });
+  // Any other: a 404, not the app's page.
+  app.get('/og/*', (c) => c.notFound());
+}
+
+async function picture(c: Context<AppEnv>, key: string, text: () => Promise<SharePictureText>): Promise<Response> {
+  const { sharePictures } = c.var.deps;
+  if (!sharePictures) return c.notFound();
+  const png = await c.var.responseCache.keepWhileUsed(
+    `picture:${key}`,
+    async () => sharePictures.draw(await text()),
+    (body) => body.byteLength,
+  );
+  return c.body(png, 200, { 'Content-Type': 'image/png', 'Cache-Control': PICTURE_CACHE });
+}

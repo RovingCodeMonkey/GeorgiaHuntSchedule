@@ -81,7 +81,7 @@ test("shows the booklet's listing, and opens the area's hunts in the search", as
   const id = await landId(request);
   await page.goto(`/hunt/georgia/area/${String(id)}?tab=notes`);
   await expect(page.getByRole('heading', { level: 1, name: LAND })).toBeVisible();
-  await expect(page).toHaveTitle(`${LAND} · Georgia Hunting Seasons`);
+  await expect(page).toHaveTitle(`${LAND} Hunting Seasons 2026–27`);
   await expect(page.getByRole('tab', { name: 'Notes', selected: true })).toBeVisible();
   // seed/booklet-2026.json: Allatoona's listing, whole, directions in place.
   await expect(page.getByText(/^As printed in the 2026–2027 booklet of hunting regulations, page/)).toBeVisible();

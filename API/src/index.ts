@@ -9,6 +9,7 @@ import { dataSourceDeps, openServices } from './bootstrap.js';
 import { HttpSourceProbes } from './infra/data-checks/http-probes.js';
 import { folderSourceArchive } from './infra/data/source-archive.js';
 import { pdfPageRenderer } from './infra/pdf/page-pictures.js';
+import { canvasSharePictures } from './infra/share-pictures.js';
 import {
   createArcgisClient,
   createHarvestSource,
@@ -71,6 +72,7 @@ async function main(): Promise<void> {
     pageRenderer: pdfPageRenderer(),
     sourceProbes,
     huntExporter,
+    sharePictures: canvasSharePictures(),
   });
   const checkTimer =
     sourceProbes &&

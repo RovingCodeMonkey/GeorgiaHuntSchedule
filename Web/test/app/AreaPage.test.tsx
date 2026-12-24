@@ -609,7 +609,7 @@ describe('AreaPage (phone layout)', () => {
     renderAt('/hunt/georgia/area/1');
     await screen.findByRole('heading', { level: 1, name: 'Cedar Creek WMA' });
     await waitFor(() => {
-      expect(document.title).toBe('Cedar Creek WMA · Georgia Hunting Seasons');
+      expect(document.title).toBe('Cedar Creek WMA Hunting Seasons 2026–27');
     });
   });
 
