@@ -7,12 +7,14 @@ export type { MeResponse, MeUser };
 
 /**
  * Sign-in options plus the current user, from one request. Kept briefly: every auth action
- * (sign-in, sign-out, MFA changes) invalidates it with `refreshMe`.
+ * (sign-in, sign-out, MFA changes) invalidates it with `refreshMe`. Asked again when a page left open is looked at
+ * again: its answer also says whether the public data changed (`api/dataVersion.ts`), so nothing else needs asking.
  */
 export const meQuery = queryOptions({
   queryKey: ['me'] as const,
   queryFn: () => unwrap(api.me.$get()),
   staleTime: 60_000,
+  refetchOnWindowFocus: true,
 });
 
 export function useMe(): UseQueryResult<MeResponse> {

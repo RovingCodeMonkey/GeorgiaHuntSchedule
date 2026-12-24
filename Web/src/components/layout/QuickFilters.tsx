@@ -3,6 +3,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { useLayoutEffect, useMemo, useRef, useState, type JSX } from 'react';
 import { SEARCH_LINK } from '../../app/addresses';
 import { useAllFilterOptions, useQuickFilters } from '../../api/queries';
+import { useToday } from '../../hooks/useToday';
 import { useMarksParam } from '../../marks/useMarks';
 import {
   activeQuickFilter,
@@ -13,7 +14,6 @@ import {
   type QuickFilterEntry,
 } from '../../search/quickFilters';
 import type { SearchState } from '../../search/schema';
-import { todayIso } from '../../search/when';
 import { clearCalendarReturn } from '../../state/calendarReturn';
 import { noteUserSearchChange } from '../../search/useSavedSearch';
 import { countUse } from '../../stats/count';
@@ -40,8 +40,7 @@ export function QuickFilters({ current, placement }: QuickFiltersProps): JSX.Ele
   const options = useAllFilterOptions().data;
   const latest = options?.seasons.at(-1);
   const marks = useMarksParam();
-  // Re-read on each render: the body (and so the query key) moves on at local midnight.
-  const today = todayIso();
+  const today = useToday();
   const body = useMemo(
     () => (latest === undefined ? null : quickFilterBody(today, latest, marks)),
     [today, latest, marks],

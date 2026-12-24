@@ -1,18 +1,16 @@
-import type { Query } from '@tanstack/react-query';
-import type { PersistedClient, Persister } from '@tanstack/react-query-persist-client';
-import { del, get, set } from 'idb-keyval';
+/** Which answers are public, and how long they are kept. The saved copy itself is in `savedCopy.tsx`. */
+import type { Query, QueryKey } from '@tanstack/react-query';
 import { hasAnonScope, hasMarkedBody, hasRecommendedBody, hasSignedInScope } from '../marks/useMarks';
 
-/** Public cached data remains valid offline for 7 days. */
-export const PERSIST_MAX_AGE = 7 * 24 * 60 * 60 * 1000;
-export const PERSIST_BUSTER = import.meta.env.VITE_BUILD_ID ?? 'ga-hunts-v1';
-const STORAGE_KEY = 'ga-hunts-query-cache';
+const DAY = 24 * 60 * 60 * 1000;
+/** Filters, outlines and other reference data stay on the device this long after they were last on screen. */
+export const PERSIST_MAX_AGE = 90 * DAY;
+/** Searches: there are many, and most start from a day that has passed. */
+export const SEARCH_MAX_AGE = 7 * DAY;
 
-const PUBLIC_QUERY_PREFIXES: ReadonlySet<string> = new Set([
+const SEARCHES: ReadonlySet<unknown> = new Set(['hunts', 'locations', 'names']);
+const REFERENCE = [
   'filters',
-  'hunts',
-  'locations',
-  'names',
   'public-land',
   'hunt-booklet',
   'harvest-stats',
@@ -20,18 +18,20 @@ const PUBLIC_QUERY_PREFIXES: ReadonlySet<string> = new Set([
   'rut',
   'county-notices',
   'county-harvest',
-]);
+] as const;
 
-/** Query key prefixes that qualify for the 7-day offline `gcTime` default. */
-export const PUBLIC_GC_QUERY_KEYS: readonly (readonly string[])[] = [
-  ['filters'],
-  ['public-land'],
-  ['hunt-booklet'],
-  ['harvest-stats'],
-  ['zone-map'],
-  ['rut'],
-  ['county-notices'],
-  ['county-harvest'],
+export const isSearchKey = (key: QueryKey): boolean => SEARCHES.has(key[0]);
+
+/** An answer worked out from the public data, whoever asked: out of date when that data changes. */
+export function isPublicQuery({ queryKey }: { readonly queryKey: QueryKey }): boolean {
+  return isSearchKey(queryKey) || (REFERENCE as readonly unknown[]).includes(queryKey[0]);
+}
+
+/** Query keys of reference data, the same for everyone. */
+export const REFERENCE_QUERY_KEYS: readonly QueryKey[] = REFERENCE.map((key) => [key]);
+
+/** Query keys of signed-out searches. */
+export const ANON_SEARCH_QUERY_KEYS: readonly QueryKey[] = [
   ['hunts', 'anon'],
   ['locations', 'anon'],
   ['names', 'anon'],
@@ -50,39 +50,10 @@ const PERSONAL_HUNT_QUERIES: ReadonlySet<string> = new Set(['calendar-ranges']);
  * marked searches are excluded, while anonymous `recommended` searches are persisted for offline field mode.
  */
 export function shouldDehydratePublicQuery(query: Query): boolean {
-  if (query.state.status !== 'success') return false;
-  const prefix = query.queryKey[0];
-  if (typeof prefix !== 'string' || !PUBLIC_QUERY_PREFIXES.has(prefix)) return false;
-  const kind = query.queryKey[1];
+  if (query.state.status !== 'success' || !isPublicQuery(query)) return false;
+  const [prefix, kind] = query.queryKey;
   if (prefix === 'hunts' && typeof kind === 'string' && PERSONAL_HUNT_QUERIES.has(kind)) return false;
   if (hasSignedInScope(query) || hasMarkedBody(query)) return false;
   if (hasRecommendedBody(query) && !hasAnonScope(query)) return false;
   return true;
-}
-
-/** IndexedDB persister for public query cache; tolerates private-browsing/quota failures silently. */
-export function createIdbPersister(): Persister {
-  return {
-    persistClient: async (client: PersistedClient) => {
-      try {
-        await set(STORAGE_KEY, client);
-      } catch {
-        /* ignore storage failures offline or in private windows */
-      }
-    },
-    restoreClient: async () => {
-      try {
-        return await get<PersistedClient>(STORAGE_KEY);
-      } catch {
-        return undefined;
-      }
-    },
-    removeClient: async () => {
-      try {
-        await del(STORAGE_KEY);
-      } catch {
-        /* ignore */
-      }
-    },
-  };
 }

@@ -87,10 +87,11 @@ Mounted in `src/http/api.ts` (each route file's header comment has full details)
 
 ## Server cache
 
-Finished, compressed public answers are kept in the app's memory (`ResponseCache`, `http/response-cache.ts`), so a hit runs no query, builds no JSON and compresses nothing. Reasons and measurements: [the caching plan](../plans/2026-12-caching.md).
+Finished, compressed public answers are kept in the app's memory (`ResponseCache`, `http/response-cache.ts`), so a hit runs no query, builds no JSON and compresses nothing. Reasons and measurements: [the caching plan](../history/2026-12-caching.md).
 
 - **The public data's version:** one row in `data_version` holds a random token. Triggers replace it on every write to a public table (`PUBLIC_TABLES` in `infra/db/sqlite/data-version.ts`; `PRIVATE_TABLES` are accounts, marks, trips, limits and staff bookkeeping). `Stores.dataVersion()` reads it on each request (about 1 µs).
-  - Every `/api/*` answer carries it as `X-Data-Version`, read before the work: an answer may be newer than it says, never older. The Web doesn't read it yet.
+  - Every `/api/*` answer carries it as `X-Data-Version`, read before the work: an answer may be newer than it says, never older. A 304 and a refusal carry it too. The Web keeps public answers until it changes ([Offline Field Mode](web-features.md#offline-field-mode--pwa)).
+  - Every server start renews it (`renewDataVersion`, `API/src/index.ts`): public answers also hold settings and are worked out by code, and both change only with a restart. The ETag then spares browsers what didn't change.
   - `DataVersion` also notices a commit by another connection (`PRAGMA data_version`) and then clears the shapes the public-land store keeps in memory.
 - **Two parts:**
   - **Long:** a short, fixed list of answers, kept until the data changes: filter options, zone maps and season harvest results (only for a hunt year the database holds, else they count as a search), rut, county notices, county harvest.
