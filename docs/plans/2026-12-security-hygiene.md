@@ -10,8 +10,7 @@ gemini: none
 -->
 
 Status: **Todo** (Dec 24, 2026), waiting for the owner's choice. This was item 6 of the security and housekeeping
-follow-ups. The others (items 1 to 5 and 7) are **done**: [record](../history/2026-12-security-hygiene.md). The daily
-clean-up (item 4) is in `API/src/services/housekeeping.ts`.
+follow-ups. The others (items 1 to 5 and 7) are **done**: [record](../history/2026-12-security-hygiene.md).
 
 `GET /health` (`API/src/http/routes/health.ts`) is public. It reports the build version, the latest migration time and
 the AI provider's name. That is worth little to an attacker, and the
