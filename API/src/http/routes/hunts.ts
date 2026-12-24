@@ -31,6 +31,7 @@ import { animalGroupOptions, type AnimalGroup } from '../../domain/animal-groups
 import type { FilterOptions, StoredFilterOptions, StoredHunt, Stores } from '../../domain/stores.js';
 import { NOT_SPECIFIED, type SearchScope } from '../../domain/vocabulary.js';
 import type { ExportColumnKey } from '../../domain/hunt-export.js';
+import { exportFacts } from '../../services/export-facts.js';
 import { buildHuntExport } from '../../services/hunt-export.js';
 import { huntNearbyHarvest } from '../../services/area-harvest.js';
 import { huntAcorns } from '../../services/mast.js';
@@ -318,15 +319,19 @@ async function locationsAnswer(c: Context<AppEnv>, search: HuntSearchInput): Pro
 
 /** Every match (up to a cap, not one page) as a CSV or Excel file. */
 async function exportResponse(c: Context<AppEnv>, search: HuntExportInput): Promise<Response> {
-  const { stores, profile, huntExporter } = c.var.deps;
+  const { config, stores, profile, huntExporter } = c.var.deps;
   // Before the search, which would be wasted when there is no room.
   const place = huntExporter?.reserve({ client: byAddress(c), signal: c.req.raw.signal });
   try {
     const { input, viewer } = await prepareSearch(c, search);
     const result = await searchHunts(stores, input, { limit: MAX_EXPORT_ROWS, offset: 0 }, viewer, profile.trophy);
-    const columns: ExportColumnKey[] = [...(input.near ? (['distance'] as const) : []), 'history', 'antlers'];
-    const antlers = await huntAntlers(stores, result.hunts, profile.trophy);
-    const job = { format: input.format, hunts: result.hunts, columns, antlers };
+    // New columns go last: spreadsheets people already have keep their layout.
+    const columns: ExportColumnKey[] = [
+      ...(input.near ? (['distance'] as const) : []),
+      ...(['history', 'antlers', 'rut', 'notices', 'area-page'] as const),
+    ];
+    const facts = await exportFacts(stores, result.hunts, profile, config.siteUrl);
+    const job = { format: input.format, hunts: result.hunts, columns, ...facts };
     const file = await (place ? place.build(job) : buildHuntExport(job));
     c.header('Content-Type', CONTENT_TYPES[input.format]);
     c.header('Content-Disposition', `attachment; filename="hunts.${input.format}"`);

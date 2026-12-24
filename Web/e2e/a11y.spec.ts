@@ -113,6 +113,11 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await page.goto('/hunt/georgia?view=list&when=any&animal=%5B%22Deer%22%5D');
       await expect(page.getByText(/hunts? in 2026–2027$/)).toBeVisible();
       await expectNoSeriousProblems(page);
+      // Every deer hunt: the panel with its "narrow the search" note.
+      await page.getByRole('button', { name: 'Export or ask AI' }).click();
+      await page.getByRole('menuitem', { name: 'Ask an AI about these hunts' }).click();
+      await expect(page.getByRole('dialog').getByText(/Narrow the search first/)).toBeVisible();
+      await expectNoSeriousProblems(page);
     });
 
     test('statewide hunts', async ({ page }) => {
