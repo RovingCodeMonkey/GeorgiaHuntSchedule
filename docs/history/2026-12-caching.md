@@ -1,7 +1,7 @@
 # Plan: caching on the server and in the browser
 
 Status: **Done** (Dec 24, 2026), in three PRs: `feat/server-cache` (#192, sections 2 and 3), `feat/near-lists` (#196,
-section 4) and `feat/browser-cache` (section 5). What differs is in section 6. The load test on the real server has
+section 4) and `feat/browser-cache` (#223, section 5). What differs is in section 6. The load test on the real server has
 [a plan of its own](../plans/2026-12-load-test.md).
 
 > Historical record, kept for the reasoning. How it works now is in
