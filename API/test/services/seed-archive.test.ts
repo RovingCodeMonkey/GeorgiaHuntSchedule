@@ -10,7 +10,7 @@ import { harvestSeedText } from '../../src/infra/data/harvest-seed-files.js';
 import { folderSourceArchive } from '../../src/infra/data/source-archive.js';
 import { createLogger } from '../../src/lib/logger.js';
 import { applyLoad, seedFileOf, stageFetch, syncSeedLoads } from '../../src/services/data-sources/loads.js';
-import { saveAliasSeed, saveAllSeeds } from '../../src/services/data-sources/seed-archive.js';
+import { briefly, saveAliasSeed, saveAllSeeds } from '../../src/services/data-sources/seed-archive.js';
 import type { DataSourceDeps } from '../../src/services/data-sources/types.js';
 import { housekeepingTasks } from '../../src/services/housekeeping.js';
 import { seedHunts } from '../helpers/hunt-fixture.js';
@@ -109,6 +109,23 @@ describe('seed files in the source archive', () => {
     await syncSeedLoads(deps, ['wma-summaries']);
     expect(await saveAllSeeds(deps, going)).toEqual({ written: 0, unchanged: 0, failed: 0 });
     expect(await archive.getSeed(FILE)).toBeNull();
+  });
+
+  it('replaces staff’s file once they apply a newer one from git, so the weekly sync agrees', async () => {
+    await stageAndApply();
+    const saved = JSON.parse((await archive.getSeed(FILE)) ?? '') as HarvestSeed;
+    committed = { ...saved, rows: saved.rows.map((row) => ({ ...row, numHunters: 99 })) };
+    await syncSeedLoads(deps, ['wma-summaries']);
+    const waiting = (await stores.dataLoads.list('wma-summaries', { limit: 10 })).find(
+      (load) => load.status === 'staged',
+    );
+    expect(waiting?.origin).toBe('seed');
+    await applyLoad(waiting?.id ?? 0, deps, STAFF);
+    expect(await archive.getSeed(FILE)).toBe(harvestSeedText(committed).text);
+  });
+
+  it('doesn’t keep staff waiting for a slow archive', async () => {
+    await briefly(new Promise(() => undefined), 10);
   });
 
   it('applies the load even when its file can’t be saved, and the nightly run saves it later', async () => {

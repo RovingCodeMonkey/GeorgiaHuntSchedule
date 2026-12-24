@@ -256,7 +256,8 @@ data. It never merges anything.
 **Turn it on once,** at the first deploy:
 
 1. The variables `SOURCE_ARCHIVE_BUCKET` and `SEED_SYNC_ROLE_ARN` and the two `SOURCES_…` secrets are set
-   ([what GitHub needs](../../infra/terraform/README.md#what-github-needs)). Without the two variables the workflow does nothing.
+   ([what GitHub needs](../../infra/terraform/README.md#what-github-needs)). Without the two variables the workflow does nothing. Set
+   them before staff import anything: files saved earlier stay on the server's disk, and a rebuild loses them.
 2. On GitHub: Settings, Actions, General, at the bottom: tick **Allow GitHub Actions to create and approve pull requests**.
 3. **Check the first run by hand.** Apply something on the admin area's Data sources page. `aws s3 ls s3://ga-hunts-sources/seeds/` on
    your own computer should list its file. Then Actions, seed sync, Run workflow: it opens a pull request, or says "Everything is in
@@ -267,7 +268,7 @@ data. It never merges anything.
 1. Press **Approve workflows to run** in its merge box. GitHub holds back the checks of pull requests that a workflow made.
 2. Look at the changed files. They should be what staff applied since the last one, and nothing else.
 3. **"Look closely at …"** in its text means that somebody changed that file in git after the site saved its own. Merging may undo
-   that change. To keep the one in git, close the pull request, and apply the newer file on the Data sources page.
+   that change. To keep the one in git, close the pull request, and apply it on the Data sources page, where it waits for review.
 4. Merge it. The site already has this data, so nothing changes there.
 
 A closed pull request comes back the next week, as long as the files differ. While one is open, no second one is made.

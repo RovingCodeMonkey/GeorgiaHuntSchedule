@@ -20,7 +20,7 @@ import { sourceBadge } from '../../domain/data-checks.js';
 import type { AuditActor } from '../../domain/stores.js';
 import { georgiaToday } from '../../lib/georgia-today.js';
 import { adapterOf } from './registry.js';
-import { saveSeeds, seedFilesOfLoad } from './seed-archive.js';
+import { briefly, saveSeeds, seedFilesOfLoad } from './seed-archive.js';
 import type { AnySourceAdapter, DataSourceDeps, Fetched, SeedFileText, UploadedFile } from './types.js';
 
 /** Who start-up's seed loads are recorded as. */
@@ -265,7 +265,7 @@ export async function applyLoad(id: number, deps: DataSourceDeps, actor: AuditAc
     await adapter.apply(fresh.input, fresh.seasonStartYear, deps, actor, fresh.choices);
     return deps.stores.dataLoads.markApplied(id, actor);
   });
-  await saveSeeds(applied.sourceKey, applied.seasonStartYear, deps);
+  await briefly(saveSeeds(applied.sourceKey, applied.seasonStartYear, deps));
   return applied;
 }
 

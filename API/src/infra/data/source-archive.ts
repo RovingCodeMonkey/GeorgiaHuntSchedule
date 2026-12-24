@@ -11,7 +11,13 @@ import { s3SourceArchive } from './s3-source-archive.js';
 
 /** The archive the settings name. Everything that needs one (server, commands, worker threads) makes it here. */
 export function createSourceArchive(config: Pick<AppConfig, 'sourceArchiveDir' | 'sourceBucket'>): SourceArchive {
-  return config.sourceBucket ? s3SourceArchive(config.sourceBucket) : folderSourceArchive(config.sourceArchiveDir);
+  const folder = folderSourceArchive(config.sourceArchiveDir);
+  return config.sourceBucket ? withOlderFiles(s3SourceArchive(config.sourceBucket), folder) : folder;
+}
+
+/** Still finds the files that were stored in the folder before the bucket was set. */
+export function withOlderFiles(archive: SourceArchive, folder: SourceArchive): SourceArchive {
+  return { ...archive, get: async (key) => (await archive.get(key)) ?? folder.get(key) };
 }
 
 export function folderSourceArchive(dir: string): SourceArchive {

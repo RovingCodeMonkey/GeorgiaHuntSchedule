@@ -78,19 +78,17 @@ export function describe(files) {
   ].join('\n');
 }
 
-/** When git last changed the file; needs the whole history (`fetch-depth: 0`). */
-function lastCommit(name) {
-  const date = execFileSync('git', ['log', '-1', '--format=%cI', '--', `${SEED_DIR}/${name}`], {
-    cwd: ROOT,
-    encoding: 'utf8',
-  }).trim();
+/** When the file last changed on this branch: a merge's own date, not its commits'. Needs the whole history (`fetch-depth: 0`). */
+export function lastChange(name, cwd = ROOT) {
+  const args = ['log', '--first-parent', '-1', '--format=%cI', '--', `${SEED_DIR}/${name}`];
+  const date = execFileSync('git', args, { cwd, encoding: 'utf8' }).trim();
   return date === '' ? null : new Date(date);
 }
 
 function main() {
   const [from, body] = process.argv.slice(2);
   if (!from || !body) throw new Error('Usage: node scripts/seed-sync.mjs <downloaded folder> <text file to write>');
-  const files = copySeeds(from, join(ROOT, SEED_DIR), lastCommit);
+  const files = copySeeds(from, join(ROOT, SEED_DIR), (name) => lastChange(name));
   if (files.length > 0) writeFileSync(body, describe(files));
   console.log(files.length > 0 ? `Changed: ${files.map((f) => f.name).join(', ')}` : 'Everything is in git already.');
   if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `changed=${String(files.length > 0)}\n`);

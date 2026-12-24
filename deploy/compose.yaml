@@ -75,7 +75,7 @@ services:
       REQUIRE_EXISTING_DB: ${REQUIRE_EXISTING_DB:-true}
       BACKUP_DIR: /data/backups
       BACKUP_KEEP: '10'
-      # The folder is used only while no bucket is set.
+      # Nothing is stored in the folder once the bucket is set.
       SOURCE_ARCHIVE_DIR: /data/source-archive
       SOURCE_ARCHIVE_BUCKET: ${SOURCE_ARCHIVE_BUCKET:-}
       SOURCES_ACCESS_KEY_ID: ${SOURCES_ACCESS_KEY_ID:-}

@@ -28,6 +28,11 @@ export interface S3ArchiveOptions {
   readonly pauseMs?: number;
 }
 
+interface Answer {
+  readonly status: number;
+  readonly bytes: Uint8Array<ArrayBuffer>;
+}
+
 export function s3SourceArchive(config: SourceBucketConfig, options: S3ArchiveOptions = {}): SourceArchive {
   const send = options.send ?? ((request: Request) => fetch(request));
   const pauseMs = options.pauseMs ?? FIRST_PAUSE_MS;
@@ -38,13 +43,13 @@ export function s3SourceArchive(config: SourceBucketConfig, options: S3ArchiveOp
     region: REGION,
   });
 
-  /** Sends the request, again after a lost connection or an answer that says to; throws UpstreamError. */
+  /** Sends the request and reads the answer, again after a lost connection or an answer that says to; throws UpstreamError. */
   const call = async (
     method: 'GET' | 'PUT',
     key: string,
     body?: Uint8Array<ArrayBuffer>,
     headers: Readonly<Record<string, string>> = {},
-  ): Promise<Response> => {
+  ): Promise<Answer> => {
     const deadline = AbortSignal.timeout(TIMEOUT_MS);
     for (let attempt = 1; ; attempt++) {
       let failure: string;
@@ -58,8 +63,9 @@ export function s3SourceArchive(config: SourceBucketConfig, options: S3ArchiveOp
           signal: deadline,
         });
         const response = await send(request);
-        if (!isPassing(response.status)) return response;
-        failure = await reasonOf(response);
+        const answer = { status: response.status, bytes: new Uint8Array(await response.arrayBuffer()) };
+        if (!isPassing(answer.status)) return answer;
+        failure = reasonOf(answer);
       } catch (err) {
         failure = err instanceof Error ? err.message : String(err);
         cause = err;
@@ -72,22 +78,18 @@ export function s3SourceArchive(config: SourceBucketConfig, options: S3ArchiveOp
   };
 
   const get = async (key: string): Promise<Uint8Array<ArrayBuffer> | null> => {
-    const response = await call('GET', key);
-    if (response.status === 404) {
-      await response.body?.cancel();
-      return null;
-    }
-    if (!response.ok) throw new UpstreamError(`S3 did not return ${key}: ${await reasonOf(response)}`);
-    return new Uint8Array(await response.arrayBuffer());
+    const answer = await call('GET', key);
+    if (answer.status === 404) return null;
+    if (answer.status !== 200) throw new UpstreamError(`S3 did not return ${key}: ${reasonOf(answer)}`);
+    return answer.bytes;
   };
 
   const put = async (key: string, bytes: Uint8Array, headers: Readonly<Record<string, string>>): Promise<void> => {
-    const response = await call('PUT', key, new Uint8Array(bytes), headers);
+    const answer = await call('PUT', key, new Uint8Array(bytes), headers);
     // 412: the key is there already (`If-None-Match`), and a key names its content.
-    if (!response.ok && !(response.status === 412 && 'If-None-Match' in headers)) {
-      throw new UpstreamError(`S3 did not store ${key}: ${await reasonOf(response)}`);
+    if (answer.status !== 200 && !(answer.status === 412 && 'If-None-Match' in headers)) {
+      throw new UpstreamError(`S3 did not store ${key}: ${reasonOf(answer)}`);
     }
-    await response.body?.cancel();
   };
 
   const putOnce = async (key: string, bytes: Uint8Array): Promise<void> => {
@@ -119,9 +121,9 @@ function isPassing(status: number): boolean {
 }
 
 /** "403 AccessDenied": S3's own code, without the rest of its answer (which names the key id). */
-async function reasonOf(response: Response): Promise<string> {
-  const code = /<Code>(\w+)<\/Code>/.exec(await response.text().catch(() => ''))?.[1];
-  return `${String(response.status)}${code ? ` ${code}` : ''}`;
+function reasonOf({ status, bytes }: Answer): string {
+  const code = /<Code>(\w+)<\/Code>/.exec(new TextDecoder().decode(bytes))?.[1];
+  return `${String(status)}${code ? ` ${code}` : ''}`;
 }
 
 function sha256(bytes: Uint8Array): string {

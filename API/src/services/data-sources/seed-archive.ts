@@ -4,7 +4,8 @@
  * change. The change is stored by then, so a failure here is logged and never undoes it; the nightly
  * run (`services/housekeeping.ts`) writes whatever is missing or out of date.
  *
- * Only sources with a load staff applied: the rest hold what `API/seed/` already says.
+ * What came from `API/seed/` is saved only over a file that is here already: else the older one would keep asking to
+ * replace it in git.
  */
 import { SOURCE_KEYS, type SourceKey, type StoredDataLoad } from '../../domain/data-sources.js';
 import { PLACE_ALIASES_FILE, placeAliasText } from '../place-aliases.js';
@@ -15,6 +16,19 @@ export type SavedSeeds = Record<'written' | 'unchanged' | 'failed', number>;
 
 /** One at a time: two sources can share a file, and the later write must hold both. */
 let last: Promise<unknown> = Promise.resolve();
+
+/** How long staff wait for S3; a slower save goes on by itself. */
+const PATIENCE_MS = 3_000;
+
+/** Waits for a save, but not for a slow one: the change itself is stored already. */
+export async function briefly(saving: Promise<SavedSeeds>, patienceMs = PATIENCE_MS): Promise<void> {
+  let timer: NodeJS.Timeout | undefined;
+  const enough = new Promise<void>((done) => {
+    timer = setTimeout(done, patienceMs);
+  });
+  await Promise.race([saving, enough]);
+  clearTimeout(timer);
+}
 
 /** Saves the files of the load applied for that source and season. Never throws. */
 export function saveSeeds(key: SourceKey, season: number | null, deps: DataSourceDeps): Promise<SavedSeeds> {
@@ -73,7 +87,11 @@ async function appliedFiles(
   deps: DataSourceDeps,
 ): Promise<readonly SeedFileText[]> {
   const load = await deps.stores.dataLoads.current(key, season);
-  return load && load.origin !== 'seed' ? seedFilesOfLoad(load, deps) : [];
+  if (!load) return [];
+  const files = await seedFilesOfLoad(load, deps);
+  if (load.origin !== 'seed') return files;
+  const held = await Promise.all(files.map(async ({ name }) => (await deps.archive?.getSeed(name)) != null));
+  return files.filter((_, i) => held[i]);
 }
 
 function save(

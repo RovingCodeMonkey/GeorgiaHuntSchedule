@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import type { SourceArchive } from '../../../src/domain/data-sources.js';
 import { UpstreamError } from '../../../src/domain/errors.js';
 import { s3SourceArchive } from '../../../src/infra/data/s3-source-archive.js';
+import { withOlderFiles } from '../../../src/infra/data/source-archive.js';
 
 const HOST = 'https://practice-sources.s3.us-east-1.amazonaws.com/';
 const bytes = new TextEncoder().encode('{"rows":[1]}');
@@ -85,6 +86,27 @@ describe('s3SourceArchive', () => {
     const key = await archive.put('bear', bytes, 'json');
     expect(requests).toHaveLength(4);
     expect(bucket.get(key)).toEqual(bytes);
+  });
+
+  it('asks again when the connection ends in the middle of a file', async () => {
+    const key = await archive.put('bear', bytes, 'json');
+    const cutOff = () =>
+      new Response(
+        new ReadableStream({
+          start(controller) {
+            controller.error(new TypeError('terminated'));
+          },
+        }),
+      );
+    troubles = [cutOff];
+    expect(await archive.get(key)).toEqual(bytes);
+    troubles = Array.from({ length: 4 }, () => cutOff);
+    await expect(archive.get(key)).rejects.toThrow(`S3 did not return ${key}: terminated`);
+  });
+
+  it('still finds what was in the folder before the bucket was set', async () => {
+    const older = { ...archive, get: () => Promise.resolve(bytes) };
+    expect(await withOlderFiles(archive, older).get(`raw/bear/${hash}.json`)).toEqual(bytes);
   });
 
   it('gives up on a refusal at once and on trouble after four tries, without repeating S3’s whole answer', async () => {

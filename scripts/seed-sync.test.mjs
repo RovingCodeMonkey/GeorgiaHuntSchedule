@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { SYNCED_FILES, copySeeds, describe } from './seed-sync.mjs';
+import { SYNCED_FILES, copySeeds, describe, lastChange } from './seed-sync.mjs';
 
 const root = new URL('../', import.meta.url);
 const allowed = (name) => SYNCED_FILES.some((pattern) => pattern.test(name));
@@ -65,6 +66,29 @@ test('says when the copy in git was changed after the site saved its own', (t) =
   );
   assert.match(describe(files), /Look closely at `rut-ga\.json`:/);
   assert.doesNotMatch(describe(files.filter((file) => !file.newerHere)), /Look closely/);
+});
+
+test('a change counts from the day it was merged, not from its commit', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'seed-sync-git-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const git = (date, ...args) =>
+    execFileSync('git', ['-c', 'user.name=T', '-c', 'user.email=t@example.org', ...args], {
+      cwd: dir,
+      stdio: 'pipe',
+      env: { ...process.env, GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date },
+    });
+  const [monday, wednesday] = ['2027-02-01T12:00:00Z', '2027-02-03T12:00:00Z'];
+  git(monday, 'init', '--quiet', '--initial-branch=main');
+  git(monday, 'commit', '--quiet', '--allow-empty', '--message=start');
+  git(monday, 'switch', '--quiet', '--create', 'fix');
+  mkdirSync(join(dir, 'API/seed'), { recursive: true });
+  writeFileSync(join(dir, 'API/seed/rut-ga.json'), '{}');
+  git(monday, 'add', '.');
+  git(monday, 'commit', '--quiet', '--message=fix');
+  git(monday, 'switch', '--quiet', 'main');
+  git(wednesday, 'merge', '--quiet', '--no-ff', '--message=merge', 'fix');
+  assert.equal(lastChange('rut-ga.json', dir)?.toISOString(), '2027-02-03T12:00:00.000Z');
+  assert.equal(lastChange('mast-ga.json', dir), null);
 });
 
 test('every file a data source writes may be copied, and nothing else in API/seed', () => {

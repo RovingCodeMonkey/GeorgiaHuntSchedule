@@ -61,7 +61,8 @@ jobs:
       - name: Open the pull request
         if: steps.seeds.outputs.changed == 'true'
         run: |
-          branch=chore/seed-sync-$(date -u +%F)
+          # With the run's number: the branch of one closed earlier today may still be there.
+          branch=chore/seed-sync-$(date -u +%F)-$GITHUB_RUN_NUMBER
           title="chore(data): seed files from the live site, $(date -u +%F)"
           git switch --quiet --create "$branch"
           git config user.name 'github-actions[bot]'
