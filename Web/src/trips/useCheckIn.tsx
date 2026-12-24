@@ -8,6 +8,7 @@ import { Button, Group, Text } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { useCallback, useRef } from 'react';
 import { api, unwrap } from '../api/client';
+import { followerNames } from './core/follow';
 import { listNames } from './core/plan';
 import { useTripChange } from './useTrips';
 
@@ -50,7 +51,7 @@ export function askPhone(): Promise<PhoneFix> {
 }
 
 /** The green message, with Undo while the server allows it. */
-function showSaid(message: string, onUndo: () => void): void {
+export function showSaid(message: string, onUndo: () => void): void {
   const id = `check-in-${newClientId()}`;
   notifications.show({
     id,
@@ -77,10 +78,11 @@ function showSaid(message: string, onUndo: () => void): void {
   });
 }
 
-/** "Dale and Marcus can see it." */
+/** "Dale, Marcus and Mom can see it." */
 function seenBy(trip: TripDto): string {
   const others = trip.people.filter((p) => p.status === 'going' && p.user.id !== trip.me.user.id);
-  return others.length === 0 ? '' : ` ${listNames(others.map((p) => firstName(p.user.name)))} can see it.`;
+  const names = [...others.map((p) => firstName(p.user.name)), ...followerNames(trip)];
+  return names.length === 0 ? '' : ` ${listNames(names)} can see it.`;
 }
 
 /**

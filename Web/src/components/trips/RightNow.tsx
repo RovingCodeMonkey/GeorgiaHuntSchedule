@@ -52,7 +52,7 @@ export function RightNow({
               </Text>
               {mine.heard && (
                 <Text size="sm">
-                  {firstName(mine.heard.by?.name ?? 'Someone')} said so at {tripClock(mine.heard.at, now)}.
+                  {mine.heard.name} said so at {tripClock(mine.heard.at, now)}.
                 </Text>
               )}
               <Button variant="default" size="compact-sm" style={touch} onClick={onCheckIn}>

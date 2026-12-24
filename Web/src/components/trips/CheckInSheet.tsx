@@ -37,7 +37,8 @@ import {
   youAre,
   type PlaceChoice,
 } from '../../trips/core/checkIn';
-import type { TripDto } from '../../trips/core/plan';
+import { followerNames, followersTold } from '../../trips/core/follow';
+import { listNames, type TripDto } from '../../trips/core/plan';
 import { askPhone, useCheckIn, type CheckInDraft } from '../../trips/useCheckIn';
 import { useTouch } from '../../trips/useTouch';
 import { ChoiceCard } from './ChoiceCard';
@@ -125,7 +126,10 @@ export default function CheckInSheet({
   const savePhone = phoneTick ?? !blocked;
   const missing = what !== 'home' && choice === null;
   const reading = missing ? [] : readings(trip, what, choice, backBy, now);
-  const alone = trip.people.every((p) => p.status !== 'going' || p.user.id === trip.me.user.id);
+  // Someone at home without an email address hears nothing: only their page says so.
+  const alone =
+    followersTold(trip).length === 0 && trip.people.every((p) => p.status !== 'going' || p.user.id === trip.me.user.id);
+  const followers = followerNames(trip);
   const homeBy = trip.home_by !== null && Date.parse(trip.home_by) > now.getTime() ? trip.home_by : null;
 
   const pickStep = (next: string): void => {
@@ -395,7 +399,9 @@ export default function CheckInSheet({
               </Text>
             )}
             <Text size="xs" c="dimmed">
-              Only people on the trip see this.
+              {followers.length === 0
+                ? 'Only people on the trip see this.'
+                : `Only people on the trip and ${listNames(followers)}, at home, see this${note?.trim() ? '; your note stays on the trip' : ''}.`}
             </Text>
           </Stack>
         </Paper>

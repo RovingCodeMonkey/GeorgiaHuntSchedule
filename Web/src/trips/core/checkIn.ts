@@ -157,14 +157,14 @@ export interface PersonLine {
  * Someone's line. Once their time has passed it says only what is known: when they were last heard from and where,
  * never that they are there.
  */
-export function personLine(status: TripStatusDto | null, now: Date): PersonLine {
+export function personLine(status: Omit<TripStatusDto, 'user_id'> | null, now: Date): PersonLine {
   const time = (iso: string): string => tripClock(iso, now);
   const words = whereWords(status);
   const vehicle = status?.vehicle ? `Vehicle ${vehicleWords(status.vehicle.place)}` : null;
   if (!status || words === null) {
     return { where: 'Hasn’t checked in yet', when: status?.late ? lateWords(status.late, now) : null, vehicle };
   }
-  const by = status.heard ? firstName(status.heard.by?.name ?? 'Someone') : null;
+  const by = status.heard?.name ?? null;
   if (isBack(status.state)) {
     const at = status.since === null ? '' : time(status.since);
     return { where: capital(words), when: by ? `${at} · marked by ${by}` : at, vehicle };
@@ -541,6 +541,9 @@ function othersSee(plan: TripPlanDto | null, viewer: string): boolean {
   return plan === null || forEveryone(plan) || plan.seen_by === 'trip' || plan.people.includes(viewer);
 }
 
+/** Whether those following this user from home see a place this user names: all but what this user keeps to themself. */
+const followersSee = (plan: TripPlanDto | null): boolean => plan === null || forEveryone(plan) || plan.seen_by !== 'me';
+
 /**
  * The sentence the others will read before it is sent, by who reads it: someone who may not see the place reads "a
  * private spot in Lake Seminole WMA".
@@ -575,11 +578,17 @@ export function readings(
       (iso) => tripClock(iso, now),
     ) ?? '';
   const others = trip.people.filter((p) => p.status === 'going' && p.user.id !== me.id);
-  if (others.length === 0) return [{ who: 'Only you', text: say(true, true) }];
+  if (others.length + trip.followers.length === 0) return [{ who: 'Only you', text: say(true, true) }];
   const byText = new Map<string, string[]>();
+  const read = (name: string, seesPlace: boolean, seesFrom: boolean): void => {
+    const text = say(seesPlace, seesFrom);
+    byText.set(text, [...(byText.get(text) ?? []), name]);
+  };
   for (const { user } of others) {
-    const text = say(othersSee(choice?.plan ?? null, user.id), othersSee(fromPlan, user.id));
-    byText.set(text, [...(byText.get(text) ?? []), firstName(user.name)]);
+    read(firstName(user.name), othersSee(choice?.plan ?? null, user.id), othersSee(fromPlan, user.id));
+  }
+  for (const f of trip.followers) {
+    read(f.friend ? firstName(f.name) : f.name, followersSee(choice?.plan ?? null), followersSee(fromPlan));
   }
   return [...byText].map(([text, names]) => ({ who: listNames(names), text }));
 }
