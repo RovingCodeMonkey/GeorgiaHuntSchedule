@@ -282,8 +282,10 @@ The counter starts with the first deploy, but the site's pages send it nothing u
    Then sign in at `https://stats.huntgeorgia.rovingcodemonkey.io` as `owner@stats.huntgeorgia.rovingcodemonkey.io`. That is only a name: no
    mail goes there, so a forgotten password is set again in this way.
 
-3. **Set the repository variable** `STATS_URL` to `https://stats.huntgeorgia.rovingcodemonkey.io`, and re-run the job "deploy / Deploy" of
-   the newest **release** run.
+3. **Set the repository variable** `STATS_URL` to `https://stats.huntgeorgia.rovingcodemonkey.io` **just before you merge something**, so
+   that it goes out with a new release. Re-running the last deploy isn't enough: a browser that has been on the site before keeps its
+   copy of the page, with the security header from then, until a new release replaces it. That header blocks the counter, so only new
+   visitors would be counted.
 4. **Leave yourself out:** sign in to the site, open the menu at the top right, and turn on "Don't count this device". Do that in every
    browser you use.
 5. Open the site in a private window. The visit is in the numbers within a minute.
