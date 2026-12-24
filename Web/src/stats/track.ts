@@ -90,10 +90,11 @@ function sendWhenIdle(): void {
 
 function send(): void {
   scheduled = false;
-  if (typeof counter !== 'string') return;
+  // Out of signal for a moment: they go when it is back.
+  if (typeof counter !== 'string' || !navigator.onLine) return;
   const counts = waiting;
   waiting = [];
-  // Asked again: the switch or the connection may have changed since.
+  // Asked again: the switch may have changed since.
   if (!allowed()) return;
   for (const count of counts) navigator.sendBeacon(`${counter}/count?${count}`);
 }
@@ -101,6 +102,10 @@ function send(): void {
 // Leaving: what still waits goes now.
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden' && waiting.length > 0) send();
+});
+
+window.addEventListener('online', () => {
+  if (waiting.length > 0) sendWhenIdle();
 });
 
 /** For tests: a fresh visit. */

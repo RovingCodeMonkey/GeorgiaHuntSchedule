@@ -75,6 +75,16 @@ describe('visit counts', () => {
     expect(names()).toEqual([]);
   });
 
+  it('keeps what waits through a moment without signal', () => {
+    setCounter(COUNTER);
+    countPage('/hunt/georgia');
+    setNavigator('onLine', false);
+    expect(names()).toEqual([]);
+    setNavigator('onLine', true);
+    window.dispatchEvent(new Event('online'));
+    expect(names()).toEqual(['/hunt/georgia']);
+  });
+
   it('sends what waits when the page is left', () => {
     setCounter(COUNTER);
     countUse('Directions');

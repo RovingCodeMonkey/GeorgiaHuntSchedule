@@ -298,7 +298,7 @@ To stop counting, delete `STATS_URL` and re-run the deploy.
 - **Not counted:** visits without a signal, browsers that ask sites not to track them (Global Privacy Control), people with a blocker,
   and search engines. So the real number is higher.
 - **Links you post:** end them with `?utm_source=` and one of `gon` (the Georgia Outdoor News forum), `facebook`, `reddit`, `friends` or
-  `flyer`. They are listed under "Campaigns". Any other word isn't counted (`LINK_SOURCES` in `Web/src/stats/track.ts`).
+  `flyer`. They are listed among the referrers, by that word. Any other word isn't counted (`LINK_SOURCES` in `Web/src/stats/track.ts`).
 
 ### Google and Bing
 
@@ -320,7 +320,7 @@ Once the site is live. Both are free, and need an account of yours.
 | What do people search for?    | Search Console, Performance                         | Often shown, rarely opened: rewrite that title      |
 | Which features get used?      | Visit counts, filtered by "Sort:", "Rut:" and so on | Hardly used: make it easier to find, or simplify it |
 | Which areas and animals lead? | Visit counts, pages                                 | Improve those first                                 |
-| Where do people come from?    | Visit counts, referrers and campaigns               | Post again where it worked                          |
+| Where do people come from?    | Visit counts, referrers                             | Post again where it worked                          |
 | Do people ask by county?      | Search Console, queries with "county"               | Regular demand: plan county pages                   |
 
 Use the first full month as the baseline. While it is mostly friends, small numbers prove little: ask them too.
@@ -365,5 +365,5 @@ The email key is the same with `["mail"]` and `SMTP_URL`.
 
 Make a new pair ([step 7](../../infra/terraform/README.md#the-first-time)), change `DEPLOY_SSH_KEY` and `DEPLOY_PUBLIC_KEY` (or
 `OWNER_PUBLIC_KEY`) on GitHub, then [rebuild](#rebuild-the-server). With a new `DEPLOY_SSH_KEY` the workflow can't get into the old
-server to stop it, so first stop it yourself (`docker compose stop app`, then `docker compose stop litestream`), and tick "The old
+server to stop it, so first stop it yourself (`docker compose stop app stats`, then `docker compose stop litestream`), and tick "The old
 server is broken".

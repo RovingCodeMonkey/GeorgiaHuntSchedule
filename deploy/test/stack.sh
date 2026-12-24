@@ -68,7 +68,7 @@ query() { # query <method> <sql>
 }
 
 counted() { # counted <sql>: from the visit counter's own database
-  docker compose exec -T stats goatcounter db query -format=csv "$1" | tail -n 1 | tr -d '\r'
+  docker compose exec -T stats goatcounter db query -format=csv "$1" | sed -n 2p # under its heading
 }
 
 # release <tag> <image it starts from> [extra Dockerfile lines]
@@ -139,10 +139,11 @@ expect 'the site may call it' 1 "$(curl --silent --head https://localhost/ | gre
 curl --silent --fail --output /dev/null --request POST --header 'Cf-Connecting-Ip: 192.0.2.1' \
   --user-agent 'Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0' \
   'https://stats.localhost/count?p=%2Fhunt%2Fgeorgia&q=utm_source%3Dflyer'
-hits() { counted 'select count(*) from hits'; }
+hits() { counted 'select coalesce(sum(total), 0) from hit_counts'; }
 for _ in $(seq 30); do [[ $(hits) == 1 ]] && break || sleep 1; done
 expect 'the visit' 1 "$(hits)"
-expect 'and its page' /hunt/georgia "$(counted 'select path from paths join hits using (path_id)')"
+expect 'no list of single visits' 0 "$(counted 'select count(*) from hits')"
+expect 'and its page' /hunt/georgia "$(counted 'select path from paths join hit_counts using (path_id)')"
 
 step 'a wrong Caddyfile is refused before anything changes'
 echo 'nonsense {' >caddy/Caddyfile

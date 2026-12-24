@@ -6,21 +6,38 @@ import type * as Counter from './counter';
 
 type Counting = typeof Counter;
 
+/** Counts kept at most, while there is nothing to give them to. */
+const MAX_WAITING = 50;
+
 /** undefined: not known yet. null: the site counts nothing. */
 let address: string | null | undefined;
 let arrival: readonly [address: string, referrer: string] | undefined;
 let loading: Promise<Counting> | undefined;
+let waiting: ((counter: Counting) => void)[] = [];
 
 function withCounter(use: (counter: Counting) => void): void {
-  if (address === null) return;
+  if (address === null || waiting.length >= MAX_WAITING) return;
+  waiting.push(use);
+  flush();
+}
+
+/** Loads the counting code when there is a counter and something to count. After a failed load, the next count tries again. */
+function flush(): void {
+  if (typeof address !== 'string' || waiting.length === 0) return;
+  const url = address;
   loading ??= import('./counter').then((counter) => {
     if (arrival) counter.noteArrival(...arrival);
+    counter.setCounter(url);
     return counter;
   });
-  loading.then(use).catch(() => {
-    // The next count tries again.
-    loading = undefined;
-  });
+  loading.then(
+    (counter) => {
+      for (const use of waiting.splice(0)) use(counter);
+    },
+    () => {
+      loading = undefined;
+    },
+  );
 }
 
 /** Keeps where the visit came from. Call once at start-up, before the router tidies the address. */
@@ -31,9 +48,8 @@ export function keepArrival(): void {
 /** Sets the counter's address once the filter options bring it (`useStatsUrl`). */
 export function setCounter(url: string | null): void {
   address = url;
-  withCounter((counter) => {
-    counter.setCounter(url);
-  });
+  if (url === null) waiting = [];
+  flush();
 }
 
 /** Counts a public page, by its own address without a query (`useCountPage`). */
@@ -56,4 +72,5 @@ export function forgetCounter(): void {
   address = undefined;
   arrival = undefined;
   loading = undefined;
+  waiting = [];
 }

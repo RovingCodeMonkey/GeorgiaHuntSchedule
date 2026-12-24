@@ -158,13 +158,14 @@ services:
       GOMEMLIMIT: 150MiB
     # Without a site of its own the counter shows a set-up page to whoever comes first, so the site is made before it
     # listens. Nobody ever sees the password: the owner sets one (docs/ops/runbook.md).
-    # 150 is what a visit may leave: referrer, browser, country and an 8-hour session. Not the region or the screen size.
+    # 150 is what a visit may leave: referrer, browser, country and an 8-hour session. Not the region or the
+    # screen size, and it is only added to the totals: no list of single visits.
     entrypoint:
       - sh
       - -ec
       - |
         goatcounter db migrate all -createdb
-        sites() { goatcounter db query -format=csv 'select count(*) from sites' | tail -n 1; }
+        sites() { goatcounter db query -format=csv 'select count(*) from sites' | sed -n 2p; } # under its heading
         if [ "$$(sites)" = 0 ]; then
           goatcounter db create site -vhost "stats.$$SITE_HOST" -user.email "owner@$$SITE_HOST" \
             -user.password "$$(head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n')"
