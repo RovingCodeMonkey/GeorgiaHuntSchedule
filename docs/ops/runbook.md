@@ -221,11 +221,24 @@ might not come back, so look the same day. The site itself is fine meanwhile.
 
 - **"the copy is … minutes old":** on the server, `docker compose logs --tail 50 litestream`, then
   `docker compose restart litestream`. A refused key: [change it](#change-a-key-or-secret).
-- **"found damage" or "broken rows":** take a copy off the live database at once, then see whether that one is whole:
+- **"found damage" or "broken rows":** is the live database damaged too? This should say `ok` and `[]`:
 
   ```bash
-  docker compose exec app node dist/cli/backup.js --to /data/backups/by-hand.db
+  docker compose exec app node -e "
+    const db = new (require('better-sqlite3'))('/data/hunts.db', { readonly: true });
+    console.log(db.pragma('integrity_check', { simple: true }), db.pragma('foreign_key_check'))"
   ```
+
+  - **It does:** only the copy is bad. Make Litestream start again with a full one:
+
+    ```bash
+    docker compose stop litestream
+    docker compose exec app rm -r /data/.hunts.db-litestream
+    docker compose start litestream
+    ```
+
+  - **It doesn't:** go [back to a moment](#back-to-an-earlier-moment) before the damage. `restore.sh` checks what it fetches, so try
+    earlier ones until it accepts one.
 
 - **It didn't run at all:** GitHub turns schedules off after 60 days without a commit. Actions, restore test, Enable workflow.
 
