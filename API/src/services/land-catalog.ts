@@ -9,8 +9,8 @@
  * (`outlines.unions`), or when a map outlines the parent the profile gives it (`outlines.parents`: a
  * refuge's hunt unit). It is named as the newest booklet spells it (without trailing brackets; a
  * renamed place under the name `landLinks.aliases` gives it), takes the listing's type, and its
- * counties are those its outline covers. Lands an earlier run added stay, so a land never disappears
- * from the file.
+ * counties are those its outline covers (a unit that only borrows its parent's outline gets the profile's:
+ * `outlines.unitCounties`). Lands an earlier run added stay, so a land never disappears from the file.
  */
 import bbox from '@turf/bbox';
 import intersect from '@turf/intersect';
@@ -94,8 +94,21 @@ export function buildPublicLandsSeed(input: LandCatalogInput): LandCatalog {
     zones: [...l.zones],
     point: l.position ? { lat: l.position.lat, lon: l.position.lon } : null,
   }));
+  const zonesOf = (counties: readonly string[]): string[] =>
+    input.deerZones
+      .filter((z) => z.counties.some((c) => counties.includes(c)))
+      .map((z) => z.name)
+      .sort();
+  const unitCounties = new Map(
+    Object.entries(profile.outlines.unitCounties).map(([land, counties]) => [areaKey(land), counties]),
+  );
   const ownerKeys = new Set(owner.map((l) => areaKey(l.name)));
-  const kept = (input.previous?.lands ?? []).filter((l) => l.origin !== 'owner' && !ownerKeys.has(areaKey(l.name)));
+  const kept = (input.previous?.lands ?? [])
+    .filter((l) => l.origin !== 'owner' && !ownerKeys.has(areaKey(l.name)))
+    .map((l) => {
+      const counties = unitCounties.get(areaKey(l.name));
+      return counties ? { ...l, counties: [...counties], zones: zonesOf(counties) } : l;
+    });
   const base = [...owner, ...kept];
 
   const candidates = unlinkedPlaces(input.listings, base, profile);
@@ -125,11 +138,6 @@ export function buildPublicLandsSeed(input: LandCatalogInput): LandCatalog {
 
   const added: { land: SeedLand; sourceNames: string[] }[] = [];
   const unplaced: { locationType: LocationType; name: string }[] = [];
-  const zonesOf = (counties: readonly string[]): string[] =>
-    input.deerZones
-      .filter((z) => z.counties.some((c) => counties.includes(c)))
-      .map((z) => z.name)
-      .sort();
   const baseByKey = new Map(base.map((l) => [areaKey(l.name), l]));
   const unions = new Map(Object.entries(profile.outlines.unions).map(([land, parts]) => [areaKey(land), parts]));
   const parents = new Map(Object.entries(profile.outlines.parents).map(([land, parent]) => [areaKey(land), parent]));
@@ -154,7 +162,8 @@ export function buildPublicLandsSeed(input: LandCatalogInput): LandCatalog {
       });
       continue;
     }
-    // A sub-area the maps don't outline (a refuge's hunt unit): its parent's shapes give its counties.
+    // A sub-area the maps don't outline (a refuge's hunt unit): its parent's shapes give its counties, unless
+    // the profile knows them.
     const parent = parents.get(areaKey(c.name));
     const hit =
       found.get(c.id) ??
@@ -163,7 +172,7 @@ export function buildPublicLandsSeed(input: LandCatalogInput): LandCatalog {
       unplaced.push({ locationType: c.locationType, name: c.name });
       continue;
     }
-    const counties = countiesCovered(hit.polygons, input.counties);
+    const counties = [...(unitCounties.get(areaKey(c.name)) ?? countiesCovered(hit.polygons, input.counties))];
     added.push({
       land: { name: c.name, type: c.locationType, origin: hit.origin, counties, zones: zonesOf(counties), point: null },
       sourceNames: [...hit.names].sort(),

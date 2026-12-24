@@ -41,6 +41,7 @@ const counties = [
 const deerZones = [
   { name: 'A', counties: ['Ada'] },
   { name: 'B', counties: ['Bly'] },
+  { name: 'C', counties: ['Charlton', 'Ware'] },
 ];
 const FALL_LINE = 'Chattahoochee Fall Line WMA';
 
@@ -222,12 +223,40 @@ describe('federal places', () => {
     expect(land('Fort Gordon')).toBeUndefined();
   });
 
-  it('adds a refuge’s hunt unit with the refuge’s counties', () => {
-    expect(land('Okefenokee - Cowhouse Unit')).toMatchObject({ origin: 'fws', counties: ['Bly'] });
+  it('adds a refuge’s hunt unit with the unit’s own counties, not all the refuge’s', () => {
+    expect(land('Okefenokee - Cowhouse Unit')).toMatchObject({ origin: 'fws', counties: ['Ware'], zones: ['C'] });
     expect(catalog.added.find((a) => a.land.name === 'Okefenokee - Cowhouse Unit')?.sourceNames).toEqual([
       'OKEFENOKEE NATIONAL WILDLIFE REFUGE',
     ]);
     expect(catalog.unplaced).toEqual([]);
+  });
+
+  it('gives a unit an earlier run added its own counties too', () => {
+    const again = buildPublicLandsSeed({
+      profile: georgiaProfile,
+      owner: [owner('Cohutta WMA')],
+      previous: {
+        format: PUBLIC_LANDS_FORMAT,
+        lands: [
+          {
+            name: 'Okefenokee - Pocket Unit',
+            type: 'Federal Land',
+            origin: 'fws',
+            counties: ['Charlton', 'Clinch', 'Ware'],
+            zones: ['B', 'C'],
+            point: null,
+          },
+        ],
+      },
+      listings: [],
+      maps: [],
+      counties,
+      deerZones,
+    });
+    expect(again.seed.lands.find((l) => l.name === 'Okefenokee - Pocket Unit')).toMatchObject({
+      counties: ['Charlton', 'Ware'],
+      zones: ['C'],
+    });
   });
 });
 
