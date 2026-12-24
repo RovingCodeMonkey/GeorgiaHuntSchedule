@@ -31,7 +31,7 @@ email addresses, phone numbers, hunting plans and friendships from strangers. To
    - **Privacy:** what an account stores (marks, free days on the calendar's Availability, settings), what friends see
      (never free days), that a search sends the location rounded to about 0.6 miles
      and never stores it ([caching plan](2026-12-caching.md), section 4), which outside servers a page contacts (map
-     tiles, sign-in photos, the breached-password check), what the visit counter records and what it never does, how to
+     tiles, sign-in photos, the breached-password check), what the visit counter records and what it never does ([the facts](../architecture/web-features.md#visit-counts)), how to
      delete an account, and how long traces remain.
    - **Terms:** the official booklet decides; no promise that a date is right; what gets an account closed.
    - **Trips** are being built now (the owner asked Dec 22), and change both pages in their own PRs

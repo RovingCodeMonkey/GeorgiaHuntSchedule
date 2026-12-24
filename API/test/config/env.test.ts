@@ -30,6 +30,12 @@ describe('loadConfig', () => {
     expect(loadConfig({ GEMINI_API_KEY: 'test-key' }).llm.provider).toBe('gemini');
   });
 
+  it('keeps only the origin of STATS_URL, so nothing else reaches the pages’ security policy', () => {
+    expect(loadConfig({ STATS_URL: '' }).statsUrl).toBeNull();
+    expect(loadConfig({ STATS_URL: 'https://stats.example.org/count?x=1' }).statsUrl).toBe('https://stats.example.org');
+    expect(() => loadConfig({ STATS_URL: 'stats.example.org' })).toThrow(ConfigError);
+  });
+
   it('watches the launcher named by GA_PARENT_PID, never in production', () => {
     expect(loadConfig({}).parentPid).toBeNull();
     expect(loadConfig({ GA_PARENT_PID: '4242' }).parentPid).toBe(4242);

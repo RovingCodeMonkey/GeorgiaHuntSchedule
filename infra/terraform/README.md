@@ -88,19 +88,20 @@ What each setting does is in [`deploy/.env.example`](../../deploy/.env.example).
 
 **Variables, for the repository** (not secret):
 
-| Name                                                              | Value                                                                        |
-| ----------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `SITE_HOST`                                                       | The site's host name, without `https://`                                     |
-| `MAIL_FROM`                                                       | Such as `Georgia Hunts <no-reply@huntgeorgia.rovingcodemonkey.io>`           |
-| `LITESTREAM_BUCKET`                                               | `ga-hunts-db`, or what `server_env` says                                     |
-| `SOURCE_ARCHIVE_BUCKET`                                           | `ga-hunts-sources`, or what `server_env` says                                |
-| `DEPLOY_ROLE_ARN`, `RESTORE_TEST_ROLE_ARN`, `SEED_SYNC_ROLE_ARN`  | `deploy`, `restore-test`, `seed-sync` in `terraform output github_role_arns` |
-| `OWNER_PUBLIC_KEY`, `DEPLOY_PUBLIC_KEY`                           | The one line in `ga-hunts-owner.pub` and in `ga-hunts-deploy.pub`            |
-| `SIGNUP_MODE`                                                     | `invite`, `open` or `approval`                                               |
-| `REQUIRE_EXISTING_DB`                                             | `false` for the very first start only, then delete it                        |
-| `DEPLOY_ENABLED`                                                  | `true` once the server runs: merges deploy, and the weekly restore test runs |
-| `GOOGLE_CLIENT_ID`, `MICROSOFT_CLIENT_ID`, `MICROSOFT_TENANT_ID`  | Only if used                                                                 |
-| `SEARCH_CACHE_MB`, `EXPORT_WORKERS`, `PUBLIC_REQUESTS_PER_MINUTE` | Only to tune the server; `API/.env.example` has the defaults                 |
+| Name                                                              | Value                                                                                          |
+| ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `SITE_HOST`                                                       | The site's host name, without `https://`                                                       |
+| `MAIL_FROM`                                                       | Such as `Georgia Hunts <no-reply@huntgeorgia.rovingcodemonkey.io>`                             |
+| `LITESTREAM_BUCKET`                                               | `ga-hunts-db`, or what `server_env` says                                                       |
+| `SOURCE_ARCHIVE_BUCKET`                                           | `ga-hunts-sources`, or what `server_env` says                                                  |
+| `DEPLOY_ROLE_ARN`, `RESTORE_TEST_ROLE_ARN`, `SEED_SYNC_ROLE_ARN`  | `deploy`, `restore-test`, `seed-sync` in `terraform output github_role_arns`                   |
+| `OWNER_PUBLIC_KEY`, `DEPLOY_PUBLIC_KEY`                           | The one line in `ga-hunts-owner.pub` and in `ga-hunts-deploy.pub`                              |
+| `SIGNUP_MODE`                                                     | `invite`, `open` or `approval`                                                                 |
+| `REQUIRE_EXISTING_DB`                                             | `false` for the very first start only, then delete it                                          |
+| `DEPLOY_ENABLED`                                                  | `true` once the server runs: merges deploy, and the weekly restore test runs                   |
+| `GOOGLE_CLIENT_ID`, `MICROSOFT_CLIENT_ID`, `MICROSOFT_TENANT_ID`  | Only if used                                                                                   |
+| `SEARCH_CACHE_MB`, `EXPORT_WORKERS`, `PUBLIC_REQUESTS_PER_MINUTE` | Only to tune the server; `API/.env.example` has the defaults                                   |
+| `STATS_URL`                                                       | Blank until you [turn on the visit counts](../../docs/ops/runbook.md#turn-on-the-visit-counts) |
 
 ## Later changes
 

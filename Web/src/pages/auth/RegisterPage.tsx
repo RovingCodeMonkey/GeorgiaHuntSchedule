@@ -11,6 +11,8 @@ import { newPasswordSchema } from '../../auth/password';
 import { NewPasswordFields } from '../../components/auth/NewPasswordFields';
 import { SocialButtons } from '../../components/auth/SocialButtons';
 import { QueryErrorAlert } from '../../components/QueryErrorAlert';
+import { countUse } from '../../stats/count';
+import { useStatsUrl } from '../../stats/useCountPage';
 import { AuthLayout } from './AuthLayout';
 
 /**
@@ -19,6 +21,7 @@ import { AuthLayout } from './AuthLayout';
  */
 export function RegisterPage(): JSX.Element {
   const me = useMe();
+  useStatsUrl();
   const config = me.data?.config;
   const minLength = config?.minPasswordLength ?? 15;
   const schema = useMemo(
@@ -49,7 +52,10 @@ export function RegisterPage(): JSX.Element {
     });
     setBusy(false);
     if (err) setError(authErrorMessage(err));
-    else setSentTo(values.email);
+    else {
+      setSentTo(values.email);
+      countUse((names) => names.ACTIONS.accountCreated);
+    }
   };
 
   if (sentTo) {

@@ -50,7 +50,7 @@ function typeColorExpression(): never {
 }
 
 /** Features whose `public_land_id` is one of these lands. */
-function landIn(ids: readonly number[]): unknown[] {
+export function landIn(ids: readonly number[]): unknown[] {
   return ['in', ['get', 'public_land_id'], ['literal', [...ids]]];
 }
 

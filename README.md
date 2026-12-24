@@ -300,6 +300,8 @@ API-only commands (`extract`, `import-geometries`, `db:migrate`, …) are listed
 
 ## Data and privacy
 
+- **Visitors:** the live site can count page visits and which search features are used, with GoatCounter on its own server: no
+  cookies, nobody else's tracker, never a location. It is off unless `STATS_URL` is set.
 - Hunt data comes from Georgia DNR's published regulations. The app is a search aid; the official booklet is authoritative.
 - `API/data/ga-locations-2026.csv` (public land names, positions, deer zones and counties) was compiled by the author from
   Georgia DNR's public pages and the booklet.
