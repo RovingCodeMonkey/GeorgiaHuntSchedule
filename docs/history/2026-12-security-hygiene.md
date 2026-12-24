@@ -1,6 +1,6 @@
 # Plan: security and housekeeping follow-ups
 
-Status: **Done** (Dec 24, 2026), in one PR (no migration), except item 6, which waits for the owner in
+Status: **Done** (Dec 24, 2026), as PR #213 (no migration), except item 6, which waits for the owner in
 [a plan of its own](../plans/2026-12-security-hygiene.md).
 
 > Historical record, kept for the reasoning. The current rules are in the [request rules](../../.claude/rules/api-http.md),
