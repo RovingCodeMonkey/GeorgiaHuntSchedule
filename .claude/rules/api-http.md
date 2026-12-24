@@ -25,7 +25,7 @@ paths:
   - The rules are pinned by `test/http/cached-answers.test.ts`.
 - **Staff access:** `/api/admin/*` runs `requireStaff` (12h session + per-session TOTP MFA + explicit `allow()` permission check before validators) and sets `Cache-Control: no-store`. Check permissions, never role names.
   - NEVER add a setting that skips staff MFA (local sign-in uses `user:dev-admin` + `user:totp`). `BETTER_AUTH_SECRET` also encrypts stored TOTP keys: change it only by adding `BETTER_AUTH_SECRETS`, or reset accounts with `user:reset-mfa`.
-- **`GET /health`** runs a query (`Stores.health()`), answers `503` without detail when the database doesn't, and reports `APP_VERSION` ("dev" when unset) and the newest applied migration.
+- **`GET /health`** runs a query (`Stores.health()`), answers `503` without detail when the database doesn't or the timer for people overdue on trips stopped (`services/trips/due-timer.ts`), and reports `APP_VERSION` ("dev" when unset) and the newest applied migration.
 - **Public rate/body limits:** `PUBLIC_MAX_BODY_BYTES` (64 KB), `PUBLIC_TIMEOUT_MS` (30 s), `MAX_FILTER_VALUES` (500), `PUBLIC_REQUESTS_PER_MINUTE` (300), `EXPORTS_PER_MINUTE` (10), keying on `byAddress`: `clientAddress()` (`TRUSTED_PROXIES` right-most hop), with IPv6 counted by its first 64 bits (`addressKey`).
   - An address outside `/api` that answers with data mounts the same `apiSecurityHeaders`, `publicBodyAndTimeout` and `publicRateLimit` (`http/middleware/api-defaults.ts`).
   - Limits under an hour are counted in memory, for at most `MAX_COUNTED_KEYS` (50,000) callers each; past that, the one seen longest ago is forgotten.
