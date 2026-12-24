@@ -1,7 +1,7 @@
 import type { BookletProfile } from '../config/profile.js';
 import type { IconLegend } from '../domain/legend.js';
 import type { Line } from './layout.js';
-import { speciesOf, weaponOf } from './vocab.js';
+import { speciesOf, weaponsOf } from './vocab.js';
 
 /**
  * Typographic roles in this document. pdf.js font ids are assigned per load,
@@ -46,7 +46,7 @@ export function learnFontRoles(lines: readonly Line[], legend: IconLegend, profi
     if (!first) continue;
     for (const item of line.items) if (isBullet(item.str)) bullet.add(item.font);
     if (line.items.length === 1 && speciesOf(line.text, vocab)) header.add(first.font);
-    if (line.items.length === 1 && weaponOf(line.text, vocab)) label.add(first.font);
+    if (line.items.length === 1 && weaponsOf(line.text, vocab)) label.add(first.font);
     for (const item of line.items) if (item.str.length > 12) body.add(item.font);
   }
 
