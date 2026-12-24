@@ -17,6 +17,7 @@ Web/playwright-report
 Web/test-results
 
 **/.claude
+.worktrees
 **/.agents
 **/.gemini
 .git

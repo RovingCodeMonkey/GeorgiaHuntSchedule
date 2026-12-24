@@ -42,7 +42,7 @@ function withoutHereStrings(text) {
 
 /**
  * The simple commands in a command line, each a list of words with their quotes removed. `|` starts a new command like `;`
- * does. Redirections stay as words (`>`, then the target). Good enough to recognise a command, not a full shell parser.
+ * does, and each parenthesis is one of its own: a `cd` inside ends with it. Redirections stay as words (`>`, then the target). Good enough to recognise a command, not a full shell parser.
  */
 export function commandsIn(text, { powershell = false } = {}) {
   const source = powershell ? withoutHereStrings(text) : withoutHeredocs(text);
@@ -95,6 +95,7 @@ export function commandsIn(text, { powershell = false } = {}) {
         }
       }
       if (!(char === '&' && next === '>')) endCommand();
+      if (char === '(' || char === ')') commands.push([char]);
     } else if (/\s/.test(char)) endWord();
     else word = (word ?? '') + char;
   }
@@ -147,7 +148,9 @@ function gitCommand(words) {
 }
 
 /** Why this `git push` is refused, or null. `branch` is what a push without a branch name would send. */
-function pushProblem(args, branch) {
+function pushProblem(words, branch) {
+  // `2>&1` and `> file` aren't a remote or a branch.
+  const args = words.filter((word, at) => word !== '>' && words[at - 1] !== '>');
   const forced = args.some((arg) => arg.startsWith('--force') || /^-[a-z]*f/i.test(arg) || /^\+./.test(arg));
   if (forced || args.includes('--mirror')) {
     return 'Never force-push here. If the remote branch has commits you lack, run `npm run sync` (it merges them), then push.';
@@ -184,9 +187,15 @@ export function commandProblem(text, { cwd, powershell = false, repo, platform =
   const commands = commandsIn(text, { powershell });
   const heredoc = !powershell && /(?<!<)<<-?\s*['"]?[A-Za-z_]/.test(text);
   let dir = cwd;
+  const groups = []; // the folder outside each open parenthesis
+  const visited = []; // the folders `popd` goes back to
   for (const words of commands) {
     const name = program(words);
     const rest = words.slice(1);
+    if (name === '(') groups.push(dir);
+    if (name === ')' && groups.length > 0) dir = groups.pop();
+    if (name === 'popd' || name === 'pop-location') dir = visited.pop() ?? null;
+    if (name === 'pushd' || name === 'push-location') visited.push(dir);
     if (['cd', 'pushd', 'set-location', 'push-location', 'sl'].includes(name)) {
       const target = rest.find((word) => !word.startsWith('-'));
       dir = target === undefined ? null : resolvePath(dir, target, platform);

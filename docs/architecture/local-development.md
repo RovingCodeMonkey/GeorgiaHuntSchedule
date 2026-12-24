@@ -44,6 +44,8 @@ What `AGENTS.md` says never to do is refused in four places. All but the first a
   whose branch has the folder. `git config --unset core.hooksPath` turns them off.
 - **The guard lets through what it can't read,** and a call when it fails itself. A new rule gets a case in `scripts/agent-guard.test.mjs`.
 - **`.env.example` stays readable** through `Read(!**/.env.example)`, which must stand after the rules it makes an exception to.
+  It can't make one to a rule for the whole computer (`//**/`), so those name the usual
+  files (`.env.local`, `.env.production` and so on) one by one.
 - **At the start of a session** `scripts/session-start.mjs` tells Claude Code the branch, the port slot, and whether `npm ci` is missing.
 
 ## Local checks

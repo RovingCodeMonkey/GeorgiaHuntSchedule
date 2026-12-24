@@ -104,7 +104,8 @@ Claude: `Opus, medium`. Antigravity: `Orchestrator (Neon)`. No migration.
 #### How PR 2 differs from the list above
 
 - **`npm run check` doesn't run the API and Web at the same time.** Tried on the owner's computer (8 cores, another build running), both test
-  suites together took 10 minutes and five tests timed out. Only the document checks, typechecks and lints run together, STATICTIMES.
+  suites together took 10 minutes and five tests timed out. Only the document checks, typechecks and lints run together, 133 seconds
+  instead of 196.
   The two test suites follow, one at a time, as before.
 - **Worktrees can also be listed and removed** (`--list`, `--remove`), without ever forcing: clean-ups by hand kept stopping on npm's links
   and on Remote Control's locks.

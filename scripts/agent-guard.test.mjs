@@ -24,9 +24,11 @@ const allowed = (text, options) => assert.equal(problem(text, options), null, te
 test('a command line is split into its commands, without quotes, wrappers and heredoc bodies', () => {
   assert.deepEqual(commandsIn('FOO=1 time git push && (cd "a b"; ls | wc -l) 2>&1'), [
     ['git', 'push'],
+    ['('],
     ['cd', 'a b'],
     ['ls'],
     ['wc', '-l'],
+    [')'],
     ['>', '1'],
   ]);
   assert.deepEqual(commandsIn("cat <<'EOF' > notes.md\nit's `git push -f`\nEOF\nls"), [
@@ -42,6 +44,10 @@ test('a commit on main is refused, wherever the command goes to make it', () => 
   refused('cd /repo && git add . && git commit -m x', /Never commit on main/);
   allowed('git commit -m x');
   allowed('cd /repo/wt && git commit -m x', { cwd: '/repo' });
+  allowed('(cd /repo && git log); git commit -m x');
+  allowed('pushd /repo; ls; popd; git commit -m x');
+  refused('(cd /repo/wt && ls); git commit -m x', /Never commit on main/, { cwd: '/repo' });
+  refused('pushd /repo/wt; popd; git commit -m x', /Never commit on main/, { cwd: '/repo' });
   allowed('git commit -m x', { cwd: '/elsewhere' });
   allowed('cd "$SOMEWHERE" && git commit -m x', { cwd: '/repo' });
 });
@@ -59,6 +65,9 @@ test('a push to main is refused in every spelling', () => {
   }
   refused('git push', /Never push to main/, { cwd: '/repo' });
   refused('git push origin HEAD', /Never push to main/, { cwd: '/repo' });
+  refused('git push 2>&1', /Never push to main/, { cwd: '/repo' });
+  refused('git push origin 2>&1 | tail -5', /Never push to main/, { cwd: '/repo' });
+  allowed('git push origin feat/x 2>&1 | tail -5');
   allowed('git push -u origin feat/x');
   allowed('git push origin fix/main-map');
   allowed('git push');
