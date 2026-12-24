@@ -178,12 +178,13 @@ describe('following a trip from home', () => {
       private_areas: [null],
       events: [{ kind: 'arrived', text: 'sam has arrived at Camp, site 14. Back by 6:30 PM.' }],
       can_say_heard: false,
+      gets_emails: false,
     });
     for (const secret of ['dale', 'Dale', 'Bucks', 'Honey hole', '30.8888', 'note', sam.userId]) {
       expect(text, secret).not.toContain(secret);
     }
     // Only Sam hears that anyone follows.
-    expect((await trip(sam)).followers).toMatchObject([{ name: 'Mom', friend: false, email: null, key }]);
+    expect((await trip(sam)).followers).toMatchObject([{ name: 'Mom', friend: null, email: null, key }]);
     expect((await trip(dale)).followers).toEqual([]);
   });
 
@@ -340,7 +341,9 @@ describe('following a trip from home', () => {
     expect((await as(eve, path())).status).toBe(404);
     const page = (await (await as(eve, `${path()}/following`)).json()) as TripFollowingResponse;
     expect(page.following).toMatchObject([{ id, person: 'sam', you: 'eve' }]);
-    expect((await trip(sam)).followers).toMatchObject([{ name: 'eve', friend: true, key: null, opened_at: at(0) }]);
+    expect((await trip(sam)).followers).toMatchObject([
+      { name: 'eve', friend: { id: eve.userId }, key: null, opened_at: at(0) },
+    ]);
 
     expect(to(await told())).toContain('eve: sam is 3 hours overdue');
     const url = `${path()}/following/${String(id)}/heard`;

@@ -78,11 +78,12 @@ const OPENED_EVERY_MS = 60 * 60_000;
 export const opensAnew = (lastOpenedAt: string | null, now: Date): boolean =>
   lastOpenedAt === null || now.getTime() - Date.parse(lastOpenedAt) >= OPENED_EVERY_MS;
 
-/** The followers of a member who get emails: a friend, or someone whose address they gave, until they stop them. */
+/** A friend, or someone whose address the member gave, until they stop the emails. */
+const getsEmails = (f: TripFollowerState): boolean => (f.email !== null || f.friend !== null) && !f.emailsStopped;
+
+/** The followers of a member who get emails. */
 export const followersByEmail = (trip: TripState, userId: string): TripFollowerState[] =>
-  trip.followers.filter(
-    (f) => f.userId === userId && (f.email !== null || f.friend !== null) && !f.emailsStopped && stillFollows(trip, f),
-  );
+  trip.followers.filter((f) => f.userId === userId && getsEmails(f) && stillFollows(trip, f));
 
 /** Whether a follower may say that they heard from the person: once the others were told, 3 hours after the time. */
 export const mayHaveHeard = (trip: TripState, userId: string): boolean => dueIn(trip, userId)?.step === DUE_STEP.told;
@@ -136,6 +137,8 @@ export interface FollowedTrip {
   readonly privateAreas: readonly (string | null)[];
   readonly lines: readonly FollowedLine[];
   readonly canSayHeard: boolean;
+  /** Whether this follower gets emails: the page says "we'll tell you" only then. */
+  readonly getsEmails: boolean;
 }
 
 /** What the store loads beside the trip for its followers. */
@@ -209,6 +212,7 @@ export function followedTrip(
     privateAreas: mine.filter((i) => !followersSee(i)).map((i) => i.landName),
     lines: linesFor(events, follower, person.joinedAt ?? '', show),
     canSayHeard: mayHaveHeard(trip, id),
+    getsEmails: getsEmails(follower),
   };
 }
 

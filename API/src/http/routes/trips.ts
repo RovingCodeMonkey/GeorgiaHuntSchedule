@@ -138,8 +138,8 @@ export interface TripDto {
 export interface TripFollowerDto {
   readonly id: number;
   readonly name: string;
-  /** A friend on the site; false for someone with a link. */
-  readonly friend: boolean;
+  /** A friend on the site; null for someone with a link. */
+  readonly friend: FriendDto | null;
   readonly email: string | null;
   /** They stopped the emails. */
   readonly emails_stopped: boolean;
@@ -272,7 +272,7 @@ const tripDto = (t: VisibleTrip, sign: (f: TripFollowerState) => string | null):
   followers: t.followers.map((f) => ({
     id: f.id,
     name: f.name,
-    friend: f.friend !== null,
+    friend: f.friend && { id: f.friend.id, name: f.friend.name, image: f.friend.image },
     email: f.email,
     emails_stopped: f.emailsStopped,
     opened_at: f.lastOpenedAt,

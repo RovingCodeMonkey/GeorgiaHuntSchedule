@@ -190,6 +190,7 @@ describe('followedTrip', () => {
       counties: ['Decatur'],
       privateAreas: ['Silver Lake WMA'],
       canSayHeard: false,
+      getsEmails: true,
     });
     expect(followed?.plans.map((p) => p.id)).toEqual([1, 2, 5]);
     expect(followed?.lines.map((l) => l.kind)).toEqual(['arrived']);
