@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { georgiaProfile } from '../../src/config/profiles/georgia.js';
 import type { DocumentSource } from '../../src/domain/document.js';
 import { createLogger } from '../../src/lib/logger.js';
+import { bookletSeedOf, seedBooklets } from '../../src/services/booklet.js';
 import { importBooklet } from '../../src/services/import-booklet.js';
 import { loadPages, range } from '../helpers/fixtures.js';
 import { memoryStores } from '../helpers/stores.js';
@@ -45,5 +46,26 @@ describe('importBooklet', () => {
     expect(verification.passed).toBe(false);
     expect(summary).not.toBeNull();
     expect((await d.stores.hunts.listImports()).map((i) => i.seasonStartYear)).toEqual([2025]);
+  });
+
+  it("keeps its own excerpts at the next start-up, until the committed file changes", async () => {
+    const d = deps();
+    await importBooklet(partialBooklet, file, d, opts, true);
+    const imported = await bookletSeedOf(d.stores, 2025);
+    if (!imported) throw new Error('no excerpts stored');
+    const folder = {
+      hash: 'h1',
+      seasons: () => Promise.resolve([2025]),
+      read: () => Promise.resolve({ seed: { ...imported, excerpts: [], links: [] }, sha256: folder.hash }),
+      write: () => Promise.resolve(''),
+    };
+    expect((await seedBooklets(d.stores, folder, d.logger)).loaded).toEqual([2025]);
+
+    await importBooklet(partialBooklet, file, d, opts, true);
+    expect((await seedBooklets(d.stores, folder, d.logger)).loaded).toEqual([]);
+    expect(await bookletSeedOf(d.stores, 2025)).toEqual(imported);
+
+    folder.hash = 'h2';
+    expect((await seedBooklets(d.stores, folder, d.logger)).loaded).toEqual([2025]);
   });
 });
