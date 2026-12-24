@@ -48,3 +48,5 @@ Object.defineProperty(document, 'fonts', {
 });
 Element.prototype.scrollIntoView = vi.fn();
 Object.defineProperty(window, 'scrollTo', { writable: true, value: vi.fn() });
+// The router puts scrolled panels back where they were.
+Element.prototype.scrollTo = vi.fn();
