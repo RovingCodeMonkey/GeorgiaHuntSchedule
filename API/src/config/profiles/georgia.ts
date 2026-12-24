@@ -667,4 +667,16 @@ export const georgiaProfile: BookletProfile = {
     },
     publishers: { list: 'Georgia Outdoor News', registry: 'Georgia DNR' },
   },
+
+  // Quota application deadlines (https://georgiawildlife.com/hunting/quota, read Dec 21, 2026).
+  // Turkey's Feb 15 close falls in the season's second calendar year (`seasonMonthDay`).
+  quotaDeadlines: {
+    Deer: { open: '06-01', close: '09-01', sourceUrl: 'https://georgiawildlife.com/hunting/quota' },
+    Dove: { open: '06-01', close: '08-15', sourceUrl: 'https://georgiawildlife.com/hunting/quota' },
+    'Feral Hog': { open: '06-01', close: '10-15', sourceUrl: 'https://georgiawildlife.com/hunting/quota' },
+    Waterfowl: { open: '06-01', close: '10-15', sourceUrl: 'https://georgiawildlife.com/hunting/quota' },
+    Quail: { open: '06-01', close: '10-15', sourceUrl: 'https://georgiawildlife.com/hunting/quota' },
+    Rabbit: { open: '06-01', close: '10-15', sourceUrl: 'https://georgiawildlife.com/hunting/quota' },
+    Turkey: { open: '06-01', close: '02-15', sourceUrl: 'https://georgiawildlife.com/hunting/quota' },
+  },
 };

@@ -301,6 +301,90 @@ export interface BookletProfile {
    * numbers, the Deer Registry's address and county spellings, and the publishers credited.
    */
   readonly trophy: TrophyRule;
+
+  /**
+   * Quota hunt application windows by animal (`open` and `close` as `MM-DD`), with the state DNR page
+   * as source. Dates from July onward fall in `seasonStartYear`, earlier ones in `seasonStartYear + 1`
+   * (same rule as `rutPeak`, so Turkey's February deadline lands in the season's second calendar year).
+   */
+  readonly quotaDeadlines: Readonly<Record<string, QuotaDeadline>>;
+}
+
+/** One animal's quota application window as month-day (`MM-DD`). */
+export interface QuotaDeadline {
+  readonly open: string;
+  readonly close: string;
+  readonly sourceUrl: string;
+}
+
+/** One animal's resolved quota application window for a specific hunt year. */
+export interface ResolvedQuotaDeadline {
+  readonly animal: string;
+  readonly open: string;
+  readonly close: string;
+  readonly sourceUrl: string;
+  readonly closed: boolean;
+  readonly closedMessage: string | null;
+}
+
+const MONTH_NAMES = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+] as const;
+
+/** Resolves a `MM-DD` deadline date into `YYYY-MM-DD` for `seasonStartYear` (same July boundary as `rutPeak`). */
+export function seasonMonthDay(mmdd: string, seasonStartYear: number): string {
+  const month = Number(mmdd.slice(0, 2));
+  const year = month >= 7 ? seasonStartYear : seasonStartYear + 1;
+  return `${String(year)}-${mmdd}`;
+}
+
+/** Human-readable month and day for an ISO date, e.g. `"2026-09-01"` -> `"September 1"`. */
+export function monthDayLabel(isoDate: string): string {
+  const month = Number(isoDate.slice(5, 7));
+  const day = Number(isoDate.slice(8, 10));
+  return `${MONTH_NAMES[month - 1] ?? isoDate.slice(5, 7)} ${String(day)}`;
+}
+
+/**
+ * Looks up an animal's quota deadline for a hunt year (case-insensitive key match), or null if the
+ * profile defines none. `open` falls in `seasonStartYear` when `open <= close` in calendar order;
+ * for Turkey (`open: '06-01'`, `close: '02-15'`), `open` is in `seasonStartYear` and `close` is in
+ * `seasonStartYear + 1`.
+ */
+export function quotaDeadlineFor(
+  profile: Pick<BookletProfile, 'quotaDeadlines'>,
+  animal: string,
+  seasonStartYear: number,
+  today: string,
+): ResolvedQuotaDeadline | null {
+  const target = animal.trim().toLowerCase();
+  const entry = Object.entries(profile.quotaDeadlines).find(([name]) => name.trim().toLowerCase() === target);
+  if (!entry) return null;
+  const [name, rule] = entry;
+  // Opening dates in June open the application window before the hunt year begins (e.g. June 1, 2026 for the 2026-27 season).
+  const openYear = rule.open >= '06' ? seasonStartYear : seasonStartYear + 1;
+  const open = `${String(openYear)}-${rule.open}`;
+  const close = seasonMonthDay(rule.close, seasonStartYear);
+  const closed = today > close;
+  return {
+    animal: name,
+    open,
+    close,
+    sourceUrl: rule.sourceUrl,
+    closed,
+    closedMessage: closed ? `Applications closed ${monthDayLabel(close)}` : null,
+  };
 }
 
 /** One Corps of Engineers project's land and the published shapes its outline comes from. */

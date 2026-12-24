@@ -54,6 +54,21 @@ export type {
 export type { BadgeKind, CheckOutcome, CheckReport, SourceBadge } from '../domain/data-checks.js';
 export type { RutResponse, RutSourceDto } from './routes/rut.js';
 export type { CountyNoticeDto, CountyNoticesResponse } from './routes/notices.js';
+export type { PlanResolveResponse, ResolvedPlanItemDto } from './routes/plans.js';
+export type {
+  PlanAlternativeDto,
+  PlanBookedHuntDto,
+  PlanDaysSource,
+  PlanOpenDaysDto,
+  PlanPriority,
+  PlanQuotaDeadlineDto,
+  PlanQuotaHuntDto,
+  PlanQuotaListDto,
+  PlanRutSourceDto,
+  PlanTripDto,
+  SeasonPlanInput,
+  SeasonPlanResult,
+} from '../domain/season-plan.js';
 export type { NoticeKind, PlaceNotice } from '../domain/notices.js';
 export type {
   BearRegion,
