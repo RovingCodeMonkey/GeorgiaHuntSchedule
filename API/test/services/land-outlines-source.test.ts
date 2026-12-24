@@ -3,6 +3,7 @@ import type { Polygon } from 'geojson';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { georgiaProfile } from '../../src/config/profiles/georgia.js';
 import type { SourceProbes } from '../../src/domain/data-checks.js';
+import type { SourceArchive } from '../../src/domain/data-sources.js';
 import type { PublishedArea } from '../../src/domain/land-areas.js';
 import type { LandOutlinesLoad } from '../../src/domain/land-outline-load.js';
 import type { PublishedLandShapes, PublishedOutlines } from '../../src/domain/land-outlines.js';
@@ -101,8 +102,7 @@ describe('land outlines as a data source', () => {
       wmaInfoSeeds: null,
       landOutlineSource: { fetch: () => Promise.resolve(live) },
       landShapeSeeds: {
-        read: () =>
-          Promise.resolve(files && { seed: files.outlines, sha256: sha(landShapesText(files.outlines)) }),
+        read: () => Promise.resolve(files && { seed: files.outlines, sha256: sha(landShapesText(files.outlines)) }),
         write: () => Promise.resolve('seed/land-shapes.geojson'),
         text: (seed) => ({ name: 'land-shapes.geojson', text: landShapesText(seed) }),
       },
@@ -179,13 +179,24 @@ describe('land outlines as a data source', () => {
     expect(load.preview.warnings).toContainEqual('Without an outline (1): Beta WMA');
     expect(load.preview.errors).toEqual([]);
 
-    await applyLoad(load.id, deps, STAFF);
+    const saved = new Map<string, string>();
+    const archive: SourceArchive = {
+      put: () => Promise.reject(new Error('nothing raw here')),
+      putAt: () => Promise.reject(new Error('nothing raw here')),
+      get: () => Promise.resolve(null),
+      putSeed: (name, text) => {
+        saved.set(name, text);
+        return Promise.resolve();
+      },
+      getSeed: (name) => Promise.resolve(saved.get(name) ?? null),
+    };
+    await applyLoad(load.id, { ...deps, archive }, STAFF);
     expect(await outlineOf('Beta WMA')).toBeNull();
     expect(await outlineOf('Delta WMA')).toMatchObject({ shown: true });
-    expect((await seedFilesOf(load.id, deps)).map((f) => f.name)).toEqual([
-      'land-shapes.geojson',
-      'land-areas.geojson',
-    ]);
+    const files = await seedFilesOf(load.id, deps);
+    expect(files.map((f) => f.name)).toEqual(['land-shapes.geojson', 'land-areas.geojson']);
+    // Both went into the archive.
+    expect([...saved]).toEqual(files.map((f) => [f.name, f.text]));
     const summary = (await listSources(deps)).find((s) => s.key === 'land-outlines');
     expect(summary).toMatchObject({ ways: ['fetch', 'check'], seedFiles: ['Outlines', 'Marked areas'] });
   });

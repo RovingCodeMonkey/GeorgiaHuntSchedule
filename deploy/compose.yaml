@@ -77,7 +77,11 @@ services:
       REQUIRE_EXISTING_DB: ${REQUIRE_EXISTING_DB:-true}
       BACKUP_DIR: /data/backups
       BACKUP_KEEP: '10'
+      # Nothing is stored in the folder once the bucket is set.
       SOURCE_ARCHIVE_DIR: /data/source-archive
+      SOURCE_ARCHIVE_BUCKET: ${SOURCE_ARCHIVE_BUCKET:-}
+      SOURCES_ACCESS_KEY_ID: ${SOURCES_ACCESS_KEY_ID:-}
+      SOURCES_SECRET_ACCESS_KEY: ${SOURCES_SECRET_ACCESS_KEY:-}
       DATA_CHECKS: 'on'
       TRUSTED_PROXIES: 172.30.0.10
       APP_URL: ${APP_URL:?}

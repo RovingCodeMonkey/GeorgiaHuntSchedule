@@ -20,7 +20,7 @@ import { georgiaProfile } from '../config/profiles/georgia.js';
 import type { PublishedLandShapes } from '../domain/land-outlines.js';
 import type { AuditActor } from '../domain/stores.js';
 import { readCorpsAreas } from '../infra/data/corps-area-files.js';
-import { folderSourceArchive } from '../infra/data/source-archive.js';
+import { createSourceArchive } from '../infra/data/source-archive.js';
 import { createLandOutlineSource } from '../infra/harvest/index.js';
 import { distanceMiles } from '../lib/geo.js';
 import { createLogger } from '../lib/logger.js';
@@ -95,7 +95,7 @@ async function main(): Promise<void> {
       turkeySource: null,
       wmaInfoSource: null,
       landOutlineSource: { fetch: () => Promise.resolve(fetched) },
-      archive: folderSourceArchive(config.sourceArchiveDir),
+      archive: createSourceArchive(config),
       probes: null,
     });
     const staged = await stageFetch('land-outlines', null, deps, CLI_ACTOR);

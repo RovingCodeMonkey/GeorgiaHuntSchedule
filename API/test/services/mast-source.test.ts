@@ -157,6 +157,22 @@ describe('the acorn survey as data sources', () => {
     expect(file.text).toBe(mastText(written));
   });
 
+  it('puts every survey staff applied into the file, also one git doesn’t have yet', async () => {
+    await syncSeedLoads(deps, KEYS);
+    const apply = async (season: number): Promise<number> => {
+      const load = await stageForm('mast', season, { ...nextYear(), season }, deps, STAFF);
+      return (await applyLoad(load.id, deps, STAFF)).id;
+    };
+    const first = await apply(2027);
+    const second = await apply(2028);
+    const routes = await stageForm('mast-routes', null, { routes: [...committed.routes].reverse() }, deps, STAFF);
+    await applyLoad(routes.id, deps, STAFF);
+    const texts = await Promise.all([first, second, routes.id].map(async (id) => (await seedFileOf(id, deps)).text));
+    expect(new Set(texts).size).toBe(1);
+    const seasons = (JSON.parse(texts[0] ?? '') as MastSeed).surveys.map((s) => s.season);
+    expect(seasons).toEqual([2026, 2027, 2028]);
+  });
+
   it('refuses a survey for another year, a route the table lacks and a route twice', async () => {
     await syncSeedLoads(deps, KEYS);
     const survey = nextYear();

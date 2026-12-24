@@ -7,7 +7,7 @@ import { georgiaProfile } from './config/profiles/georgia.js';
 import { ConfigError } from './domain/errors.js';
 import { dataSourceDeps, openServices } from './bootstrap.js';
 import { HttpSourceProbes } from './infra/data-checks/http-probes.js';
-import { folderSourceArchive } from './infra/data/source-archive.js';
+import { createSourceArchive } from './infra/data/source-archive.js';
 import { pdfPageRenderer } from './infra/pdf/page-pictures.js';
 import { canvasSharePictures } from './infra/share-pictures.js';
 import {
@@ -52,7 +52,10 @@ async function main(): Promise<void> {
   const turkeySource = createTurkeySource(config, logger, arcgis);
   const wmaInfoSource = createWmaInfoSource(config, logger, arcgis);
   const landOutlineSource = createLandOutlineSource(config, logger, arcgis);
-  const sourceArchive = folderSourceArchive(config.sourceArchiveDir);
+  const sourceArchive = createSourceArchive(config);
+  if (config.nodeEnv === 'production' && config.sourceBucket === null) {
+    logger.warn('SOURCE_ARCHIVE_BUCKET is not set: raw source files stay on this server, and a rebuild loses them');
+  }
   const sourceProbes = config.dataChecks.enabled
     ? new HttpSourceProbes({ arcgis, webRpm: config.dataChecks.webRpm, logger })
     : null;
@@ -78,26 +81,22 @@ async function main(): Promise<void> {
     sharePictures: canvasSharePictures(),
     dueTimer,
   });
-  const checkTimer =
-    sourceProbes &&
-    startCheckTimer(
-      dataSourceDeps({
-        config,
-        profile: georgiaProfile,
-        logger,
-        stores,
-        harvestSource,
-        turkeySource,
-        wmaInfoSource,
-        landOutlineSource,
-        archive: sourceArchive,
-        probes: sourceProbes,
-      }),
-      { maxRequests: config.dataChecks.maxRequests },
-    );
+  const sourceDeps = dataSourceDeps({
+    config,
+    profile: georgiaProfile,
+    logger,
+    stores,
+    harvestSource,
+    turkeySource,
+    wmaInfoSource,
+    landOutlineSource,
+    archive: sourceArchive,
+    probes: sourceProbes,
+  });
+  const checkTimer = sourceProbes && startCheckTimer(sourceDeps, { maxRequests: config.dataChecks.maxRequests });
 
   const heartbeat = config.nodeEnv === 'production' ? startHeartbeat(stores, logger) : null;
-  const housekeeping = startHousekeeping(housekeepingTasks(stores), logger);
+  const housekeeping = startHousekeeping(housekeepingTasks(stores, sourceDeps), logger);
 
   const server = serve({ fetch: app.fetch, port: config.port }, (info) => {
     logger.info('server listening', { port: info.port, llm: config.llm.provider });

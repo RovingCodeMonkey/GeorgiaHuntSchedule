@@ -16,7 +16,7 @@ import { loadConfig } from '../config/env.js';
 import { georgiaProfile } from '../config/profiles/georgia.js';
 import type { ImportSummary } from '../domain/stores.js';
 import { requireLlmProvider } from '../infra/llm/index.js';
-import { folderSourceArchive } from '../infra/data/source-archive.js';
+import { createSourceArchive } from '../infra/data/source-archive.js';
 import { pdfPageRenderer } from '../infra/pdf/page-pictures.js';
 import { PdfSource } from '../infra/pdf/pdf-source.js';
 import { createLogger } from '../lib/logger.js';
@@ -71,7 +71,7 @@ async function main(): Promise<void> {
       if (report.passed) {
         summary = await persistExtraction(extraction, { name: file, bytes }, stores, georgiaProfile, {
           stores,
-          archive: folderSourceArchive(config.sourceArchiveDir),
+          archive: createSourceArchive(config),
           renderer: pdfPageRenderer(),
           logger,
         });

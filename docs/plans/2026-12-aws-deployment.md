@@ -117,7 +117,7 @@ The proposal from the chat was mostly right. These are the places where the repo
 Pick **Lightsail**. The one cost is that Litestream needs an access key, because Lightsail instances can't take an
 IAM role. Scope that key's IAM user to the one bucket. The app gets a **second key** of its own, scoped to the
 `ga-hunts-sources` bucket (read and write, no delete; versioning keeps every file), for the
-[source archive plan](2026-12-source-archive-s3.md)'s archive of raw DNR files. Keeping it separate means a leaked app key can't touch the database replica. The 1 GB plan ($7) is too tight: a staff booklet import runs
+[source archive plan](../history/2026-12-source-archive-s3.md)'s archive of raw DNR files. Keeping it separate means a leaked app key can't touch the database replica. The 1 GB plan ($7) is too tight: a staff booklet import runs
 pdf.js over a 60 MB PDF in the same process. Add 2 GB of swap in the bootstrap as a safety net. Check current
 prices on the [Lightsail pricing page](https://aws.amazon.com/lightsail/pricing) before applying.
 
@@ -229,7 +229,7 @@ Parameter Store would need yet another access key on Lightsail, so it buys nothi
 - App: `BETTER_AUTH_SECRET`, `APP_URL`, `SMTP_URL` (SES SMTP credentials; leave the SES sandbox first), `MAIL_FROM`,
   optional `GEMINI_API_KEY` and the Google/Microsoft OAuth pairs.
 - Litestream: `LITESTREAM_ACCESS_KEY_ID`, `LITESTREAM_SECRET_ACCESS_KEY`, bucket name.
-- App S3 ([source archive plan](2026-12-source-archive-s3.md)): `SOURCE_ARCHIVE_BUCKET`,
+- App S3 ([source archive plan](../history/2026-12-source-archive-s3.md)): `SOURCE_ARCHIVE_BUCKET`,
   `SOURCES_ACCESS_KEY_ID`, `SOURCES_SECRET_ACCESS_KEY`.
 - Deploy: SSH private key, `SITE_HOST`. **The host key can't be a stored secret:** a rebuilt server has a new one. Both workflows ask AWS
   for it (`aws lightsail get-instance-access-details --instance-name ga-hunts --query accessDetails.hostKeys`; the deploy role may) and write
@@ -451,7 +451,7 @@ Code and config, in a sensible order. Items 1 to 7 are app changes with tests; 8
    a failed migration, a release that doesn't start, and a lost server restored from the copy.
 10. **`infra/terraform/base` and `infra/terraform/box`** (written; the owner applies `base` at the first deploy) (section 3.3), with a short README for the first, manual
     apply. `base` also creates the `ga-hunts-sources` bucket (with versioning ON), the app's IAM user scoped to it,
-    the `seed-sync.yml` read-only OIDC role (see [2026-12-source-archive-s3.md](2026-12-source-archive-s3.md)), and the
+    the `seed-sync.yml` read-only OIDC role (see the [source archive plan](../history/2026-12-source-archive-s3.md)), and the
     SES domain identity with DKIM records.
 11. **Optional:** CIDR ranges in `TRUSTED_PROXIES` (`http/client-address.ts`), only needed if a CDN or load
     balancer ever sits in front of Caddy.
