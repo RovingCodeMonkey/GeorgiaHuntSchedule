@@ -2,7 +2,7 @@ import { expect, test, type APIRequestContext, type Browser, type Page, type Tes
 import dayjs from 'dayjs';
 import { ADMIN_E2E_URL } from './support/admin-env';
 import { acceptInviteAndSignIn, invite, inviteAll } from './support/accounts';
-import { answerLink, nextStepNow } from './support/late';
+import { answerLink, nextStepNow, putAtStep } from './support/late';
 
 /**
  * Trips, against the sign-in e2e server (its own database): two Going hunts become a trip on New
@@ -469,5 +469,130 @@ test('someone misses their time: asked, overdue, the other told, and answered fr
   await opened.goto(link);
   await expect(opened.getByRole('heading', { name: 'This link has stopped working' })).toBeVisible();
   await mail.close();
+  await close();
+});
+
+test('someone at home follows by a link, a friend by their account, until it is turned off', async ({
+  page,
+  browser,
+}, testInfo) => {
+  test.setTimeout(300_000);
+  const project = testInfo.project.name;
+  const { stamp, kayla, samId, close } = await twoFriends(page, browser, testInfo);
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
+  const post = async <T>(path: string, data: object): Promise<T> => {
+    const res = await page.request.post(path, { ...FRESH, data });
+    expect(res.ok(), await res.text()).toBe(true);
+    return (await res.json()) as T;
+  };
+  const { trip } = await post<{ trip: { id: number } }>('/api/trips', {
+    name: 'Lake weekend',
+    from: today,
+    to: dayjs(today).add(2, 'day').format('YYYY-MM-DD'),
+    hunts: [],
+  });
+  const tripPath = `/api/trips/${String(trip.id)}`;
+  const pin = { kind: 'spot', spot: { lat: 30.7612, lon: -84.8701 }, audience: 'everyone' };
+  await post(`${tripPath}/items`, {
+    ...pin,
+    name: 'Secret honey hole',
+    spot: { lat: 30.7731, lon: -84.8911 },
+    audience: 'one',
+    seen_by: 'me',
+  });
+  const made = await post<{ trip: { plans: { id: number; name: string }[] } }>(`${tripPath}/items`, {
+    ...pin,
+    name: 'Food plot stand',
+  });
+  const contact = { status: 'going', phone: '(404) 555-0142', vehicle: 'White Ford F-150', tag: 'ABC 1234' };
+  expect((await page.request.put(`${tripPath}/me`, { ...FRESH, data: contact })).ok()).toBe(true);
+  await post(`${tripPath}/check-ins`, {
+    client_id: `follow-${project}-${String(Date.now())}`,
+    what: 'arrived',
+    where: { item_id: made.trip.plans.find((p) => p.name === 'Food plot stand')?.id },
+    at: new Date().toISOString(),
+    back_by: new Date(Date.now() + 3_600_000).toISOString(),
+    vehicle: { here: true },
+  });
+
+  // Sam shares the trip with Mom, who has no account.
+  await page.goto(`/trips/${String(trip.id)}`);
+  await page.getByRole('button', { name: 'Share' }).click();
+  const share = page.getByRole('dialog', { name: 'Let someone follow you' });
+  await share.getByRole('textbox', { name: 'Who is it for?' }).fill('Mom');
+  await page.screenshot({ path: `test-results/trip-share-${project}.png` });
+  await share.getByRole('button', { name: 'Make the link' }).click();
+  const linkSheet = page.getByRole('dialog', { name: 'Mom can follow you' });
+  const link = await linkSheet.getByRole('textbox', { name: 'The link' }).inputValue();
+  expect(link).toMatch(/\/t#\d+\.[\w-]+$/);
+  await page.screenshot({ path: `test-results/trip-share-link-${project}.png` });
+  await linkSheet.getByRole('button', { name: 'Done' }).click();
+
+  // Mom's own browser: Sam's part and nothing kept back, with the key in no address sent.
+  const home = await browser.newContext({ ...testInfo.project.use, baseURL: ADMIN_E2E_URL });
+  const mom = await home.newPage();
+  const addresses: string[] = [];
+  const answers: Promise<string>[] = [];
+  mom.on('request', (r) => addresses.push(r.url()));
+  mom.on('response', (r) => {
+    if (r.url().endsWith('/api/follow')) answers.push(r.text());
+  });
+  await mom.goto(link);
+  await expect(mom.getByRole('region', { name: 'At Food plot stand' })).toContainText('back by');
+  await expect(mom.getByRole('region', { name: /^Where .+ plans to be$/ })).toContainText('Food plot stand');
+  await expect(mom.getByRole('region', { name: /^If you can’t reach / })).toContainText(
+    'White Ford F-150, tag ABC 1234',
+  );
+  await expect(mom.locator('[data-map-idle]').first()).toHaveAttribute('data-map-idle', 'true', { timeout: 30_000 });
+  await mom.screenshot({ path: `test-results/trip-follow-${project}.png`, fullPage: true });
+  const said = (await Promise.all(answers)).join('');
+  expect(said).toContain('Food plot stand');
+  for (const hidden of ['honey hole', '30.7731', samId, '@example.org']) expect(said).not.toContain(hidden);
+  expect(addresses.filter((a) => a.split('#')[0]?.includes(link.split('#')[1] ?? ''))).toEqual([]);
+
+  // A friend who isn't on the trip follows under Trips. The trip itself stays closed to them.
+  await page.getByRole('button', { name: 'Share' }).click();
+  await share.getByText('Friend on this site', { exact: true }).click();
+  await share.getByRole('radio', { name: new RegExp(`kayla-${stamp}`) }).click();
+  await share.getByRole('button', { name: 'Let them follow' }).click();
+  await expect(share).toBeHidden();
+  await kayla.goto('/trips');
+  const following = kayla.getByRole('region', { name: 'Following' });
+  await expect(following).toBeVisible();
+  await kayla.screenshot({ path: `test-results/trip-following-${project}.png` });
+  await following.getByRole('link').first().click();
+  await expect(kayla.getByRole('region', { name: 'At Food plot stand' })).toBeVisible();
+  await expect(kayla.getByRole('button', { name: /^Stop following / })).toBeVisible();
+  expect((await kayla.request.get(tripPath)).status()).toBe(404);
+
+  // Three hours late: Mom's page puts what to do first, and Mom hears from Sam.
+  putAtStep(trip.id, samId, 3);
+  await mom.reload();
+  await expect(mom.getByRole('alert').first()).toContainText('is 3 hours overdue');
+  await expect(mom.getByRole('region', { name: 'What to do' })).toContainText(/say it’s for .+ County, Georgia/);
+  await mom.screenshot({ path: `test-results/trip-follow-overdue-${project}.png`, fullPage: true });
+  await mom.getByRole('button', { name: /^I’ve heard from / }).click();
+  const heard = mom.getByRole('dialog', { name: /^You’ve heard from / });
+  await heard
+    .getByText(/ is home safe$/)
+    .first()
+    .click();
+  await heard.getByRole('button', { name: 'Tell everyone' }).click();
+  await expect(mom.getByRole('region', { name: /is home safe$/ })).toBeVisible();
+  await page.reload();
+  await page.getByRole('tab', { name: 'Check-ins' }).click();
+  await expect(page.getByText(/^Mom says .+ is home safe\.$/)).toBeVisible();
+
+  // Sam turns the link off, and it stops at once.
+  await page.getByRole('tab', { name: 'People' }).click();
+  await expect(page.getByRole('region', { name: 'Following you from home' })).toContainText('last opened');
+  await page.screenshot({ path: `test-results/trip-followers-${project}.png`, fullPage: true });
+  await page.getByRole('button', { name: 'More for Mom' }).click();
+  await page.getByRole('menuitem', { name: 'Turn off the link' }).click();
+  await page.getByRole('dialog', { name: 'Stop sharing with Mom?' }).getByRole('button', { name: 'Turn off' }).click();
+  await expect(page.getByRole('button', { name: 'More for Mom' })).toBeHidden();
+  await mom.reload();
+  await expect(mom.getByRole('heading', { name: 'This link has stopped working' })).toBeVisible();
+  await home.close();
   await close();
 });
