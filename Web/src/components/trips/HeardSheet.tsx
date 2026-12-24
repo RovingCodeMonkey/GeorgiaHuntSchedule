@@ -1,3 +1,6 @@
+import '@mantine/core/styles/Radio.layer.css';
+import '@mantine/core/styles/RadioCard.layer.css';
+import '@mantine/core/styles/RadioIndicator.layer.css';
 import type { TripPersonDto } from '@ga-hunts/api/rpc';
 import { firstName, tripClock } from '@ga-hunts/api/trip-events';
 import { Button, CloseButton, Paper, Radio, Stack, Text, TextInput } from '@mantine/core';
