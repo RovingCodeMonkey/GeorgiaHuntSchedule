@@ -52,7 +52,7 @@
   },
   "homepage": "https://github.com/RovingCodeMonkey/GeorgiaHuntSchedule#readme",
   "dependencies": {
-    "@fast-csv/format": "^5.0.8",
+    "@fast-csv/format": "^6.2.3",
     "@google/genai": "^3.11.1",
     "@hono/node-server": "^2.1.13",
     "@hono/zod-validator": "^0.9.1",
@@ -68,7 +68,7 @@
     "dotenv": "^18.0.10",
     "drizzle-orm": "^0.45.4",
     "exceljs": "^4.4.0",
-    "hono": "^4.13.28",
+    "hono": "^5.0.3",    
     "nodemailer": "^10.6.7",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^6.5.438",
