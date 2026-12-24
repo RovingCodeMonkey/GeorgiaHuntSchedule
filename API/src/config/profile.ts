@@ -6,6 +6,7 @@ import type { HarvestAnimal } from '../domain/harvest.js';
 import type { LocationType, SpecificationTag, Weekday } from '../domain/hunt.js';
 import type { LegendEntry } from '../domain/legend.js';
 import type { QuickFilter } from '../domain/quick-filters.js';
+import type { QuotaDeadlines } from '../domain/quota-deadlines.js';
 import type { TableSpec } from '../domain/table-spec.js';
 
 /** What an inline qualifier ("Buck Only:", "Dog/Bear:", "Youth or Veteran:") does to a hunt. */
@@ -295,6 +296,9 @@ export interface BookletProfile {
    * numbers, the Deer Registry's address and county spellings, and the publishers credited.
    */
   readonly trophy: TrophyRule;
+
+  /** When quota hunts are applied for (`domain/quota-deadlines.ts`). Checked against DNR's page every year. */
+  readonly quotaDeadlines: QuotaDeadlines;
 }
 
 /** One Corps of Engineers project's land and the published shapes its outline comes from. */

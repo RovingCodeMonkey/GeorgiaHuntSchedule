@@ -30,6 +30,18 @@ export type {
   QuickFilterEntryDto,
   QuickFiltersResponse,
 } from './dto/hunts.js';
+export type {
+  PlanApplicationDto,
+  PlanBuildResponse,
+  PlanHuntDto,
+  PlanItemDto,
+  PlannedHuntDto,
+  PlanOpenDaysDto,
+  PlanQuotaHuntDto,
+  PlanResolveResponse,
+  PlanRutDto,
+  PlanTripDto,
+} from './dto/plans.js';
 export type { LandAntlersDto } from './routes/admin/public-lands.js';
 export type { AnimalGroup } from '../domain/animal-groups.js';
 export type { AnimalIconKey } from '../domain/calendar.js';

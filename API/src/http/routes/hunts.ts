@@ -381,7 +381,7 @@ async function searchResponse(
 }
 
 /** Hunts with everything their cards show, in the order given. */
-async function huntDtos(stores: Stores, hunts: readonly StoredHunt[], trophy: TrophyRule): Promise<HuntDto[]> {
+export async function huntDtos(stores: Stores, hunts: readonly StoredHunt[], trophy: TrophyRule): Promise<HuntDto[]> {
   // Nothing found: none of the reads below has anything to add.
   if (hunts.length === 0) return [];
   const landIds = [...new Set(hunts.flatMap((h) => (h.publicLandId === null ? [] : [h.publicLandId])))];

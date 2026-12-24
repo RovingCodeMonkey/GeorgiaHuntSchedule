@@ -17,7 +17,7 @@ paths:
 - **CSV exports** sanitize formulas via `csvSafe` (leading `'` on `= + - @`, tab, CR, also after leading whitespace or control characters).
 - **CPU-heavy work runs in a worker thread, NEVER in a request handler:** everything else the server answers waits behind it.
   - Hunt downloads go through `AppDeps.huntExporter` (`infra/workers/export-pool.ts`: `EXPORT_WORKERS` threads, a queue of 4, 2 per address, then 429; [Exports](../../docs/architecture/api-search-and-ranking.md#exports)).
-  - Two exceptions: compressing an answer of up to 256 K characters (5 ms at most; `http/encoded-json.ts` says why), and reading a hunt year's facts for the first near-me search after a data change (about 0.15 s, less than the few searches it saves).
+  - Three exceptions: compressing an answer of up to 256 K characters (5 ms at most; `http/encoded-json.ts` says why), reading a hunt year's facts for the first near-me search after a data change (about 0.15 s, less than the few searches it saves), and season plans (7 ms for deer weekends; the limits in `domain/season-plan-request.ts` keep the longest to about 0.1 s, so measure before raising one).
   - A job is plain data (no functions), and its worker file must load both from `dist/` and, through tsx, from `src/`.
   - Staff imports still break this rule until [their plan](../../docs/plans/2026-12-staff-background-jobs.md) is built.
 - **Public answers go through the server cache** (`cachedJson`, `http/response-cache.ts`; [Server cache](../../docs/architecture/api-search-and-ranking.md#server-cache)): everything an answer depends on is in its key, and an answer that depends on a location or on who asks gets `null` instead of an entry. NEVER put a place, a user or a mark in a key.

@@ -660,4 +660,22 @@ export const georgiaProfile: BookletProfile = {
     },
     publishers: { list: 'Georgia Outdoor News', registry: 'Georgia DNR' },
   },
+
+  // DNR's page, read Dec 24, 2026: "annual deadlines … typically do not change from year to year". Its youth hunts have
+  // the same dates as the adult ones.
+  quotaDeadlines: {
+    url: 'https://georgiawildlife.com/hunting/quota',
+    deadlines: [
+      { animal: 'Deer', tag: 'Dog Hunting', opens: '09-01', closes: '09-30' },
+      { animal: 'Deer', opens: '06-01', closes: '09-01' },
+      { animal: 'Bear', tag: 'Dog Hunting', opens: '08-01', closes: '08-15' },
+      { animal: 'Feral Hog', opens: '06-01', closes: '10-15' },
+      { animal: 'Waterfowl', opens: '06-01', closes: '10-15' },
+      { animal: 'Quail', opens: '09-01', closes: '10-15' },
+      { animal: 'Rabbit', opens: '09-01', closes: '10-15' },
+      { animal: 'Dove', opens: '06-01', closes: '08-15' },
+      { animal: 'Turkey', opens: '06-01', closes: '02-15' },
+      { animal: 'Alligator', opens: '06-01', closes: '07-15' },
+    ],
+  },
 };
