@@ -13,7 +13,6 @@ import {
   type TripMemberState,
   type TripState,
 } from '../../../domain/trips.js';
-import type { SqliteDb } from './client.js';
 import { markDayRows, markKey } from './hunt-mark-store.js';
 import type { SqliteTx } from './lookups.js';
 import {
@@ -30,9 +29,8 @@ import {
   user,
   weaponTypes,
 } from './schema.js';
-import { loadLatestEvents, loadVehicles } from './trip-check-ins.js';
-
-export type TripDb = SqliteDb | SqliteTx;
+import { loadDues, loadSearches } from './trip-due-state.js';
+import { loadLatestEvents, loadVehicles, type TripDb } from './trip-log.js';
 
 export const nowIso = (): string => new Date().toISOString();
 
@@ -117,6 +115,7 @@ export function loadTripState(db: TripDb, tripId: number): TripState | null {
       stay: m.stay,
       joinedAt: m.joinedAt,
       homeBy: m.homeBy,
+      contact: { phone: m.phone, vehicle: m.vehicle, tag: m.tag },
     }));
   const rows = db.select().from(tripItems).where(eq(tripItems.tripId, tripId)).orderBy(asc(tripItems.id)).all();
   const huntMap = huntsById(
@@ -202,6 +201,9 @@ export function loadTripState(db: TripDb, tripId: number): TripState | null {
       });
     }
   }
+  const latest = loadLatestEvents(db, tripId);
+  const vehicles = loadVehicles(db, tripId);
+  const dues = loadDues(db, tripId);
   return {
     id: trip.id,
     ownerId: trip.ownerId,
@@ -215,7 +217,9 @@ export function loadTripState(db: TripDb, tripId: number): TripState | null {
     members,
     items,
     marks,
-    latest: loadLatestEvents(db, tripId),
-    vehicles: loadVehicles(db, tripId),
+    latest,
+    vehicles,
+    dues,
+    searches: loadSearches(db, tripId, { dues, latest, items, vehicles }),
   };
 }

@@ -59,6 +59,13 @@ export interface TripNowDto {
   readonly place: string | null;
   /** ISO timestamp. */
   readonly back_by: string | null;
+  /** The site is asking whether they are back (at `place`) or home, by `at`; `step` as in `TripQuestionDto`. */
+  readonly question: {
+    readonly what: 'back' | 'home';
+    readonly at: string;
+    readonly place: string | null;
+    readonly step: 1 | 2 | 3;
+  } | null;
 }
 
 export interface MeNotices {
@@ -122,6 +129,7 @@ export const meRoutes = new Hono<AppEnv>().get('/', async (c) => {
         state: own.tripNow.state,
         place: own.tripNow.place,
         back_by: own.tripNow.backBy,
+        question: own.tripNow.question,
       },
     },
   });

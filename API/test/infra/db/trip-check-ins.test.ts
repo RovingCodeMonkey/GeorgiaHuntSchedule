@@ -356,7 +356,7 @@ describe('check-ins (SqliteTripStore)', () => {
   });
 
   it('takes a phone’s place once, soon after a check-in, and shows it to nobody', async () => {
-    const place = { lat: 31.4159, lon: -85.2718, accuracyM: 12, at: null };
+    const place = { lat: 31.4159, lon: -85.2718, accuracyM: 12, at: null, county: null };
     const id = await stores.trips.checkIn(trip, bob, input());
     const rev = (await view(ann))?.rev;
     await expect(stores.trips.savePhonePlace(trip, id, ann, place)).rejects.toMatchObject({ code: 'NOT_FOUND' });
@@ -384,7 +384,7 @@ describe('check-ins (SqliteTripStore)', () => {
   });
 
   it('deletes phone places an hour after everyone is home, and not while someone is out', async () => {
-    const place = { lat: 31.4159, lon: -85.2718, accuracyM: null, at: null };
+    const place = { lat: 31.4159, lon: -85.2718, accuracyM: null, at: null, county: null };
     const saved = await stores.trips.checkIn(trip, bob, input());
     await stores.trips.savePhonePlace(trip, saved, bob, place);
     later(48 * HOUR);
@@ -399,7 +399,7 @@ describe('check-ins (SqliteTripStore)', () => {
   });
 
   it('deletes the phone places of whoever takes a check-in back or leaves', async () => {
-    const place = { lat: 31.4159, lon: -85.2718, accuracyM: null, at: null };
+    const place = { lat: 31.4159, lon: -85.2718, accuracyM: null, at: null, county: null };
     const undone = await stores.trips.checkIn(trip, bob, input());
     await stores.trips.savePhonePlace(trip, undone, bob, place);
     await stores.trips.undoCheckIn(trip, undone, bob);

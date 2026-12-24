@@ -1,0 +1,296 @@
+/**
+ * The times being watched, their steps, and the notices each writes (inside `SqliteTripStore`'s transactions, or the
+ * timer's). The rules are `domain/trip-due.ts`'s and `domain/trip-notices.ts`'s.
+ */
+import { and, asc, eq, inArray, isNotNull, lte } from 'drizzle-orm';
+import { newNonce } from '../../../domain/link-keys.js';
+import { dueOf, DUE_STEP, isAlarm, keepsDue, nextStep, retryAt } from '../../../domain/trip-due.js';
+import { statusOf } from '../../../domain/trip-events.js';
+import { NOTICE_HOLD_MS, stepNotices, worthAnEmail, type NoticeKind } from '../../../domain/trip-notices.js';
+import { duePlace, goingMember, lastPlace, statusIn, type TripState } from '../../../domain/trips.js';
+import type { SqliteDb } from './client.js';
+import type { SqliteTx } from './lookups.js';
+import { outbox, tripDue, tripEvents, tripMembers, trips, type DueBefore } from './schema.js';
+import { toDue } from './trip-due-state.js';
+import { loadLatestEvents, loadTripEvents, toColumns } from './trip-log.js';
+import { loadTripState } from './trip-state.js';
+
+interface NewNotice {
+  readonly kind: NoticeKind;
+  readonly tripId: number;
+  readonly aboutId: string | null;
+  readonly toId: string;
+  /** What makes it one of its kind for this person: a question's nonce, a line's id, a day. */
+  readonly of: string;
+  readonly nonce?: string;
+  readonly eventId?: number;
+  readonly createdAt: string;
+  readonly deliverAfter: string;
+}
+
+/** Writes notices to send. One that is there already (the same event, person and channel) stays as it is. */
+export function enqueue(tx: SqliteTx, notices: readonly NewNotice[]): number {
+  let written = 0;
+  for (const n of notices) {
+    written += tx
+      .insert(outbox)
+      .values({
+        key: [n.kind, n.of, n.toId, 'email'].join(':'),
+        channel: 'email',
+        kind: n.kind,
+        tripId: n.tripId,
+        aboutId: n.aboutId,
+        toId: n.toId,
+        eventId: n.eventId ?? null,
+        nonce: n.nonce ?? null,
+        createdAt: n.createdAt,
+        deliverAfter: n.deliverAfter,
+      })
+      .onConflictDoNothing()
+      .run().changes;
+  }
+  return written;
+}
+
+const held = (now: Date): string => new Date(now.getTime() + NOTICE_HOLD_MS).toISOString();
+
+const dueRow = (tx: SqliteTx, tripId: number, userId: string) =>
+  tx
+    .select()
+    .from(tripDue)
+    .where(and(eq(tripDue.tripId, tripId), eq(tripDue.userId, userId)))
+    .get();
+
+/**
+ * Sets what is watched for someone from their latest word and home-by time (`dueOf`): call it after any change to either.
+ * An alarm that this ends sends the all-clear to whoever was told, except the one who said so. Returns who was.
+ */
+export function settleDue(
+  tx: SqliteTx,
+  tripId: number,
+  userId: string,
+  now: Date,
+  cause: { readonly eventId: number; readonly byId: string } | { readonly undone: true } | null,
+): ReadonlySet<string> {
+  const none: ReadonlySet<string> = new Set();
+  const member = tx
+    .select({ status: tripMembers.status, homeBy: tripMembers.homeBy })
+    .from(tripMembers)
+    .where(and(eq(tripMembers.tripId, tripId), eq(tripMembers.userId, userId)))
+    .get();
+  if (member?.status !== 'going') return none;
+  const status = statusOf(loadLatestEvents(tx, tripId).filter((e) => e.about.id === userId));
+  const wanted = dueOf(status, member.homeBy);
+  const row = dueRow(tx, tripId, userId);
+  const due = row ? toDue(row) : null;
+  const at = now.toISOString();
+
+  // Taking back the tap that ended an alarm puts it back where it was, not at the start.
+  const before = row?.before ?? null;
+  if (row && cause && 'undone' in cause && before && wanted?.at === before.at && wanted.what === before.what) {
+    const { at: dueAt, ...alarm } = before;
+    tx.update(tripDue)
+      .set({ ...alarm, dueAt, failures: 0, before: null })
+      .where(eq(tripDue.id, row.id))
+      .run();
+    return none;
+  }
+  if (due ? keepsDue(due, wanted, status?.latest.at ?? null, at) : wanted === null) return none;
+
+  const ended: DueBefore | null =
+    due && due.step !== DUE_STEP.waiting
+      ? {
+          what: due.what,
+          at: due.at,
+          setAt: due.setAt,
+          step: due.step,
+          nextAt: due.nextAt,
+          nonce: due.nonce,
+          askedAt: due.askedAt,
+          overdueAt: due.overdueAt,
+          toldAt: due.toldAt,
+        }
+      : null;
+  const values = {
+    what: wanted?.what ?? due?.what ?? 'back',
+    dueAt: wanted?.at ?? null,
+    setAt: at,
+    step: DUE_STEP.waiting,
+    nextAt: wanted?.at ?? null,
+    nonce: newNonce(),
+    askedAt: null,
+    overdueAt: null,
+    toldAt: null,
+    failures: 0,
+    before: ended ?? before,
+  };
+  tx.insert(tripDue)
+    .values({ tripId, userId, ...values })
+    .onConflictDoUpdate({ target: [tripDue.tripId, tripDue.userId], set: values })
+    .run();
+  if (!ended || !cause || !('eventId' in cause)) return none;
+
+  const told = tx
+    .select({ toId: outbox.toId, outcome: outbox.outcome })
+    .from(outbox)
+    .where(and(eq(outbox.tripId, tripId), eq(outbox.nonce, ended.nonce), inArray(outbox.kind, ['told', 'outage'])))
+    .all()
+    .filter((r) => r.toId !== cause.byId);
+  // Also for one still going out: it is dropped then when they were never told (`noticeStands`).
+  enqueue(
+    tx,
+    [...new Set(told.map((r) => r.toId))].map((toId) => ({
+      kind: 'clear' as const,
+      tripId,
+      aboutId: userId,
+      toId,
+      of: ended.nonce,
+      nonce: ended.nonce,
+      eventId: cause.eventId,
+      createdAt: at,
+      deliverAfter: held(now),
+    })),
+  );
+  return new Set(told.filter((r) => r.outcome === 'sent').map((r) => r.toId));
+}
+
+/**
+ * After a line about someone was written: their time, and what others hear by email. `state` is the trip before it, and
+ * `before` where they were then.
+ */
+export function afterLine(
+  tx: SqliteTx,
+  state: TripState,
+  line: { readonly id: number; readonly aboutId: string; readonly byId: string },
+  now: Date,
+): void {
+  const before = statusIn(state, line.aboutId);
+  const cleared = settleDue(tx, state.id, line.aboutId, now, { eventId: line.id, byId: line.byId });
+  const [event] = loadTripEvents(tx, state.id, [line.id]);
+  if (!event) return;
+  const notice = (kind: NoticeKind, toId: string): NewNotice => ({
+    kind,
+    tripId: state.id,
+    aboutId: line.aboutId,
+    toId,
+    of: String(line.id),
+    eventId: line.id,
+    createdAt: now.toISOString(),
+    deliverAfter: held(now),
+  });
+  const notices: NewNotice[] = line.byId === line.aboutId ? [] : [notice('marked', line.aboutId)];
+  const after = statusOf(loadLatestEvents(tx, state.id).filter((e) => e.about.id === line.aboutId));
+  if (after?.latest.id === line.id && worthAnEmail(state, before, event)) {
+    for (const id of others(state, line.aboutId)) {
+      if (id !== line.byId && !cleared.has(id)) notices.push(notice('check_in', id));
+    }
+  }
+  enqueue(tx, notices);
+}
+
+const others = (state: TripState, userId: string): string[] =>
+  state.members.filter((m) => m.status === 'going' && m.user.id !== userId).map((m) => m.user.id);
+
+/** Whether someone is being asked, or the others are told: they answer before anything else about them changes. */
+export function hasAlarm(tx: SqliteTx, tripId: number, userId?: string): boolean {
+  return tx
+    .select()
+    .from(tripDue)
+    .where(and(eq(tripDue.tripId, tripId), userId === undefined ? undefined : eq(tripDue.userId, userId)))
+    .all()
+    .some((row) => isAlarm(toDue(row)));
+}
+
+export function forgetDue(tx: SqliteTx, tripId: number, userId: string): void {
+  tx.delete(tripDue)
+    .where(and(eq(tripDue.tripId, tripId), eq(tripDue.userId, userId)))
+    .run();
+}
+
+/** The rows whose next step has come, the longest waiting first. */
+export function dueNow(db: SqliteDb, now: Date, limit: number): number[] {
+  return db
+    .select({ id: tripDue.id })
+    .from(tripDue)
+    .where(and(isNotNull(tripDue.nextAt), lte(tripDue.nextAt, now.toISOString())))
+    .orderBy(asc(tripDue.nextAt))
+    .limit(limit)
+    .all()
+    .map((r) => r.id);
+}
+
+/** Takes the write lock before reading, so that a deploy's two servers never take the same step. */
+const IMMEDIATE = { behavior: 'immediate' } as const;
+
+/**
+ * Takes one row's step: its line in the log, its notices and when to look again, in one transaction that reads the row
+ * again first. So a restart half way neither skips a step nor takes one twice. Returns whether there was one to take.
+ */
+export function takeStep(db: SqliteDb, id: number, now: Date): boolean {
+  return db.transaction((tx) => {
+    const row = tx.select().from(tripDue).where(eq(tripDue.id, id)).get();
+    const due = row ? toDue(row) : null;
+    if (!row || !due) return false;
+    const move = nextStep(due, now);
+    if (!move) return false;
+    const state = loadTripState(tx, row.tripId);
+    if (!state || !goingMember(state, row.userId)) {
+      tx.delete(tripDue).where(eq(tripDue.id, id)).run();
+      return false;
+    }
+    const at = now.toISOString();
+    const rev = state.rev + 1;
+    const told = move.step === DUE_STEP.told;
+    tx.insert(tripEvents)
+      .values({
+        tripId: state.id,
+        aboutId: row.userId,
+        byId: null,
+        kind: told ? 'told' : move.step === DUE_STEP.asked ? 'asked' : 'overdue',
+        ...toColumns(told ? lastPlace(state, row.userId) : duePlace(state, row.userId, due)),
+        backBy: due.at,
+        at,
+        createdAt: at,
+        rev,
+      })
+      .run();
+    tx.update(tripDue)
+      .set({
+        step: move.step,
+        nextAt: move.nextAt,
+        failures: 0,
+        ...(move.step === DUE_STEP.asked ? { askedAt: at } : told ? { toldAt: at } : { overdueAt: at }),
+      })
+      .where(eq(tripDue.id, id))
+      .run();
+    tx.update(trips).set({ rev }).where(eq(trips.id, state.id)).run();
+    const { toPerson, toOthers } = stepNotices(move);
+    const notice = (kind: NoticeKind, toId: string): NewNotice => ({
+      kind,
+      tripId: state.id,
+      aboutId: row.userId,
+      toId,
+      of: due.nonce,
+      nonce: due.nonce,
+      createdAt: at,
+      deliverAfter: at,
+    });
+    enqueue(tx, [
+      notice(toPerson, row.userId),
+      ...(toOthers ? others(state, row.userId).map((toId) => notice(toOthers, toId)) : []),
+    ]);
+    return true;
+  }, IMMEDIATE);
+}
+
+/** Puts off a row whose step failed, so that it holds up nobody else's. */
+export function putOff(db: SqliteDb, id: number, now: Date): void {
+  db.transaction((tx) => {
+    const row = tx.select({ failures: tripDue.failures }).from(tripDue).where(eq(tripDue.id, id)).get();
+    if (!row) return;
+    tx.update(tripDue)
+      .set({ failures: row.failures + 1, nextAt: retryAt(row.failures, now) })
+      .where(and(eq(tripDue.id, id), isNotNull(tripDue.nextAt)))
+      .run();
+  });
+}

@@ -281,6 +281,7 @@ describe('/api/trips', () => {
       state: null,
       place: null,
       back_by: null,
+      question: null,
     });
     expect((await as(dan, `/api/trips/${String(id)}`, { method: 'DELETE' })).status).toBe(200);
     expect((await me(dan))?.trip_now).toBeNull();

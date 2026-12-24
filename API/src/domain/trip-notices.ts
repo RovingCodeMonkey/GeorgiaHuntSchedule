@@ -1,0 +1,182 @@
+/**
+ * Who hears what about a trip, away from its page (trips, stage 2). Pure. Every notice is a row in the outbox, written in the
+ * transaction that caused it (`infra/db/sqlite/outbox.ts`), and its words are written when it goes out
+ * (`services/notices/outbox.ts`): one that is no longer true then (`noticeStands`) is dropped, so nobody reads "overdue"
+ * after "home safe". Plan: docs/plans/2026-12-trips-2-check-ins.md, section 5.
+ */
+import { DUE_STEP, isAlarm, type DueMove } from './trip-due.js';
+import {
+  CHECK_IN_UNDO_GRACE_MS,
+  CHECK_IN_UNDO_MS,
+  easternMoment,
+  isBack,
+  type TripEventState,
+  type TripStatus,
+} from './trip-events.js';
+import {
+  addDays,
+  dayCount,
+  dueIn,
+  goingMember,
+  isStayKind,
+  statusIn,
+  type TripPerson,
+  type TripState,
+} from './trips.js';
+
+/** How a notice goes out. Phone notifications and texts become words of their own here. */
+export const NOTICE_CHANNELS = ['email'] as const;
+export type NoticeChannel = (typeof NOTICE_CHANNELS)[number];
+
+/**
+ * - To the person: `asked`, `again` (an hour later), `late_you` (the others were told), `marked` (someone else answered
+ *   for them).
+ * - To the others: `told`, `outage` (the site was down when they should have been told), `clear` (to whoever was told),
+ *   `check_in`, `not_home` (a reminder that someone isn't marked home).
+ */
+export const NOTICE_KINDS = [
+  'asked',
+  'again',
+  'late_you',
+  'marked',
+  'told',
+  'outage',
+  'clear',
+  'check_in',
+  'not_home',
+] as const;
+export type NoticeKind = (typeof NOTICE_KINDS)[number];
+
+/** These can be turned off on the account page. The rest are about someone's safety, or the user's own question. */
+const OPTIONAL: ReadonlySet<NoticeKind> = new Set(['check_in', 'not_home']);
+
+/** A notice that a tap caused waits until the tap can't be taken back any more. */
+export const NOTICE_HOLD_MS = CHECK_IN_UNDO_MS + CHECK_IN_UNDO_GRACE_MS + 1_000;
+
+export interface NoticeState {
+  readonly id: number;
+  readonly channel: NoticeChannel;
+  readonly kind: NoticeKind;
+  readonly tripId: number;
+  readonly aboutId: string | null;
+  readonly toId: string;
+  readonly eventId: number | null;
+  /** The question (`TripDueState.nonce`) it belongs to. */
+  readonly nonce: string | null;
+  readonly createdAt: string;
+  /** Tries that failed. */
+  readonly attempts: number;
+}
+
+/** A notice with everything its words need, loaded as it goes out. */
+export interface NoticeFacts {
+  readonly notice: NoticeState;
+  readonly to: {
+    readonly email: string;
+    /** Emails that can be turned off are on. */
+    readonly wantsEmails: boolean;
+    /** Not disabled, and not waiting for approval. */
+    readonly usable: boolean;
+  };
+  readonly trip: TripState;
+  /** The line that caused it; null when it was taken back or deleted. */
+  readonly event: TripEventState | null;
+  /** This person did get the `told` or `outage` this one ends. */
+  readonly wasTold: boolean;
+}
+
+/** What a step of the timer sends, and to whom. */
+export function stepNotices(move: DueMove): { readonly toPerson: NoticeKind; readonly toOthers: NoticeKind | null } {
+  if (move.step === DUE_STEP.told) return { toPerson: 'late_you', toOthers: 'told' };
+  return { toPerson: move.step === DUE_STEP.asked ? 'asked' : 'again', toOthers: move.late ? 'outage' : null };
+}
+
+/** Whether the others get an email about a check-in: reaching or leaving where they stay, and home safe. */
+export function worthAnEmail(trip: TripState, before: TripStatus | null, event: TripEventState): boolean {
+  const isStay = (itemId: number | null | undefined): boolean => {
+    const item = trip.items.find((i) => i.id === itemId);
+    return item !== undefined && isStayKind(item.kind);
+  };
+  const was = before?.state === 'arrived' ? (before.place?.itemId ?? null) : null;
+  switch (event.kind) {
+    case 'home':
+      return before?.state !== 'home';
+    case 'arrived':
+      return isStay(event.place?.itemId) && event.place?.itemId !== was;
+    case 'leaving':
+      return was !== null && isStay(was);
+    default:
+      return false;
+  }
+}
+
+/** Who isn't marked home, of those who checked in or gave a time to be home. Nobody is asked about the others. */
+export function notHome(trip: TripState): TripPerson[] {
+  return trip.members
+    .filter((m) => m.status === 'going')
+    .filter((m) => {
+      const status = statusIn(trip, m.user.id);
+      return status === null ? m.homeBy !== null : !isBack(status.state);
+    })
+    .map((m) => m.user);
+}
+
+/** Whether a notice is still true, and still for this person. */
+export function noticeStands(facts: NoticeFacts): boolean {
+  const { notice, trip, event } = facts;
+  if (!facts.to.usable || !goingMember(trip, notice.toId)) return false;
+  if (OPTIONAL.has(notice.kind) && !facts.to.wantsEmails) return false;
+  if (notice.kind === 'not_home') return trip.endedAt === null && notHome(trip).length > 0;
+  if (notice.aboutId === null || !goingMember(trip, notice.aboutId)) return false;
+  const due = dueIn(trip, notice.aboutId);
+  const asking = due !== null && due.nonce === notice.nonce ? due.step : DUE_STEP.waiting;
+  const status = statusIn(trip, notice.aboutId);
+  switch (notice.kind) {
+    case 'asked':
+      return asking === DUE_STEP.asked;
+    case 'again':
+      return asking === DUE_STEP.overdue;
+    case 'late_you':
+    case 'told':
+      return asking === DUE_STEP.told;
+    case 'outage':
+      return asking === DUE_STEP.asked || asking === DUE_STEP.overdue;
+    case 'clear':
+      return facts.wasTold && event !== null && !isAlarm(due);
+    case 'marked':
+      return event !== null && status?.heard?.id === event.id;
+    case 'check_in':
+      return event !== null && status?.latest.id === event.id;
+  }
+}
+
+const RETRY_MINUTES = [1, 5, 15];
+const GIVE_UP_MS = 24 * 60 * 60_000;
+
+/** When to try a failed notice again: after 1, 5 and 15 minutes, then hourly for a day; null gives up. */
+export function retryNoticeAt(failures: number, createdAt: string, now: Date): string | null {
+  if (now.getTime() - Date.parse(createdAt) >= GIVE_UP_MS) return null;
+  return new Date(now.getTime() + (RETRY_MINUTES[failures - 1] ?? 60) * 60_000).toISOString();
+}
+
+/** Days after the last day that a reminder goes: three in a row, then weekly for two months. */
+const REMINDER_WEEKS = 8;
+
+/**
+ * Whether today is a day to remind the maker, and those home already, of who isn't marked home. `lastDay` is the last day
+ * of anyone on the trip.
+ */
+export function remindsToday(lastDay: string, today: string): boolean {
+  if (today <= lastDay) return false;
+  const after = dayCount(lastDay, today) - 1;
+  return after <= 3 || (after <= 3 + REMINDER_WEEKS * 7 && (after - 3) % 7 === 0);
+}
+
+/** The first and last `lastDay` a reminder can go for today, so that the store looks only there. */
+export const reminderWindow = (today: string): { readonly from: string; readonly to: string } => ({
+  from: addDays(today, -(3 + REMINDER_WEEKS * 7)),
+  to: addDays(today, -1),
+});
+
+/** Reminders are written in the night and go out at 9 in the morning. */
+export const reminderAt = (today: string): string => easternMoment(today, 9 * 60).toISOString();
