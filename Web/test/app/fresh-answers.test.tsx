@@ -29,6 +29,7 @@ const OPTIONS: FilterOptions = {
   quickFilters: [],
   publicLands: [{ id: 1, name: 'Allatoona WMA' }],
   animalGroups: animalGroupsOf(['Deer']),
+  statsUrl: null,
 };
 
 /** The server as this test has it. */
