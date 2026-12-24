@@ -69,7 +69,7 @@ names one.
 Added Dec 23, 2026 after the full plans, codebase, Claude Code, and Antigravity (Gemini) review. Do these first before
 resuming feature phases:
 
-1. **Done (#204, #PRNUM):** [Optimize repo for Claude Code and Antigravity (Gemini)](../history/2026-12-dual-agent-claude-gemini-setup.md) (two PRs, no
+1. **Done (#204, #209):** [Optimize repo for Claude Code and Antigravity (Gemini)](../history/2026-12-dual-agent-claude-gemini-setup.md) (two PRs, no
    migration): `AGENTS.md` + `@AGENTS.md` shims, `.gemini/settings.json` / `.geminiignore`, portable `.agents/skills/`
    (Gemini-safe `build-plan` + `review-checklist`), `docs/architecture/README.md`, `.claude/rules/`, hardened hooks,
    `scripts/worktree.mjs`, dynamic `proc.mjs`, parallel `npm run check`, and `npm run check:ci`.

@@ -1,6 +1,6 @@
 # Plan: Optimize repo for Claude Code and Antigravity (Gemini)
 
-Status: **Done** (Dec 23, 2026), as PRs #204 and #PRNUM (no migration).
+Status: **Done** (Dec 23, 2026), as PRs #204 and #209 (no migration).
 
 > Historical record, kept for the reasoning. The current rules are in [AGENTS.md](../../AGENTS.md) and
 > [Local development](../architecture/local-development.md).
