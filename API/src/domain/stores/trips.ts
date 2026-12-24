@@ -3,8 +3,17 @@
  */
 import type { DayRange } from '../mark-days.js';
 import type { CheckInWhat, DueAnswer, TripEventState } from '../trip-events.js';
+import type { FollowedMore } from '../trip-followers.js';
 import type { NoticeFacts } from '../trip-notices.js';
-import type { TripAudience, TripPinKind, TripRole, TripSeenBy, TripStay, TripState } from '../trips.js';
+import type {
+  TripAudience,
+  TripFollowerState,
+  TripPinKind,
+  TripRole,
+  TripSeenBy,
+  TripStay,
+  TripState,
+} from '../trips.js';
 import type { FriendUser } from './social.js';
 
 // ---------------------------------------------------------------------------
@@ -205,8 +214,56 @@ export interface OutboxStore {
   retry(id: number, at: string): Promise<void>;
   /** Writes today's reminders about people who aren't marked home (`remindsToday`); returns how many. */
   remindNotHome(today: string): Promise<number>;
-  /** Deletes the logs, vehicles and contact details of trips that ended 90 days or more ago. */
-  clearOldTrips(now: Date): Promise<{ readonly events: number; readonly people: number }>;
+  /**
+   * Deletes the logs, vehicles and contact details of trips that ended 90 days or more ago, and the followers of those that
+   * are over for them (`followersOver`).
+   */
+  clearOldTrips(now: Date): Promise<{ readonly events: number; readonly people: number; readonly followers: number }>;
+}
+
+/** A follower with all their page needs, for `followedTrip`. */
+export interface FollowerView {
+  readonly follower: TripFollowerState;
+  readonly trip: TripState;
+  readonly more: FollowedMore;
+}
+
+/** One trip a user follows from home, in their list of trips. */
+export interface FollowingSummary {
+  readonly tripId: number;
+  readonly person: FriendUser;
+  /** The person's own dates. */
+  readonly from: string;
+  readonly to: string;
+  readonly home: boolean;
+  /** An hour or more past a time they gave. */
+  readonly overdue: boolean;
+}
+
+/** Someone with a link (`label`, and maybe an email address), or a friend on the site. */
+export type NewFollower = { readonly label: string; readonly email: string | null } | { readonly friendId: string };
+
+/** People who follow a member of a trip from home (`domain/trip-followers.ts`). */
+export interface TripFollowerStore {
+  /** Someone new follows this user, and is told so by email; returns their id. */
+  add(tripId: number, userId: string, input: NewFollower): Promise<number>;
+  /** This user turns one of theirs off. */
+  remove(tripId: number, userId: string, followerId: number): Promise<void>;
+  /** The follower a link names, before its key is checked; null when there is none. */
+  linked(followerId: number): Promise<FollowerView | null>;
+  /** Whom this user follows on a trip, as a friend; empty when nobody. */
+  asFriend(tripId: number, friendId: string): Promise<readonly FollowerView[]>;
+  /** The trips this user follows someone on and isn't on themself, the earliest first. */
+  following(friendId: string, now: Date): Promise<FollowingSummary[]>;
+  /** They opened the page. */
+  opened(followerId: number, now: Date): Promise<void>;
+  stopEmails(followerId: number, now: Date): Promise<void>;
+  /** They heard from the person they follow, once the others were told; returns the line's id, as `TripStore.heard` does. */
+  heard(followerId: number, input: HeardInput): Promise<number>;
+  /** Takes that back, within the undo time. */
+  undoHeard(followerId: number, eventId: number): Promise<void>;
+  /** This friend stops following. */
+  leave(tripId: number, friendId: string, followerId: number): Promise<void>;
 }
 
 /** What changed on a trip after a `rev`; `trip` and `events` (its whole log) go through `visibleLog`. */

@@ -5,22 +5,39 @@ const APP_NAME = 'Georgia Hunts';
 
 const UNEXPECTED = `If you didn't expect this email, you can ignore it.`;
 
-/** Plain text plus a minimal HTML body; every value is escaped, links are the only markup. `after` stands under the link. */
+interface Link {
+  readonly label: string;
+  readonly url: string;
+}
+
+/**
+ * Plain text plus a minimal HTML body; every value is escaped, links are the only markup. `after` stands under the link, and
+ * may end in a small link of its own.
+ */
 export function message(
   to: string,
   subject: string,
   lines: readonly string[],
-  link: { label: string; url: string },
-  after = UNEXPECTED,
+  link: Link,
+  after: string | { readonly text: string; readonly action: Link } = UNEXPECTED,
 ): MailMessage {
-  const text = [...lines, '', `${link.label}: ${link.url}`, '', after].join('\n');
+  const last = typeof after === 'string' ? { text: after, action: null } : after;
+  const text = [
+    ...lines,
+    '',
+    `${link.label}: ${link.url}`,
+    '',
+    last.text,
+    ...(last.action ? [`${last.action.label}: ${last.action.url}`] : []),
+  ].join('\n');
+  const small = last.action ? ` <a href="${escapeHtml(last.action.url)}">${escapeHtml(last.action.label)}</a>` : '';
   const paragraphs = lines.map((l) => `<p>${escapeHtml(l)}</p>`).join('');
   const html =
     `<!doctype html><html><body style="font-family:system-ui,sans-serif;line-height:1.5;max-width:560px">` +
     paragraphs +
     `<p><a href="${escapeHtml(link.url)}" style="display:inline-block;padding:10px 16px;background:#2f6b3a;color:#fff;border-radius:6px;text-decoration:none">${escapeHtml(link.label)}</a></p>` +
     `<p style="color:#666;font-size:13px">Or paste this link into your browser:<br>${escapeHtml(link.url)}</p>` +
-    `<p style="color:#666;font-size:13px">${escapeHtml(after)}</p>` +
+    `<p style="color:#666;font-size:13px">${escapeHtml(last.text)}${small}</p>` +
     `</body></html>`;
   return { to, subject, text, html };
 }

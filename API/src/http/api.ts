@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import { adminRoutes } from './routes/admin/index.js';
 import { answerRoutes } from './routes/answers.js';
 import { authConfigRoutes, meRoutes } from './routes/auth.js';
+import { followRoutes } from './routes/follow.js';
 import { friendRoutes } from './routes/friends.js';
 import { inviteRoutes } from './routes/invites.js';
 import { harvestStatRoutes } from './routes/harvest-stats.js';
@@ -12,6 +13,7 @@ import { noticeRoutes } from './routes/notices.js';
 import { publicLandRoutes } from './routes/public-lands.js';
 import { rutRoutes } from './routes/rut.js';
 import { statewideRoutes } from './routes/statewide.js';
+import { tripFollowerRoutes } from './routes/trip-followers.js';
 import { tripRoutes } from './routes/trips.js';
 import type { AppEnv } from './types.js';
 
@@ -26,7 +28,9 @@ export const apiRoutes = new Hono<AppEnv>()
   .route('/me/friends', friendRoutes)
   .route('/me/invites', inviteRoutes)
   .route('/trips', tripRoutes)
+  .route('/trips', tripFollowerRoutes)
   .route('/answers', answerRoutes)
+  .route('/follow', followRoutes)
   .route('/hunts', huntRoutes)
   .route('/public-lands', publicLandRoutes)
   .route('/statewide', statewideRoutes)

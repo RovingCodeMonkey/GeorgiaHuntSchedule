@@ -9,7 +9,7 @@ import {
 } from '../../../domain/trip-events.js';
 import type { SqliteDb } from './client.js';
 import type { SqliteTx } from './lookups.js';
-import { tripEvents, tripMembers, tripVehicles, user } from './schema.js';
+import { tripEvents, tripFollowers, tripMembers, tripVehicles, user } from './schema.js';
 
 export type TripDb = SqliteDb | SqliteTx;
 
@@ -53,6 +53,10 @@ const toPlace = (row: PlaceColumns): PlaceState | null =>
 
 const about = alias(user, 'about');
 const by = alias(user, 'by_user');
+const friend = alias(user, 'follower_user');
+
+/** What a follower is called: a friend's own name, or what the member called them. */
+export const followerName = (label: string, friendName: string | null): string => friendName ?? label;
 
 /** Joins a line to the person it is about, when it is from after they joined (again). */
 export const sinceJoining = and(
@@ -69,16 +73,26 @@ export function loadTripEvents(db: TripDb, tripId: number, ids?: readonly number
       e: tripEvents,
       about: { id: about.id, name: about.name, image: about.image },
       by: { id: by.id, name: by.name, image: by.image },
+      followerLabel: tripFollowers.label,
+      friendName: friend.name,
     })
     .from(tripEvents)
     .innerJoin(about, eq(about.id, tripEvents.aboutId))
     .leftJoin(by, eq(by.id, tripEvents.byId))
+    .leftJoin(tripFollowers, eq(tripFollowers.id, tripEvents.followerId))
+    .leftJoin(friend, eq(friend.id, tripFollowers.friendId))
     .where(and(eq(tripEvents.tripId, tripId), ids ? inArray(tripEvents.id, [...ids]) : undefined))
     .all()
     .map((r) => ({
       id: r.e.id,
       about: r.about,
       by: r.by,
+      follower: r.e.fromFollower
+        ? {
+            id: r.e.followerId,
+            name: r.followerLabel === null ? null : followerName(r.followerLabel, r.friendName),
+          }
+        : null,
       kind: r.e.kind,
       place: toPlace(r.e),
       note: r.e.note,

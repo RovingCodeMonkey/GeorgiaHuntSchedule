@@ -4,6 +4,7 @@ import { join, resolve } from 'node:path';
 import { serveStatic } from '@hono/node-server/serve-static';
 import type { Context, Hono, MiddlewareHandler } from 'hono';
 import { areaParam, areaPath, harvestPath, matchPage, parseLandId, searchPath } from '../domain/addresses.js';
+import { fillPage, type PageContent } from './pages/html.js';
 import { mountSiteFiles, publicPage } from './pages/index.js';
 import type { AppConfig } from '../config/env.js';
 import type { AppEnv } from './types.js';
@@ -152,6 +153,18 @@ export function mountWeb(
   return true;
 }
 
+const APP_NAME = 'Georgia Hunts';
+
+/** What a phone shows under a follower's link when someone sends it: this and no more, whoever's trip it is. */
+const FOLLOW_PAGE: PageContent = {
+  title: `Follow a trip · ${APP_NAME}`,
+  description: '',
+  path: '/t',
+  picture: null,
+  body: '',
+  data: () => ({}),
+};
+
 /**
  * The app's page at every address that isn't a file, always revalidated: filled in for the public pages
  * (`http/pages/`), as it is for the others, and with a 404 where the app has no page, land or state (people still see
@@ -159,6 +172,12 @@ export function mountWeb(
  */
 function mountPages(app: Hono<AppEnv>, root: string, template: string): void {
   const shell = serveStatic<AppEnv>({ root, path: 'index.html', precompressed: true });
+  const follow = fillPage(template, FOLLOW_PAGE, null, APP_NAME);
+  app.get('/t', (c) => {
+    c.header('Cache-Control', 'no-cache');
+    c.header('X-Robots-Tag', 'noindex');
+    return c.html(follow);
+  });
   app.get('*', async (c, next) => {
     if (c.req.path === '/api' || c.req.path.startsWith('/api/')) return c.notFound();
     c.header('Cache-Control', 'no-cache');

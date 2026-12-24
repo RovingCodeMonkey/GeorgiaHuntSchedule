@@ -32,7 +32,7 @@ import type {
   SavedSearchStore,
   UserBootstrap,
 } from './social.js';
-import type { OutboxStore, TripDueStore, TripStore } from './trips.js';
+import type { OutboxStore, TripDueStore, TripFollowerStore, TripStore } from './trips.js';
 
 export * from './admin.js';
 export * from './harvest.js';
@@ -69,6 +69,7 @@ export interface Stores {
   readonly friends: FriendStore;
   readonly invites: HuntInviteStore;
   readonly trips: TripStore;
+  readonly followers: TripFollowerStore;
   readonly tripDue: TripDueStore;
   readonly outbox: OutboxStore;
   readonly zoneMaps: ZoneMapStore;

@@ -10,6 +10,7 @@ import {
   type DueAnswer,
   type DueAnswerBodySchema,
 } from '../../domain/trip-events.js';
+import { followersByEmail } from '../../domain/trip-followers.js';
 import { visibleTrip } from '../../domain/trips.js';
 import type { z } from 'zod';
 import { byAddress, rateLimit } from '../middleware/rate-limit.js';
@@ -19,7 +20,7 @@ import { questionDto, type TripQuestionDto } from './trip-now-dto.js';
 
 export interface AnswerQuestionResponse {
   readonly question: TripQuestionDto;
-  /** First names of the others on the trip: they see the answer. */
+  /** First names of the others on the trip, and of the followers who get emails: they hear if nobody answers. */
   readonly others: readonly string[];
 }
 
@@ -82,9 +83,12 @@ export const answerRoutes = new Hono<AppEnv>()
     if (!view?.question) throw stopped();
     return c.json<AnswerQuestionResponse>({
       question: questionDto(view.question),
-      others: view.people
-        .filter((p) => p.status === 'going' && p.user.id !== linked.userId)
-        .map((p) => firstName(p.user.name)),
+      others: [
+        ...view.people
+          .filter((p) => p.status === 'going' && p.user.id !== linked.userId)
+          .map((p) => firstName(p.user.name)),
+        ...followersByEmail(linked.trip, linked.userId).map((f) => (f.friend ? firstName(f.name) : f.name)),
+      ],
     });
   })
   .post('/', zValidator('json', LinkAnswerBodySchema, rejectInvalid), async (c) => {

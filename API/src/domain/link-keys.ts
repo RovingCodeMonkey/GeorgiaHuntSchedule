@@ -6,8 +6,8 @@
  */
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 
-/** `answer`: one "Are you back?" question. */
-export const LINK_PURPOSES = ['answer'] as const;
+/** `answer`: one "Are you back?" question. `follow`: one follower's page. `stop`: turns that follower's emails off. */
+export const LINK_PURPOSES = ['answer', 'follow', 'stop'] as const;
 export type LinkPurpose = (typeof LINK_PURPOSES)[number];
 
 export interface LinkKeys {

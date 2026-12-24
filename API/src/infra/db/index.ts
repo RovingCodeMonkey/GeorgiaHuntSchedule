@@ -16,6 +16,7 @@ import { SqliteFriendStore } from './sqlite/friend-store.js';
 import { SqliteLimitStore } from './sqlite/limit-store.js';
 import { SqliteHuntInviteStore } from './sqlite/hunt-invite-store.js';
 import { SqliteOutboxStore, SqliteTripDueStore } from './sqlite/outbox-store.js';
+import { SqliteTripFollowerStore } from './sqlite/trip-follower-store.js';
 import { SqliteTripStore } from './sqlite/trip-store.js';
 import { SqliteHuntMarkStore } from './sqlite/hunt-mark-store.js';
 import { SqliteFreeDayStore } from './sqlite/free-days-store.js';
@@ -106,6 +107,7 @@ export function openDatabase(
       friends: new SqliteFriendStore(connection.db),
       invites: new SqliteHuntInviteStore(connection.db),
       trips: new SqliteTripStore(connection.db),
+      followers: new SqliteTripFollowerStore(connection.db),
       tripDue: new SqliteTripDueStore(connection.db),
       outbox: new SqliteOutboxStore(connection.db),
       zoneMaps: new SqliteZoneMapStore(connection.db),

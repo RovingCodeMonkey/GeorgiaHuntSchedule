@@ -85,6 +85,7 @@ export const PRIVATE_TABLES = [
   'source_checks',
   'trip_due',
   'trip_events',
+  'trip_followers',
   'trip_item_days',
   'trip_item_people',
   'trip_items',
