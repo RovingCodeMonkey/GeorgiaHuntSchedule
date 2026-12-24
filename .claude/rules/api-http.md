@@ -27,6 +27,8 @@ paths:
   - NEVER add a setting that skips staff MFA (local sign-in uses `user:dev-admin` + `user:totp`). `BETTER_AUTH_SECRET` also encrypts stored TOTP keys: change it only by adding `BETTER_AUTH_SECRETS`, or reset accounts with `user:reset-mfa`.
 - **`GET /health`** runs a query (`Stores.health()`), answers `503` without detail when the database doesn't, and reports `APP_VERSION` ("dev" when unset) and the newest applied migration.
 - **Public rate/body limits:** `PUBLIC_MAX_BODY_BYTES` (64 KB), `PUBLIC_TIMEOUT_MS` (30 s), `MAX_FILTER_VALUES` (500), `PUBLIC_REQUESTS_PER_MINUTE` (300), `EXPORTS_PER_MINUTE` (10), keying on `clientAddress()` (`TRUSTED_PROXIES` right-most hop).
+  - An address outside `/api` that answers with data mounts the same `apiSecurityHeaders`, `publicBodyAndTimeout` and `publicRateLimit` (`http/middleware/api-defaults.ts`).
+  - Limits under an hour are counted in memory, for at most `MAX_COUNTED_KEYS` (50,000) callers each; past that, the one seen longest ago is forgotten.
 - **CSP & Web serving (`http/web.ts`, `WEB_DIST`):** API responses emit `default-src 'none'; frame-ancestors 'none'`, and unknown `/api/*` paths return JSON 404.
   - HTML pages emit `documentCsp` (`index.html` script hashes + `MAP_HOSTS` + `AVATAR_HOSTS` + `manifest-src 'self'`) and set `Cache-Control: no-cache` on `/`, `/index.html`, `/sw.js`, `/registerSW.js`, `/manifest.webmanifest`, and SPA fallback HTML.
   - The site's own files are compressed at build time (`scripts/precompress.mjs`) and sent by `http/web.ts`.

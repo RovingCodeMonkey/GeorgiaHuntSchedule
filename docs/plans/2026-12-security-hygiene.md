@@ -30,13 +30,8 @@ close smaller gaps before the site goes public.
    - Add `npm audit --omit=dev --audit-level=high` to the CI `check` job.
    - The AWS deploy workflows hold the deploy key and OIDC roles, so their third-party actions get pinned to commit
      SHAs. That rule is now in the [AWS deployment](2026-12-aws-deployment.md) plan's secrets section.
-4. **Clear expired sign-in rows** in the daily timer (`API/src/services/data-sources/check-timer.ts` or a sibling).
-   Better Auth deletes an expired session only when that session is read, so these build up:
-   - sessions past `expires_at`;
-   - `verification` rows past `expires_at` (password reset, invite and trusted-device tokens);
-   - `rate_limit` rows not hit for longer than the longest window (15 minutes).
-
-   Log the counts. This is not personal data retention policy, just housekeeping.
+4. **Done:** clear expired sign-in rows once a day (`API/src/services/housekeeping.ts`;
+   [record](../history/2026-12-server-reliability-and-housekeeping.md)).
 
 5. **Production request logs: drop static files.**
    - The request logger in `API/src/app.ts` writes a line for every `/assets/*` and other static file. That is most
@@ -64,11 +59,9 @@ close smaller gaps before the site goes public.
 ## Tests
 
 - **Item 2:** the header is present on `/`, on `/api/hunts/filters` and on a 404.
-- **Item 4:** seed an expired session, an expired verification row and an old `rate_limit` row. One run deletes all
-  three and leaves a live session alone.
 - **Item 5:** in production mode, a static asset request logs nothing at `info`, and an API request logs one line.
 - **Item 7:** two addresses in one /64 share a limit, two in different /64s don't, and IPv4 is unchanged.
-- **Docs:** `docs/architecture/api-auth-and-social.md` (cleanup), API/AGENTS.md (logging rule), README (Dependabot
+- **Docs:** API/AGENTS.md (logging rule), README (Dependabot
   PRs to expect).
 
 ## Notes from the Dec 23 review
@@ -79,5 +72,4 @@ close smaller gaps before the site goes public.
   `analytics-and-seo` Part 2's per-page HTML renderer); keep prod request logs for `/mcp` and `/og/*` alongside `/api/*`.
 - **Item 3:** Prefer scheduled/advisory `npm audit` + Dependabot PRs rather than blocking urgent hotfixes on npm outages
   or unpatched transitive CVEs.
-- **Item 4:** Auth-table expiration indexes and daily cleanup moved to Phase 0
-  [server reliability](2026-12-server-reliability-and-housekeeping.md).
+- **Item 4:** done in Phase 0 [server reliability](../history/2026-12-server-reliability-and-housekeeping.md).

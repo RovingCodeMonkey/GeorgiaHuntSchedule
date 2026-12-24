@@ -152,7 +152,7 @@ apply. What building them added:
 - **The launch script is one line** (`bootstrap.sh`, encoded): Lightsail has been seen to run only the first line of a longer one.
   `/opt/ga-hunts/.ready` exists only if all of it worked.
 - **Two SSH keys:** the owner's for `ubuntu` (sudo), the workflows' for `deploy` (Docker, no sudo).
-- **A restart at 09:00 UTC** when a security update needs one; without it, kernel fixes would never take effect. Docker itself is only
+- **A restart at 18:00 UTC** (midday in Georgia) when a security update needs one; without it, kernel fixes would never take effect. Docker itself is only
   updated by a rebuild.
 - `base` also makes the SMTP user, and the SPF and DMARC records. Its output `server_env` has the values for `.env`.
 - The deploy role can't read `base.tfstate`, which holds the server's keys. So `box` takes nothing from `base`'s state, and finds
@@ -503,13 +503,12 @@ Code and config, in a sensible order. Items 1 to 7 are app changes with tests; 8
   need storage: the sources bucket's key pattern (a separate bucket and key) fits, with images served through the app.
 - [Trips](2026-12-trips/README.md), after the launch, change three things here: a private bucket for photos with a key of
   its own (stage 3), keys for phone notifications in `.env` (stage 2), and connections that stay open. The app must close
-  those first at shutdown, or every deploy waits its full 10 seconds. Caddy needs no change.
+  those first at shutdown (`stop` in `API/src/lib/shutdown.ts`), or one that doesn't answer holds a deploy for 8 seconds. Caddy needs no change.
 
 ## Notes from the Dec 23 review
 
-- Move `unattended-upgrades` reboot from `09:00 UTC` (4–5 AM Eastern peak hunter departure) to `18:00 UTC` (handled in
-  Phase 0 [server reliability](2026-12-server-reliability-and-housekeeping.md), along with container `mem_limit`s and
-  `compose.yaml` / `.env.example` env-key parity).
+- **Done** in Phase 0 [server reliability](../history/2026-12-server-reliability-and-housekeeping.md): restarts at `18:00 UTC`,
+  container `mem_limit`s, and a test that `compose.yaml` and `.env.example` name the same settings.
 - Verify what Litestream 0.5 does after a restore to an earlier moment, before the runbook (item 14). The idle
   `snapshot.interval` is settled: no copy without writes, hence the hourly mark (section 4).
 - **Done** (item 12): a deploy that rewrites `.env` keeps the running release’s `IMAGE_TAG` line, and `deploy.sh` changes it

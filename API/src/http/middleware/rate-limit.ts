@@ -12,6 +12,9 @@ export interface RateLimitRule {
 /** Limits with a window this long or longer are counted in the database, so a restart doesn't reset them. */
 export const PERSISTENT_WINDOW_MS = 60 * 60_000;
 
+/** Callers a limit remembers in memory; past it, the one seen longest ago is forgotten. Far more than real visitors a minute. */
+export const MAX_COUNTED_KEYS = 50_000;
+
 export interface RateLimitOptions extends RateLimitRule {
   /**
    * Names the limit's counts in the database. Required when `windowMs` ≥ `PERSISTENT_WINDOW_MS`, so two
@@ -25,6 +28,8 @@ export interface RateLimitOptions extends RateLimitRule {
   /** Shown to the client when refused. */
   readonly message?: string;
   readonly now?: () => number;
+  /** Default `MAX_COUNTED_KEYS`. */
+  readonly maxKeys?: number;
 }
 
 const READ_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
@@ -44,6 +49,7 @@ const userOrAddress = (c: Context<AppEnv>): string => {
 };
 
 interface Counter {
+  /** In the order the keys were last seen. */
   readonly hits: Map<string, number[]>;
   lastSweep: number;
 }
@@ -61,6 +67,7 @@ export function rateLimit(options: RateLimitOptions): MiddlewareHandler<AppEnv> 
   const now = options.now ?? Date.now;
   const keyOf = options.key ?? userOrAddress;
   const message = options.message ?? 'Too many changes in a short time. Wait a moment and try again.';
+  const maxKeys = options.maxKeys ?? MAX_COUNTED_KEYS;
   const { name } = options;
   if (options.windowMs >= PERSISTENT_WINDOW_MS && !name) {
     throw new Error('A rate limit of an hour or more needs a name');
@@ -92,13 +99,19 @@ export function rateLimit(options: RateLimitOptions): MiddlewareHandler<AppEnv> 
     }
     const key = keyOf(c);
     const recent = (hits.get(key) ?? []).filter((t) => t > since);
+    // Taken out and put back at the end, so the first key is always the one seen longest ago.
+    hits.delete(key);
+    if (hits.size >= maxKeys) {
+      // Someone changing address for every request must not fill the memory within one window.
+      const idlest = hits.keys().next();
+      if (!idlest.done) hits.delete(idlest.value);
+    }
+    hits.set(key, recent);
     if (recent.length >= options.max) {
       const oldest = recent[0] ?? at;
-      hits.set(key, recent);
       throw new RateLimitedError(message, (oldest + options.windowMs - at) / 1000);
     }
     recent.push(at);
-    hits.set(key, recent);
     await next();
   };
 }

@@ -1,5 +1,6 @@
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
+import { setFlagsFromString } from 'node:v8';
 import { Worker } from 'node:worker_threads';
 import { ExportStoppedError, RateLimitedError } from '../../domain/errors.js';
 import type { ExportPlace, ExportVisitor, HuntExporter, HuntExportJob } from '../../domain/hunt-export.js';
@@ -13,6 +14,12 @@ export const EXPORTS_PER_VISITOR = 2;
 export const EXPORT_RETRY_SECONDS = 5;
 /** From taking a place to the finished file, waiting included. Shorter than the request's own limit (`PUBLIC_TIMEOUT_MS`). */
 export const EXPORT_TIMEOUT_MS = 25_000;
+
+/**
+ * A download that needs more fails alone, instead of the container running out for everyone. Measured (Dec 2026): 20,000
+ * rows as Excel fit in 256 MB, and all four hunt years together are 11,400.
+ */
+const WORKER_HEAP = { maxOldGenerationSizeMb: 384 } as const;
 
 export interface ExportPoolOptions {
   /** Files built at once, each in its own thread (`EXPORT_WORKERS`). */
@@ -207,7 +214,15 @@ const asError = (error: unknown): Error => (error instanceof Error ? error : new
  * it is `export-worker.ts`, loaded through tsx, a dev dependency the built server never needs.
  */
 export function startExportWorker(): Worker {
-  if (!import.meta.url.endsWith('.ts')) return new Worker(new URL('./export-worker.js', import.meta.url));
+  // `--max-old-space-size` (production sets it in NODE_OPTIONS) would win over WORKER_HEAP. A thread reads it only when it
+  // starts, so clearing it here leaves this thread's own heap as it is.
+  setFlagsFromString('--max-old-space-size=0');
+  if (!import.meta.url.endsWith('.ts')) {
+    return new Worker(new URL('./export-worker.js', import.meta.url), { resourceLimits: WORKER_HEAP });
+  }
   const tsx = pathToFileURL(createRequire(import.meta.url).resolve('tsx')).href;
-  return new Worker(new URL('./export-worker.ts', import.meta.url), { execArgv: ['--import', tsx] });
+  return new Worker(new URL('./export-worker.ts', import.meta.url), {
+    execArgv: ['--import', tsx],
+    resourceLimits: WORKER_HEAP,
+  });
 }

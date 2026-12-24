@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { createApp, PUBLIC_MAX_BODY_BYTES } from '../../src/app.js';
+import { createApp } from '../../src/app.js';
+import { PUBLIC_MAX_BODY_BYTES } from '../../src/http/middleware/api-defaults.js';
 import { loadConfig } from '../../src/config/env.js';
 import { georgiaProfile } from '../../src/config/profiles/georgia.js';
 import { MAX_FILTER_VALUE_LENGTH, MAX_FILTER_VALUES } from '../../src/domain/hunt-search.js';

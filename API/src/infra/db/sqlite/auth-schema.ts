@@ -54,7 +54,7 @@ export const session = sqliteTable(
     /** When this session proved the authenticator app (null: not yet); staff need it for the admin area. */
     mfaVerifiedAt: integer('mfa_verified_at', { mode: 'timestamp_ms' }),
   },
-  (t) => [index('session_user_id_idx').on(t.userId)],
+  (t) => [index('session_user_id_idx').on(t.userId), index('session_expires_at_idx').on(t.expiresAt)],
 );
 
 export const account = sqliteTable(
@@ -90,7 +90,7 @@ export const verification = sqliteTable(
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
-  (t) => [index('verification_identifier_idx').on(t.identifier)],
+  (t) => [index('verification_identifier_idx').on(t.identifier), index('verification_expires_at_idx').on(t.expiresAt)],
 );
 
 export const twoFactor = sqliteTable(
@@ -109,13 +109,17 @@ export const twoFactor = sqliteTable(
   (t) => [index('two_factor_secret_idx').on(t.secret), index('two_factor_user_id_idx').on(t.userId)],
 );
 
-export const rateLimit = sqliteTable('rate_limit', {
-  id: text('id').primaryKey(),
-  key: text('key').notNull().unique(),
-  count: integer('count').notNull(),
-  /** Epoch milliseconds. */
-  lastRequest: integer('last_request').notNull(),
-});
+export const rateLimit = sqliteTable(
+  'rate_limit',
+  {
+    id: text('id').primaryKey(),
+    key: text('key').notNull().unique(),
+    count: integer('count').notNull(),
+    /** Epoch milliseconds. */
+    lastRequest: integer('last_request').notNull(),
+  },
+  (t) => [index('rate_limit_last_request_idx').on(t.lastRequest)],
+);
 
 /**
  * Append-only record of every change made through the admin area and account events.

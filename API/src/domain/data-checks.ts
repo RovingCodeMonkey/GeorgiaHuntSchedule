@@ -174,16 +174,19 @@ export const CHECK_WINDOW = { fromHour: 2, toHour: 5 } as const;
 
 const TIME_ZONE = 'America/New_York';
 
-/**
- * The next daily run: a random minute in `CHECK_WINDOW` (Georgia time) today, or tomorrow when
- * today's window has started.
- */
-export function nextCheckTime(now: Date, random: () => number): Date {
-  const minutes =
-    CHECK_WINDOW.fromHour * 60 + Math.floor(random() * (CHECK_WINDOW.toHour - CHECK_WINDOW.fromHour) * 60);
+/** The next daily run (`CHECK_WINDOW`). */
+export const nextCheckTime = (now: Date, random: () => number): Date => nextTimeInWindow(now, random, CHECK_WINDOW);
+
+/** A random minute between two hours (Georgia time) today, or tomorrow when today's window has started. */
+export function nextTimeInWindow(
+  now: Date,
+  random: () => number,
+  window: { readonly fromHour: number; readonly toHour: number },
+): Date {
+  const minutes = window.fromHour * 60 + Math.floor(random() * (window.toHour - window.fromHour) * 60);
   const today = localDate(now);
   const atToday = zonedTime(today, minutes);
-  const windowStart = zonedTime(today, CHECK_WINDOW.fromHour * 60);
+  const windowStart = zonedTime(today, window.fromHour * 60);
   if (now.getTime() < windowStart.getTime()) return atToday;
   return zonedTime(addDays(today, 1), minutes);
 }

@@ -113,9 +113,8 @@ mockups; anything that has to change during the build goes back to the owner fir
 
 ### 4. Unverified accounts
 
-- Sign-ups that never confirm their email are deleted after 7 days. This joins item 4 of the
-  [security follow-ups plan](../2026-12-security-hygiene.md) (clearing expired sign-in rows in the daily timer); if
-  that plan isn't built yet, this PR adds the sweep in `API/src/infra/auth/` with a test.
+- Sign-ups that never confirm their email are deleted after 7 days. The sweep lives in
+  `API/src/infra/auth/`, with a test, and is a task in `housekeepingTasks` (`API/src/services/housekeeping.ts`).
 - Each deletion is audited as `user.delete` with reason `unverified`.
 
 ### 5. Closing what open sign-up opens
@@ -188,8 +187,8 @@ Found by the [site review](../../history/2026-12-site-review.md) (Dec 22, 2026) 
 
 ## Notes from the Dec 23 review
 
-- Register the 7-day unverified-account sweep on the shared daily housekeeping runner (Phase 0
-  [server reliability](../2026-12-server-reliability-and-housekeeping.md)) rather than creating another timer.
+- Register the 7-day unverified-account sweep on the shared daily housekeeping runner (`housekeepingTasks`; Phase 0
+  [server reliability](../../history/2026-12-server-reliability-and-housekeeping.md)) rather than creating another timer.
 - For `advanced.backgroundTasks`, log async mail errors loudly, drain pending mail on graceful shutdown, and poll
   `MAIL_OUTBOX_DIR` in `register.spec.ts` to avoid flakiness.
 - Sanitize/truncate Google and Microsoft OAuth profile names (>60 chars or containing URLs) rather than failing sign-in,
