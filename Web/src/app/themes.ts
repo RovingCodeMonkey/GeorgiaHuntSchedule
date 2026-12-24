@@ -210,7 +210,14 @@ export function buildTheme(accent: AccentId): MantineThemeOverride {
       }),
       Chip: Chip.extend({
         vars: (_theme, props) => ({
-          root: props.color === undefined ? { '--chip-color': 'var(--mantine-primary-color-contrast)' } : {},
+          root:
+            props.color === undefined
+              ? {
+                  '--chip-color': 'var(--mantine-primary-color-contrast)',
+                  // Mantine's darker hover takes that text below AA in dark mode.
+                  '--chip-hover': 'var(--mantine-primary-color-filled)',
+                }
+              : {},
         }),
       }),
     },

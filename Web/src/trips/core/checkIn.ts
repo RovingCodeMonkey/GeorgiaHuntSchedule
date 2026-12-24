@@ -280,7 +280,10 @@ function plansToday(trip: TripDto, now: Date): PlaceChoice[] {
   // A pin inside a hunt's area says more than the hunt.
   const lands = new Set(today.flatMap((p) => (p.hunt || !p.public_land ? [] : [p.public_land.id])));
   return today
-    .filter((p) => !p.hunt || p.hunt.public_land_id === null || !lands.has(p.hunt.public_land_id))
+    .filter((p) => {
+      const land = p.hunt?.public_land_id ?? null;
+      return land === null || !lands.has(land);
+    })
     .sort((a, b) => rank(a) - rank(b))
     .map((p) => planChoice(p, p.hunt ? 'Your hunt today' : 'Your plan today'));
 }
