@@ -279,7 +279,7 @@ The counter starts with the first deploy, but the site's pages send it nothing u
    unset NEW
    ```
 
-   Then sign in at `https://stats.huntgeorgia.rovingcodemonkey.io` as `owner@huntgeorgia.rovingcodemonkey.io`. That is only a name: no
+   Then sign in at `https://stats.huntgeorgia.rovingcodemonkey.io` as `owner@stats.huntgeorgia.rovingcodemonkey.io`. That is only a name: no
    mail goes there, so a forgotten password is set again in this way.
 
 3. **Set the repository variable** `STATS_URL` to `https://stats.huntgeorgia.rovingcodemonkey.io`, and re-run the job "deploy / Deploy" of
