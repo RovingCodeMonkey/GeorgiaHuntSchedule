@@ -10,8 +10,14 @@ import { z } from 'zod';
 import { animalGroupOptions } from '../../domain/animal-groups.js';
 import { WeekdaySchema } from '../../domain/hunt.js';
 import { HuntSearchSchema, MAX_FILTER_VALUE_LENGTH, MAX_RADIUS_MILES } from '../../domain/hunt-search.js';
-import { daysWithin, huntDays, DayRangeSchema } from '../../domain/mark-days.js';
-import { encodePlanLink, type PlanLinkItem, type PlanStateCode } from '../../domain/plan-link.js';
+import { daysWithin, huntDays, normalizeDays, DayRangeSchema } from '../../domain/mark-days.js';
+import {
+  encodePlanLink,
+  fitPlanLink,
+  MAX_PLAN_LINK_LENGTH,
+  type PlanLinkItem,
+  type PlanStateCode,
+} from '../../domain/plan-link.js';
 import { quotaApplication } from '../../domain/quota-deadlines.js';
 import {
   DEFAULT_TRIP_DAYS,
@@ -22,7 +28,7 @@ import {
   MAX_TRIP_DAYS,
   PlanBuildSchema,
 } from '../../domain/season-plan-request.js';
-import { PLAN_PRIORITIES } from '../../domain/season-plan.js';
+import { huntWeekdays, openOnDays, PLAN_PRIORITIES } from '../../domain/season-plan.js';
 import { georgiaToday } from '../../lib/georgia-today.js';
 import type { Logger } from '../../lib/logger.js';
 import { landBooklet } from '../../services/booklet.js';
@@ -36,7 +42,7 @@ import type { ResponseCache } from '../response-cache.js';
 import type { AppDeps } from '../types.js';
 import { buildAreaLink, buildPlanReviewLink, buildSearchLink, siteOriginOf } from './links.js';
 
-const PLAN_DISCLAIMER = 'Confirm dates and rules in the official Georgia hunting regulations booklet.';
+const PLAN_DISCLAIMER = 'Confirm dates in the official regulations before you go.';
 
 const READ_ONLY_ANNOTATIONS = {
   readOnlyHint: true,
@@ -244,7 +250,11 @@ export function createMcpServer(deps: AppDeps, logger: Logger, memory: ResponseC
         const searchUrl = buildSearchLink(origin, profile.webName, {
           season: args.season,
           animals: args.animals,
+          animalGroups: args.animal_group,
           weapons: args.weapons,
+          counties: args.counties,
+          specifications: args.specifications,
+          rutStages: args.rut_stages,
           dateFrom: args.date_from,
           dateTo: args.date_to,
         });
@@ -404,7 +414,7 @@ export function createMcpServer(deps: AppDeps, logger: Logger, memory: ResponseC
         const plan = (await whileUnchanged(memory, runBuild)) ?? (await runBuild());
         const res = toPlanBuildResponse(plan, parsed);
 
-        const linkItems: PlanLinkItem[] = [
+        const rawLinkItems: PlanLinkItem[] = [
           ...res.trips.flatMap((t) =>
             t.hunts.map((h) => ({
               huntId: h.hunt_id,
@@ -419,12 +429,24 @@ export function createMcpServer(deps: AppDeps, logger: Logger, memory: ResponseC
             days: null,
             mark: 'interested' as const,
           })),
-        ].slice(0, MAX_PLAN_ITEMS);
-
-        const reviewUrl =
-          linkItems.length > 0
-            ? buildPlanReviewLink(origin, encodePlanLink({ state: stateCode, season: res.season, items: linkItems }))
-            : null;
+        ];
+        // Merge duplicate hunt ids (e.g. same hunt planned across two separate trips) before building the link.
+        const byHuntId = new Map<number, PlanLinkItem>();
+        for (const item of rawLinkItems) {
+          const prev = byHuntId.get(item.huntId);
+          if (!prev) {
+            byHuntId.set(item.huntId, item);
+            continue;
+          }
+          const mark = prev.mark === 'going' || item.mark === 'going' ? ('going' as const) : ('interested' as const);
+          const days = prev.days === null || item.days === null ? null : normalizeDays([...prev.days, ...item.days]);
+          byHuntId.set(item.huntId, { huntId: prev.huntId, startDate: prev.startDate, days, mark });
+        }
+        const dedupedItems = [...byHuntId.values()];
+        const fitted =
+          dedupedItems.length > 0 ? fitPlanLink({ state: stateCode, season: res.season, items: dedupedItems }) : null;
+        const reviewUrl = fitted ? buildPlanReviewLink(origin, fitted.code) : null;
+        const reviewUrlTruncated = fitted?.truncated ?? false;
         const pages = [...new Set(res.trips.flatMap((t) => t.hunts.map((h) => h.source_page)))].sort((a, b) => a - b);
         const closedNote = res.quota.applications.find((a) => a.status === 'closed')?.text;
         const quotaSummary =
@@ -435,10 +457,18 @@ export function createMcpServer(deps: AppDeps, logger: Logger, memory: ResponseC
           `Planned ${String(res.totals.trips)} trips (${String(res.totals.days)} days, ${String(res.totals.peak_rut_days)} in estimated peak rut, ${String(res.totals.bonus_hunts)} Bonus). ` +
           `${quotaSummary}. ` +
           (reviewUrl ? `Review link: ${reviewUrl}. ` : '') +
+          (reviewUrlTruncated && fitted
+            ? `Review link includes the first ${String(fitted.includedCount)} hunts because the full plan exceeded the link length limit. `
+            : '') +
           (pages.length > 0 ? `Booklet pages: ${pages.join(', ')}. ` : '') +
           (res.rut_source ? `Rut source: ${res.rut_source.name} (${res.rut_source.url}). ` : '') +
           PLAN_DISCLAIMER;
-        return ok(text, { ...res, review_url: reviewUrl, disclaimer: PLAN_DISCLAIMER });
+        return ok(text, {
+          ...res,
+          review_url: reviewUrl,
+          review_url_truncated: reviewUrlTruncated,
+          disclaimer: PLAN_DISCLAIMER,
+        });
       }),
   );
 
@@ -462,7 +492,10 @@ export function createMcpServer(deps: AppDeps, logger: Logger, memory: ResponseC
             }),
           )
           .min(1)
-          .max(MAX_PLAN_ITEMS),
+          .max(MAX_PLAN_ITEMS)
+          .refine((list) => new Set(list.map((h) => h.hunt_id)).size === list.length, {
+            error: 'Each hunt may only appear once; combine its days into one entry.',
+          }),
       }),
       annotations: READ_ONLY_ANNOTATIONS,
     },
@@ -489,10 +522,24 @@ export function createMcpServer(deps: AppDeps, logger: Logger, memory: ResponseC
               `Hunt id ${String(req.hunt_id)} is "${found.location_name}", which does not match "${req.location_name}".`,
             );
           }
-          if (req.days && !daysWithin(req.days, huntDays(found.start_date, found.end_date))) {
-            return fail(
-              `Selected days for hunt ${String(req.hunt_id)} (${found.location_name}) fall outside its dates.`,
-            );
+          if (req.days) {
+            const dates = huntDays(found.start_date, found.end_date)?.[0];
+            const open =
+              dates &&
+              openOnDays(
+                { startDate: dates.from, endDate: dates.to, weekdays: huntWeekdays(found.specifications) },
+                req.days,
+              );
+            if (!open && !daysWithin(req.days, huntDays(found.start_date, found.end_date))) {
+              return fail(
+                `Selected days for hunt ${String(req.hunt_id)} (${found.location_name}) fall outside its dates.`,
+              );
+            }
+            if (!open) {
+              return fail(
+                `Selected days for hunt ${String(req.hunt_id)} (${found.location_name}) are not open on that weekday.`,
+              );
+            }
           }
           items.push({
             huntId: found.id,
@@ -502,7 +549,15 @@ export function createMcpServer(deps: AppDeps, logger: Logger, memory: ResponseC
           });
         }
 
-        const reviewUrl = buildPlanReviewLink(origin, encodePlanLink({ state: stateCode, season, items }));
+        let code: string;
+        try {
+          code = encodePlanLink({ state: stateCode, season, items });
+        } catch {
+          return fail(
+            `Too many hunts or day ranges to fit in one review link (${String(MAX_PLAN_LINK_LENGTH)}-character limit). Split the plan into smaller links.`,
+          );
+        }
+        const reviewUrl = buildPlanReviewLink(origin, code);
         return ok(`Review link for ${String(items.length)} hunts: ${reviewUrl}. ${PLAN_DISCLAIMER}`, {
           review_url: reviewUrl,
           count: items.length,

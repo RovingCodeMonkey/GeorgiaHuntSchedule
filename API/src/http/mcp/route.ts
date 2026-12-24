@@ -33,6 +33,7 @@ export function mountMcp(app: Hono<AppEnv>, deps: AppDeps, options: McpMountOpti
   if (deps.config.siteUrl) trustedOrigins.add(deps.config.siteUrl);
 
   const handler = createMcpHandler(() => createMcpServer(deps, deps.logger, memory), {
+    keepAliveMs: 0,
     maxRequestBodySize: PUBLIC_MAX_BODY_BYTES,
     onerror: (error) => {
       deps.logger.warn('mcp protocol error', { errorCode: error.name });

@@ -233,6 +233,9 @@ describe('PlanPage (/plan?p=...)', () => {
     if (!saveButton) throw new Error('expected save button');
     await user.click(saveButton);
     expect(await screen.findByText('Your plan is on your calendar')).toBeInTheDocument();
+    const makeTripLink = screen.getByRole('link', { name: 'Make a trip' });
+    expect(makeTripLink.getAttribute('href')).toContain('/trips/new');
+    expect(makeTripLink.getAttribute('href')).toContain('101');
     expect(sentBodies[0]).toEqual({
       marks: [
         { hunt_id: 101, status: 'going', days: [{ from: '2026-11-14', to: '2026-11-15' }], mode: 'add_days' },
@@ -253,26 +256,77 @@ describe('PlanPage (/plan?p=...)', () => {
     });
   });
 
-  it('shows closed quota message when deadline has passed', async () => {
+  it('excludes closed quota hunts from counts and saves', async () => {
+    const user = userEvent.setup();
+    const sentBodies: unknown[] = [];
+    const signedUser = meUser({ id: 'u1', role: 'user', staff: false, email: 'pat@example.org', name: 'Pat' });
+    const closedResolved: PlanResolveResponse = {
+      ...baseResolved,
+      quota_applications: [
+        {
+          animal: 'Deer',
+          tag: null,
+          opens: '2026-06-01',
+          closes: '2026-09-01',
+          status: 'closed',
+          text: 'Applications closed September 1',
+        },
+      ],
+    };
+
     server.use(
       meHandler({ config: OPEN_CONFIG, user: null }),
-      http.post('/api/plans/resolve', () =>
-        HttpResponse.json({
-          ...baseResolved,
-          quota_applications: [
-            {
-              animal: 'Deer',
-              tag: null,
-              opens: '2026-06-01',
-              closes: '2026-09-01',
-              status: 'closed',
-              text: 'Applications closed September 1',
-            },
+      http.post('/api/plans/resolve', () => HttpResponse.json(closedResolved)),
+    );
+    const { queryClient } = renderAt(`/plan?p=${encodeURIComponent(validCode)}`);
+    expect(await screen.findByText('Applications closed September 1')).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'Sign in to save 1 hunt' })[0]).toBeInTheDocument();
+    expect(screen.queryByText('Clybel WMA')).not.toBeInTheDocument();
+    queryClient.clear();
+
+    server.use(
+      meHandler({ config: OPEN_CONFIG, user: signedUser }),
+      ...marksHandlers([]).handlers,
+      ...freeDaysHandlers([]).handlers,
+      http.post('/api/plans/resolve', () => HttpResponse.json(closedResolved)),
+      http.put('/api/me/marks', async ({ request }) => {
+        sentBodies.push(await request.json());
+        return HttpResponse.json({
+          marks: [
+            huntMark({
+              hunt_id: 101,
+              status: 'going',
+              days: [{ from: '2026-11-14', to: '2026-11-15' }],
+              location_name: 'Cedar Creek WMA',
+            }),
           ],
-        }),
-      ),
+          previous: [{ hunt_id: 101, status: null, days: null }],
+          skipped: [],
+        } satisfies BulkMarksResponse);
+      }),
     );
     renderAt(`/plan?p=${encodeURIComponent(validCode)}`);
-    expect(await screen.findByText('Applications closed September 1')).toBeInTheDocument();
+    const saveBtns = await screen.findAllByRole('button', { name: 'Save 1 hunt' });
+    const saveBtn = saveBtns[0];
+    if (!saveBtn) throw new Error('expected save button');
+    await user.click(saveBtn);
+    expect(await screen.findByText('Your plan is on your calendar')).toBeInTheDocument();
+    expect(sentBodies[0]).toEqual({
+      marks: [{ hunt_id: 101, status: 'going', days: [{ from: '2026-11-14', to: '2026-11-15' }], mode: 'replace' }],
+    });
+  });
+
+  it('ignores free days marked in a different hunt year', async () => {
+    const signedUser = meUser({ id: 'u1', role: 'user', staff: false, email: 'pat@example.org', name: 'Pat' });
+    server.use(
+      meHandler({ config: OPEN_CONFIG, user: signedUser }),
+      ...marksHandlers([]).handlers,
+      // Only marked in 2027–28 hunt year -> should NOT warn on a 2026 plan.
+      ...freeDaysHandlers([{ from: '2027-11-14', to: '2027-11-14' }]).handlers,
+      http.post('/api/plans/resolve', () => HttpResponse.json(baseResolved)),
+    );
+    renderAt(`/plan?p=${encodeURIComponent(validCode)}`);
+    expect(await screen.findByRole('heading', { name: 'Review your hunt plan' })).toBeInTheDocument();
+    expect(screen.queryByText('Not one of your free days')).not.toBeInTheDocument();
   });
 });

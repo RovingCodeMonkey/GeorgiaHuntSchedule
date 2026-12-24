@@ -1,8 +1,8 @@
 import '@mantine/core/styles/Grid.layer.css';
 import { areaParam, areaPath } from '@ga-hunts/api/addresses';
-import { daysWithin, huntDays, normalizeDays, type DayRange } from '@ga-hunts/api/days';
+import { daysWithin, huntDays, intersectDays, normalizeDays, type DayRange } from '@ga-hunts/api/days';
 import { decodePlanLink } from '@ga-hunts/api/plan-link';
-import type { BulkMarksResponse, PlanResolveResponse, PreviousMarkDto } from '@ga-hunts/api/rpc';
+import type { BulkMarksResponse, PlanApplicationDto, PlanResolveResponse, PreviousMarkDto } from '@ga-hunts/api/rpc';
 import {
   ActionIcon,
   Alert,
@@ -51,6 +51,7 @@ import { OfflineUnavailableState } from '../components/OfflineUnavailableState';
 import { QueryErrorAlert } from '../components/QueryErrorAlert';
 import { LandChangeBadge } from '../components/results/LandChangeBadge';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import { useToday } from '../hooks/useToday';
 import { daysOf, daysSummary, wholeHunt } from '../marks/days';
 import { MARK_LABELS, type HuntMarkDto } from '../marks/marks';
 import { useFreeDays } from '../marks/useFreeDays';
@@ -100,6 +101,17 @@ function extraDaysCount(existing: HuntMarkDto | undefined, planned: readonly Day
   return added;
 }
 
+/** Finds the most specific quota application rule matching a hunt (tag-specific first, then animal default). */
+function applicationForQuotaHunt(
+  hunt: { readonly animal: string; readonly specifications: readonly string[] },
+  applications: readonly PlanApplicationDto[],
+): PlanApplicationDto | undefined {
+  return (
+    applications.find((a) => a.animal === hunt.animal && a.tag !== null && hunt.specifications.includes(a.tag)) ??
+    applications.find((a) => a.animal === hunt.animal && a.tag === null)
+  );
+}
+
 /**
  * Stateless hunt plan review page (`/plan?p=<code>`). Never loads sign-in code (design rule 8);
  * signed-out visitors are sent to `/login?redirect=/plan?p=<code>` and nothing saves automatically.
@@ -109,6 +121,7 @@ export function PlanPage(): JSX.Element {
   const { p } = planRoute.useSearch();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const today = useToday();
   const me = useMe();
   const authPending = me.isPending;
   const signedIn = Boolean(me.data?.user);
@@ -116,9 +129,14 @@ export function PlanPage(): JSX.Element {
   const { days: freeDays } = useFreeDays(signedIn);
 
   const decoded = useMemo(() => decodePlanLink(p), [p]);
+  const seasonFreeDays = useMemo(() => {
+    if (!decoded.ok || freeDays.length === 0) return [];
+    const y = decoded.data.season;
+    return intersectDays(freeDays, [{ from: `${String(y)}-07-01`, to: `${String(y + 1)}-06-30` }]);
+  }, [decoded, freeDays]);
 
   const resolveQuery = useQuery({
-    queryKey: ['plan-resolve', p ?? ''],
+    queryKey: ['plan-resolve', p ?? '', today],
     queryFn: () => {
       if (!decoded.ok) throw new Error('Invalid plan link');
       return unwrap(
@@ -253,8 +271,14 @@ export function PlanPage(): JSX.Element {
     if (!hunt) return [];
     const checked = quotaChecked[hunt.id] ?? true;
     const existing = existingByHunt.get(hunt.id);
-    return [{ item, hunt, checked, existing }];
+    const application = applicationForQuotaHunt(hunt, resolved.quota_applications);
+    const isClosed = application?.status === 'closed';
+    return [{ item, hunt, checked, existing, application, isClosed }];
   });
+
+  const openQuota = activeQuota.filter((q) => !q.isClosed);
+  const closedApplications = resolved.quota_applications.filter((a) => a.status === 'closed');
+  const openApplications = resolved.quota_applications.filter((a) => a.status !== 'closed');
 
   const saveableRegular = activeRegular.filter((r) => {
     if (r.isOut) return false;
@@ -262,7 +286,7 @@ export function PlanPage(): JSX.Element {
     if (r.addedDays > 0) return true;
     return r.isReplacing;
   });
-  const saveableQuota = activeQuota.filter((q) => {
+  const saveableQuota = openQuota.filter((q) => {
     if (!q.checked) return false;
     return !signedIn || !q.existing;
   });
@@ -274,11 +298,7 @@ export function PlanPage(): JSX.Element {
     .reduce((sum, r) => sum + rangeDayCount(r.rawDays ?? []), 0);
   const bonusCount = activeRegular.filter((r) => !r.isOut && r.hunt.specifications.includes('Bonus')).length;
 
-  const deadlineClosed =
-    resolved.quota_applications.length > 0 && resolved.quota_applications.every((d) => d.status === 'closed');
-  const closedMessage = deadlineClosed ? (resolved.quota_applications[0]?.text ?? 'Applications closed') : null;
-  const firstOpenDeadline =
-    resolved.quota_applications.find((d) => d.status !== 'closed') ?? resolved.quota_applications[0] ?? null;
+  const firstOpenDeadline = openApplications[0] ?? null;
 
   const saveLabel = authPending
     ? `Save ${String(totalToSave)} ${totalToSave === 1 ? 'hunt' : 'hunts'}`
@@ -298,7 +318,7 @@ export function PlanPage(): JSX.Element {
     setSaving(true);
     setSaveError(null);
     try {
-      const payload = [
+      const rawPayload = [
         ...saveableRegular.map((r) => ({
           hunt_id: r.hunt.id,
           status: r.mark,
@@ -317,6 +337,21 @@ export function PlanPage(): JSX.Element {
           mode: 'skip' as const,
         })),
       ];
+      // Deduplicate by hunt_id (e.g. if two rows were swapped onto the same hunt) so PUT /api/me/marks succeeds.
+      const modeRank = { skip: 0, add_days: 1, replace: 2 } as const;
+      const byHuntId = new Map<number, (typeof rawPayload)[number]>();
+      for (const entry of rawPayload) {
+        const prev = byHuntId.get(entry.hunt_id);
+        if (!prev) {
+          byHuntId.set(entry.hunt_id, entry);
+          continue;
+        }
+        const status: PlanMarkChoice = prev.status === 'going' || entry.status === 'going' ? 'going' : 'interested';
+        const days = prev.days === null || entry.days === null ? null : normalizeDays([...prev.days, ...entry.days]);
+        const mode = modeRank[entry.mode] >= modeRank[prev.mode] ? entry.mode : prev.mode;
+        byHuntId.set(entry.hunt_id, { hunt_id: entry.hunt_id, status, days, mode });
+      }
+      const payload = [...byHuntId.values()];
       const res: BulkMarksResponse = await unwrap(api.me.marks.$put({ json: { marks: payload } }));
       await queryClient.invalidateQueries({ queryKey: MARKS_KEY });
       const pagesByHunt = new Map<number, number>([
@@ -382,6 +417,7 @@ export function PlanPage(): JSX.Element {
   };
 
   if (saved) {
+    const savedGoingIds = saved.savedMarks.filter((m) => m.status === 'going').map((m) => m.hunt_id);
     return (
       <PageShell>
         <Container size="sm" py="xl">
@@ -402,6 +438,11 @@ export function PlanPage(): JSX.Element {
               <ButtonLink to={SEARCH_PATH} search={{ view: 'calendar', cal: 'mine' }} fullWidth size="md">
                 Open My hunts
               </ButtonLink>
+              {savedGoingIds.length > 0 && (
+                <ButtonLink to="/trips/new" search={{ hunt: savedGoingIds }} variant="default">
+                  Make a trip
+                </ButtonLink>
+              )}
               <Button
                 variant="default"
                 leftSection={<IconDownload size={16} aria-hidden />}
@@ -470,7 +511,8 @@ export function PlanPage(): JSX.Element {
                   const dateLabel = rawDays?.[0]
                     ? dateRangeLabel(rawDays[0].from, rawDays.at(-1)?.to ?? rawDays[0].to)
                     : 'Dates not published';
-                  const notFree = signedIn && freeDays.length > 0 && rawDays ? hasNonFreeDay(rawDays, freeDays) : false;
+                  const notFree =
+                    signedIn && seasonFreeDays.length > 0 && rawDays ? hasNonFreeDay(rawDays, seasonFreeDays) : false;
                   const excludeSet = new Set([hunt.id]);
                   const pickedDayList =
                     rawDays && rawDays.length > 0
@@ -679,16 +721,17 @@ export function PlanPage(): JSX.Element {
                 </Paper>
               </Box>
 
-              {(activeQuota.length > 0 || deadlineClosed) && (
+              {(openQuota.length > 0 || closedApplications.length > 0) && (
                 <Stack gap="xs">
                   <Title order={2} size="h4">
                     Worth applying for
                   </Title>
-                  {deadlineClosed ? (
-                    <Text size="sm" c="dimmed">
-                      {closedMessage}
+                  {closedApplications.map((app) => (
+                    <Text key={`${app.animal}:${app.tag ?? ''}`} size="sm" c="dimmed">
+                      {app.text}
                     </Text>
-                  ) : (
+                  ))}
+                  {openQuota.length > 0 && (
                     <>
                       <Text size="sm" c="dimmed">
                         These hunts need a quota drawing.
@@ -696,7 +739,7 @@ export function PlanPage(): JSX.Element {
                         Saved as Interested, so they do not fill a weekend unless you are drawn.
                       </Text>
                       <Stack gap="xs">
-                        {activeQuota.map(({ hunt, checked, existing }) => (
+                        {openQuota.map(({ hunt, checked, existing }) => (
                           <Paper key={hunt.id} withBorder radius="md" p="sm">
                             <Checkbox
                               checked={checked}

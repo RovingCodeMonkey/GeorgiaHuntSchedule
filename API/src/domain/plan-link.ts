@@ -27,7 +27,11 @@ export const PlanLinkPayloadSchema = z.object({
   v: z.literal(PLAN_LINK_VERSION),
   s: z.enum(PLAN_STATE_CODES),
   y: z.number().int().min(2000).max(2100),
-  items: z.array(PlanLinkItemSchema).min(1).max(MAX_PLAN_ITEMS),
+  items: z
+    .array(PlanLinkItemSchema)
+    .min(1)
+    .max(MAX_PLAN_ITEMS)
+    .refine((items) => new Set(items.map((i) => i.huntId)).size === items.length, { error: 'Duplicate hunt id' }),
 });
 
 export interface PlanLinkData {
@@ -102,6 +106,34 @@ export function encodePlanLink(data: PlanLinkData): string {
     throw new Error(`Plan link exceeds ${String(MAX_PLAN_LINK_LENGTH)} characters`);
   }
   return encoded;
+}
+
+export interface FitPlanLinkResult {
+  readonly code: string;
+  readonly includedCount: number;
+  readonly truncated: boolean;
+}
+
+/**
+ * Encodes a plan link without throwing when the full list exceeds `MAX_PLAN_LINK_LENGTH`.
+ * Drops `'interested'` (quota) items from the end first, then trailing items, until the link fits.
+ * Returns `null` only if `items` is empty or even a single item exceeds the length limit.
+ */
+export function fitPlanLink(data: PlanLinkData): FitPlanLinkResult | null {
+  if (data.items.length === 0) return null;
+  const originalCount = data.items.length;
+  const remaining = data.items.slice(0, MAX_PLAN_ITEMS);
+  while (remaining.length > 0) {
+    try {
+      const code = encodePlanLink({ ...data, items: remaining });
+      return { code, includedCount: remaining.length, truncated: remaining.length < originalCount };
+    } catch {
+      const lastInterested = remaining.findLastIndex((item) => item.mark === 'interested');
+      if (lastInterested !== -1) remaining.splice(lastInterested, 1);
+      else remaining.pop();
+    }
+  }
+  return null;
 }
 
 /** Decodes a `/plan?p=<code>` string strictly, returning a typed error reason for any bad input. */

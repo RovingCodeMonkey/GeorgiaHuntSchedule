@@ -242,9 +242,30 @@ describe('POST /mcp assistant endpoint (committed 2026 seed)', () => {
     };
     expect(searchData.total).toBeGreaterThan(0);
     expect(searchData.hunts.length).toBeLessThanOrEqual(25);
+    expect(searchData.search_url).toContain('season=2026');
+    expect(searchData.search_url).not.toContain('%5B%222026%22%5D');
     expect(searchData.search_url).not.toContain('33.749');
     expect(searchData.search_url).not.toContain('-84.388');
     expect(searchData.disclaimer).toContain('official regulations');
+
+    const dateSearch = await mcpPost(onApp, {
+      jsonrpc: '2.0',
+      id: 111,
+      method: 'tools/call',
+      params: {
+        name: 'search_hunts',
+        arguments: {
+          season: 2026,
+          animals: ['Deer'],
+          date_from: '2026-11-01',
+          date_to: '2026-11-30',
+        },
+      },
+    });
+    const dateSearchData = dateSearch.json.result?.structuredContent as { search_url: string };
+    expect(dateSearchData.search_url).toContain('when=dates');
+    expect(dateSearchData.search_url).toContain('start_date=2026-11-01');
+    expect(dateSearchData.search_url).toContain('end_date=2026-11-30');
 
     // Matches HTTP API total for the same filter
     const apiSearchRes = await onApp.request('/api/hunts/search', {
@@ -427,6 +448,23 @@ describe('POST /mcp assistant endpoint (committed 2026 seed)', () => {
       params: { name: 'list_options', arguments: { state: 'fl' } },
     });
     expect(badState.json.result?.isError).toBe(true);
+
+    const dupHunt = await mcpPost(onApp, {
+      jsonrpc: '2.0',
+      id: 25,
+      method: 'tools/call',
+      params: {
+        name: 'make_plan_link',
+        arguments: {
+          season: 2026,
+          hunts: [
+            { hunt_id: hunt.id, location_name: hunt.location_name, mark: 'going' },
+            { hunt_id: hunt.id, location_name: hunt.location_name, mark: 'going' },
+          ],
+        },
+      },
+    });
+    expect(dupHunt.json.result?.isError).toBe(true);
   });
 
   it('rejects untrusted Origin headers, allows absent Origin, and enforces 64 KB body cap', async () => {

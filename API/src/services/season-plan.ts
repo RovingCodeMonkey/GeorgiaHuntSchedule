@@ -377,7 +377,9 @@ export async function planItemAlternativeIds(
     const candidates = pool.filter((cand) => {
       if (cand.id === hunt.id || cand.weaponType !== hunt.weapon_type) return false;
       if (isSpecialty(cand.tags)) return false;
-      return intersectDays([{ from: cand.startDate, to: cand.endDate }], targetDays).length > 0;
+      const overlap = intersectDays([{ from: cand.startDate, to: cand.endDate }], targetDays);
+      if (overlap.length === 0) return false;
+      return cand.weekdays === null || onWeekdays(overlap, cand.weekdays).length > 0;
     });
     candidates.sort((a, b) => {
       const bonus = Number(b.tags.includes('Bonus')) - Number(a.tags.includes('Bonus'));
