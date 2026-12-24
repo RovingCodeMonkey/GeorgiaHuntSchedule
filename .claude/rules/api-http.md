@@ -13,7 +13,7 @@ paths:
 # Request, cache and security rules
 
 - **Hono RPC contract:** `src/http/rpc.ts` exports `ApiRoutes` and DTOs consumed type-only by `Web/`. Keep route chains intact and return `c.json(typedValue)` or `cachedJson(…)`, typed the same; run root `npm run check` after route/DTO edits. Search endpoints return JSON; exports are `POST /api/hunts/export` only, so coordinates never enter URLs.
-- **Trips:** a change answering 200 or 409 `STALE` is typed `ChangeResponse`, so the Web's RPC client keeps the trip type. `@ga-hunts/api/trips` exports the pure rules (limits, `tripName`) to the Web ([Trips](../../docs/architecture/trips.md)).
+- **Trips:** a change answering 200 or 409 `STALE` is typed `ChangeResponse`, so the Web's RPC client keeps the trip type. `@ga-hunts/api/trips` and `@ga-hunts/api/trip-events` export the pure rules (limits, `tripName`; check-ins, their sentences, Georgia's clock) to the Web ([Trips](../../docs/architecture/trips.md)).
 - **CSV exports** sanitize formulas via `csvSafe` (leading `'` on `= + - @`, tab, CR, also after leading whitespace or control characters).
 - **CPU-heavy work runs in a worker thread, NEVER in a request handler:** everything else the server answers waits behind it.
   - Hunt downloads go through `AppDeps.huntExporter` (`infra/workers/export-pool.ts`: `EXPORT_WORKERS` threads, a queue of 4, 2 per address, then 429; [Exports](../../docs/architecture/api-search-and-ranking.md#exports)).
