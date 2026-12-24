@@ -78,7 +78,8 @@ function open(address: string): void {
 }
 
 function signIn(user: Partial<MeUser>): void {
-  server.use(meHandler({ config: INVITE_CONFIG, user: meUser(user) }), ...accountHandlers(), friendMarksHandler([]));
+  const me = meUser(user);
+  server.use(meHandler({ config: INVITE_CONFIG, user: me }), ...accountHandlers(me), friendMarksHandler());
 }
 
 it('counts a shared link as its page alone: none of its filters, nor where it is near', async () => {
