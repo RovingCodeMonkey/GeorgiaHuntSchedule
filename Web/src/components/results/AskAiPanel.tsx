@@ -45,7 +45,14 @@ export default function AskAiPanel({ search, body, facts, onClose }: AskAiPanelP
   };
 
   return (
-    <Modal opened onClose={onClose} title="Ask an AI about these hunts" fullScreen={phone} centered>
+    <Modal
+      opened
+      onClose={onClose}
+      title="Ask an AI about these hunts"
+      fullScreen={phone}
+      centered
+      closeButtonProps={{ 'aria-label': 'Close' }}
+    >
       <Stack gap="md">
         {facts.hunts > MANY_HUNTS && (
           <Alert color="yellow" p="xs">
