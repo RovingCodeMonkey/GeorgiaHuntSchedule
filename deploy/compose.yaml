@@ -1,5 +1,6 @@
-# The production server, in /opt/ga-hunts beside caddy/, litestream.yml, deploy.sh and .env (from .env.example).
-# Start order: volume-owner, restore, litestream, app, caddy. Releases go through deploy.sh, which replaces only the app.
+# The production server, in /opt/ga-hunts beside caddy/, litestream.yml, deploy.sh, restore.sh and .env (from .env.example).
+# Start order: volume-owner, restore, litestream, app, caddy. Releases go through deploy.sh,
+# which replaces the app, and Litestream and Caddy when their own settings changed.
 name: ga-hunts
 
 x-app-image: &app-image ${IMAGE_REPO:-ghcr.io/rovingcodemonkey/georgiahuntschedule}:${IMAGE_TAG:?set by deploy.sh}

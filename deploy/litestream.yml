@@ -1,5 +1,5 @@
 # Copies the database to S3 as it changes. Litestream 0.5 settings: examples written for 0.3 don't apply.
-# After changing this file on the server: docker compose restart litestream
+# A deploy restarts Litestream when this file changed.
 dbs:
   - path: /data/hunts.db
     replica:

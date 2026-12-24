@@ -151,7 +151,7 @@ must_fail ./restore.sh yesterday
 must_fail ./restore.sh undo
 must_fail ./restore.sh pre-nothing.db
 expect 'nothing changed' '[{"n":13}]' "$(rows)"
-expect 'nothing left behind' '' "$(in_app sh -c 'ls -d /data/restore 2>/dev/null || true')"
+expect 'nothing left behind' '' "$(in_app sh -c 'ls -d /data/restore* 2>/dev/null || true')"
 ./restore.sh "$moment"
 expect 'running release' r2 "$(running)"
 expect 'before the mistake' '[{"n":42}]' "$(rows)"
@@ -226,14 +226,34 @@ expect 'running release' r2 "$(running)"
 step 'the copy from before that migration repairs it'
 ./restore.sh "$(docker compose exec -T s3 ls /s3/practice/snapshots | grep '^pre-r5-')"
 expect 'broken references' '{"n":0}' "$(orphans)"
+./restore.sh undo # even that one, when its owner wants it
+[[ $(orphans) != '{"n":0}' ]] || { echo 'undo did not bring the damaged database back' >&2; exit 1; }
+./restore.sh undo
+expect 'broken references' '{"n":0}' "$(orphans)"
+
+step 'deploys work again, and a new litestream.yml reaches Litestream'
 rm .blocked
+before=$(docker compose ps -q litestream)
 ./deploy.sh r2
+expect 'Litestream runs on' "$before" "$(docker compose ps -q litestream)"
+{ cat litestream.yml; echo '# practice'; } >litestream.new
+mv litestream.new litestream.yml
+./deploy.sh r2
+expect "Litestream's settings" '# practice' "$(docker compose exec -T litestream tail -n 1 /etc/litestream.yml)"
+expect 'running release' r2 "$(running)"
+expect 'the rows' '[{"n":42},{"n":43}]' "$(rows)"
+
+step 'a restore that was cut off between its two moves is finished by the next one'
+in_volume() { docker compose run --rm --no-deps -T app "$@"; }
+docker compose stop app litestream
+in_volume sh -c 'mv /data/before-restore /data/older && mkdir /data/before-restore /data/restore-checked &&
+  cp /data/hunts.db* /data/restore-checked/ && mv /data/.hunts.db-litestream /data/hunts.db* /data/before-restore/'
+./restore.sh undo
 expect 'running release' r2 "$(running)"
 expect 'the rows' '[{"n":42},{"n":43}]' "$(rows)"
 
 step 'without its database the app refuses to start'
 docker compose stop app litestream
-in_volume() { docker compose run --rm --no-deps -T app "$@"; }
 in_volume sh -c 'rm -f /data/hunts.db*'
 why=$(must_fail in_volume timeout 60 node dist/index.js 2>&1)
 [[ $why == *REQUIRE_EXISTING_DB* ]] || { echo "wrong reason: $why" >&2; exit 1; }

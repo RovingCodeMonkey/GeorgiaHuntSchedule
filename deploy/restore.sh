@@ -22,10 +22,40 @@ WANTED=${1:-}
 exec 9>.deploy.lock
 flock -n 9 || die 'a deploy or another restore is running'
 
-# The release that runs is named in .env. NEW and OLD are folders in the data volume.
-export NEW=/data/restore OLD=/data/before-restore
+# The release that runs is named in .env. These are folders in the data volume: what is fetched, what is checked and only
+# has to be put in place, and what the last restore replaced.
+export NEW=/data/restore CHECKED=/data/restore-checked OLD=/data/before-restore
 in_new_app() {
-  docker compose run --rm --no-deps -T --env NEW --env OLD "$@"
+  docker compose run --rm --no-deps -T --env NEW --env CHECKED --env OLD "$@"
+}
+
+# Runs with the site stopped, so nothing may end it halfway (see the end).
+# shellcheck disable=SC2016
+change_over() {
+  trap '' HUP
+  # The app first, so that Litestream copies its last writes. If it can't, `undo` still has them.
+  docker compose stop app
+  docker compose stop litestream
+  # With Litestream's own folder: its notes are about the old file. The database goes last: while it is there, nothing
+  # that was moved is missed, and once it is gone, the next run finishes the job.
+  in_new_app app sh -ec '
+    if test -e /data/hunts.db; then
+      rm -rf "$OLD"
+      mkdir "$OLD"
+      for file in .hunts.db-litestream hunts.db-shm hunts.db-wal hunts.db; do
+        if test -e "/data/$file"; then mv "/data/$file" "$OLD/"; fi
+      done
+    fi
+    mv "$CHECKED"/hunts.db* /data/
+    rm -rf "$CHECKED"' || die 'could not put it in place, and the site is stopped: see docs/ops/runbook.md'
+
+  # Litestream sees a database older than its copy in S3 and goes on from there: every earlier moment can still be restored.
+  local copying=yes
+  docker compose up --detach --no-deps litestream || copying=no
+  docker compose up --detach --no-deps --wait --wait-timeout 120 app ||
+    die 'the app does not start on it: "restore.sh undo" puts the replaced database back'
+  [[ $copying == yes ]] || die "the site runs on it, but Litestream doesn't: changes are not copied to S3"
+  echo 'restore: done. "restore.sh undo" takes it back, until the next restore'
 }
 
 case $WANTED in
@@ -58,48 +88,40 @@ case $WANTED in
     ;;
 esac
 
+# A run that was cut off between the two moves left no database, but a checked one beside it.
 # shellcheck disable=SC2016
-in_new_app app sh -c 'rm -rf "$NEW" && mkdir "$NEW"' </dev/null
-# It holds accounts, so it doesn't stay behind.
-give_up() {
-  # shellcheck disable=SC2016
-  in_new_app app sh -c 'rm -rf "$NEW"' </dev/null || true
-  die "$*; nothing changed"
-}
-fetch || give_up 'could not fetch it'
+if in_new_app app sh -c 'test ! -e /data/hunts.db && test -e "$CHECKED/hunts.db"' </dev/null; then
+  echo 'restore: first finishing the last restore, which was interrupted. Run this again if you want another database'
+else
+  # It holds accounts, so it doesn't stay behind.
+  trap 'in_new_app app sh -c '\''rm -rf "$NEW"'\'' </dev/null || true' EXIT
+  in_new_app app sh -c 'rm -rf "$NEW" "$CHECKED" && mkdir "$NEW"' </dev/null
+  fetch || die 'could not fetch it; nothing changed'
 
-echo 'restore: checking it'
-in_new_app app node - <<'JS' || give_up 'it is not a whole database'
+  echo 'restore: checking it'
+  if ! in_new_app app node - <<'JS'; then
 const db = new (require('better-sqlite3'))(`${process.env.NEW}/hunts.db`);
-const problems = db.pragma('integrity_check', { simple: true }) !== 'ok' || db.pragma('foreign_key_check').length > 0;
 const count = (table) => db.prepare(`SELECT COUNT(*) FROM "${table}"`).pluck().get();
 const marked = new Date(db.pragma('user_version', { simple: true }) * 60_000);
 console.log(`${count('user')} accounts, ${count('hunts')} hunts; the app's last hourly mark is from ${marked.toISOString()}`);
+const damaged = db.pragma('integrity_check', { simple: true }) !== 'ok';
+const broken = db.pragma('foreign_key_check').length;
 db.close();
-process.exit(problems ? 1 : 0);
+if (damaged || broken > 0) console.error(damaged ? 'integrity_check found damage' : `${broken} broken references`);
+process.exit(damaged || broken > 0 ? 1 : 0);
 JS
+    # The site ran on that one, damage and all, and its owner wants it back.
+    [[ $WANTED == undo ]] || die 'it is not a whole database; nothing changed'
+    echo 'restore: going on, because it is what was there before'
+  fi
+  in_new_app app sh -c 'mv "$NEW" "$CHECKED"' </dev/null
+  trap - EXIT
+fi
 
 echo 'restore: changing over'
-# A lost connection must not leave the site stopped.
-trap '' HUP
-# The app first, so that Litestream copies its last writes. If it can't, `undo` still has them.
-docker compose stop app
-docker compose stop litestream
-# With Litestream's own folder: its notes are about the old file.
-# shellcheck disable=SC2016
-in_new_app app sh -ec '
-  if test -e /data/hunts.db; then
-    rm -rf "$OLD"
-    mkdir "$OLD"
-    for file in hunts.db hunts.db-wal hunts.db-shm .hunts.db-litestream; do
-      if test -e "/data/$file"; then mv "/data/$file" "$OLD/"; fi
-    done
-  fi
-  mv "$NEW"/hunts.db* /data/
-  rm -rf "$NEW"' </dev/null || die 'could not put it in place, and the site is stopped: see docs/ops/runbook.md'
-
-# Litestream sees a database older than its copy in S3 and goes on from there, so every earlier moment can still be restored.
-docker compose up --detach --no-deps litestream
-docker compose up --detach --no-deps --wait --wait-timeout 120 app ||
-  die 'the app does not start on it: "restore.sh undo" puts the replaced database back'
-echo 'restore: done. "restore.sh undo" takes it back, until the next restore'
+# On its own, with a log: neither Ctrl+C nor a lost connection may leave the site stopped.
+set -m
+change_over >restore.log 2>&1 </dev/null &
+change=$!
+tail -n +1 -f --pid="$change" restore.log
+wait "$change"

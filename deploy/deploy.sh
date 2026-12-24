@@ -125,8 +125,11 @@ docker image ls "${images%:*}" --format '{{.CreatedAt}} {{.Tag}}' | sort -r | aw
   { grep -vxF -e "$TAG" -e "$PREVIOUS" || true; } | tail -n +2 |
   while read -r old; do docker image rm "${images%:*}:$old" || true; done
 
-# A new key or version of Litestream. Compose leaves it running when neither changed.
-docker compose up -d --no-deps litestream || die "$TAG is running, but Litestream isn't: changes are not copied to S3"
+# A new key or version of Litestream, or a new litestream.yml, which Compose doesn't notice. It goes on running otherwise.
+again=()
+docker compose exec -T litestream cat /etc/litestream.yml | cmp --silent - litestream.yml || again=(--force-recreate)
+docker compose up -d --no-deps "${again[@]}" litestream ||
+  die "$TAG is running, but Litestream isn't: changes are not copied to S3"
 
 # Caddy's own changes: its image or settings (compose.yaml, SITE_HOST), then its Caddyfile. A new address needs a certificate.
 docker compose up -d --no-deps caddy

@@ -4,17 +4,17 @@ What to do with the production server, step by step. How it is built is in the
 [AWS deployment plan](../plans/2026-12-aws-deployment.md); the AWS side and GitHub's settings are in
 [`infra/terraform/README.md`](../../infra/terraform/README.md).
 
-| What happened                                       | Go to                                                                 |
-| --------------------------------------------------- | --------------------------------------------------------------------- |
-| There is no server yet                              | [First deploy](#first-deploy)                                         |
-| The uptime check says the site is down              | [The site is down](#the-site-is-down)                                 |
-| A release made something worse                      | [Back to an earlier release](#back-to-an-earlier-release)             |
-| Data was deleted or changed by mistake              | [Back to an earlier moment](#back-to-an-earlier-moment)               |
-| A deploy says that a migration damaged the database | [A damaged database](#a-migration-damaged-the-database)               |
-| The server is lost, broken or out of date           | [Rebuild](#rebuild-the-server)                                        |
-| The weekly restore test failed                      | [The copy in S3](#the-weekly-restore-test-failed)                     |
-| A key or secret leaked                              | [Change a key](#change-a-key-or-secret)                               |
-| The phone with the authenticator app is lost        | [README](../../README.md#locked-out-of-the-admin-area), on the server |
+| What happened                                       | Go to                                                       |
+| --------------------------------------------------- | ----------------------------------------------------------- |
+| There is no server yet                              | [First deploy](#first-deploy)                               |
+| The uptime check says the site is down              | [The site is down](#the-site-is-down)                       |
+| A release made something worse                      | [Back to an earlier release](#back-to-an-earlier-release)   |
+| Data was deleted or changed by mistake              | [Back to an earlier moment](#back-to-an-earlier-moment)     |
+| A deploy says that a migration damaged the database | [A damaged database](#a-migration-damaged-the-database)     |
+| The server is lost, broken or out of date           | [Rebuild](#rebuild-the-server)                              |
+| The weekly restore test failed                      | [The copy in S3](#the-weekly-restore-test-failed)           |
+| A key or secret leaked                              | [Change a key](#change-a-key-or-secret)                     |
+| The phone with the authenticator app is lost        | [Lost phone](#the-phone-with-the-authenticator-app-is-lost) |
 
 The commands are for a Unix shell; on Windows, use Git Bash. The examples use the address `huntgeorgia.rovingcodemonkey.io`.
 
@@ -126,11 +126,15 @@ A release that doesn't start is taken back by itself. This is for one that runs,
 
 1. Actions, **release**, open the run of the last good commit, and re-run its job "deploy / Deploy". GitHub allows that for 30 days.
    For anything older, [rebuild](#rebuild-the-server) with that commit's full id as the tag.
+
+   **One release back is always safe. Further back only if no release in between changed the database** (nothing new in
+   `API/drizzle/sqlite/`): the older code may need a column that is gone. Otherwise fix forward.
+
 2. The next merge deploys the newest code again, so merge a fix next. If something else has to be merged first, set
    `DEPLOY_ENABLED` to `false`, and back to `true` with the fix: while it is off, the weekly restore test doesn't run either.
 3. A later rebuild with a blank tag also brings the newest release back. Until the fix is in, give the tag.
 
-The database stays as it is: every release works with the changes the next one makes to it.
+The database stays as it is.
 
 ## Back to an earlier moment
 
@@ -148,11 +152,13 @@ accounts, marks, trips, staff edits. For one lost record it is usually better to
    It fetches that database and checks it while the site runs, and says how many accounts and hunts are in it. Then the site is down
    for about 15 seconds. If it stops before "changing over", nothing has changed.
 
-3. **Look at the site.** Wrong moment? Run it again with another one, earlier or later. To get back what you had:
+3. **Look at the site.** To get back what you had:
 
    ```bash
    ./restore.sh undo
    ```
+
+   Was it the wrong moment? `undo` first, then try another one: `undo` knows only what the very last restore replaced.
 
 4. Run the restore test (Actions, restore test), to see that the copy in S3 goes on.
 
@@ -163,7 +169,7 @@ Good to know:
   the replaced database until the next restore or rebuild.
 - An account that was deleted since that moment is back. Delete it again.
 - **It stopped in the middle** (a lost connection, for example): `docker compose up -d --no-deps litestream app`, then look at the site.
-  If the app says that the database is missing, run `restore.sh` again.
+  If the app says that the database is missing, run the same `restore.sh` again: it finishes the job. What it did is in `restore.log`.
 - **Older than 7 days:** only the copies from before a migration are left, for 90 days:
   `aws s3 ls s3://ga-hunts-db/snapshots/` on your own computer lists them, and `./restore.sh pre-<…>.db` puts one back.
 
@@ -225,6 +231,16 @@ might not come back, so look the same day. The site itself is fine meanwhile.
 
 Run the test again after any repair.
 
+## The phone with the authenticator app is lost
+
+First try one of the backup codes. Without them, on the server:
+
+```bash
+docker compose exec app node dist/cli/reset-mfa.js --email you@example.org
+```
+
+It removes the app and the codes from that account and signs it out everywhere. The next sign-in sets up the app again.
+
 ## Change a key or secret
 
 GitHub's `production` environment holds them, and every deploy writes them to the server. **Never change `.env` on the server by
@@ -232,7 +248,8 @@ hand:** the next deploy overwrites it. After changing one, re-run the job "deplo
 
 ### The database copy's key (Litestream)
 
-1. On your own computer, in `infra/terraform/base`. Read the plan before saying yes: it must replace one access key and touch nothing
+1. **Can step 4 be done?** GitHub re-runs a job for 30 days only. If the newest release run is older, merge something first.
+2. On your own computer, in `infra/terraform/base`. Read the plan before saying yes: it must replace one access key and touch nothing
    else.
 
    ```bash
@@ -241,11 +258,13 @@ hand:** the next deploy overwrites it. After changing one, re-run the job "deplo
    terraform output -json server_env   # prints secrets
    ```
 
-   From here until step 3, nothing is copied to S3. Nothing is lost either, as long as the server lives.
+   From here until step 4, nothing is copied to S3. Nothing is lost either, as long as the server lives.
 
-2. Put `LITESTREAM_ACCESS_KEY_ID` and `LITESTREAM_SECRET_ACCESS_KEY` into the `production` environment.
-3. Re-run the deploy. It starts Litestream again with the new key.
-4. `docker compose logs --tail 20 litestream` shows no errors. An hour later, run the restore test.
+3. Put `LITESTREAM_ACCESS_KEY_ID` and `LITESTREAM_SECRET_ACCESS_KEY` into the `production` environment.
+4. Re-run the deploy. It starts Litestream again with the new key. If it can't be re-run after all: put the same two values into
+   `/opt/ga-hunts/.env` by hand, then `docker compose up -d --no-deps litestream`. Don't rebuild before that, because the old server
+   couldn't copy its last changes.
+5. `docker compose logs --tail 20 litestream` shows no errors. An hour later, run the restore test.
 
 The email key is the same with `["mail"]` and `SMTP_URL`.
 
