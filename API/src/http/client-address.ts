@@ -1,3 +1,4 @@
+import { isIPv6 } from 'node:net';
 import { getConnInfo } from '@hono/node-server/conninfo';
 import type { Context } from 'hono';
 import type { AppEnv } from './types.js';
@@ -29,6 +30,29 @@ export function clientAddress(c: Context<AppEnv>, header: string, trustedProxies
     if (address !== undefined && !trustedProxies.includes(address)) return address;
   }
   return peer;
+}
+
+/**
+ * What a limit counts an address as: IPv4 whole, IPv6 by its first 64 bits. One home or phone usually holds all of those
+ * 64 bits' addresses, so it could otherwise use a new one for every request. IPv4 written as IPv6 counts as the IPv4
+ * address, or all of those would share one count. Better Auth does the same for its own limits.
+ */
+export function addressKey(address: string): string {
+  if (!isIPv6(address)) return address;
+  // `URL` writes every spelling of an address one way: lower case, "::" for the longest zeros, no dotted IPv4 at the end.
+  const [bare = ''] = address.split('%');
+  const [start = '', end = ''] = new URL(`http://[${bare}]`).hostname.slice(1, -1).split('::');
+  const [first, last] = [start, end].map((side) => (side === '' ? [] : side.split(':'))) as [string[], string[]];
+  const zeros = new Array<string>(8 - first.length - last.length).fill('0');
+  const groups = [...first, ...zeros, ...last];
+  if (groups.slice(0, 6).join(':') === '0:0:0:0:0:ffff') {
+    return groups
+      .slice(6)
+      .map((group) => parseInt(group, 16))
+      .flatMap((bits) => [bits >> 8, bits & 255])
+      .join('.');
+  }
+  return `${groups.slice(0, 4).join(':')}::/64`;
 }
 
 /**

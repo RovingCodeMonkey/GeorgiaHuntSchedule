@@ -26,9 +26,11 @@ paths:
 - **Staff access:** `/api/admin/*` runs `requireStaff` (12h session + per-session TOTP MFA + explicit `allow()` permission check before validators) and sets `Cache-Control: no-store`. Check permissions, never role names.
   - NEVER add a setting that skips staff MFA (local sign-in uses `user:dev-admin` + `user:totp`). `BETTER_AUTH_SECRET` also encrypts stored TOTP keys: change it only by adding `BETTER_AUTH_SECRETS`, or reset accounts with `user:reset-mfa`.
 - **`GET /health`** runs a query (`Stores.health()`), answers `503` without detail when the database doesn't, and reports `APP_VERSION` ("dev" when unset) and the newest applied migration.
-- **Public rate/body limits:** `PUBLIC_MAX_BODY_BYTES` (64 KB), `PUBLIC_TIMEOUT_MS` (30 s), `MAX_FILTER_VALUES` (500), `PUBLIC_REQUESTS_PER_MINUTE` (300), `EXPORTS_PER_MINUTE` (10), keying on `clientAddress()` (`TRUSTED_PROXIES` right-most hop).
+- **Public rate/body limits:** `PUBLIC_MAX_BODY_BYTES` (64 KB), `PUBLIC_TIMEOUT_MS` (30 s), `MAX_FILTER_VALUES` (500), `PUBLIC_REQUESTS_PER_MINUTE` (300), `EXPORTS_PER_MINUTE` (10), keying on `byAddress`: `clientAddress()` (`TRUSTED_PROXIES` right-most hop), with IPv6 counted by its first 64 bits (`addressKey`).
   - An address outside `/api` that answers with data mounts the same `apiSecurityHeaders`, `publicBodyAndTimeout` and `publicRateLimit` (`http/middleware/api-defaults.ts`).
   - Limits under an hour are counted in memory, for at most `MAX_COUNTED_KEYS` (50,000) callers each; past that, the one seen longest ago is forgotten.
+- **Request log (`http/middleware/request-log.ts`):** one line per request with its path, NEVER its query. Data addresses (`/api`, `/mcp`, `/og`, `/sitemap.xml`) and anything answered with 400 or more are `info`; files, pages and passing health checks are `debug`. A new data address outside `/api` goes in `DATA_ADDRESS`.
+- **`Permissions-Policy`** (`app.ts`) allows only the site's own geolocation. A feature that needs the camera, microphone, payments or USB changes it there.
 - **CSP & Web serving (`http/web.ts`, `WEB_DIST`):** API responses emit `default-src 'none'; frame-ancestors 'none'`, and unknown `/api/*` paths return JSON 404.
   - HTML pages emit `documentCsp` (`index.html` script hashes + `MAP_HOSTS` + `AVATAR_HOSTS` + `manifest-src 'self'`) and set `Cache-Control: no-cache` on `/`, `/index.html`, `/sw.js`, `/registerSW.js`, `/manifest.webmanifest`, and SPA fallback HTML.
   - The site's own files are compressed at build time (`scripts/precompress.mjs`) and sent by `http/web.ts`.
