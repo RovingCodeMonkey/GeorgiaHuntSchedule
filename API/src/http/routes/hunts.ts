@@ -15,27 +15,37 @@ import {
 import {
   quickFilterEntryDto,
   toClusterDto,
+  toDto,
+  toLandMapDto,
   toSpanDto,
   type CalendarMonthResponse,
   type CalendarMonthsResponse,
   type CalendarRangesResponse,
   type CalendarResponse,
   type FilterOptionsResponse,
+  type HuntDto,
   type HuntSearchResponse,
   type QuickFiltersResponse,
 } from '../dto/hunts.js';
-import { huntDtos } from '../hunt-dtos.js';
 import { animalGroupOptions, type AnimalGroup } from '../../domain/animal-groups.js';
-import type { FilterOptions, StoredFilterOptions, Stores } from '../../domain/stores.js';
+import type { FilterOptions, StoredFilterOptions, StoredHunt, Stores } from '../../domain/stores.js';
 import { NOT_SPECIFIED, type SearchScope } from '../../domain/vocabulary.js';
 import type { ExportColumnKey } from '../../domain/hunt-export.js';
+import { exportFacts } from '../../services/export-facts.js';
 import { buildHuntExport } from '../../services/hunt-export.js';
-import { huntBooklet } from '../../services/booklet.js';
+import { huntNearbyHarvest } from '../../services/area-harvest.js';
+import { huntAcorns } from '../../services/mast.js';
+import { huntCorps } from '../../services/corps.js';
+import { huntHogRules } from '../../services/feral-hogs.js';
+import { huntBooklet, huntsWithExcerpt } from '../../services/booklet.js';
+import { huntLandChanges } from '../../services/land-changes.js';
 import { IdParamSchema } from '../../domain/api.js';
 import type { HuntBookletDto } from '../../domain/booklet.js';
 import { NotFoundError } from '../../domain/errors.js';
+import { huntNotices } from '../../services/notices.js';
 import type { TrophyRule } from '../../domain/antlers.js';
 import { huntAntlers } from '../../services/antlers.js';
+import { huntRuts } from '../../services/rut.js';
 import {
   calendarDaysForSearch,
   calendarForSearch,
@@ -309,15 +319,19 @@ async function locationsAnswer(c: Context<AppEnv>, search: HuntSearchInput): Pro
 
 /** Every match (up to a cap, not one page) as a CSV or Excel file. */
 async function exportResponse(c: Context<AppEnv>, search: HuntExportInput): Promise<Response> {
-  const { stores, profile, huntExporter } = c.var.deps;
+  const { config, stores, profile, huntExporter } = c.var.deps;
   // Before the search, which would be wasted when there is no room.
   const place = huntExporter?.reserve({ client: byAddress(c), signal: c.req.raw.signal });
   try {
     const { input, viewer } = await prepareSearch(c, search);
     const result = await searchHunts(stores, input, { limit: MAX_EXPORT_ROWS, offset: 0 }, viewer, profile.trophy);
-    const columns: ExportColumnKey[] = [...(input.near ? (['distance'] as const) : []), 'history', 'antlers'];
-    const antlers = await huntAntlers(stores, result.hunts, profile.trophy);
-    const job = { format: input.format, hunts: result.hunts, columns, antlers };
+    // New columns go last: spreadsheets people already have keep their layout.
+    const columns: ExportColumnKey[] = [
+      ...(input.near ? (['distance'] as const) : []),
+      ...(['history', 'antlers', 'rut', 'notices', 'area-page'] as const),
+    ];
+    const facts = await exportFacts(stores, result.hunts, profile, config.siteUrl);
+    const job = { format: input.format, hunts: result.hunts, columns, ...facts };
     const file = await (place ? place.build(job) : buildHuntExport(job));
     c.header('Content-Type', CONTENT_TYPES[input.format]);
     c.header('Content-Disposition', `attachment; filename="hunts.${input.format}"`);
@@ -370,4 +384,42 @@ async function searchResponse(
     hidden_specialty: hidden,
     hunts: await huntDtos(stores, result.hunts, trophy),
   };
+}
+
+/** Hunts with everything their cards show, in the order given. */
+export async function huntDtos(stores: Stores, hunts: readonly StoredHunt[], trophy: TrophyRule): Promise<HuntDto[]> {
+  // Nothing found: none of the reads below has anything to add.
+  if (hunts.length === 0) return [];
+  const landIds = [...new Set(hunts.flatMap((h) => (h.publicLandId === null ? [] : [h.publicLandId])))];
+  const [ruts, notices, nearby, acorns, hogRules, excerpts, corps, landChanges, mapTargets, antlers] =
+    await Promise.all([
+      huntRuts(stores, hunts),
+      huntNotices(stores, hunts),
+      huntNearbyHarvest(stores, hunts),
+      huntAcorns(stores, hunts),
+      huntHogRules(stores, hunts),
+      huntsWithExcerpt(
+        stores,
+        hunts.map((h) => h.id),
+      ),
+      huntCorps(stores, hunts),
+      huntLandChanges(stores, hunts),
+      stores.publicLands.mapTargets(landIds),
+      huntAntlers(stores, hunts, trophy),
+    ]);
+  return hunts.map((h) =>
+    toDto(
+      h,
+      ruts.get(h.id) ?? null,
+      notices.get(h.id) ?? [],
+      nearby.get(h.id) ?? null,
+      acorns.get(h.id) ?? null,
+      hogRules.get(h.id) ?? null,
+      excerpts.has(h.id),
+      corps.get(h.id) ?? null,
+      landChanges.get(h.id) ?? null,
+      h.publicLandId === null ? null : toLandMapDto(mapTargets.get(h.publicLandId)),
+      antlers.get(h.id) ?? null,
+    ),
+  );
 }

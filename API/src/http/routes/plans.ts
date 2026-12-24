@@ -1,83 +1,112 @@
 import { zValidator } from '@hono/zod-validator';
 import { Hono } from 'hono';
-import { z } from 'zod';
-import { DayRangeSchema } from '../../domain/mark-days.js';
+import { quotaApplication } from '../../domain/quota-deadlines.js';
+import { PlanBuildSchema, PlanResolveSchema } from '../../domain/season-plan-request.js';
+import { georgiaToday } from '../../lib/georgia-today.js';
+import { whileUnchanged } from '../../services/hunt-lists.js';
 import {
-  SeasonPlanInputSchema,
-  type PlanQuotaDeadlineDto,
-  type PlanRutSourceDto,
+  buildSeasonPlan,
+  planItemAlternativeIds,
+  resolvePlanItems,
   type SeasonPlanResult,
-} from '../../domain/season-plan.js';
-import { buildSeasonPlan, resolvePlanHunts } from '../../services/season-plan.js';
-import type { HuntDto } from '../dto/hunts.js';
-import { huntDtos } from '../hunt-dtos.js';
+} from '../../services/season-plan.js';
+import {
+  toPlanBuildResponse,
+  type PlanApplicationDto,
+  type PlanBuildResponse,
+  type PlanResolveResponse,
+} from '../dto/plans.js';
+import { huntCards } from '../hunt-cards.js';
+import { cachedJson } from '../response-cache.js';
 import type { AppEnv } from '../types.js';
 import { rejectInvalid } from '../validation.js';
-
-export const MAX_RESOLVE_ITEMS = 60;
-
-export const PlanResolveItemSchema = z.object({
-  hunt_id: z.number().int().positive(),
-  start_date: z.iso.date().nullable().default(null),
-  days: z.array(DayRangeSchema).min(1).max(60).nullable().default(null),
-  mark: z.enum(['going', 'interested']).default('going'),
-});
-
-export const PlanResolveInputSchema = z.object({
-  items: z.array(PlanResolveItemSchema).min(1).max(MAX_RESOLVE_ITEMS),
-});
-
-export interface ResolvedPlanItemDto {
-  readonly hunt_id: number;
-  readonly mark: 'going' | 'interested';
-  readonly days: readonly { readonly from: string; readonly to: string }[] | null;
-  readonly changed: boolean;
-  readonly message: string | null;
-  readonly hunt: HuntDto | null;
-  readonly alternatives: readonly HuntDto[];
-}
-
-export interface PlanResolveResponse {
-  readonly items: readonly ResolvedPlanItemDto[];
-  readonly quota_deadlines: readonly PlanQuotaDeadlineDto[];
-  readonly rut_source: PlanRutSourceDto | null;
-}
+import { huntDtos } from './hunts.js';
 
 /**
- * POST /api/plans/build    Builds a deterministic season plan (POST so any location stays out of URLs).
- * POST /api/plans/resolve  Resolves plan-link items against the current DB, checking for drift and loading alternatives.
+ * POST /api/plans/build     a season plan: which hunt to be at on each of the days asked for, with alternatives, the
+ *                           days left open and the quota hunts worth applying for (`services/season-plan.ts`)
+ * POST /api/plans/resolve   a plan's hunts as they are now; `changed` when one is gone or no longer has the plan's days
+ *
+ * Both are the same for everyone, signed in or not. They take a body, so a location stays out of the address, and
+ * their answers are never kept: the days and the place are one person's.
  */
 export const planRoutes = new Hono<AppEnv>()
-  .post('/build', zValidator('json', SeasonPlanInputSchema, rejectInvalid), async (c) => {
-    // Request body may include a location: never cache or log it.
-    c.header('Cache-Control', 'no-store');
-    const result: SeasonPlanResult = await buildSeasonPlan(c.var.deps.stores, c.var.deps.profile, c.req.valid('json'));
-    return c.json(result);
+  .post('/build', zValidator('json', PlanBuildSchema, rejectInvalid), (c) => {
+    const input = c.req.valid('json');
+    const { deps, responseCache: memory } = c.var;
+    const { stores, profile } = deps;
+    return cachedJson(c, null, async (): Promise<PlanBuildResponse> => {
+      const build = (): Promise<SeasonPlanResult> =>
+        buildSeasonPlan({ stores, memory, quotaDeadlines: profile.quotaDeadlines, today: georgiaToday() }, input);
+      // Once more when the data changed meanwhile.
+      return toPlanBuildResponse((await whileUnchanged(memory, build)) ?? (await build()), input);
+    });
   })
-  .post('/resolve', zValidator('json', PlanResolveInputSchema, rejectInvalid), async (c) => {
-    c.header('Cache-Control', 'no-store');
-    const { items } = c.req.valid('json');
-    const { stores, profile } = c.var.deps;
-    const resolved = await resolvePlanHunts(stores, profile, items);
-    const toEnrich = resolved.items.flatMap((item) => [...(item.hunt ? [item.hunt] : []), ...item.alternatives]);
-    const unique = [...new Map(toEnrich.map((h) => [h.id, h])).values()];
-    const dtos = new Map((await huntDtos(stores, unique, profile.trophy)).map((d) => [d.id, d]));
+  .post('/resolve', zValidator('json', PlanResolveSchema, rejectInvalid), (c) => {
+    const { season, items } = c.req.valid('json');
+    const { deps, responseCache } = c.var;
+    const { stores, profile } = deps;
+    return cachedJson(c, null, async (): Promise<PlanResolveResponse> => {
+      const today = georgiaToday();
+      const resolve = async (): Promise<PlanResolveResponse> => {
+        const resolvedHunts = await resolvePlanItems(stores, season, items);
+        const altIdsPerItem = await planItemAlternativeIds(
+          stores,
+          responseCache,
+          season,
+          items.map((item, i) => ({ hunt: resolvedHunts[i] ?? null, days: item.days })),
+        );
+        const allIds = new Set<number>();
+        for (const h of resolvedHunts) if (h) allIds.add(h.id);
+        for (const ids of altIdsPerItem) for (const id of ids) allIds.add(id);
 
-    const body: PlanResolveResponse = {
-      items: resolved.items.map((item) => ({
-        hunt_id: item.hunt_id,
-        mark: item.mark,
-        days: item.days,
-        changed: item.changed,
-        message: item.message,
-        hunt: item.hunt ? (dtos.get(item.hunt.id) ?? null) : null,
-        alternatives: item.alternatives.flatMap((alt) => {
-          const dto = dtos.get(alt.id);
-          return dto ? [dto] : [];
-        }),
-      })),
-      quota_deadlines: resolved.quota_deadlines,
-      rut_source: resolved.rut_source,
-    };
-    return c.json(body);
+        // Cards are shared, so their hunts are read again: the ones above may be from before a change.
+        const cards = await huntCards(
+          responseCache,
+          [...allIds].map((id) => ({ id, miles: null })),
+          async (ids) => huntDtos(stores, await stores.hunts.getHunts(ids), profile.trophy),
+        );
+        const cardOf = new Map(cards.map((card) => [card.id, card]));
+
+        const quotaMap = new Map<string, PlanApplicationDto>();
+        for (const h of resolvedHunts) {
+          if (!h?.specificationTags.includes('Quota')) continue;
+          const app = quotaApplication(
+            profile.quotaDeadlines.deadlines,
+            { animal: h.animal, tags: h.specificationTags },
+            season,
+            today,
+          );
+          const key = `${app.animal}:${app.tag ?? ''}`;
+          if (!quotaMap.has(key)) {
+            quotaMap.set(key, {
+              animal: app.animal,
+              tag: app.tag,
+              opens: app.opens,
+              closes: app.closes,
+              status: app.status,
+              text: app.text,
+            });
+          }
+        }
+        const rutSeed = await stores.rut.active();
+        return {
+          items: items.map((item, i) => {
+            const resolved = resolvedHunts[i] ?? null;
+            const hunt = resolved ? (cardOf.get(resolved.id) ?? null) : null;
+            const alternatives = hunt
+              ? (altIdsPerItem[i] ?? []).flatMap((id) => {
+                  const card = cardOf.get(id);
+                  return card ? [card] : [];
+                })
+              : [];
+            return { hunt_id: item.hunt_id, status: hunt ? 'current' : 'changed', hunt, alternatives };
+          }),
+          quota_url: profile.quotaDeadlines.url,
+          quota_applications: [...quotaMap.values()],
+          rut_source: rutSeed ? { name: rutSeed.source.name, url: rutSeed.source.url } : null,
+        };
+      };
+      return (await whileUnchanged(responseCache, resolve)) ?? (await resolve());
+    });
   });

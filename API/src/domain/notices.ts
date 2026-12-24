@@ -11,6 +11,11 @@ export type NoticeKind = (typeof NOTICE_KINDS)[number];
 /** The animal each kind applies to (lower case, as hunts are compared). */
 export const NOTICE_ANIMALS: Readonly<Record<NoticeKind, string>> = { cwd: 'deer' };
 
+/** Each kind's full name, for downloads (cards have room only for "CWD area"). */
+export const NOTICE_TITLES: Readonly<Record<NoticeKind, string>> = {
+  cwd: 'Chronic Wasting Disease (CWD) Management Area',
+};
+
 export const NOTICES_FORMAT = 'ga-hunts/county-notices/v1';
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'expected YYYY-MM-DD');

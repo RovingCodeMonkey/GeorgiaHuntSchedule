@@ -3,13 +3,12 @@ import type { JSX } from 'react';
 import { isDefaultShow } from '../../marks/marks';
 import { useShowMarks } from '../../marks/useMarks';
 import { MarkedChip } from '../marks/ShowMarks';
-import { groupLabel } from '../../search/animals';
-import { LIST_FILTERS, type ListFilter, type SearchState } from '../../search/schema';
-import { onlySpecialtyChipLabel, specialtyChipLabel, specificChipLabel } from '../../search/specifics';
+import { countyLabel, filterValueLabel, landLabel, radiusLabel } from '../../search/chipLabels';
+import { LIST_FILTERS, type SearchState } from '../../search/schema';
+import { onlySpecialtyChipLabel } from '../../search/specifics';
 import { useAnimalGroups } from '../../search/useSearchOptions';
 import { CLEAR_DATES } from '../../search/when';
 import { rutChipLabel, rutFilterAvailable } from '../../rut/rut';
-import { landChangeChipLabel } from '../../lands/changes';
 
 export interface ActiveChipsProps {
   readonly search: SearchState;
@@ -35,20 +34,6 @@ interface Chip {
 export function ActiveChips(props: ActiveChipsProps): JSX.Element | null {
   const { search, datesLabel, hasLocation, landNames, update, onClearAll } = props;
   const groups = useAnimalGroups(search);
-  const labelOf = (filter: ListFilter, value: string): string => {
-    switch (filter) {
-      case 'animal_group':
-        return groupLabel(value, groups);
-      case 'specialty':
-        return specialtyChipLabel(value);
-      case 'specification':
-        return specificChipLabel(value);
-      case 'land_change':
-        return landChangeChipLabel(value);
-      default:
-        return value;
-    }
-  };
   const chips: Chip[] = [];
   for (const filter of LIST_FILTERS) {
     if (props.withoutAnimal && (filter === 'animal' || filter === 'animal_group')) continue;
@@ -66,7 +51,7 @@ export function ActiveChips(props: ActiveChipsProps): JSX.Element | null {
     for (const value of search[filter] ?? []) {
       chips.push({
         key: `${filter}:${value}`,
-        label: labelOf(filter, value),
+        label: filterValueLabel(filter, value, groups),
         remove: () => {
           update({ [filter]: (search[filter] ?? []).filter((v) => v !== value) });
         },
@@ -76,7 +61,7 @@ export function ActiveChips(props: ActiveChipsProps): JSX.Element | null {
   for (const id of search.public_land ?? []) {
     chips.push({
       key: `land:${String(id)}`,
-      label: landNames.get(id) ?? 'Selected area',
+      label: landLabel(id, landNames),
       remove: () => {
         update({ public_land: (search.public_land ?? []).filter((v) => v !== id) });
       },
@@ -85,7 +70,7 @@ export function ActiveChips(props: ActiveChipsProps): JSX.Element | null {
   for (const county of search.county ?? []) {
     chips.push({
       key: `county:${county}`,
-      label: `${county} County`,
+      label: countyLabel(county),
       remove: () => {
         update({ county: (search.county ?? []).filter((v) => v !== county) });
       },
@@ -112,7 +97,7 @@ export function ActiveChips(props: ActiveChipsProps): JSX.Element | null {
   if (hasLocation && search.radius_miles !== undefined) {
     chips.push({
       key: 'radius',
-      label: `Within ${String(search.radius_miles)} mi`,
+      label: radiusLabel(search.radius_miles),
       remove: () => {
         update({ radius_miles: undefined });
       },

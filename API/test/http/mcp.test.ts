@@ -1,6 +1,6 @@
 import { resolve } from 'node:path';
 import { Hono } from 'hono';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../../src/app.js';
 import { openStores } from '../../src/bootstrap.js';
 import { loadConfig } from '../../src/config/env.js';
@@ -208,11 +208,13 @@ describe('POST /mcp assistant endpoint (committed 2026 seed)', () => {
       states: { code: string }[];
       seasons: number[];
       animals: string[];
-      quota_deadlines: { animal: string; closeDate: string }[];
+      quota_url: string;
+      quota_deadlines: { animal: string; closes: string | null; status: string; text: string }[];
     };
     expect(optsData.states.map((s) => s.code)).toEqual(['ga']);
     expect(optsData.seasons).toContain(2026);
     expect(optsData.animals).toContain('Deer');
+    expect(optsData.quota_url).toBe('https://georgiawildlife.com/hunting/quota');
     expect(optsData.quota_deadlines.some((q) => q.animal === 'Deer')).toBe(true);
 
     // 2. search_hunts (with coordinates — also checks privacy logging below)
@@ -283,25 +285,31 @@ describe('POST /mcp assistant endpoint (committed 2026 seed)', () => {
     expect(areaData.area_url).toContain('/area/');
     expect(areaData.hunts.length).toBeGreaterThan(0);
 
-    // 4. plan_season (with coordinates)
-    const planned = await mcpPost(onApp, {
-      jsonrpc: '2.0',
-      id: 13,
-      method: 'tools/call',
-      params: {
-        name: 'plan_season',
-        arguments: {
-          season: 2026,
-          animals: ['Deer'],
-          days: { weekdays: ['Sat', 'Sun'], ranges: [{ from: '2026-10-24', to: '2026-12-06' }] },
-          near: { lat: 33.749, lon: -84.388 },
-          today: '2026-07-15',
+    // 4. plan_season (with coordinates; pin Date so Owner Example 1 weekends are in the future)
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-07-15T16:00:00Z'));
+    let planned: Awaited<ReturnType<typeof mcpPost>>;
+    try {
+      planned = await mcpPost(onApp, {
+        jsonrpc: '2.0',
+        id: 13,
+        method: 'tools/call',
+        params: {
+          name: 'plan_season',
+          arguments: {
+            season: 2026,
+            animals: ['Deer'],
+            days: [{ from: '2026-10-24', to: '2026-12-06', weekdays: ['Sat', 'Sun'] }],
+            near: { lat: 33.749, lon: -84.388 },
+          },
         },
-      },
-    });
+      });
+    } finally {
+      vi.useRealTimers();
+    }
     expect(planned.res.status).toBe(200);
     const planData = planned.json.result?.structuredContent as {
-      trips: { hunt_id: number; location_name: string; days: { from: string; to: string }[] }[];
+      trips: { hunts: { hunt_id: number; location_name: string; days: { from: string; to: string }[] }[] }[];
       review_url: string | null;
       totals: { bonus_hunts: number };
     };
@@ -312,7 +320,7 @@ describe('POST /mcp assistant endpoint (committed 2026 seed)', () => {
     expect(planData.review_url).not.toContain('-84.388');
 
     // 5. make_plan_link
-    const firstTrip = planData.trips[0];
+    const firstTrip = planData.trips[0]?.hunts[0];
     if (!firstTrip) throw new Error('expected first trip');
     const linkRes = await mcpPost(onApp, {
       jsonrpc: '2.0',
@@ -499,8 +507,7 @@ describe('POST /mcp assistant endpoint (committed 2026 seed)', () => {
           arguments: {
             season: 2026,
             animals: ['Deer'],
-            days: { weekdays: ['Sat', 'Sun'], ranges: [{ from: '2026-10-24', to: '2026-12-06' }] },
-            today: '2026-07-15',
+            days: [{ from: '2026-10-24', to: '2026-12-06', weekdays: ['Sat', 'Sun'] }],
           },
         },
       }),

@@ -1,909 +1,567 @@
 /**
- * Pure deterministic season planner (`docs/plans/2026-12-ai-hunt-planning/README.md`).
- *
- * Turns target days (named dates, weekdays, free dates, or default weekends) minus avoided/booked
- * days into contiguous runs, fills each run with the best non-quota hunt according to the hunter's
- * priority order (rut and Bonus as yes/no first, then already-in-plan/booked avoidance, peak-rut day
- * count, numeric priorities, and hunt id), merges adjacent same-place trips, and compiles the
- * separate "Worth applying for" quota list with deadlines.
+ * The season planner: which hunt to be at on each of a hunter's days. Pure and deterministic, so an assistant never
+ * counts dates itself and the same request always gives the same plan. `services/season-plan.ts` reads the hunts and
+ * works out the days; how trips are chosen is in docs/architecture/api-domain-features.md ("Season planner").
  */
-import { z } from 'zod';
-import { DayRangeSchema, nextDay, normalizeDays, previousDay, subtractDays, type DayRange } from './mark-days.js';
 import { WeekdaySchema, type Weekday } from './hunt.js';
-import { rutStages, type LandRut } from './rut.js';
-import type { StoredHunt } from './stores.js';
-import { SPECIALTY_TAGS } from './vocabulary.js';
+import { intersectDays, normalizeDays, type DayRange } from './mark-days.js';
+import { rutStageLabel, rutStages, type LandRut, type RutStageKey } from './rut.js';
 
 export const PLAN_PRIORITIES = ['peak_rut', 'bonus', 'success', 'distance'] as const;
 export type PlanPriority = (typeof PLAN_PRIORITIES)[number];
 
-export const DEFAULT_PLAN_PRIORITIES: readonly PlanPriority[] = ['peak_rut', 'bonus', 'success', 'distance'];
-export const DEFAULT_MAX_TRIP_DAYS = 7;
-export const DEFAULT_WEEKDAYS: readonly Weekday[] = ['Sat', 'Sun'];
-export const PLAN_DISCLAIMER = 'Confirm dates in the official regulations before you go.';
+/** A run of up to this many days is one trip at one place. */
+const SHORT_RUN_DAYS = 3;
+/** Other hunts named for each hunt of the plan. */
+export const MAX_ALTERNATIVES = 3;
+/** Hunts in the "Worth applying for" list, best first (`quotaTotal` counts them all). */
+export const MAX_QUOTA_HUNTS = 25;
 
-export const PLAN_DAYS_SOURCES = ['named', 'free_dates', 'weekends'] as const;
-export type PlanDaysSource = (typeof PLAN_DAYS_SOURCES)[number];
-
-export const PlanNearSchema = z.object({
-  lat: z.number().min(-90).max(90),
-  lon: z.number().min(-180).max(180),
-  max_miles: z.number().positive().max(1000).optional(),
-});
-export type PlanNear = z.infer<typeof PlanNearSchema>;
-
-export const PlanDaysInputSchema = z.object({
-  weekdays: z.array(WeekdaySchema).min(1).max(7).optional(),
-  ranges: z.array(DayRangeSchema).min(1).max(200).optional(),
-  avoid: z.array(DayRangeSchema).max(200).optional(),
-});
-export type PlanDaysInput = z.infer<typeof PlanDaysInputSchema>;
-
-export const SeasonPlanInputSchema = z.object({
-  season: z.number().int().min(2000).max(2100).optional(),
-  animals: z.array(z.string().trim().min(1).max(60)).min(1).max(20).optional(),
-  weapons: z.array(z.string().trim().min(1).max(80)).min(1).max(20).optional(),
-  days: PlanDaysInputSchema.optional(),
-  days_source: z.enum(PLAN_DAYS_SOURCES).optional(),
-  max_trip_days: z.number().int().min(1).max(30).default(DEFAULT_MAX_TRIP_DAYS),
-  priorities: z
-    .array(z.enum(PLAN_PRIORITIES))
-    .min(1)
-    .max(PLAN_PRIORITIES.length)
-    .refine((list) => new Set(list).size === list.length, { error: 'Priorities must not repeat' })
-    .optional(),
-  near: PlanNearSchema.optional(),
-  max_trips: z.number().int().min(1).max(60).optional(),
-  include_specialty: z.boolean().default(false),
-  today: z.iso.date().optional(),
-});
-export type SeasonPlanInput = z.input<typeof SeasonPlanInputSchema>;
-export type ParsedSeasonPlanInput = z.output<typeof SeasonPlanInputSchema>;
-
-export interface PlanQuotaDeadlineDto {
+/** What planning needs to know of a dated hunt. */
+export interface PlanHunt {
+  readonly id: number;
+  /** Two hunts with the same one are at the same place: its public land, else its name. */
+  readonly place: string;
+  readonly publicLandId: number | null;
+  readonly locationName: string;
   readonly animal: string;
-  readonly open: string;
-  readonly close: string;
-  readonly source_url: string;
-  readonly closed: boolean;
-  readonly closed_message: string | null;
+  readonly weaponType: string;
+  readonly startDate: string;
+  readonly endDate: string;
+  /** The only weekdays it is open ("Days: Wed, Sat"); null: every day. */
+  readonly weekdays: readonly Weekday[] | null;
+  /** Canonical tags. */
+  readonly tags: readonly string[];
+  readonly sourcePage: number;
+  /** Deer hunts at an area with rut data only. */
+  readonly rut: LandRut | null;
+  /** Peak rut there in any of its counties, merged; empty without rut data. */
+  readonly peak: readonly DayRange[];
+  /** Animals taken per hunter who checked in, averaged over earlier seasons. Never the odds of success. */
+  readonly success: number | null;
 }
 
-export interface PlanRutSourceDto {
-  readonly key: string;
-  readonly name: string;
-  readonly url: string;
+/** A hunt with its distance from the hunter's point (null without one). */
+export type PlacedPlanHunt = PlanHunt & { readonly miles: number | null };
+
+export interface PlanRequest {
+  /** The days to plan, as runs of neighbouring days. */
+  readonly runs: readonly DayRange[];
+  /** The longest stay at one place. */
+  readonly maxTripDays: number;
+  /** Most important first; priorities left out follow in `PLAN_PRIORITIES` order. */
+  readonly priorities: readonly PlanPriority[];
+  readonly maxTrips: number | null;
+  /** Hunts the hunter is already Going to: level hunts that aren't among them go first. */
+  readonly bookedHunts: ReadonlySet<number>;
 }
 
-export interface PlanBookedHuntDto {
-  readonly hunt_id: number;
-  readonly location_name: string;
-  readonly animal: string;
-  readonly weapon_type: string;
+/** A hunt on some of the days, with what those days are like. */
+export interface PlannedDays {
+  readonly hunt: PlacedPlanHunt;
   readonly days: readonly DayRange[];
+  readonly dayCount: number;
+  readonly peakDays: number;
 }
 
-export interface PlanAlternativeDto {
-  readonly hunt_id: number;
-  readonly public_land_id: number | null;
-  readonly location_name: string;
-  readonly counties: readonly string[];
-  readonly animal: string;
-  readonly weapon_type: string;
-  readonly start_date: string | null;
-  readonly end_date: string | null;
-  readonly days: readonly DayRange[];
-  readonly specifications: readonly string[];
-  readonly bag_limit_notes: string;
-  readonly source_page: number;
-  readonly peak_rut_days: number;
-  readonly rut_counties: readonly string[];
-  readonly rut_low_sample: boolean;
-  readonly avg_success: number | null;
-  readonly avg_seasons: number | null;
-  readonly distance_miles: number | null;
-  readonly reason: string;
+export interface PlannedHunt extends PlannedDays {
+  /** The next best hunts for the same days. */
+  readonly alternatives: readonly PlannedDays[];
 }
 
-export interface PlanTripDto extends PlanAlternativeDto {
-  readonly alternatives: readonly PlanAlternativeDto[];
-}
-
-export interface PlanQuotaHuntDto {
-  readonly hunt_id: number;
-  readonly public_land_id: number | null;
-  readonly location_name: string;
-  readonly counties: readonly string[];
-  readonly animal: string;
-  readonly weapon_type: string;
-  readonly start_date: string | null;
-  readonly end_date: string | null;
-  readonly specifications: readonly string[];
-  readonly bag_limit_notes: string;
-  readonly source_page: number;
-  readonly peak_rut_days: number;
-  readonly rut_counties: readonly string[];
-  readonly rut_low_sample: boolean;
-  readonly avg_success: number | null;
-  readonly avg_seasons: number | null;
-  readonly distance_miles: number | null;
-  readonly reason: string;
-}
-
-export interface PlanQuotaListDto {
-  readonly deadlines: readonly PlanQuotaDeadlineDto[];
-  readonly closed: boolean;
-  readonly closed_message: string | null;
-  readonly hunts: readonly PlanQuotaHuntDto[];
-}
-
-export interface PlanOpenDaysDto {
+/** One stay at one place. More than one hunt only when a hunt there follows another without a gap. */
+export interface PlannedTrip {
   readonly from: string;
   readonly to: string;
-  readonly reason: string;
+  readonly hunts: readonly PlannedHunt[];
 }
 
-export interface SeasonPlanResult {
-  readonly season: number;
-  readonly state: string;
-  readonly days_source: PlanDaysSource;
-  readonly target_days: readonly DayRange[];
-  readonly booked: readonly PlanBookedHuntDto[];
-  readonly trips: readonly PlanTripDto[];
-  readonly totals: {
-    readonly trips: number;
-    readonly days: number;
-    readonly peak_rut_days: number;
-    readonly bonus_hunts: number;
-  };
-  readonly open_days: readonly PlanOpenDaysDto[];
-  readonly quota: PlanQuotaListDto;
-  readonly rut_source: PlanRutSourceDto | null;
-  readonly disclaimer: string;
+/**
+ * Why a day has no hunt. `no_hunt`: none is open. `one_place`: the trip's hunt is closed that day, and a trip of up to
+ * three days stays at one place. `single_day`: one day left over isn't worth moving for. `stay_limit`: only the place
+ * next to it is open, for longer than one stay may be. `max_trips`: a better trip took its place.
+ */
+export type OpenDaysReason = 'no_hunt' | 'one_place' | 'single_day' | 'stay_limit' | 'max_trips';
+
+export interface OpenDays extends DayRange {
+  readonly reason: OpenDaysReason;
 }
 
-export interface PlanHuntEntry {
-  readonly hunt: StoredHunt;
-  readonly rut: LandRut | null;
+export interface SeasonPlan {
+  /** In date order. */
+  readonly trips: readonly PlannedTrip[];
+  /** The days with nothing, in date order. */
+  readonly openDays: readonly OpenDays[];
 }
 
-export interface PlanSeasonOptions {
-  readonly season: number;
-  readonly state: string;
-  readonly animals: readonly string[];
-  readonly weapons?: readonly string[] | undefined;
-  readonly days?: PlanDaysInput | undefined;
-  readonly daysSource?: PlanDaysSource | undefined;
-  readonly maxTripDays?: number | undefined;
-  readonly priorities?: readonly PlanPriority[] | undefined;
-  readonly maxMiles?: number | undefined;
-  readonly maxTrips?: number | undefined;
-  readonly includeSpecialty?: boolean | undefined;
-  readonly entries: readonly PlanHuntEntry[];
-  readonly booked?: readonly PlanBookedHuntDto[] | undefined;
-  readonly quotaDeadlines?: readonly PlanQuotaDeadlineDto[] | undefined;
-  readonly rutSource?: PlanRutSourceDto | null | undefined;
+/** One rut stage at a hunt on its days, with the counties it applies to. */
+export interface RutOnDays {
+  readonly stage: RutStageKey;
+  readonly label: string;
+  readonly counties: readonly string[];
+  /** DNR's map marks these counties as less certain. */
+  readonly lowSample: boolean;
+  readonly days: readonly DayRange[];
 }
 
-const WEEKDAY_ORDER: readonly Weekday[] = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const DAY_SPEC_RE = /^Days:\s*(.+)$/i;
-const SPECIALTY_TAG_SET: ReadonlySet<string> = new Set(SPECIALTY_TAGS);
+const DAY_MS = 86_400_000;
+const EVERY_WEEKDAY = 0b1111111;
 
-/** Day of week (UTC, ISO YYYY-MM-DD) matching `Weekday`. */
-export function weekdayOf(iso: string): Weekday {
-  const index = new Date(`${iso}T00:00:00Z`).getUTCDay();
-  return WEEKDAY_ORDER[index] ?? 'Sun';
+const dayNumber = (iso: string): number => Date.parse(`${iso}T00:00:00Z`) / DAY_MS;
+const isoDay = (day: number): string => new Date(day * DAY_MS).toISOString().slice(0, 10);
+/** Day 0 (1 January 1970) was a Thursday. */
+const weekdayBit = (day: number): number => 1 << ((day + 4) % 7);
+const weekdayMask = (weekdays: readonly Weekday[]): number =>
+  weekdays.reduce((mask, day) => mask | (1 << WeekdaySchema.options.indexOf(day)), 0);
+
+/** The weekdays a hunt's specifications limit it to ("Days: Wed, Sat"); null when it is open every day. */
+export function huntWeekdays(specifications: readonly string[]): Weekday[] | null {
+  const text = specifications.find((s) => s.startsWith('Days: '))?.slice('Days: '.length);
+  if (text === undefined) return null;
+  const named = text.split(',').map((day) => day.trim());
+  const days = WeekdaySchema.options.filter((day) => named.includes(day));
+  return days.length > 0 ? days : null;
 }
 
-/** Inclusive count of calendar days across one or more non-overlapping ranges. */
-export function countDays(ranges: readonly DayRange[]): number {
-  let total = 0;
-  for (const r of normalizeDays(ranges)) {
-    const start = Date.parse(`${r.from}T00:00:00Z`);
-    const end = Date.parse(`${r.to}T00:00:00Z`);
-    if (end >= start) total += Math.round((end - start) / 86_400_000) + 1;
-  }
-  return total;
+/** When any of an area's counties is in peak rut in a hunt year, merged. */
+export function peakRut(rut: LandRut | null, seasonStartYear: number): DayRange[] {
+  const peaks = (rut?.parts ?? []).flatMap((part) =>
+    rutStages(part.peak_start, seasonStartYear).filter((stage) => stage.key === 'peak'),
+  );
+  return normalizeDays(peaks);
 }
 
-/** Expands inclusive date ranges to sorted distinct ISO day strings. */
-export function expandRanges(ranges: readonly DayRange[]): string[] {
-  const out: string[] = [];
-  for (const r of normalizeDays(ranges)) {
-    let day = r.from;
-    while (day <= r.to) {
-      out.push(day);
-      day = nextDay(day);
-    }
-  }
-  return out;
-}
-
-/** Collapses sorted ISO day strings into merged inclusive `DayRange`s. */
-export function collapseDays(days: readonly string[]): DayRange[] {
-  if (days.length === 0) return [];
-  return normalizeDays(days.map((d) => ({ from: d, to: d })));
-}
-
-/** Parses `"Days: Wed, Sat"` from a hunt's `specifications` array; null means every day of the week. */
-export function parseAllowedWeekdays(specifications: readonly string[]): ReadonlySet<Weekday> | null {
-  for (const spec of specifications) {
-    const match = DAY_SPEC_RE.exec(spec.trim());
-    if (!match?.[1]) continue;
-    const found = new Set<Weekday>();
-    for (const token of match[1].split(/[,\s/]+/)) {
-      const parsed = WeekdaySchema.safeParse(token.trim());
-      if (parsed.success) found.add(parsed.data);
-    }
-    if (found.size > 0) return found;
-  }
-  return null;
-}
-
-interface PeakLookup {
-  isPeak(day: string): boolean;
-  peakInfo(days: readonly string[]): { count: number; counties: string[]; lowSample: boolean };
-}
-
-function buildPeakLookup(entry: PlanHuntEntry, season: number): PeakLookup {
-  if (entry.hunt.animal.toLowerCase() !== 'deer' || !entry.rut || entry.rut.parts.length === 0) {
-    return {
-      isPeak: () => false,
-      peakInfo: () => ({ count: 0, counties: [], lowSample: false }),
-    };
-  }
-  const peakParts = entry.rut.parts.map((part) => {
-    const stage = rutStages(part.peak_start, season).find((s) => s.key === 'peak');
-    return {
-      from: stage?.from ?? '',
-      to: stage?.to ?? '',
+/** The rut stages at an area on these days, in date order, each with its own counties. */
+export function rutOnDays(rut: LandRut | null, seasonStartYear: number, days: readonly DayRange[]): RutOnDays[] {
+  const stages = (rut?.parts ?? []).flatMap((part) =>
+    rutStages(part.peak_start, seasonStartYear).map((stage) => ({
+      stage: stage.key,
+      label: rutStageLabel(stage.key),
       counties: part.counties,
       lowSample: part.low_sample,
-    };
+      days: intersectDays([stage], days),
+    })),
+  );
+  return stages
+    .filter((stage) => stage.days.length > 0)
+    .sort((a, b) => (a.days[0]?.from ?? '').localeCompare(b.days[0]?.from ?? ''));
+}
+
+/** The days of `ranges` on one of these weekdays, as runs. */
+export function onWeekdays(ranges: readonly DayRange[], weekdays: readonly Weekday[]): DayRange[] {
+  const mask = weekdayMask(weekdays);
+  const days = normalizeDays(ranges).flatMap((r) => {
+    const from = dayNumber(r.from);
+    return Array.from({ length: dayNumber(r.to) - from + 1 }, (_, i) => from + i);
   });
-  const matchingParts = (day: string): typeof peakParts =>
-    peakParts.filter((p) => p.from !== '' && p.from <= day && day <= p.to);
-  return {
-    isPeak: (day) => matchingParts(day).length > 0,
-    peakInfo: (days) => {
-      let count = 0;
-      const counties = new Set<string>();
-      let lowSample = false;
-      for (const day of days) {
-        const hit = matchingParts(day);
-        if (hit.length > 0) {
-          count += 1;
-          for (const p of hit) {
-            for (const c of p.counties) counties.add(c);
-            if (p.lowSample) lowSample = true;
-          }
-        }
-      }
-      return { count, counties: [...counties].sort((a, b) => a.localeCompare(b)), lowSample };
-    },
-  };
+  return toRanges(days.filter((day) => mask & weekdayBit(day)));
 }
 
-interface PreparedCandidate {
-  readonly entry: PlanHuntEntry;
-  readonly allowedWeekdays: ReadonlySet<Weekday> | null;
-  readonly isQuota: boolean;
-  readonly isBonus: boolean;
-  readonly peak: PeakLookup;
-  readonly avgSuccess: number | null;
-  readonly distanceMiles: number | null;
+/** How many days the runs hold. */
+export function countDays(ranges: readonly DayRange[]): number {
+  return normalizeDays(ranges).reduce((sum, r) => sum + dayNumber(r.to) - dayNumber(r.from) + 1, 0);
 }
 
-interface ScoredChoice {
-  readonly candidate: PreparedCandidate;
-  readonly days: readonly string[];
-  readonly ranges: readonly DayRange[];
+/** Sorted day numbers as runs of ISO days. */
+function toRanges(days: readonly number[]): DayRange[] {
+  const runs: [number, number][] = [];
+  for (const day of days) {
+    const last = runs.at(-1);
+    if (last && day === last[1] + 1) last[1] = day;
+    else runs.push([day, day]);
+  }
+  return runs.map(([from, to]) => ({ from: isoDay(from), to: isoDay(to) }));
+}
+
+/** A hunt with its dates as day numbers: the planner looks at every hunt for every run. */
+interface Candidate {
+  readonly hunt: PlacedPlanHunt;
+  readonly from: number;
+  readonly to: number;
+  readonly mask: number;
+  readonly bonus: boolean;
+  readonly peak: readonly (readonly [number, number])[];
+}
+
+const toCandidate = (hunt: PlacedPlanHunt): Candidate => ({
+  hunt,
+  from: dayNumber(hunt.startDate),
+  to: dayNumber(hunt.endDate),
+  mask: hunt.weekdays === null ? EVERY_WEEKDAY : weekdayMask(hunt.weekdays),
+  bonus: hunt.tags.includes('Bonus'),
+  peak: hunt.peak.map((r) => [dayNumber(r.from), dayNumber(r.to)] as const),
+});
+
+const isOpen = (c: Candidate, day: number): boolean => c.from <= day && day <= c.to && (c.mask & weekdayBit(day)) !== 0;
+
+const overlaps = (c: Candidate, from: number, to: number): boolean => c.from <= to && c.to >= from;
+
+const isPeak = (c: Candidate, day: number): boolean => c.peak.some(([from, to]) => from <= day && day <= to);
+
+function openDaysOf(c: Candidate, from: number, to: number): number[] {
+  const days: number[] = [];
+  for (let day = Math.max(from, c.from); day <= Math.min(to, c.to); day += 1) if (isOpen(c, day)) days.push(day);
+  return days;
+}
+
+/** The hunt's open days as runs of neighbouring days. */
+function openBlocks(c: Candidate, from: number, to: number): [number, number][] {
+  const first = Math.max(from, c.from);
+  const last = Math.min(to, c.to);
+  if (first > last) return [];
+  if (c.mask === EVERY_WEEKDAY) return [[first, last]];
+  const blocks: [number, number][] = [];
+  for (const day of openDaysOf(c, first, last)) {
+    const block = blocks.at(-1);
+    if (block && day === block[1] + 1) block[1] = day;
+    else blocks.push([day, day]);
+  }
+  return blocks;
+}
+
+/** Days in a row at a hunt. */
+interface Stretch {
+  readonly from: number;
+  readonly to: number;
   readonly peakDays: number;
-  readonly peakCounties: readonly string[];
-  readonly peakLowSample: boolean;
-  readonly coveredDays: number;
-  readonly alreadyUsed: boolean;
 }
 
-function isSpecialtyHunt(hunt: StoredHunt): boolean {
-  return hunt.specificationTags.some((tag) => SPECIALTY_TAG_SET.has(tag));
-}
-
-function prepareCandidates(options: PlanSeasonOptions): PreparedCandidate[] {
-  const animalSet = new Set(options.animals.map((a) => a.trim().toLowerCase()));
-  const weaponSet =
-    options.weapons && options.weapons.length > 0 ? new Set(options.weapons.map((w) => w.trim().toLowerCase())) : null;
-  const includeSpecialty = options.includeSpecialty ?? false;
-  const maxMiles = options.maxMiles;
-
-  const out: PreparedCandidate[] = [];
-  for (const entry of options.entries) {
-    const h = entry.hunt;
-    if (h.seasonStartYear !== options.season) continue;
-    if (!animalSet.has(h.animal.toLowerCase())) continue;
-    if (weaponSet && !weaponSet.has(h.weapon_type.toLowerCase())) continue;
-    if (h.start_date === null || h.end_date === null || h.start_date > h.end_date) continue;
-    if (h.origin === 'hog-rule') continue;
-    if (maxMiles !== undefined && (h.distanceMiles === null || h.distanceMiles > maxMiles)) continue;
-    const isQuota = h.specificationTags.includes('Quota');
-    // Specialty hunts (Youth, Veteran, Mobility-Impaired, Specialty, Hunt & Learn) are hidden unless asked for;
-    // Quota hunts are evaluated separately for the "Worth applying for" list.
-    if (!includeSpecialty && !isQuota && isSpecialtyHunt(h)) continue;
-    if (!includeSpecialty && isQuota && h.specificationTags.some((t) => t !== 'Quota' && SPECIALTY_TAG_SET.has(t))) {
-      continue;
-    }
-    out.push({
-      entry,
-      allowedWeekdays: parseAllowedWeekdays(h.specifications),
-      isQuota,
-      isBonus: h.specificationTags.includes('Bonus'),
-      peak: buildPeakLookup(entry, options.season),
-      avgSuccess: h.harvest?.avgSuccess ?? null,
-      distanceMiles: h.distanceMiles,
-    });
-  }
-  return out;
-}
-
-/** Filters days from a contiguous run where the hunt is open (respecting `"Days: Wed, Sat"`). */
-function coveredDaysIn(candidate: PreparedCandidate, runDays: readonly string[]): string[] {
-  const start = candidate.entry.hunt.start_date ?? '';
-  const end = candidate.entry.hunt.end_date ?? '';
-  const allowed = candidate.allowedWeekdays;
-  return runDays.filter((d) => d >= start && d <= end && (allowed === null || allowed.has(weekdayOf(d))));
-}
-
-/**
- * Picks the best contiguous stretch of up to `maxTripDays` calendar days inside `runDays` for a
- * candidate: most peak-rut days, then most covered days, then earliest start date.
- */
-function bestStretch(
-  candidate: PreparedCandidate,
-  runDays: readonly string[],
-  maxTripDays: number,
-): {
-  stretchDays: string[];
-  covered: string[];
-  peakDays: number;
-  peakCounties: string[];
-  peakLowSample: boolean;
-} | null {
-  const covered = coveredDaysIn(candidate, runDays);
-  if (covered.length === 0) return null;
-  if (runDays.length <= maxTripDays) {
-    const info = candidate.peak.peakInfo(covered);
-    return {
-      stretchDays: [...runDays],
-      covered,
-      peakDays: info.count,
-      peakCounties: info.counties,
-      peakLowSample: info.lowSample,
-    };
-  }
-  const coveredSet = new Set(covered);
-  let best: { startIdx: number; endIdx: number; peakDays: number; coveredCount: number } | null = null;
-  for (let startIdx = 0; startIdx < runDays.length; startIdx += 1) {
-    const first = runDays[startIdx];
-    if (!first || !coveredSet.has(first)) continue;
-    const limitIdx = Math.min(runDays.length - 1, startIdx + maxTripDays - 1);
-    let lastCoveredIdx = startIdx;
-    let peakCount = 0;
-    let coveredCount = 0;
-    for (let j = startIdx; j <= limitIdx; j += 1) {
-      const day = runDays[j];
-      if (!day) continue;
-      if (coveredSet.has(day)) {
-        lastCoveredIdx = j;
-        coveredCount += 1;
-        if (candidate.peak.isPeak(day)) peakCount += 1;
+/** The best days in a row at a hunt, `limit` at most: the most peak rut, then the longest, then the earliest. */
+function bestStretch(c: Candidate, from: number, to: number, limit: number): Stretch | null {
+  let best: Stretch | null = null;
+  for (const [first, last] of openBlocks(c, from, to)) {
+    const latest = Math.max(first, last - limit + 1);
+    // The most peak days are always found by starting or ending with a peak, or at the block's start.
+    const starts =
+      latest === first
+        ? [first]
+        : [first, ...c.peak.flatMap(([a, b]) => [a, b - limit + 1])]
+            .map((start) => Math.min(Math.max(start, first), latest))
+            .sort((a, b) => a - b);
+    for (const start of starts) {
+      const end = Math.min(last, start + limit - 1);
+      let peakDays = 0;
+      for (const [a, b] of c.peak) peakDays += Math.max(0, Math.min(b, end) - Math.max(a, start) + 1);
+      if (!best || peakDays > best.peakDays || (peakDays === best.peakDays && end - start > best.to - best.from)) {
+        best = { from: start, to: end, peakDays };
       }
     }
-    const candidateScore = { startIdx, endIdx: lastCoveredIdx, peakDays: peakCount, coveredCount };
-    if (
-      !best ||
-      candidateScore.peakDays > best.peakDays ||
-      (candidateScore.peakDays === best.peakDays && candidateScore.coveredCount > best.coveredCount) ||
-      (candidateScore.peakDays === best.peakDays &&
-        candidateScore.coveredCount === best.coveredCount &&
-        candidateScore.startIdx < best.startIdx)
-    ) {
-      best = candidateScore;
-    }
   }
-  if (!best) return null;
-  const windowDays = runDays.slice(best.startIdx, best.endIdx + 1);
-  const windowCovered = windowDays.filter((d) => coveredSet.has(d));
-  const info = candidate.peak.peakInfo(windowCovered);
-  return {
-    stretchDays: windowCovered,
-    covered: windowCovered,
-    peakDays: info.count,
-    peakCounties: info.counties,
-    peakLowSample: info.lowSample,
-  };
+  return best;
 }
 
-function compareNumeric(priority: 'success' | 'distance', a: ScoredChoice, b: ScoredChoice): number {
-  if (priority === 'success') {
-    if (a.candidate.avgSuccess === null && b.candidate.avgSuccess === null) return 0;
-    if (a.candidate.avgSuccess === null) return 1;
-    if (b.candidate.avgSuccess === null) return -1;
-    return b.candidate.avgSuccess - a.candidate.avgSuccess;
-  }
-  if (a.candidate.distanceMiles === null && b.candidate.distanceMiles === null) return 0;
-  if (a.candidate.distanceMiles === null) return 1;
-  if (b.candidate.distanceMiles === null) return -1;
-  return a.candidate.distanceMiles - b.candidate.distanceMiles;
+/** What two choices for the same days are compared by. */
+interface Rated {
+  readonly peakDays: number;
+  readonly bonus: boolean;
+  /** Already in the plan, or booked. */
+  readonly seen: boolean;
+  readonly success: number | null;
+  readonly miles: number | null;
+  readonly dayCount: number;
+  readonly id: number;
 }
+
+/** Negative when `a` comes first. Missing figures go last. */
+const highFirst = (a: number | null, b: number | null): number => (b ?? -Infinity) - (a ?? -Infinity) || 0;
+const lowFirst = (a: number | null, b: number | null): number => (a ?? Infinity) - (b ?? Infinity) || 0;
+
+const COMPARE: Readonly<Record<PlanPriority, (a: Rated, b: Rated) => number>> = {
+  // Yes or no: a hunt open both days of a weekend must not beat a Bonus hunt open on one of them.
+  peak_rut: (a, b) => Number(b.peakDays > 0) - Number(a.peakDays > 0),
+  bonus: (a, b) => Number(b.bonus) - Number(a.bonus),
+  success: (a, b) => highFirst(a.success, b.success),
+  distance: (a, b) => lowFirst(a.miles, b.miles),
+};
 
 /**
- * Compares two candidate choices by the plan's exact rule:
- * 1. Boolean priorities (`peak_rut`, `bonus`) and any numeric priorities in the hunter's order;
- *    specifically, when a numeric priority follows the boolean ones (the default order),
- *    already-used/booked avoidance and peak-rut day count break ties before `success`/`distance`.
- * 2. Lower `hunt.id` breaks any remaining tie for complete determinism.
+ * The order the hunter's priorities put hunts in: the priorities down to the last of rut and Bonus, then a hunt that
+ * is new to them, more days in peak rut, the priorities left, more days, and the id.
  */
-export function compareChoices(a: ScoredChoice, b: ScoredChoice, priorities: readonly PlanPriority[]): number {
-  const seenNumeric: ('success' | 'distance')[] = [];
-  let tieBreakersDone = false;
-
-  const runTieBreakers = (): number => {
-    if (tieBreakersDone) return 0;
-    tieBreakersDone = true;
-    // Unused (neither in plan nor already booked) beats reused.
-    if (a.alreadyUsed !== b.alreadyUsed) return a.alreadyUsed ? 1 : -1;
-    // More days in estimated peak rut wins.
-    if (a.peakDays !== b.peakDays) return b.peakDays - a.peakDays;
-    // If neither has peak rut days, more covered days wins.
-    if (a.peakDays === 0 && b.peakDays === 0 && a.coveredDays !== b.coveredDays) {
-      return b.coveredDays - a.coveredDays;
+function comparator(priorities: readonly PlanPriority[]): (a: Rated, b: Rated) => number {
+  const order = [...new Set([...priorities, ...PLAN_PRIORITIES])];
+  const split = Math.max(order.indexOf('peak_rut'), order.indexOf('bonus')) + 1;
+  const steps: ((a: Rated, b: Rated) => number)[] = [
+    ...order.slice(0, split).map((key) => COMPARE[key]),
+    (a, b) => Number(a.seen) - Number(b.seen),
+    (a, b) => b.peakDays - a.peakDays,
+    ...order.slice(split).map((key) => COMPARE[key]),
+    (a, b) => b.dayCount - a.dayCount,
+    (a, b) => a.id - b.id,
+  ];
+  return (a, b) => {
+    for (const step of steps) {
+      const result = step(a, b);
+      if (result !== 0) return result;
     }
     return 0;
   };
-
-  for (const p of priorities) {
-    if (p === 'peak_rut') {
-      const aHas = a.peakDays > 0 ? 1 : 0;
-      const bHas = b.peakDays > 0 ? 1 : 0;
-      if (aHas !== bHas) return bHas - aHas;
-    } else if (p === 'bonus') {
-      const aHas = a.candidate.isBonus ? 1 : 0;
-      const bHas = b.candidate.isBonus ? 1 : 0;
-      if (aHas !== bHas) return bHas - aHas;
-    } else {
-      const tb = runTieBreakers();
-      if (tb !== 0) return tb;
-      seenNumeric.push(p);
-      const cmp = compareNumeric(p, a, b);
-      if (cmp !== 0) return cmp;
-    }
-  }
-
-  const tb = runTieBreakers();
-  if (tb !== 0) return tb;
-
-  for (const fallback of ['success', 'distance'] as const) {
-    if (seenNumeric.includes(fallback)) continue;
-    const cmp = compareNumeric(fallback, a, b);
-    if (cmp !== 0) return cmp;
-  }
-
-  return a.candidate.entry.hunt.id - b.candidate.entry.hunt.id;
 }
 
-function buildReason(choice: ScoredChoice): string {
-  const parts: string[] = [];
-  const animalLower = choice.candidate.entry.hunt.animal.toLowerCase();
-  if (choice.peakDays > 0) {
-    const countyNote = choice.peakCounties.length > 0 ? ` (${choice.peakCounties.join(', ')})` : '';
-    const certainty = choice.peakLowSample ? ', less certain' : '';
-    parts.push(
-      `${String(choice.peakDays)} ${choice.peakDays === 1 ? 'day' : 'days'} in estimated peak rut${countyNote}${certainty}`,
-    );
+const rating = (c: Candidate, dayCount: number, peakDays: number, seen: boolean): Rated => ({
+  peakDays,
+  bonus: c.bonus,
+  seen,
+  success: c.hunt.success,
+  miles: c.hunt.miles,
+  dayCount,
+  id: c.hunt.id,
+});
+
+const rate = (c: Candidate, days: readonly number[], seen: boolean): Rated =>
+  rating(c, days.length, days.filter((day) => isPeak(c, day)).length, seen);
+
+/** A hunt rated by all of its open days in a run; null when it has none. */
+function rateOpenDays(c: Candidate, from: number, to: number, seen: boolean): Rated | null {
+  let dayCount = 0;
+  let peakDays = 0;
+  for (let day = Math.max(from, c.from); day <= Math.min(to, c.to); day += 1) {
+    if (!isOpen(c, day)) continue;
+    dayCount += 1;
+    if (isPeak(c, day)) peakDays += 1;
   }
-  if (choice.candidate.isBonus) parts.push('Bonus hunt');
-  if (choice.candidate.avgSuccess !== null) {
-    const pct = Math.round(choice.candidate.avgSuccess * 100);
-    parts.push(`${String(pct)}% avg ${animalLower} per hunter who checked in`);
-  }
-  if (choice.candidate.distanceMiles !== null) {
-    parts.push(`${String(Math.round(choice.candidate.distanceMiles))} mi away`);
-  }
-  return parts.length > 0
-    ? parts.join(' · ')
-    : `Open ${String(choice.coveredDays)} ${choice.coveredDays === 1 ? 'day' : 'days'}`;
+  return dayCount === 0 ? null : rating(c, dayCount, peakDays, seen);
 }
 
-function toAlternativeDto(choice: ScoredChoice): PlanAlternativeDto {
-  const h = choice.candidate.entry.hunt;
-  return {
-    hunt_id: h.id,
-    public_land_id: h.publicLandId,
-    location_name: h.location_name,
-    counties: h.counties,
-    animal: h.animal,
-    weapon_type: h.weapon_type,
-    start_date: h.start_date,
-    end_date: h.end_date,
-    days: choice.ranges,
-    specifications: h.specificationTags,
-    bag_limit_notes: h.bag_limit_notes,
-    source_page: h.source_page,
-    peak_rut_days: choice.peakDays,
-    rut_counties: choice.peakCounties,
-    rut_low_sample: choice.peakLowSample,
-    avg_success: h.harvest?.avgSuccess ?? null,
-    avg_seasons: h.harvest?.avgSeasons ?? null,
-    distance_miles: h.distanceMiles,
-    reason: buildReason(choice),
-  };
+const plannedDays = (c: Candidate, days: readonly number[]): PlannedDays => ({
+  hunt: c.hunt,
+  days: toRanges(days),
+  dayCount: days.length,
+  peakDays: days.filter((day) => isPeak(c, day)).length,
+});
+
+/** A hunt on some days while the plan is made. `from` and `to` are the days it was chosen for: its own, or a short run's. */
+interface Choice {
+  readonly candidate: Candidate;
+  readonly days: readonly number[];
+  readonly from: number;
+  readonly to: number;
 }
 
-function emptyRunReason(options: PlanSeasonOptions): string {
-  const animals = options.animals.map((a) => a.toLowerCase()).join('/');
-  const dist = options.maxMiles !== undefined ? ` within ${String(Math.round(options.maxMiles))} miles` : '';
-  return `No ${animals} hunt open${dist}`;
-}
+class Planner {
+  private readonly compare: (a: Rated, b: Rated) => number;
+  private readonly choices: Choice[] = [];
+  private readonly chosen = new Set<number>();
+  private readonly placeOn = new Map<number, string>();
+  private readonly openReasons = new Map<number, OpenDaysReason>();
 
-/** Resolves `days` input into merged contiguous target ranges, subtracting `avoid`. */
-export function resolveTargetRuns(
-  days: PlanDaysInput | undefined,
-  seasonSpan: DayRange | null,
-  explicitSource?: PlanDaysSource,
-): { runs: DayRange[]; source: PlanDaysSource } {
-  const avoid = days?.avoid ?? [];
-  const hasRanges = (days?.ranges?.length ?? 0) > 0;
-  const hasWeekdays = (days?.weekdays?.length ?? 0) > 0;
-
-  let source: PlanDaysSource;
-  if (explicitSource) {
-    source = explicitSource;
-  } else if (
-    hasRanges ||
-    (hasWeekdays && !(days?.weekdays?.length === 2 && days.weekdays.includes('Sat') && days.weekdays.includes('Sun')))
+  constructor(
+    private readonly candidates: readonly Candidate[],
+    private readonly request: PlanRequest,
   ) {
-    source = 'named';
-  } else {
-    source = 'weekends';
+    this.compare = comparator(request.priorities);
   }
 
-  let base: DayRange[] = [];
-  if (hasRanges && days?.ranges) {
-    const allowed = hasWeekdays ? new Set(days.weekdays) : null;
-    if (allowed) {
-      base = collapseDays(expandRanges(days.ranges).filter((d) => allowed.has(weekdayOf(d))));
-    } else {
-      base = normalizeDays(days.ranges);
+  plan(): SeasonPlan {
+    const runs = normalizeDays(this.request.runs).map((r) => [dayNumber(r.from), dayNumber(r.to)] as const);
+    for (const [from, to] of runs) this.planRun(from, to, this.candidates);
+    const trips = this.bestTrips(this.joined());
+    const hunted = new Set(trips.flatMap((trip) => trip.flatMap((choice) => choice.days)));
+    const kept = new Set(trips.flatMap((trip) => trip.map((choice) => choice.candidate.hunt.id)));
+    return {
+      trips: trips.map((trip) => ({
+        from: isoDay(trip[0]?.days[0] ?? 0),
+        to: isoDay(trip.at(-1)?.days.at(-1) ?? 0),
+        hunts: trip.map((choice) => ({
+          ...plannedDays(choice.candidate, choice.days),
+          alternatives: this.alternatives(choice, kept),
+        })),
+      })),
+      openDays: this.openDays(runs, hunted),
+    };
+  }
+
+  private seen(id: number, plan: ReadonlySet<number> = this.chosen): boolean {
+    return plan.has(id) || this.request.bookedHunts.has(id);
+  }
+
+  /** Fills a run of days: its best hunt first, then what is left before and after it. */
+  private planRun(from: number, to: number, candidates: readonly Candidate[]): void {
+    const open = candidates.filter((c) => overlaps(c, from, to));
+    const { maxTripDays } = this.request;
+    // Every hunt is looked at for every run, so only the best one's days are listed.
+    let best: { readonly candidate: Candidate; readonly stretch: Stretch | null; readonly rated: Rated } | null = null;
+    for (const candidate of open) {
+      const room = maxTripDays - this.stayBeside(candidate.hunt.place, from, to);
+      if (room <= 0) continue;
+      const seen = this.seen(candidate.hunt.id);
+      const whole = to - from + 1 <= Math.min(SHORT_RUN_DAYS, room);
+      const stretch = whole ? null : bestStretch(candidate, from, to, room);
+      const rated = whole
+        ? rateOpenDays(candidate, from, to, seen)
+        : stretch && rating(candidate, stretch.to - stretch.from + 1, stretch.peakDays, seen);
+      if (!rated) continue;
+      if (!best || this.compare(rated, best.rated) < 0) best = { candidate, stretch, rated };
     }
-  } else if (seasonSpan) {
-    const allowed = new Set<Weekday>(hasWeekdays && days?.weekdays ? days.weekdays : DEFAULT_WEEKDAYS);
-    base = collapseDays(expandRanges([seasonSpan]).filter((d) => allowed.has(weekdayOf(d))));
+    const days = best ? openDaysOf(best.candidate, best.stretch?.from ?? from, best.stretch?.to ?? to) : [];
+    const first = days[0];
+    const last = days.at(-1);
+    if (!best || first === undefined || last === undefined) {
+      this.leave(from, to, 'stay_limit');
+      return;
+    }
+
+    const { candidate, stretch } = best;
+    this.chosen.add(candidate.hunt.id);
+    for (const day of days) this.placeOn.set(day, candidate.hunt.place);
+    if (stretch === null) {
+      this.choices.push({ candidate, days, from, to });
+      this.leave(from, to, 'one_place');
+      return;
+    }
+    this.choices.push({ candidate, days, from: first, to: last });
+    this.planRest(from, first - 1, open);
+    this.planRest(last + 1, to, open);
   }
 
-  const runs = avoid.length > 0 ? subtractDays(base, avoid) : base;
-  return { runs, source };
-}
-
-interface RawTrip {
-  readonly winner: ScoredChoice;
-  readonly alternatives: readonly ScoredChoice[];
-}
-
-function scoreCandidatesForRun(
-  candidates: readonly PreparedCandidate[],
-  runDays: readonly string[],
-  maxTripDays: number,
-  priorities: readonly PlanPriority[],
-  usedHuntIds: ReadonlySet<number>,
-  bookedHuntIds: ReadonlySet<number>,
-  isShortRun: boolean,
-): ScoredChoice[] {
-  const scored: ScoredChoice[] = [];
-  for (const candidate of candidates) {
-    const stretch = isShortRun
-      ? bestStretch(candidate, runDays, runDays.length)
-      : bestStretch(candidate, runDays, maxTripDays);
-    if (!stretch) continue;
-    const ranges = collapseDays(stretch.covered);
-    scored.push({
-      candidate,
-      days: stretch.covered,
-      ranges,
-      peakDays: stretch.peakDays,
-      peakCounties: stretch.peakCounties,
-      peakLowSample: stretch.peakLowSample,
-      coveredDays: stretch.covered.length,
-      alreadyUsed: usedHuntIds.has(candidate.entry.hunt.id) || bookedHuntIds.has(candidate.entry.hunt.id),
+  private planRest(from: number, to: number, candidates: readonly Candidate[]): void {
+    if (from > to) return;
+    const { maxTripDays } = this.request;
+    // Someone who moves every day doesn't mind moving for one.
+    if (from < to || maxTripDays === 1) {
+      this.planRun(from, to, candidates);
+      return;
+    }
+    // One day isn't worth moving for, but a hunt where the hunter already is needs no move.
+    const beside = candidates.filter((c) => {
+      const stay = isOpen(c, from) ? this.stayBeside(c.hunt.place, from, to) : 0;
+      return stay > 0 && stay < maxTripDays;
     });
+    if (beside.length > 0) this.planRun(from, to, beside);
+    else this.leave(from, to, 'single_day');
   }
-  scored.sort((a, b) => compareChoices(a, b, priorities));
-  return scored;
-}
 
-function splitLongRun(
-  runDays: readonly string[],
-  regularCandidates: readonly PreparedCandidate[],
-  maxTripDays: number,
-  priorities: readonly PlanPriority[],
-  usedHuntIds: Set<number>,
-  bookedHuntIds: ReadonlySet<number>,
-  trips: RawTrip[],
-  openDays: PlanOpenDaysDto[],
-  openReason: string,
-): void {
-  if (runDays.length === 0) return;
-  if (runDays.length === 1) {
-    // A single day left over after carving a trip from a longer run stays open.
-    const day = runDays[0];
-    if (day) openDays.push({ from: day, to: day, reason: 'Single day left over' });
-    return;
+  private leave(from: number, to: number, reason: OpenDaysReason): void {
+    for (let day = from; day <= to; day += 1) this.openReasons.set(day, reason);
   }
-  const scored = scoreCandidatesForRun(
-    regularCandidates,
-    runDays,
-    maxTripDays,
-    priorities,
-    usedHuntIds,
-    bookedHuntIds,
-    false,
-  );
-  const winner = scored[0];
-  if (!winner) {
-    const first = runDays[0];
-    const last = runDays.at(-1);
-    if (first && last) openDays.push({ from: first, to: last, reason: openReason });
-    return;
+
+  /** Days already planned at this place right before and after these days. */
+  private stayBeside(place: string, from: number, to: number): number {
+    let days = 0;
+    for (let day = from - 1; this.placeOn.get(day) === place; day -= 1) days += 1;
+    for (let day = to + 1; this.placeOn.get(day) === place; day += 1) days += 1;
+    return days;
   }
-  const alternatives = scored
-    .slice(1)
-    .filter((c) => c.candidate.entry.hunt.id !== winner.candidate.entry.hunt.id)
-    .slice(0, 3);
-  trips.push({ winner, alternatives });
-  usedHuntIds.add(winner.candidate.entry.hunt.id);
 
-  const firstChosen = winner.days[0];
-  const lastChosen = winner.days.at(-1);
-  if (!firstChosen || !lastChosen) return;
-  const left = runDays.filter((d) => d < firstChosen);
-  const right = runDays.filter((d) => d > lastChosen);
-  if (left.length > 0) {
-    splitLongRun(
-      left,
-      regularCandidates,
-      maxTripDays,
-      priorities,
-      usedHuntIds,
-      bookedHuntIds,
-      trips,
-      openDays,
-      openReason,
-    );
-  }
-  if (right.length > 0) {
-    splitLongRun(
-      right,
-      regularCandidates,
-      maxTripDays,
-      priorities,
-      usedHuntIds,
-      bookedHuntIds,
-      trips,
-      openDays,
-      openReason,
-    );
-  }
-}
-
-function mergeAdjacentTrips(raw: readonly RawTrip[]): RawTrip[] {
-  const sorted = [...raw].sort((a, b) => (a.winner.days[0] ?? '').localeCompare(b.winner.days[0] ?? ''));
-  const merged: RawTrip[] = [];
-  for (const trip of sorted) {
-    const prev = merged.at(-1);
-    const prevEnd = prev?.winner.days.at(-1);
-    const curStart = trip.winner.days[0];
-    if (
-      prev &&
-      prevEnd &&
-      curStart &&
-      prev.winner.candidate.entry.hunt.id === trip.winner.candidate.entry.hunt.id &&
-      nextDay(prevEnd) === curStart
-    ) {
-      const days = [...new Set([...prev.winner.days, ...trip.winner.days])].sort();
-      const info = prev.winner.candidate.peak.peakInfo(days);
-      const combined: ScoredChoice = {
-        ...prev.winner,
-        days,
-        ranges: collapseDays(days),
-        peakDays: info.count,
-        peakCounties: info.counties,
-        peakLowSample: info.lowSample,
-        coveredDays: days.length,
-      };
-      merged[merged.length - 1] = { winner: combined, alternatives: prev.alternatives };
-    } else {
-      merged.push(trip);
-    }
-  }
-  return merged;
-}
-
-/** Runs the deterministic season planner over preloaded hunt entries and rut data. */
-export function planSeason(options: PlanSeasonOptions): SeasonPlanResult {
-  const priorities = options.priorities && options.priorities.length > 0 ? options.priorities : DEFAULT_PLAN_PRIORITIES;
-  const maxTripDays = options.maxTripDays ?? DEFAULT_MAX_TRIP_DAYS;
-  const candidates = prepareCandidates(options);
-  const regularCandidates = candidates.filter((c) => !c.isQuota);
-  const quotaCandidates = candidates.filter((c) => c.isQuota);
-
-  let minStart: string | null = null;
-  let maxEnd: string | null = null;
-  for (const c of regularCandidates) {
-    const s = c.entry.hunt.start_date;
-    const e = c.entry.hunt.end_date;
-    if (!s || !e) continue;
-    if (minStart === null || s < minStart) minStart = s;
-    if (maxEnd === null || e > maxEnd) maxEnd = e;
-  }
-  const seasonSpan: DayRange | null = minStart !== null && maxEnd !== null ? { from: minStart, to: maxEnd } : null;
-
-  const booked = options.booked ?? [];
-  const bookedHuntIds = new Set(booked.map((b) => b.hunt_id));
-  const bookedRanges = booked.flatMap((b) => b.days);
-
-  const resolved = resolveTargetRuns(options.days, seasonSpan, options.daysSource);
-  const runs = bookedRanges.length > 0 ? subtractDays(resolved.runs, bookedRanges) : resolved.runs;
-
-  const usedHuntIds = new Set<number>();
-  const rawTrips: RawTrip[] = [];
-  const openDays: PlanOpenDaysDto[] = [];
-  const openReason = emptyRunReason(options);
-
-  for (const run of runs) {
-    const runDays = expandRanges([run]);
-    if (runDays.length <= 3) {
-      const scored = scoreCandidatesForRun(
-        regularCandidates,
-        runDays,
-        runDays.length,
-        priorities,
-        usedHuntIds,
-        bookedHuntIds,
-        true,
-      );
-      const winner = scored[0];
-      if (!winner) {
-        openDays.push({ from: run.from, to: run.to, reason: openReason });
-        continue;
+  /** The choices as trips in date order: two in a row at the same place are one. */
+  private joined(): Choice[][] {
+    const trips: Choice[][] = [];
+    for (const choice of [...this.choices].sort((a, b) => a.from - b.from)) {
+      const trip = trips.at(-1);
+      const before = trip?.at(-1);
+      const follows =
+        before?.candidate.hunt.place === choice.candidate.hunt.place &&
+        before.days.at(-1) === (choice.days[0] ?? 0) - 1;
+      if (!trip || !before || !follows) trips.push([choice]);
+      else if (before.candidate !== choice.candidate) trip.push(choice);
+      else {
+        trip[trip.length - 1] = {
+          candidate: choice.candidate,
+          days: [...before.days, ...choice.days],
+          from: before.from,
+          to: choice.to,
+        };
       }
-      const alternatives = scored
-        .slice(1)
-        .filter((c) => c.candidate.entry.hunt.id !== winner.candidate.entry.hunt.id)
-        .slice(0, 3);
-      rawTrips.push({ winner, alternatives });
-      usedHuntIds.add(winner.candidate.entry.hunt.id);
-    } else {
-      splitLongRun(
-        runDays,
-        regularCandidates,
-        maxTripDays,
-        priorities,
-        usedHuntIds,
-        bookedHuntIds,
-        rawTrips,
-        openDays,
-        openReason,
-      );
     }
+    return trips;
   }
 
-  let trips = mergeAdjacentTrips(rawTrips);
-
-  // `max_trips`: keep the best trips by the same comparison, not just the earliest, then re-sort chronologically.
-  if (options.maxTrips !== undefined && trips.length > options.maxTrips) {
-    trips = [...trips]
-      .sort((a, b) => compareChoices(a.winner, b.winner, priorities))
-      .slice(0, options.maxTrips)
-      .sort((a, b) => (a.winner.days[0] ?? '').localeCompare(b.winner.days[0] ?? ''));
-  }
-
-  const tripDtos: PlanTripDto[] = trips.map((t) => ({
-    ...toAlternativeDto(t.winner),
-    alternatives: t.alternatives.map(toAlternativeDto),
-  }));
-
-  const sortedOpenDays = [...openDays].sort((a, b) => a.from.localeCompare(b.from));
-  const mergedOpenDays: PlanOpenDaysDto[] = [];
-  for (const item of sortedOpenDays) {
-    const prev = mergedOpenDays.at(-1);
-    if (prev?.reason === item.reason && item.from <= nextDay(prev.to)) {
-      mergedOpenDays[mergedOpenDays.length - 1] = {
-        from: prev.from,
-        to: item.to > prev.to ? item.to : prev.to,
-        reason: prev.reason,
-      };
-    } else {
-      mergedOpenDays.push(item);
+  /** With `maxTrips`, the best trips by the same comparison, still in date order. */
+  private bestTrips(trips: Choice[][]): Choice[][] {
+    const { maxTrips } = this.request;
+    if (maxTrips === null || trips.length <= maxTrips) return trips;
+    const kept = new Set<Choice[]>();
+    const plan = new Set<number>();
+    while (kept.size < maxTrips) {
+      let best: { readonly trip: Choice[]; readonly rated: Rated } | null = null;
+      for (const trip of trips) {
+        if (kept.has(trip)) continue;
+        const rated = this.rateTrip(trip, plan);
+        if (!best || this.compare(rated, best.rated) < 0) best = { trip, rated };
+      }
+      if (!best) break;
+      kept.add(best.trip);
+      for (const choice of best.trip) plan.add(choice.candidate.hunt.id);
     }
+    for (const trip of trips) {
+      if (!kept.has(trip)) for (const choice of trip) this.leave(choice.from, choice.to, 'max_trips');
+    }
+    return trips.filter((trip) => kept.has(trip));
   }
 
-  // Quota list ("Worth applying for") for the same target days.
-  const deadlines = options.quotaDeadlines ?? [];
-  const allClosed = deadlines.length > 0 && deadlines.every((d) => d.closed);
-  const closedMessage = allClosed ? (deadlines[0]?.closed_message ?? 'Applications closed') : null;
-  const quotaHunts: PlanQuotaHuntDto[] = [];
-  if (!allClosed) {
-    const allTargetDays = expandRanges(runs);
-    const openAnimals = new Set(
-      deadlines.length === 0
-        ? options.animals.map((a) => a.toLowerCase())
-        : deadlines.filter((d) => !d.closed).map((d) => d.animal.toLowerCase()),
+  private rateTrip(trip: readonly Choice[], plan: ReadonlySet<number>): Rated {
+    const [first, ...others] = trip.map((c) => rate(c.candidate, c.days, this.seen(c.candidate.hunt.id, plan)));
+    if (!first) throw new Error('A trip has at least one hunt');
+    return others.reduce(
+      (a, b) => ({
+        ...a,
+        peakDays: a.peakDays + b.peakDays,
+        bonus: a.bonus || b.bonus,
+        seen: a.seen && b.seen,
+        success: a.success === null || b.success === null ? (a.success ?? b.success) : Math.max(a.success, b.success),
+        dayCount: a.dayCount + b.dayCount,
+      }),
+      first,
     );
-    const quotaPool = quotaCandidates.filter((c) => openAnimals.has(c.entry.hunt.animal.toLowerCase()));
-    const scoredQuota = scoreCandidatesForRun(
-      quotaPool,
-      allTargetDays,
-      maxTripDays,
-      priorities,
-      new Set(),
-      bookedHuntIds,
-      true,
-    );
-    // Deduplicate by hunt id and keep top 10.
-    const seenQuota = new Set<number>();
-    for (const q of scoredQuota) {
-      if (seenQuota.has(q.candidate.entry.hunt.id)) continue;
-      seenQuota.add(q.candidate.entry.hunt.id);
-      const dto = toAlternativeDto(q);
-      quotaHunts.push({
-        hunt_id: dto.hunt_id,
-        public_land_id: dto.public_land_id,
-        location_name: dto.location_name,
-        counties: dto.counties,
-        animal: dto.animal,
-        weapon_type: dto.weapon_type,
-        start_date: dto.start_date,
-        end_date: dto.end_date,
-        specifications: dto.specifications,
-        bag_limit_notes: dto.bag_limit_notes,
-        source_page: dto.source_page,
-        peak_rut_days: dto.peak_rut_days,
-        rut_counties: dto.rut_counties,
-        rut_low_sample: dto.rut_low_sample,
-        avg_success: dto.avg_success,
-        avg_seasons: dto.avg_seasons,
-        distance_miles: dto.distance_miles,
-        reason: dto.reason,
-      });
-      if (quotaHunts.length >= 10) break;
-    }
   }
 
-  return {
-    season: options.season,
-    state: options.state,
-    days_source: resolved.source,
-    target_days: runs,
-    booked,
-    trips: tripDtos,
-    totals: {
-      trips: tripDtos.length,
-      days: tripDtos.reduce((sum, t) => sum + countDays(t.days), 0),
-      peak_rut_days: tripDtos.reduce((sum, t) => sum + t.peak_rut_days, 0),
-      bonus_hunts: tripDtos.filter((t) => t.specifications.includes('Bonus')).length,
-    },
-    open_days: mergedOpenDays,
-    quota: {
-      deadlines,
-      closed: allClosed,
-      closed_message: closedMessage,
-      hunts: quotaHunts,
-    },
-    rut_source: options.rutSource ?? null,
-    disclaimer: PLAN_DISCLAIMER,
-  };
+  private alternatives(choice: Choice, plan: ReadonlySet<number>): PlannedDays[] {
+    const best: { readonly candidate: Candidate; readonly rated: Rated }[] = [];
+    for (const candidate of this.candidates) {
+      if (candidate === choice.candidate || !overlaps(candidate, choice.from, choice.to)) continue;
+      const rated = rateOpenDays(candidate, choice.from, choice.to, this.seen(candidate.hunt.id, plan));
+      if (!rated) continue;
+      const last = best.at(-1);
+      if (last && best.length === MAX_ALTERNATIVES && this.compare(rated, last.rated) > 0) continue;
+      best.push({ candidate, rated });
+      best.sort((a, b) => this.compare(a.rated, b.rated)).splice(MAX_ALTERNATIVES);
+    }
+    return best.map(({ candidate }) => plannedDays(candidate, openDaysOf(candidate, choice.from, choice.to)));
+  }
+
+  private openDays(runs: readonly (readonly [number, number])[], hunted: ReadonlySet<number>): OpenDays[] {
+    const out: { from: number; to: number; reason: OpenDaysReason }[] = [];
+    for (const [from, to] of runs) {
+      for (let day = from; day <= to; day += 1) {
+        if (hunted.has(day)) continue;
+        const someOpen = this.candidates.some((c) => isOpen(c, day));
+        const reason = someOpen ? (this.openReasons.get(day) ?? 'no_hunt') : 'no_hunt';
+        const last = out.at(-1);
+        if (last?.to === day - 1 && last.reason === reason) last.to = day;
+        else out.push({ from: day, to: day, reason });
+      }
+    }
+    return out.map((r) => ({ from: isoDay(r.from), to: isoDay(r.to), reason: r.reason }));
+  }
 }
 
-/** Shifts a `DayRange` safely backwards (used by tests/helpers). */
-export function rangeOfDays(from: string, to: string): DayRange {
-  return from <= to ? { from, to } : { from: previousDay(to), to };
+/** Plans the request's days with these hunts (the ones anyone can walk into: quota hunts go to `quotaHunts`). */
+export function planSeason(hunts: readonly PlacedPlanHunt[], request: PlanRequest): SeasonPlan {
+  return new Planner(hunts.map(toCandidate), request).plan();
+}
+
+/** The quota hunts open on some of the days, best first by the same comparison, with the days they cover. */
+export function quotaHunts(
+  hunts: readonly PlacedPlanHunt[],
+  request: Pick<PlanRequest, 'runs' | 'priorities' | 'bookedHunts'>,
+): PlannedDays[] {
+  const compare = comparator(request.priorities);
+  const runs = normalizeDays(request.runs).map((r) => [dayNumber(r.from), dayNumber(r.to)] as const);
+  return hunts
+    .map(toCandidate)
+    .map((candidate) => ({ candidate, days: runs.flatMap(([from, to]) => openDaysOf(candidate, from, to)) }))
+    .filter(({ days }) => days.length > 0)
+    .map((o) => ({ ...o, rated: rate(o.candidate, o.days, request.bookedHunts.has(o.candidate.hunt.id)) }))
+    .sort((a, b) => compare(a.rated, b.rated))
+    .map(({ candidate, days }) => plannedDays(candidate, days));
+}
+
+/** Whether a hunt is open on every one of these days. */
+export function openOnDays(
+  hunt: { readonly startDate: string; readonly endDate: string; readonly weekdays: readonly Weekday[] | null },
+  days: readonly DayRange[],
+): boolean {
+  const inside = days.every((r) => hunt.startDate <= r.from && r.to <= hunt.endDate);
+  if (!inside || hunt.weekdays === null) return inside;
+  return countDays(onWeekdays(days, hunt.weekdays)) === countDays(days);
 }

@@ -86,34 +86,29 @@ const baseResolved: PlanResolveResponse = {
   items: [
     {
       hunt_id: 101,
-      mark: 'going',
-      days: [{ from: '2026-11-14', to: '2026-11-15' }],
-      changed: false,
-      message: null,
+      status: 'current',
       hunt: hunt(),
       alternatives: [altHunt],
     },
     {
       hunt_id: 201,
-      mark: 'interested',
-      days: null,
-      changed: false,
-      message: null,
+      status: 'current',
       hunt: quotaHunt,
       alternatives: [],
     },
   ],
-  quota_deadlines: [
+  quota_url: 'https://georgiawildlife.com/hunting/quota',
+  quota_applications: [
     {
       animal: 'Deer',
-      open: '2026-06-01',
-      close: '2026-09-01',
-      source_url: 'https://georgiawildlife.com/hunting/quota',
-      closed: false,
-      closed_message: null,
+      tag: null,
+      opens: '2026-06-01',
+      closes: '2026-09-01',
+      status: 'open',
+      text: 'Apply by September 1',
     },
   ],
-  rut_source: { key: 'ga-dnr-dvc-2015', name: 'Georgia DNR rut map', url: 'https://georgiawildlife.com/rut-map' },
+  rut_source: { name: 'Georgia DNR rut map', url: 'https://georgiawildlife.com/rut-map' },
 };
 
 const server = setupServer();
@@ -177,10 +172,7 @@ describe('PlanPage (/plan?p=...)', () => {
         ...baseResolved.items,
         {
           hunt_id: 999,
-          mark: 'going',
-          days: null,
-          changed: true,
-          message: 'This hunt has changed since the plan was made',
+          status: 'changed',
           hunt: null,
           alternatives: [],
         },
@@ -267,14 +259,14 @@ describe('PlanPage (/plan?p=...)', () => {
       http.post('/api/plans/resolve', () =>
         HttpResponse.json({
           ...baseResolved,
-          quota_deadlines: [
+          quota_applications: [
             {
               animal: 'Deer',
-              open: '2026-06-01',
-              close: '2026-09-01',
-              source_url: 'https://georgiawildlife.com/hunting/quota',
-              closed: true,
-              closed_message: 'Applications closed September 1',
+              tag: null,
+              opens: '2026-06-01',
+              closes: '2026-09-01',
+              status: 'closed',
+              text: 'Applications closed September 1',
             },
           ],
         }),

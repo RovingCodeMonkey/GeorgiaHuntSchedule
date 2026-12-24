@@ -116,7 +116,7 @@ export function createApp(deps: AppDeps): Hono<AppEnv> {
   app.route('/api', apiRoutes);
 
   if (deps.config.assistants) {
-    mountMcp(app, deps);
+    mountMcp(app, deps, { responseCache });
     deps.logger.info('assistant endpoint mounted at /mcp');
   }
 

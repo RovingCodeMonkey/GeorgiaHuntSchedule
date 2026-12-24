@@ -13,27 +13,36 @@ test('opens a plan link signed out, signs in without auto-saving, saves, and und
   const project = testInfo.project.name;
   const email = `plan-${project}-${String(Date.now())}@example.org`;
 
-  // Build a real plan against the seeded e2e server so the hunt id and start_date match.
-  const buildRes = await page.request.post('/api/plans/build', {
+  // Fetch a real dated non-quota 2026 Deer hunt so the hunt id and first_date match the seeded DB regardless of date.
+  const searchRes = await page.request.post('/api/hunts/search', {
     data: {
-      season: 2026,
-      animals: ['Deer'],
-      days: { ranges: [{ from: '2026-11-07', to: '2026-11-08' }] },
-      today: '2026-07-15',
+      scope: 'public',
+      season: ['2026'],
+      animal: ['Deer'],
+      hide_specialty: true,
+      limit: 25,
     },
   });
-  expect(buildRes.status()).toBe(200);
-  const plan = (await buildRes.json()) as {
-    season: number;
-    trips: { hunt_id: number; start_date: string | null; days: { from: string; to: string }[] }[];
+  expect(searchRes.status()).toBe(200);
+  const search = (await searchRes.json()) as {
+    hunts: { id: number; start_date: string | null; end_date: string | null; specifications: string[] }[];
   };
-  const trip = plan.trips[0];
-  if (!trip) throw new Error('expected at least one planned trip');
+  const hunt = search.hunts.find(
+    (h) => h.start_date !== null && h.end_date !== null && !h.specifications.includes('Quota'),
+  );
+  if (!hunt?.start_date) throw new Error('expected at least one dated non-quota 2026 Deer hunt');
 
   const code = encodePlanLink({
     state: 'ga',
-    season: plan.season,
-    items: [{ huntId: trip.hunt_id, startDate: trip.start_date, days: trip.days, mark: 'going' }],
+    season: 2026,
+    items: [
+      {
+        huntId: hunt.id,
+        startDate: hunt.start_date,
+        days: [{ from: hunt.start_date, to: hunt.start_date }],
+        mark: 'going',
+      },
+    ],
   });
   const planUrl = `/plan?p=${encodeURIComponent(code)}`;
 

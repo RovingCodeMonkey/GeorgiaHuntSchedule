@@ -7,21 +7,36 @@
  */
 import { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
-import { quotaDeadlineFor } from '../../config/profile.js';
 import { animalGroupOptions } from '../../domain/animal-groups.js';
+import { WeekdaySchema } from '../../domain/hunt.js';
+import { HuntSearchSchema, MAX_FILTER_VALUE_LENGTH, MAX_RADIUS_MILES } from '../../domain/hunt-search.js';
 import { daysWithin, huntDays, DayRangeSchema } from '../../domain/mark-days.js';
-import { encodePlanLink, MAX_PLAN_ITEMS, type PlanLinkItem, type PlanStateCode } from '../../domain/plan-link.js';
-import { PLAN_DISCLAIMER, SeasonPlanInputSchema } from '../../domain/season-plan.js';
-import { HuntSearchSchema } from '../../domain/hunt-search.js';
+import { encodePlanLink, type PlanLinkItem, type PlanStateCode } from '../../domain/plan-link.js';
+import { quotaApplication } from '../../domain/quota-deadlines.js';
+import {
+  DEFAULT_TRIP_DAYS,
+  MAX_PLAN_DAY_SETS,
+  MAX_PLAN_ITEMS,
+  MAX_PLAN_NAMES,
+  MAX_PLAN_TRIPS,
+  MAX_TRIP_DAYS,
+  PlanBuildSchema,
+} from '../../domain/season-plan-request.js';
+import { PLAN_PRIORITIES } from '../../domain/season-plan.js';
 import { georgiaToday } from '../../lib/georgia-today.js';
 import type { Logger } from '../../lib/logger.js';
 import { landBooklet } from '../../services/booklet.js';
+import { whileUnchanged } from '../../services/hunt-lists.js';
 import { searchHunts, withProfileGroups } from '../../services/hunt-search.js';
 import { areaLand } from '../../services/public-lands.js';
 import { huntRuts } from '../../services/rut.js';
-import { buildSeasonPlan } from '../../services/season-plan.js';
+import { buildSeasonPlan, type SeasonPlanResult } from '../../services/season-plan.js';
+import { toPlanBuildResponse } from '../dto/plans.js';
+import type { ResponseCache } from '../response-cache.js';
 import type { AppDeps } from '../types.js';
 import { buildAreaLink, buildPlanReviewLink, buildSearchLink, siteOriginOf } from './links.js';
+
+const PLAN_DISCLAIMER = 'Confirm dates and rules in the official Georgia hunting regulations booklet.';
 
 const READ_ONLY_ANNOTATIONS = {
   readOnlyHint: true,
@@ -95,7 +110,7 @@ async function runTool(logger: Logger, tool: string, fn: () => Promise<ToolResul
   }
 }
 
-export function createMcpServer(deps: AppDeps, logger: Logger): McpServer {
+export function createMcpServer(deps: AppDeps, logger: Logger, memory: ResponseCache): McpServer {
   const { stores, profile, config } = deps;
   const origin = siteOriginOf(config);
   const server = new McpServer({
@@ -122,10 +137,14 @@ export function createMcpServer(deps: AppDeps, logger: Logger): McpServer {
         const quotaDeadlines =
           latest === null
             ? []
-            : Object.keys(profile.quotaDeadlines).flatMap((animal) => {
-                const d = quotaDeadlineFor(profile, animal, latest, today);
-                return d ? [d] : [];
-              });
+            : profile.quotaDeadlines.deadlines.map((d) =>
+                quotaApplication(
+                  profile.quotaDeadlines.deadlines,
+                  { animal: d.animal, tags: d.tag ? [d.tag] : [] },
+                  latest,
+                  today,
+                ),
+              );
         const data = {
           states: [{ code: STATE_CODE, name: profile.stateName, web_name: profile.webName }],
           seasons: stored.seasons,
@@ -134,6 +153,7 @@ export function createMcpServer(deps: AppDeps, logger: Logger): McpServer {
           animal_groups: animalGroupOptions(stored.animals, profile.animalGroups),
           weapons: stored.weaponTypes,
           specifications: stored.specifications,
+          quota_url: profile.quotaDeadlines.url,
           quota_deadlines: quotaDeadlines,
         };
         const text = `${profile.stateName} (${STATE_CODE}): seasons ${stored.seasons.join(', ') || 'none'}. ${String(stored.animals.length)} animals, ${String(stored.weaponTypes.length)} weapons. ${PLAN_DISCLAIMER}`;
@@ -343,22 +363,57 @@ export function createMcpServer(deps: AppDeps, logger: Logger): McpServer {
       title: 'Build a deterministic season hunt plan',
       description:
         'Builds a deterministic hunt plan and returns a /plan?p=... review link. Always use this tool instead of counting dates, weekends, or rut windows yourself. Ask the hunter about days, driving distance, weapons, quota hunts, and which priority wins when peak rut and Bonus conflict. Show the plan before saving.',
-      inputSchema: SeasonPlanInputSchema.extend({ state: StateSchema }),
+      inputSchema: z.object({
+        state: StateSchema,
+        season: z.number().int().min(1900).max(2200).optional(),
+        animals: z.array(z.string().trim().min(1).max(MAX_FILTER_VALUE_LENGTH)).min(1).max(MAX_PLAN_NAMES).optional(),
+        weapons: z.array(z.string().trim().min(1).max(MAX_FILTER_VALUE_LENGTH)).max(MAX_PLAN_NAMES).optional(),
+        days: z
+          .array(
+            z
+              .object({
+                from: z.iso.date().optional(),
+                to: z.iso.date().optional(),
+                weekdays: z.array(WeekdaySchema).min(1).max(WeekdaySchema.options.length).optional(),
+              })
+              .strict(),
+          )
+          .min(1)
+          .max(MAX_PLAN_DAY_SETS)
+          .optional(),
+        avoid: z.array(DayRangeSchema).max(MAX_PLAN_DAY_SETS).optional(),
+        max_trip_days: z.number().int().min(1).max(MAX_TRIP_DAYS).default(DEFAULT_TRIP_DAYS),
+        priorities: z.array(z.enum(PLAN_PRIORITIES)).max(PLAN_PRIORITIES.length).optional(),
+        near: z
+          .object({ lat: z.number().min(-90).max(90), lon: z.number().min(-180).max(180) })
+          .strict()
+          .optional(),
+        max_miles: z.number().positive().max(MAX_RADIUS_MILES).optional(),
+        max_trips: z.number().int().min(1).max(MAX_PLAN_TRIPS).optional(),
+        include_specialty: z.boolean().default(false),
+      }),
       annotations: READ_ONLY_ANNOTATIONS,
     },
     async (args) =>
       runTool(logger, 'plan_season', async () => {
         const stateCode = assertState(args.state);
-        const { state: _state, ...planInput } = args;
-        const plan = await buildSeasonPlan(stores, profile, planInput);
+        const { state: _state, ...rest } = args;
+        const parsed = PlanBuildSchema.parse(rest);
+        const runBuild = (): Promise<SeasonPlanResult> =>
+          buildSeasonPlan({ stores, memory, quotaDeadlines: profile.quotaDeadlines, today: georgiaToday() }, parsed);
+        const plan = (await whileUnchanged(memory, runBuild)) ?? (await runBuild());
+        const res = toPlanBuildResponse(plan, parsed);
+
         const linkItems: PlanLinkItem[] = [
-          ...plan.trips.map((t) => ({
-            huntId: t.hunt_id,
-            startDate: t.start_date,
-            days: t.days.length > 0 ? [...t.days] : null,
-            mark: 'going' as const,
-          })),
-          ...plan.quota.hunts.map((q) => ({
+          ...res.trips.flatMap((t) =>
+            t.hunts.map((h) => ({
+              huntId: h.hunt_id,
+              startDate: h.start_date,
+              days: h.days.length > 0 ? [...h.days] : null,
+              mark: 'going' as const,
+            })),
+          ),
+          ...res.quota.hunts.map((q) => ({
             huntId: q.hunt_id,
             startDate: q.start_date,
             days: null,
@@ -368,17 +423,22 @@ export function createMcpServer(deps: AppDeps, logger: Logger): McpServer {
 
         const reviewUrl =
           linkItems.length > 0
-            ? buildPlanReviewLink(origin, encodePlanLink({ state: stateCode, season: plan.season, items: linkItems }))
+            ? buildPlanReviewLink(origin, encodePlanLink({ state: stateCode, season: res.season, items: linkItems }))
             : null;
-        const pages = [...new Set(plan.trips.map((t) => t.source_page))].sort((a, b) => a - b);
+        const pages = [...new Set(res.trips.flatMap((t) => t.hunts.map((h) => h.source_page)))].sort((a, b) => a - b);
+        const closedNote = res.quota.applications.find((a) => a.status === 'closed')?.text;
+        const quotaSummary =
+          res.quota.total > 0
+            ? `${String(res.quota.total)} quota hunts worth applying for`
+            : (closedNote ?? '0 quota hunts to apply for');
         const text =
-          `Planned ${String(plan.totals.trips)} trips (${String(plan.totals.days)} days, ${String(plan.totals.peak_rut_days)} in estimated peak rut, ${String(plan.totals.bonus_hunts)} Bonus). ` +
-          `${plan.quota.closed ? (plan.quota.closed_message ?? 'Quota applications closed') : `${String(plan.quota.hunts.length)} quota hunts worth applying for`}. ` +
+          `Planned ${String(res.totals.trips)} trips (${String(res.totals.days)} days, ${String(res.totals.peak_rut_days)} in estimated peak rut, ${String(res.totals.bonus_hunts)} Bonus). ` +
+          `${quotaSummary}. ` +
           (reviewUrl ? `Review link: ${reviewUrl}. ` : '') +
           (pages.length > 0 ? `Booklet pages: ${pages.join(', ')}. ` : '') +
-          (plan.rut_source ? `Rut source: ${plan.rut_source.name} (${plan.rut_source.url}). ` : '') +
+          (res.rut_source ? `Rut source: ${res.rut_source.name} (${res.rut_source.url}). ` : '') +
           PLAN_DISCLAIMER;
-        return ok(text, { ...plan, review_url: reviewUrl });
+        return ok(text, { ...res, review_url: reviewUrl, disclaimer: PLAN_DISCLAIMER });
       }),
   );
 

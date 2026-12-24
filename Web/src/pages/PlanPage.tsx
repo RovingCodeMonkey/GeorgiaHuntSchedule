@@ -124,11 +124,11 @@ export function PlanPage(): JSX.Element {
       return unwrap(
         api.plans.resolve.$post({
           json: {
+            season: decoded.data.season,
             items: decoded.data.items.map((item) => ({
               hunt_id: item.huntId,
-              start_date: item.startDate,
+              first_date: item.startDate ?? '1900-01-01',
               days: item.days ? [...item.days] : null,
-              mark: item.mark,
             })),
           },
         }),
@@ -220,8 +220,13 @@ export function PlanPage(): JSX.Element {
   }
 
   const resolved: PlanResolveResponse = resolveQuery.data;
-  const changedItems = resolved.items.filter((i) => i.changed || !i.hunt);
-  const validItems = resolved.items.filter((i) => !i.changed && i.hunt !== null);
+  const paired = resolved.items.map((item, idx) => ({
+    ...item,
+    mark: decoded.data.items[idx]?.mark ?? 'going',
+    days: decoded.data.items[idx]?.days ?? null,
+  }));
+  const changedItems = paired.filter((i) => i.status === 'changed' || !i.hunt);
+  const validItems = paired.filter((i) => i.status === 'current' && i.hunt !== null);
   const regularItems = validItems.filter((i) => i.hunt && !i.hunt.specifications.includes('Quota'));
   const quotaItems = validItems.filter((i) => i.hunt?.specifications.includes('Quota'));
 
@@ -269,9 +274,11 @@ export function PlanPage(): JSX.Element {
     .reduce((sum, r) => sum + rangeDayCount(r.rawDays ?? []), 0);
   const bonusCount = activeRegular.filter((r) => !r.isOut && r.hunt.specifications.includes('Bonus')).length;
 
-  const deadlineClosed = resolved.quota_deadlines.length > 0 && resolved.quota_deadlines.every((d) => d.closed);
-  const closedMessage = deadlineClosed ? (resolved.quota_deadlines[0]?.closed_message ?? 'Applications closed') : null;
-  const firstOpenDeadline = resolved.quota_deadlines.find((d) => !d.closed) ?? resolved.quota_deadlines[0] ?? null;
+  const deadlineClosed =
+    resolved.quota_applications.length > 0 && resolved.quota_applications.every((d) => d.status === 'closed');
+  const closedMessage = deadlineClosed ? (resolved.quota_applications[0]?.text ?? 'Applications closed') : null;
+  const firstOpenDeadline =
+    resolved.quota_applications.find((d) => d.status !== 'closed') ?? resolved.quota_applications[0] ?? null;
 
   const saveLabel = authPending
     ? `Save ${String(totalToSave)} ${totalToSave === 1 ? 'hunt' : 'hunts'}`
@@ -450,8 +457,7 @@ export function PlanPage(): JSX.Element {
                   <Stack gap={4}>
                     {changedItems.map((c) => (
                       <Text key={c.hunt_id} size="sm">
-                        Hunt #{String(c.hunt_id)}: {c.message ?? 'This hunt has changed since the plan was made'}. It
-                        has been left out.
+                        Hunt #{String(c.hunt_id)}: This hunt has changed since the plan was made. It has been left out.
                       </Text>
                     ))}
                   </Stack>
@@ -686,7 +692,7 @@ export function PlanPage(): JSX.Element {
                     <>
                       <Text size="sm" c="dimmed">
                         These hunts need a quota drawing.
-                        {firstOpenDeadline ? ` Apply by ${firstOpenDeadline.close}. ` : ' '}
+                        {firstOpenDeadline ? ` ${firstOpenDeadline.text}. ` : ' '}
                         Saved as Interested, so they do not fill a weekend unless you are drawn.
                       </Text>
                       <Stack gap="xs">

@@ -6,6 +6,7 @@ import { createMcpHandler } from '@modelcontextprotocol/server';
 import type { Hono } from 'hono';
 import { apiSecurityHeaders, PUBLIC_MAX_BODY_BYTES, publicBodyAndTimeout } from '../middleware/api-defaults.js';
 import { byAddress, rateLimit } from '../middleware/rate-limit.js';
+import { ResponseCache } from '../response-cache.js';
 import type { AppDeps, AppEnv } from '../types.js';
 import { createMcpServer } from './server.js';
 
@@ -16,15 +17,22 @@ export const MCP_MAX_CONCURRENT = 10;
 export interface McpMountOptions {
   readonly requestsPerMinute?: number;
   readonly maxConcurrent?: number;
+  readonly responseCache?: ResponseCache;
 }
 
 export function mountMcp(app: Hono<AppEnv>, deps: AppDeps, options: McpMountOptions = {}): void {
   const maxRpm = options.requestsPerMinute ?? MCP_REQUESTS_PER_MINUTE;
   const maxConcurrent = options.maxConcurrent ?? MCP_MAX_CONCURRENT;
+  const memory =
+    options.responseCache ??
+    new ResponseCache({
+      version: () => deps.stores.dataVersion(),
+      searchBytes: deps.config.searchCacheBytes,
+    });
   const trustedOrigins = new Set(deps.config.auth?.trustedOrigins ?? []);
   if (deps.config.siteUrl) trustedOrigins.add(deps.config.siteUrl);
 
-  const handler = createMcpHandler(() => createMcpServer(deps, deps.logger), {
+  const handler = createMcpHandler(() => createMcpServer(deps, deps.logger, memory), {
     maxRequestBodySize: PUBLIC_MAX_BODY_BYTES,
     onerror: (error) => {
       deps.logger.warn('mcp protocol error', { errorCode: error.name });
