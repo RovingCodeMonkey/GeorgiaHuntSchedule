@@ -1,0 +1,298 @@
+# Runbook: the live site
+
+What to do with the production server, step by step. How it is built is in the
+[AWS deployment plan](../plans/2026-12-aws-deployment.md); the AWS side and GitHub's settings are in
+[`infra/terraform/README.md`](../../infra/terraform/README.md).
+
+| What happened                                       | Go to                                                       |
+| --------------------------------------------------- | ----------------------------------------------------------- |
+| There is no server yet                              | [First deploy](#first-deploy)                               |
+| The uptime check says the site is down              | [The site is down](#the-site-is-down)                       |
+| A release made something worse                      | [Back to an earlier release](#back-to-an-earlier-release)   |
+| Data was deleted or changed by mistake              | [Back to an earlier moment](#back-to-an-earlier-moment)     |
+| A deploy says that a migration damaged the database | [A damaged database](#a-migration-damaged-the-database)     |
+| The server is lost, broken or out of date           | [Rebuild](#rebuild-the-server)                              |
+| The weekly restore test failed                      | [The copy in S3](#the-weekly-restore-test-failed)           |
+| A key or secret leaked                              | [Change a key](#change-a-key-or-secret)                     |
+| The phone with the authenticator app is lost        | [Lost phone](#the-phone-with-the-authenticator-app-is-lost) |
+
+The commands are for a Unix shell; on Windows, use Git Bash. The examples use the address `huntgeorgia.rovingcodemonkey.io`.
+
+## Getting onto the server
+
+```bash
+ssh -i ~/.ssh/ga-hunts-owner ubuntu@huntgeorgia.rovingcodemonkey.io
+sudo -iu deploy
+cd /opt/ga-hunts
+```
+
+- **The first time, and after every rebuild,** the server has a new host key. After a rebuild, forget the old one first with
+  `ssh-keygen -R huntgeorgia.rovingcodemonkey.io`. Before answering "yes", compare the key SSH shows with the one AWS has, on your
+  own computer:
+
+  ```bash
+  aws lightsail get-instance-access-details --instance-name ga-hunts --protocol ssh --region us-east-1 \
+    --query 'accessDetails.hostKeys[].[algorithm,fingerprintSHA256]' --output text
+  ```
+
+- After five failed sign-ins your address is shut out for an hour.
+
+Useful there:
+
+| To see or do                                    | Command                                                                               |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------- |
+| What runs, and is it healthy                    | `docker compose ps`                                                                   |
+| The app's last messages                         | `docker compose logs --tail 100 app` (or `litestream`, `caddy`)                       |
+| Which release runs                              | `cat .release`                                                                        |
+| The last deploy, and a failed release's own log | `cat deploy.log`, `cat failed-release.log`                                            |
+| Room on the disk, and memory                    | `df -h /`, `free -m`                                                                  |
+| A command of the app                            | `docker compose exec app node dist/cli/<name>.js` ([list](../../README.md#deploying)) |
+
+**Never `docker compose down -v`:** it deletes the database. Never start a second server beside the first: two that copy to the same
+place in S3 ruin the copy.
+
+## First deploy
+
+About an hour, plus a day or so of waiting for DNS and for Amazon's answer about email.
+
+1. Do ["The first time"](../../infra/terraform/README.md#the-first-time): AWS, DNS, email, keys, and GitHub's secrets and variables.
+   Wait until SES has given production access. Before that, invitations only reach addresses you verified there.
+2. Every merge into `main` already publishes an image. On GitHub, open the package `georgiahuntschedule` and make it **public**, so
+   the server can fetch it without a password. It holds only public code and data.
+3. Set the repository variable `REQUIRE_EXISTING_DB` to `false`, for this one start: there is no database yet.
+4. **Actions, Rebuild environment, Run workflow.** Type `rebuild`, and leave the rest blank. It can take 20 minutes.
+5. Open `https://huntgeorgia.rovingcodemonkey.io`, and try a search.
+6. **Delete the variable `REQUIRE_EXISTING_DB`,** and set `DEPLOY_ENABLED` to `true`: from now on every merge deploys. Then open the
+   run from step 4 again and re-run its job "deploy / Deploy", so that the server gets the change too. On the server,
+   `grep REQUIRE_EXISTING_DB .env` must say `REQUIRE_EXISTING_DB=''`. If it still says `false`, look again after the next merge.
+   Otherwise a failed restore could one day become an empty site.
+7. **Invite yourself,** on the server:
+
+   ```bash
+   docker compose exec app node dist/cli/invite.js --email you@example.org --name "Your Name" --role admin
+   ```
+
+   It prints a link that works once, and emails it. Choose a password, then set up the authenticator app from your account page: the
+   admin area opens only after that. Keep the backup codes somewhere other than the phone. Nobody else can let you back in.
+
+8. **Actions, restore test, Run workflow.** It must pass.
+9. Turn on the [uptime check](#uptime-check).
+
+Before the site opens to the public, practise each of these once on the real server: going [back to an earlier
+moment](#back-to-an-earlier-moment) (and `undo`), a [rebuild](#rebuild-the-server), and going [back to an earlier
+release](#back-to-an-earlier-release). The whole list is in the [build order](../plans/README.md#before-the-site-opens-july).
+
+## Uptime check
+
+Something outside AWS asks the site every few minutes whether it is well, and emails you when it isn't. Without it, a dead site is
+noticed by its visitors, or on Monday by the restore test. It must be on before the public launch.
+
+[UptimeRobot](https://uptimerobot.com)'s free plan is enough (checked in December 2026: 50 monitors, every 5 minutes, email). Any
+service that can look for a word in the answer will do.
+
+1. Sign up with an email address you read on your phone, and **not one at the site's own domain**.
+2. New monitor, type **Keyword**:
+   - URL: `https://huntgeorgia.rovingcodemonkey.io/health`
+   - Keyword: `"status":"ok"`, with the quotes. Alert when it **does not exist**.
+   - Every 5 minutes, and email switched on.
+3. **Try it:** on the server, `docker compose stop app`. When the email has come, `docker compose start app`, and wait for the one
+   that says the site is back.
+
+`/health` says `ok` only when the app can read its database, so this one check covers DNS, the certificate, Caddy, the app and the
+database. It says nothing about the copy in S3, which the weekly restore test checks.
+
+An alert is expected during a rebuild. A deploy (about 5 seconds) and the restart after a security update (1 or 2 PM in Georgia, a
+minute or two) are usually too short to cause one.
+
+## The site is down
+
+1. Open the site yourself, on mobile data too. If it answers, look again in five minutes.
+2. **Did a deploy or a rebuild just run?** Look at Actions on GitHub, and read the last lines of the failed run.
+3. **Get onto the server.** If SSH doesn't answer, look at the server in the
+   [Lightsail console](https://lightsail.aws.amazon.com), and reboot it there. If that doesn't help within five minutes,
+   [rebuild](#rebuild-the-server) with "The old server is broken" ticked.
+4. `docker compose ps -a`, then:
+   - **Something is stopped** (and no restore was cut off, see [below](#back-to-an-earlier-moment)): `docker compose up -d --no-deps litestream app caddy`.
+   - **The app keeps restarting:** `docker compose logs --tail 100 app` says why. If a release caused it, go
+     [back to the one before](#back-to-an-earlier-release).
+   - **The app is healthy, and the site still doesn't answer:** `docker compose logs --tail 50 caddy`. Usually the certificate or DNS.
+   - **The disk is full** (`df -h /`): `docker image prune -a` removes images that nothing uses.
+5. Not clear after a quarter of an hour? [Rebuild](#rebuild-the-server). The database comes back from S3 as it was at most a few
+   seconds before the end.
+
+## Back to an earlier release
+
+A release that doesn't start is taken back by itself. This is for one that runs, but badly.
+
+1. Actions, **release**, open the run of the last good commit, and re-run its job "deploy / Deploy". GitHub allows that for 30 days.
+   For anything older, [rebuild](#rebuild-the-server) with that commit's full id as the tag.
+
+   **One release back is always safe. Further back only if no release in between changed the database** (nothing new in
+   `API/drizzle/sqlite/`): the older code may need a column that is gone. Otherwise fix forward.
+
+2. The next merge deploys the newest code again, so merge a fix next. If something else has to be merged first, set
+   `DEPLOY_ENABLED` to `false`, and back to `true` with the fix: while it is off, the weekly restore test doesn't run either.
+3. A later rebuild with a blank tag also brings the newest release back. Until the fix is in, give the tag.
+
+The database stays as it is.
+
+## Back to an earlier moment
+
+For data that was deleted or overwritten by mistake. **Everything written since that moment disappears from the site, for everyone:**
+accounts, marks, trips, staff edits. For one lost record it is usually better to enter it again.
+
+1. **Find the moment.** The audit log in the admin area says when staff changed something. Take a time a minute before the mistake,
+   in the last 7 days.
+2. On the server, with the time as below: `-04:00` is Georgia's summer time, `-05:00` its winter time.
+
+   ```bash
+   ./restore.sh 2027-07-04T11:30:00-04:00
+   ```
+
+   It fetches that database and checks it while the site runs, and says how many accounts and hunts are in it. Then the site is down
+   for about 15 seconds. If it stops before "changing over", nothing has changed.
+
+3. **Look at the site.** To get back what you had:
+
+   ```bash
+   ./restore.sh undo
+   ```
+
+   Was it the wrong moment? `undo` first, then try another one: `undo` knows only what the very last restore replaced.
+
+4. Run the restore test (Actions, restore test), to see that the copy in S3 goes on.
+
+Good to know:
+
+- What you get can be up to 30 seconds older than the time you gave, and is never newer.
+- The moments before going back can still be reached afterwards. The last half minute before it may only be in `undo`, which holds
+  the replaced database until the next restore or rebuild.
+- An account that was deleted since that moment is back. Delete it again.
+- A lost connection doesn't stop it once it is "changing over"; `cat restore.log` shows how it went. **If the server itself stopped
+  meanwhile,** `./restore.sh continue` finishes the job and starts the site. Don't start the app by hand before that.
+- **Older than 7 days:** only the copies from before a migration are left, for 90 days:
+  `aws s3 ls s3://ga-hunts-db/snapshots/` on your own computer lists them, and `./restore.sh pre-<…>.db` puts one back.
+
+## A migration damaged the database
+
+The deploy failed, and says `a migration of <tag> damaged the database`. The release before still runs, on the damaged database, and
+the server refuses every deploy.
+
+1. On the server, `cat .blocked` names the copy from just before the migration. Put it back:
+
+   ```bash
+   ./restore.sh pre-<tag>-<time>.db
+   ```
+
+   What was written since the deploy is lost, so don't wait.
+
+2. **Fix the migration first,** in a pull request: as long as it is on `main`, the next deploy would run it again. An applied migration
+   is normally never edited; this one is the exception, because no database has kept it.
+3. Then `rm .blocked`, and merge the fix.
+
+## Rebuild the server
+
+A new server, with the database from S3. Also the way to get a new Docker, a new Ubuntu, or a changed `infra/terraform/box`. The site
+is down for about ten minutes. The address stays the same.
+
+**Actions, Rebuild environment, Run workflow:**
+
+- type `rebuild`;
+- leave the tag blank for the newest release, or give a commit's full id;
+- tick **"The old server is broken"** only if it is. The workflow then goes on when it can't stop the old server first, and changes
+  that weren't in S3 yet are lost (normally the last second or so).
+
+Then look at the site, and run the restore test.
+
+If it fails:
+
+- **"the last changes did not reach S3":** the old server runs again. Look at `docker compose logs --tail 50 litestream` there. The key
+  may be wrong, or S3 has a problem.
+- **While Terraform replaces the server:** the old one is started again if it still exists. But its firewall may be shut already, and
+  then the site stays down: run the rebuild again with "The old server is broken" ticked.
+- **"Error acquiring the state lock":** a cancelled run left its lock. When no rebuild is running, on your own computer in
+  `infra/terraform/box`: `terraform init`, then `terraform force-unlock <the ID from the message>`.
+- **In the job "deploy / Deploy":** the server exists. Re-run that job alone.
+
+## The weekly restore test failed
+
+Every Monday GitHub restores the copy from S3 and starts the app on it. GitHub emails you when that fails. It means that a lost server
+might not come back, so look the same day. The site itself is fine meanwhile.
+
+- **"the copy is … minutes old":** on the server, `docker compose logs --tail 50 litestream`, then
+  `docker compose restart litestream`. A refused key: [change it](#change-a-key-or-secret).
+- **"found damage" or "broken rows":** is the live database damaged too? This should say `ok` and `[]`:
+
+  ```bash
+  docker compose exec app node -e "
+    const db = new (require('better-sqlite3'))('/data/hunts.db', { readonly: true });
+    console.log(db.pragma('integrity_check', { simple: true }), db.pragma('foreign_key_check'))"
+  ```
+
+  - **It does:** only the copy is bad. Make Litestream start again with a full one:
+
+    ```bash
+    docker compose stop litestream
+    docker compose exec app rm -r /data/.hunts.db-litestream
+    docker compose start litestream
+    ```
+
+  - **It doesn't:** go [back to a moment](#back-to-an-earlier-moment) before the damage. `restore.sh` checks what it fetches, so try
+    earlier ones until it accepts one.
+
+- **It didn't run at all:** GitHub turns schedules off after 60 days without a commit. Actions, restore test, Enable workflow.
+
+Run the test again after any repair.
+
+## The phone with the authenticator app is lost
+
+First try one of the backup codes. Without them, on the server:
+
+```bash
+docker compose exec app node dist/cli/reset-mfa.js --email you@example.org
+```
+
+It removes the app and the codes from that account and signs it out everywhere. The next sign-in sets up the app again.
+
+## Change a key or secret
+
+GitHub's `production` environment holds them, and every deploy writes them to the server. **Never change `.env` on the server by
+hand:** the next deploy overwrites it. After changing one, re-run the job "deploy / Deploy" of the newest **release** run.
+
+### The database copy's key (Litestream)
+
+1. **Can step 4 be done?** GitHub re-runs a job for 30 days only. If the newest release run is older, merge something first.
+2. On your own computer, in `infra/terraform/base`. Read the plan before saying yes: it must replace one access key and touch nothing
+   else.
+
+   ```bash
+   terraform init
+   terraform apply -var domain_name=huntgeorgia.rovingcodemonkey.io -replace='aws_iam_access_key.server["litestream"]'
+   terraform output -json server_env   # prints secrets
+   ```
+
+   From here until step 4, nothing is copied to S3. Nothing is lost either, as long as the server lives.
+
+3. Put `LITESTREAM_ACCESS_KEY_ID` and `LITESTREAM_SECRET_ACCESS_KEY` into the `production` environment.
+4. Re-run the deploy. It starts Litestream again with the new key. If it can't be re-run after all: put the same two values into
+   `/opt/ga-hunts/.env` by hand, then `docker compose up -d --no-deps litestream`. Don't rebuild before that, because the old server
+   couldn't copy its last changes.
+5. `docker compose logs --tail 20 litestream` shows no errors. An hour later, run the restore test.
+
+The email key is the same with `["mail"]` and `SMTP_URL`.
+
+### `BETTER_AUTH_SECRET`
+
+**Don't replace it.** Everyone's authenticator app is stored encrypted with it, yours included. Add the new one beside it:
+
+1. `openssl rand -base64 32`.
+2. Set the secret `BETTER_AUTH_SECRETS` to `2:<the new one>`, and leave `BETTER_AUTH_SECRET` as it is. The next time, put `3:<newer>,`
+   in front.
+3. Re-run the deploy. Everyone may have to sign in once more.
+
+### The deploy key, or your own SSH key
+
+Make a new pair ([step 7](../../infra/terraform/README.md#the-first-time)), change `DEPLOY_SSH_KEY` and `DEPLOY_PUBLIC_KEY` (or
+`OWNER_PUBLIC_KEY`) on GitHub, then [rebuild](#rebuild-the-server). With a new `DEPLOY_SSH_KEY` the workflow can't get into the old
+server to stop it, so first stop it yourself (`docker compose stop app`, then `docker compose stop litestream`), and tick "The old
+server is broken".

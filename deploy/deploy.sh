@@ -101,7 +101,7 @@ case $pending in
       # Foreign keys are checked after the migrations are kept, so a failure there leaves nothing pending. Trying again
       # would then put the release on a damaged database: a person has to look first.
       if in_new_app node dist/cli/migrate.js --check; then
-        echo "a migration of $TAG damaged the database: restore snapshots/$snapshot, then delete .blocked" >.blocked
+        echo "a migration of $TAG damaged the database: \"restore.sh $snapshot\" puts it back; docs/ops/runbook.md has the rest" >.blocked
         die "$(cat .blocked) ($PREVIOUS is still running)"
       fi
       die "the migration failed; $PREVIOUS is still running, nothing changed"
@@ -124,6 +124,16 @@ images=$(docker compose config --images | grep ":$TAG\$" | head -n 1)
 docker image ls "${images%:*}" --format '{{.CreatedAt}} {{.Tag}}' | sort -r | awk '{ print $NF }' |
   { grep -vxF -e "$TAG" -e "$PREVIOUS" || true; } | tail -n +2 |
   while read -r old; do docker image rm "${images%:*}:$old" || true; done
+
+# A new key or version of Litestream, or a new litestream.yml, which Compose doesn't notice. It goes on running otherwise.
+again=()
+docker compose exec -T litestream cat /etc/litestream.yml | cmp --silent - litestream.yml || again=(--force-recreate)
+docker compose up -d --no-deps "${again[@]}" litestream ||
+  die "$TAG is running, but Litestream isn't: changes are not copied to S3"
+# Lists the copy in S3, so it needs a running Litestream and a key that works.
+sleep 3
+docker compose exec -T litestream litestream ltx /data/hunts.db >/dev/null ||
+  die "$TAG is running, but Litestream can't reach S3: changes are not copied (docker compose logs litestream)"
 
 # Caddy's own changes: its image or settings (compose.yaml, SITE_HOST), then its Caddyfile. A new address needs a certificate.
 docker compose up -d --no-deps caddy

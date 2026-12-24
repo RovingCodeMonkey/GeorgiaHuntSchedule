@@ -3,16 +3,16 @@
 <!-- plan
 index: AWS deployment
 status: In progress
-next: Section 5 items 13 and 14 (uptime check, runbook), then the owner's first deploy; the site's address will likely be huntgeorgia.rovingcodemonkey.io
+next: The owner's first deploy, by the runbook (docs/ops/runbook.md), which has the uptime check too; the site's address will likely be huntgeorgia.rovingcodemonkey.io
 mockups: no
-build: Opus, high
-gemini: Neon, extra
+build: none
+gemini: none
 -->
 
 Status: **in progress** (Dec 18, 2026). The app changes are built: section 5 item 1 in
 `fix/api-hardening-and-observability`, items 2 to 7 in `feat/deploy-app-readiness`. The image and `deploy/` (items 8 and 9)
 are built too, and CI runs a practice deploy with them. Terraform (item 10) is written and tested against a made-up AWS, not yet
-applied to a real account. Section 6 is answered; the address may still change. The workflows (item 12) are written, and their scripts practised in CI; they have not run against AWS. The uptime check and the runbook (items 13 and 14) come next; each numbered change in section 5 can be its own PR.
+applied to a real account. Section 6 is answered; the address may still change. The workflows (item 12) are written, and their scripts practised in CI; they have not run against AWS. The [runbook](../ops/runbook.md) (items 13 and 14) is written. What is left is the owner's first deploy.
 
 Goals, in order: deploys happen on their own after a merge, the database can be restored to any recent moment, the
 whole environment can be rebuilt from nothing, pages are quick in the eastern US, and the monthly bill stays as low
@@ -189,7 +189,7 @@ Built; the files are the truth where they differ from this section. What buildin
 - HTTP/3 is off, because the firewall keeps UDP 443 shut.
 - The Caddyfile is `deploy/caddy/Caddyfile`, and its folder is mounted. The workflows copy the folder.
 - `migrate.js` can fail after its migrations were kept (the foreign-key check comes last). `deploy.sh` then writes `.blocked`,
-  and refuses every deploy until someone restores the copy and deletes that file. The runbook (item 14) needs this step.
+  and refuses every deploy until someone restores the copy and deletes that file. The [runbook](../ops/runbook.md#a-migration-damaged-the-database) has the steps.
 - A failed release's log stays on the server (`failed-release.log`): the repository's workflow logs are public.
 
 - `restore`: `litestream restore -if-db-not-exists -if-replica-exists -config /etc/litestream.yml /data/hunts.db`.
@@ -285,7 +285,7 @@ The workflows are built; the files are the truth where they differ from 4.1 to 4
 - **`bootstrap.sh` makes the deploy user first,** or fail2ban could shut out the workflow that waits for a new server.
 - **To check on the first server:** that AWS gives the host keys as `ssh-ed25519` and `AAAA…`, and how soon after the start.
 - **The old server is deleted only when Litestream ended without an error,** which means its last copy reached S3.
-- **For the runbook:**
+- **In the [runbook](../ops/runbook.md):**
   - Going back to an earlier release is re-running its deploy job, which GitHub allows for 30 days; after that, a rebuild with its tag.
     A later rebuild with a blank tag brings the newer release back, so give the tag then too.
   - Terraform shuts the firewall before it deletes the server. If the delete then fails, the old site can't be started again: run the
@@ -320,7 +320,7 @@ everything (`docker compose up -d`), waits up to 5 minutes for a healthy site an
 4. Poll `/health` (through Caddy, on the real host name) for up to 60 s until it answers `200` with
    `"version": "<sha>"` and `"db": { "ok": true }`.
 5. Healthy: write `<sha>` to `.release` and to `IMAGE_TAG` in `.env` (so `docker compose` by hand uses the running image),
-   prune old images (keep the last three), reload Caddy's config. Unhealthy:
+   prune old images (keep the last three), restart Litestream if its key or version changed, reload Caddy's config. Unhealthy:
    `IMAGE_TAG=$PREVIOUS docker compose up -d --no-deps app`, check health again, and fail the job loudly either way.
 
 A rollback never runs a down-migration: thanks to expand/contract (4.3), the previous release works with the new
@@ -341,14 +341,20 @@ Inputs: image tag (default: the one in the latest successful release) and a conf
 4. `deploy.sh <tag>`: `restore` pulls the latest replica, then Litestream, then the app, then Caddy.
 5. The script checks health as in 4.1; the static IP moves with the attachment, so DNS doesn't change.
 
-**Point-in-time recovery** (bad data, not a lost box) is a runbook step, not a workflow: stop `app` and
-`litestream`, move `hunts.db*` aside, `litestream restore -timestamp <UTC> -o /data/hunts.db`, start again. A
-pre-migration snapshot restores the same way from `snapshots/`.
+**Point-in-time recovery** (bad data, not a lost box) is a runbook step, not a workflow: `deploy/restore.sh <moment>` on the
+server. It fetches and checks the file while the site runs, stops `app` and `litestream`, moves `hunts.db*` aside, and starts again. A
+pre-migration snapshot restores the same way from `snapshots/`, and `undo` puts the replaced database back.
 
-**To verify before writing the runbook:** what Litestream 0.5 does when it starts replicating a database that is
-older than the replica. "It writes new history from that point" was true of 0.3's generations; 0.5's LTX format
-tracks transaction ids instead. If 0.5 refuses or mixes the two histories, the runbook points `litestream.yml` at a
-new replica path (e.g. `litestream-<date>/`) after a point-in-time restore, and keeps the old path for 7 days.
+**Verified for the runbook (Dec 24, 2026):** what Litestream 0.5 does when it starts replicating a database that is
+older than the replica. It goes on from the replica's newest transaction with a full copy of the older database (0.5.21,
+`checkDatabaseBehindReplica`; tried locally, and practised by `deploy/test/stack.sh`). So the history stays one, no new replica path
+is needed, and moments from before the restore can still be reached. Three details:
+
+- A file made from several others carries the time of the newest, so a restore never holds anything later than the moment asked for,
+  and for moments more than 5 minutes ago it can be up to 30 seconds older.
+- Writes from the last half minute before a restore can be merged with the first copy after it, and are then out of reach. That is
+  what `undo` is for: `restore.sh` keeps the replaced file.
+- For a moment still to come, Litestream takes the newest state without a word. `restore.sh` refuses that.
 
 ### 4.3 Weekly test restore (`.github/workflows/restore-test.yml`)
 
@@ -451,23 +457,17 @@ Code and config, in a sensible order. Items 1 to 7 are app changes with tests; 8
     balancer ever sits in front of Caddy.
 12. **Workflows** (written; they first run for real at the first deploy): `release.yml`, `rebuild.yml`, `restore-test.yml` (sections 4.1 to 4.3); turn `check.yml` into a
     reusable workflow as well.
-13. **Uptime check** (must be on before the public launch): an external monitor (any free pinger) on `https://<host>/health` every few minutes, alerting
+13. **Uptime check** (written in the [runbook](../ops/runbook.md#uptime-check); the owner turns it on at the first deploy, and it must be on before the public launch): an external monitor (any free pinger) on `https://<host>/health` every few minutes, alerting
     by email. Without it, only the weekly restore test notices a dead site.
-14. **Docs**: `docs/ops/runbook.md` (first deploy, rebuild, point-in-time restore, restore from a pre-migration
+14. **Docs** (done): `docs/ops/runbook.md` (first deploy, rebuild, point-in-time restore, restore from a pre-migration
     snapshot, rotating the Litestream key and `BETTER_AUTH_SECRET`, inviting the first admin); README's "Deploying"
     and "Backups" sections point to it; `API/AGENTS.md` gets the migration rules from 4.4 and the new settings;
     the root `AGENTS.md` names `deploy/` and `infra/`.
 
-### First deploy, once everything above is merged
+### First deploy
 
-1. Apply `base` by hand and point DNS at it ([steps](../../infra/terraform/README.md#the-first-time)).
-2. Fill the secrets and variables ([list](../../infra/terraform/README.md#what-github-needs)); make the GHCR package public after the first image push.
-3. Run "Rebuild environment": the bucket is empty, so `restore` does nothing and the app seeds a fresh database.
-   This one start runs with the repository variable `REQUIRE_EXISTING_DB=false` (it would refuse the missing file); blank means
-   `true` in `compose.yaml`, so delete it afterwards.
-   Then set the repository variable `DEPLOY_ENABLED=true`, so merges deploy from now on.
-4. `docker compose exec app node dist/cli/invite.js --email … --name … --role admin` for the first admin.
-5. Run the restore test by hand once and check it passes.
+Everything above is built, so the rest is the owner's: the [runbook](../ops/runbook.md#first-deploy) has the steps, the uptime check
+included. When the server has run for some weeks and a restore, a rebuild and a rollback have each been done on it, this plan is done.
 
 ## 6. Open questions for Anthony
 
@@ -509,7 +509,7 @@ Code and config, in a sensible order. Items 1 to 7 are app changes with tests; 8
 
 - **Done** in Phase 0 [server reliability](../history/2026-12-server-reliability-and-housekeeping.md): restarts at `18:00 UTC`,
   container `mem_limit`s, and a test that `compose.yaml` and `.env.example` name the same settings.
-- Verify what Litestream 0.5 does after a restore to an earlier moment, before the runbook (item 14). The idle
+- **Done:** what Litestream 0.5 does after a restore to an earlier moment (4.2). The idle
   `snapshot.interval` is settled: no copy without writes, hence the hourly mark (section 4).
 - **Done** (item 12): a deploy that rewrites `.env` keeps the running release’s `IMAGE_TAG` line, and `deploy.sh` changes it
   only once the new release is healthy.
