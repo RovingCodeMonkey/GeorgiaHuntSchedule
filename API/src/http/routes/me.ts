@@ -1,6 +1,7 @@
 import { zValidator } from '@hono/zod-validator';
 import { Hono } from 'hono';
 import {
+  BulkMarksBodySchema,
   HuntIdParamSchema,
   HuntMarkBodySchema,
   MySettingsBodySchema,
@@ -42,6 +43,18 @@ export interface HuntMarkDto {
 
 export interface MyMarksResponse {
   readonly marks: readonly HuntMarkDto[];
+}
+
+export interface PreviousMarkDto {
+  readonly hunt_id: number;
+  readonly status: HuntMark | null;
+  readonly days: readonly DayRange[] | null;
+}
+
+export interface BulkMarksResponse {
+  readonly marks: readonly HuntMarkDto[];
+  readonly previous: readonly PreviousMarkDto[];
+  readonly skipped: readonly number[];
 }
 
 export interface MySettingsResponse {
@@ -123,6 +136,20 @@ export const myDataRoutes = new Hono<AppEnv>()
     c.header('Cache-Control', 'no-store');
     const marks = await c.var.deps.stores.marks.list(c.var.session.user.id);
     const body: MyMarksResponse = { marks: marks.map((m) => toDto(m, c.var.deps.profile.animalIcons)) };
+    return c.json(body);
+  })
+  .put('/marks', requireSession, limit, zValidator('json', BulkMarksBodySchema, rejectInvalid), async (c) => {
+    c.header('Cache-Control', 'no-store');
+    const { marks } = c.req.valid('json');
+    const result = await c.var.deps.stores.marks.setMany(
+      c.var.session.user.id,
+      marks.map((m) => ({ huntId: m.hunt_id, status: m.status, days: m.days, mode: m.mode })),
+    );
+    const body: BulkMarksResponse = {
+      marks: result.marks.map((m) => toDto(m, c.var.deps.profile.animalIcons)),
+      previous: result.previous.map((p) => ({ hunt_id: p.huntId, status: p.status, days: p.days })),
+      skipped: result.skipped,
+    };
     return c.json(body);
   })
   .put(

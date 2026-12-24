@@ -4,7 +4,7 @@
 import type { FriendRelation } from '../friends.js';
 import type { HuntInviteStatus } from '../invites.js';
 import type { DayRange } from '../mark-days.js';
-import type { HuntMark, MarkView, PlanMark } from '../marks.js';
+import type { BulkMarkMode, HuntMark, MarkView, PlanMark } from '../marks.js';
 import type { SavedSearch, SavedSearchPage } from '../saved-search.js';
 import type { TripNow } from './trips.js';
 
@@ -36,6 +36,27 @@ export interface MarkedHunt {
   readonly publicLandId: number | null;
 }
 
+export interface BulkMarkWrite {
+  readonly huntId: number;
+  /** `null` clears the user's mark on the hunt. */
+  readonly status: HuntMark | null;
+  readonly days?: readonly DayRange[] | null | undefined;
+  readonly mode?: BulkMarkMode | undefined;
+}
+
+/** A hunt's mark before an atomic bulk write, so Undo can restore it. */
+export interface PreviousMark {
+  readonly huntId: number;
+  readonly status: HuntMark | null;
+  readonly days: readonly DayRange[] | null;
+}
+
+export interface BulkMarkResult {
+  readonly marks: readonly StoredHuntMark[];
+  readonly previous: readonly PreviousMark[];
+  readonly skipped: readonly number[];
+}
+
 export interface HuntMarkStore {
   /** Every mark of the user, newest first. */
   list(userId: string): Promise<StoredHuntMark[]>;
@@ -50,6 +71,11 @@ export interface HuntMarkStore {
    * before they are stored, and ranges covering the whole hunt are stored as the whole hunt.
    */
   set(userId: string, huntId: number, status: HuntMark, days?: readonly DayRange[] | null): Promise<StoredHuntMark>;
+  /**
+   * Applies up to `MAX_BULK_MARKS` mark changes in one transaction (all or none). Captures `previous`
+   * for every hunt actually modified so Undo can restore exact prior state.
+   */
+  setMany(userId: string, items: readonly BulkMarkWrite[]): Promise<BulkMarkResult>;
   /** Removes the user's mark on a hunt (nothing when there is none). */
   clear(userId: string, huntId: number): Promise<void>;
   /** The user's "My marks" choice, in `MARK_VIEWS` order (`DEFAULT_SHOW_MARKS` until they pick one). */

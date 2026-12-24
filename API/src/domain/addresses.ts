@@ -73,6 +73,7 @@ export const PAGE_ROUTES = {
   '/accept-invite': 'private',
   '/register': 'private',
   '/account': 'private',
+  '/plan': 'private',
   '/friends': 'private',
   '/trips': 'private',
   '/trips/new': 'private',
