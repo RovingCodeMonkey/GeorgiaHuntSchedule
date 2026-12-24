@@ -118,6 +118,7 @@ name: practice
 x-idle: &idle { image: 'busybox:1.37', init: true, command: ['sleep', '600'] }
 services:
   app: *idle
+  stats: *idle
   litestream:
     <<: *idle
     command: ['sh', '-c', 'trap "exit $$LAST_COPY" TERM; sleep 600 & wait']
@@ -128,7 +129,7 @@ in_box up --detach --quiet-pull
 "$SERVER" stop
 expect 'stopped' '' "$(in_box ps --services --status running)"
 "$SERVER" start
-expect 'started' 'app litestream' "$(in_box ps --services --status running | sort | xargs)"
+expect 'started' 'app litestream stats' "$(in_box ps --services --status running | sort | xargs)"
 sudo -u deploy LAST_COPY=1 docker compose --project-directory "$BOX" up --detach
 refuses 'the last changes did not reach S3' "$SERVER" stop
 in_box down --timeout 1

@@ -2,8 +2,8 @@
 # A practice run of the real deploy files on this machine: deploy/test/stack.sh <image>
 #
 # First start, a release that migrates, going back to an earlier moment, a release whose migration fails, one that doesn't
-# start, a server lost and restored from S3, and a migration that damages the database. Needs Docker and ports 80, 443 and 5000. It deletes the ga-hunts volumes, so never run it on a
-# server; it stops if there are any. CI runs it on every pull request that changes the app or these files (.github/workflows/check.yml).
+# start, a server lost and restored from S3, a migration that damages the database, and the visit counter. Needs Docker
+# and ports 80, 443 and 5000. It deletes the ga-hunts volumes, so never run it on a server; it stops if there are any. CI runs it on every pull request that changes the app or these files (.github/workflows/check.yml).
 set -euo pipefail
 
 BASE=${1:?usage: stack.sh <image>}
@@ -65,6 +65,10 @@ query() { # query <method> <sql>
     db.close();" "$@"
 }
 
+counted() { # counted <sql>: from the visit counter's own database
+  docker compose exec -T stats goatcounter db query -format=csv "$1" | tail -n 1 | tr -d '\r'
+}
+
 # release <tag> <image it starts from> [extra Dockerfile lines]
 release() {
   docker build --quiet --tag "$REPO:$1" - >/dev/null <<DOCKERFILE
@@ -105,6 +109,7 @@ MAIL_FROM='Practice <no-reply@localhost>'
 LITESTREAM_BUCKET=practice
 LITESTREAM_ACCESS_KEY_ID=practice
 LITESTREAM_SECRET_ACCESS_KEY=practice-secret
+STATS_URL=https://stats.localhost
 ENV
 
 step 'S3 stand-in, and Caddy with a certificate of its own for localhost'
@@ -119,6 +124,23 @@ REQUIRE_EXISTING_DB=false ./deploy.sh r1
 expect 'running release' r1 "$(running)"
 expect 'the page' 200 "$(curl --silent --location --output /dev/null --write-out '%{http_code}' https://localhost/)"
 expect 'the app sees no database-copy key' '' "$(in_app printenv | grep -i litestream || true)"
+
+step 'the visit counter counts, and shows its numbers to nobody'
+expect 'its set-up made one site' 1 "$(counted 'select count(*) from sites')"
+expect 'what a visit leaves' 150 "$(counted "select json_extract(cast(settings as text), '$.collect') from sites")"
+expect 'the site may call it' 1 "$(curl --silent --head https://localhost/ | grep -i '^content-security-policy' | grep -c 'https://stats.localhost')"
+[[ $(curl --silent https://localhost/api/hunts/filters) == *'"statsUrl":"https://stats.localhost"'* ]] ||
+  { echo 'the pages are not told about the counter' >&2; exit 1; }
+[[ $(curl --silent --location https://stats.localhost/) == */user/requestlogin* ]] ||
+  { echo 'the numbers are not behind a sign-in' >&2; exit 1; }
+# As a page of the site sends it, with an address a visitor made up.
+curl --silent --fail --output /dev/null --request POST --header 'Cf-Connecting-Ip: 192.0.2.1' \
+  --user-agent 'Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0' \
+  'https://stats.localhost/count?p=%2Fhunt%2Fgeorgia&q=utm_source%3Dflyer'
+hits() { counted 'select count(*) from hits'; }
+for _ in $(seq 30); do [[ $(hits) == 1 ]] && break || sleep 1; done
+expect 'the visit' 1 "$(hits)"
+expect 'and its page' /hunt/georgia "$(counted 'select path from paths join hits using (path_id)')"
 
 step 'a wrong Caddyfile is refused before anything changes'
 echo 'nonsense {' >caddy/Caddyfile
@@ -206,15 +228,25 @@ expect 'the app closed its database and ended well' 0 "$(docker inspect --format
 # Caddy keeps connections open: they must not hold up a deploy until they are cut.
 logs=$(docker compose logs --no-log-prefix app)
 [[ $logs == *'database closed'* && $logs != *'cutting off'* ]] || { echo 'the app waited for idle connections' >&2; exit 1; }
+docker compose stop stats
 docker compose stop litestream
 # server.sh deletes a server only after this.
 expect 'Litestream ended well' 0 "$(docker inspect --format '{{.State.ExitCode}}' "$(docker compose ps -aq litestream)")"
-docker compose rm --force app litestream restore volume-owner
-docker volume rm ga-hunts_data
+docker compose rm --force app litestream restore stats restore-stats volume-owner
+docker volume rm ga-hunts_data ga-hunts_stats
 rm .release
 ./deploy.sh r2
 expect 'running release' r2 "$(running)"
 expect 'the rows from before and after going back' '[{"n":42},{"n":43}]' "$(rows)"
+expect 'the visit counted before' 1 "$(hits)"
+expect 'the same counter, not a new one' 1 "$(counted 'select count(*) from sites')"
+
+step 'a visit counter that cannot start does not hold up a release'
+said=$(PRACTICE_STATS_DB=sqlite+/nowhere/db.sqlite3 ./deploy.sh r2 2>&1) || { echo "$said" >&2; exit 1; }
+[[ $said == *"the visit counter isn't running"* ]] || { echo "no warning: $said" >&2; exit 1; }
+expect 'running release' r2 "$(running)"
+./deploy.sh r2
+expect 'the visit is still there' 1 "$(hits)"
 
 step 'a migration that damages the database stops this deploy and the next'
 orphans() { query get 'SELECT COUNT(*) AS n FROM pragma_foreign_key_check'; }

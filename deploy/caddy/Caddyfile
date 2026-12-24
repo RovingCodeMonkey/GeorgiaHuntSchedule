@@ -1,4 +1,4 @@
-# TLS (Let's Encrypt, renewed by Caddy itself) and the way in. Only $SITE_HOST is served.
+# TLS (Let's Encrypt, renewed by Caddy itself) and the way in. Only $SITE_HOST and its visit counter are served.
 {
 	# HTTP/3 needs UDP 443, which the server's firewall keeps shut.
 	servers {
@@ -11,5 +11,18 @@
 	reverse_proxy app:3000 {
 		# Hold requests while a deploy replaces the app: it takes about 5 seconds to start on a fast computer.
 		lb_try_duration 30s
+	}
+}
+
+# The visit counter. Its numbers need a sign-in; /count is what the site's pages call.
+stats.{$SITE_HOST} {
+	encode zstd gzip
+	header X-Robots-Tag noindex
+	reverse_proxy stats:8080 {
+		# GoatCounter believes these first, so a visitor could pretend to be many.
+		header_up -Cf-Connecting-Ip
+		header_up -Fly-Client-Ip
+		header_up -X-Azure-Socketip
+		header_up X-Real-Ip {remote_host}
 	}
 }
