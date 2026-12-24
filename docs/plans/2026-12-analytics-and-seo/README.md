@@ -3,13 +3,13 @@
 <!-- plan
 index: Analytics and SEO
 status: In progress
-next: Parts 1 and 2 are built; `feat/visit-counts` can go into any gap (no migration), and `feat/season-pages` waits for the between-seasons wording
+next: Parts 1, 2 and 4 are built; `feat/season-pages` (part 3) waits for the between-seasons wording
 mockups: yes
 build: Opus, medium
 gemini: Orchestrator (Neon)
 -->
 
-Status: **In progress** (Dec 23, 2026): parts 1 and 2 are built, parts 3 and 4 are to do. The owner approved the mockups. Claims no migration.
+Status: **In progress** (Dec 24, 2026): parts 1, 2 and 4 are built, part 3 is to do. The owner approved the mockups. Claims no migration.
 
 Mockups: [season page, phone](mockups/AnimalPagePhone.html), [season page, desktop](mockups/AnimalPageDesktop.html),
 [Google and shared links](mockups/SearchAndShare.html). Open them in a browser; they need no network.
@@ -215,10 +215,20 @@ Build as in the approved mockups.
 - **Links to a filtered search** need plain addresses such as `?animal=Deer` to work. Today that filter is silently
   dropped. The site review's [fixes plan](../../history/2026-12-review-fixes.md) covers it, so it comes first.
 - Link the area page's animal headings to the season pages, and add "Seasons" to the ⋮ menu.
+- **Left over from part 4:** count both pages with `useCountPage` (`Web/src/stats/useCountPage.ts`).
 
 ## Part 4: counting visits (`feat/visit-counts`)
 
-Build with: Opus, medium (Antigravity: Orchestrator (Neon)).
+**Built** (Dec 24, 2026), switched off until the owner sets `STATS_URL`. How it works now is in
+[Web features](../../architecture/web-features.md#visit-counts), and the owner's steps are in the
+[runbook](../../ops/runbook.md#visit-counts). How it differs from the text below:
+
+- **The screen size** isn't kept either.
+- **The one-tap buttons of an empty search or calendar** ("Show any dates", "Deer") count nothing, and neither does the location
+  type, which isn't in the table.
+- **Directions from a trip's pin** aren't counted: trips are personal.
+- **Memory:** Caddy's and Litestream's limits went down to make room for the counter's 192 MB.
+- **A home address** isn't ignored: "Don't count this device" does that without keeping one.
 
 ### The counter
 
