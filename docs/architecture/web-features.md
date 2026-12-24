@@ -162,6 +162,18 @@ Detailed per-feature architecture, components, pure domain helpers, MSW mocks, a
 - **Share item (`SettingsMenu` `share` prop, `ShareKind`):** `'search'` (default; `Header` on the search page) reads "Share this search", `'page'` (`HarvestPage` via `Header share="page"`, `AreaPage`) reads "Share this page", and `false` (`PageShell`: account, friends, sign-in, admin) leaves the item out and names the button "Settings".
 - **Themes (`src/components/layout/SettingsMenu.tsx`, `src/app/themes.ts`):** Mantine color scheme (`mantine-color-scheme-value` + pre-paint `index.html` script), zustand accent, Warm paper neutral palette + `--app-page`, prebuilt dark/dimmed map styles (`mapStyleFor`), dark-mode contrast checks (`Web/test/app/themes.test.ts` + dark checkmark color on light swatches), and `%DEFAULT_THEME_COLOR%` / `useThemeColorMeta`.
 
+## Visit counts
+
+`src/stats/` sends counts to our own GoatCounter (`stats` in `deploy/compose.yaml`; [runbook](../ops/runbook.md#visit-counts)). Off unless the API has `STATS_URL`, which reaches the pages as `statsUrl` in `/api/hunts/filters` and is added to the page's `connect-src`.
+
+- **What is sent:** a public page's own address without its query (`useCountPage`), and names from fixed lists (`names.ts` and `picked.ts`, through `countUse`), such as "Animal: Deer" or "Export". With the visit's first page, also the origin of the site it came from and one of `LINK_SOURCES` (`?utm_source=`).
+- **Never:** a location, distance, place or county name, typed word, picked date, friend, mark, trip, account page or an address's query. A new name comes from a fixed list; anything a person can type never becomes one.
+- **Loaded after the page:** `count.ts` is all the first load holds. It fetches `track.ts`, `names.ts` and `picked.ts` (one chunk, `counter.ts`) once the site turns out to have a counter; counts wait in it until then, and through a failed download. Code that counts calls `countUse((names) => names.ACTIONS.share)`.
+- **When:** only the visitor's own change counts (`useSearchState`'s `update`, not its `replace`), so defaults, a restored search and a shared link don't. Each page or name is sent once a visit, that is until the page is loaded again, with `navigator.sendBeacon` when the browser is idle. A failure is ignored.
+- **Nothing is sent** with Global Privacy Control on, without a signal, or on a device where staff chose "Don't count this device" (`notCounted` in `src/state/ui.ts`, kept in the browser).
+- **What the counter keeps:** totals by hour or day for the page or name, the referrer, the browser and system, and the country, never a list of single visits. It sets no cookie. It tells one visit from another by a hash of the address and browser that lasts 8 hours, and never stores the address itself. Region and screen size are switched off at every start (`collect` in `deploy/compose.yaml`).
+- **Tests:** `test/stats/`, `e2e/visit-counts.spec.ts` (`page.route` answers for the counter), and `deploy/test/stack.sh` for the counter itself.
+
 ## Offline Field Mode & PWA
 
 - **Global offline banner (`src/components/layout/OfflineBanner.tsx`):** uses Mantine `useNetwork()` to render a `role="status"` alert across `FilteredPageShell`, `PageShell`, and `AreaShell`.

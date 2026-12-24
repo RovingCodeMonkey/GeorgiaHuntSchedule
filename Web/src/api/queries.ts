@@ -1,4 +1,4 @@
-import { keepPreviousData, useQueries, useQuery, type UseQueryResult } from '@tanstack/react-query';
+import { keepPreviousData, useQueries, useQuery, type QueryClient, type UseQueryResult } from '@tanstack/react-query';
 import type { ApiSearchBody } from '../search/request';
 import {
   api,
@@ -43,6 +43,11 @@ const allFilterOptions = {
 
 export function useAllFilterOptions(): UseQueryResult<FilterOptions> {
   return useQuery(allFilterOptions);
+}
+
+/** The same options when already fetched, without asking for them. */
+export function cachedAllFilterOptions(queryClient: QueryClient): FilterOptions | undefined {
+  return queryClient.getQueryData<FilterOptions>(allFilterOptions.queryKey);
 }
 
 const seasonsOf = (options: FilterOptions): readonly number[] => options.seasons;

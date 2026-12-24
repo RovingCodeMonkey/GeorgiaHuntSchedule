@@ -223,6 +223,7 @@ export const huntRoutes = new Hono<AppEnv>()
         quickFilters: profile.quickFilters.map((q) => quickFilterEntryDto(q, profile)),
         landChanges:
           scope === 'statewide' || season === undefined ? [] : await stores.landChanges.kindsInSeason(season),
+        statsUrl: c.var.deps.config.statsUrl,
       };
     };
     return cachedJson(c, entry, build, { revalidate: true });
