@@ -4,11 +4,13 @@
  * Mantine component a file uses, and every component Mantine builds it from, has its style loaded.
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const SRC = resolve(import.meta.dirname, '../../src');
-const MANTINE = resolve(import.meta.dirname, '../../../node_modules/@mantine');
+// npm puts Mantine in the root's node_modules or in Web's own, so Node looks it up.
+const MANTINE = resolve(dirname(createRequire(import.meta.url).resolve('@mantine/core/styles.css')), '..');
 const STYLES = readdirSync(join(MANTINE, 'core/styles'))
   .filter((file) => file.endsWith('.layer.css'))
   .map((file) => file.replace('.layer.css', ''));
@@ -54,8 +56,8 @@ const stylesNeeded = remembered((start: string): Set<string> => {
     if (seen.has(file)) continue;
     seen.add(file);
     const name = basename(file, '.mjs');
-    if (name.endsWith('.module')) {
-      needed.add(name.replace('.module', ''));
+    if (name.endsWith('.module.css')) {
+      needed.add(name.replace('.module.css', ''));
       continue;
     }
     const code = read(file);

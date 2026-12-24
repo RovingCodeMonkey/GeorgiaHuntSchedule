@@ -35,6 +35,10 @@ updates:
       # typescript-eslint supports TypeScript only below 6.1, so the workspaces ask for ~6.0. Change both together.
       - dependency-name: typescript
         versions: ['>=6.1']
+      # Vitest 5.1 can't read a file from jsdom 31.3, so the tests that upload one fail (vitest-dev/vitest#12288). Later versions
+      # are offered again: take one together with the Vitest that has the fix.
+      - dependency-name: jsdom
+        versions: ['31.3.x']
 
   # Caddy, Litestream and the AWS command line on the server. GitHub sends no security alerts for images, so these come every
   # week with only Dependabot's usual 3 days of waiting. Node's image needs no entry: every build takes the newest 24.
