@@ -33,12 +33,11 @@ branch still open, the sync command is always `npm run sync -- --onto origin/<br
 ## 3. Check, after syncing
 
 - Run what the "What to run" table in [`AGENTS.md`](../../../AGENTS.md#what-to-run) names for the change; for several kinds, all of
-  them. For a PR of only documents into `main`, CI runs just `npm run check:docs` (`scripts/docs-only.mjs` decides; any other file, or
-  a stacked PR, runs everything).
+  them. For a PR into `main`, CI skips the checks its files can't affect
+  ([what CI runs](../../../docs/architecture/local-development.md#what-ci-runs)); a stacked PR runs everything.
 - When UI, map, or API behaviour changes, also the browser tests **for what changed**, for example
   `npm run test:e2e -- e2e/marks.spec.ts` (several files may follow each other). Not the full suite, which takes about 20
-  minutes: CI runs it on every PR that changes code (the `e2e` job in `.github/workflows/check.yml`; the report and traces are
-  uploaded on failure).
+  minutes: CI runs it on every PR that changes code (`.github/workflows/check.yml`; the report and traces are uploaded on failure).
 
 ## 4. Push and open
 

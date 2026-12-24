@@ -1,15 +1,37 @@
 # Plan: Smarter CI scoping and faster parallel Playwright runs
 
-<!-- plan
-index: Smarter CI scoping and faster parallel Playwright runs
-status: Todo
-next: Build as `chore/ci-scoping-and-e2e-speedup` (no migration)
-mockups: no
-build: Opus, medium
-gemini: Orchestrator (Neon)
--->
+Status: **Done** (Dec 23, 2026), as PR #206 (no migration).
 
-Status: **Todo** (Dec 23, 2026). Phase 0 #4 (do first). One PR, no database migration.
+> Historical record, kept for the reasoning. The current rules are in
+> [Local development](../architecture/local-development.md#what-ci-runs).
+
+## What it changed
+
+Measured on GitHub on Dec 23, 2026, from the first job's start to the last one's end. The pull request has the time of its
+last run.
+
+| Pull request into `main`                | Before                                                       | After                                                 |
+| --------------------------------------- | ------------------------------------------------------------ | ----------------------------------------------------- |
+| App code                                | 13:03, 14:16, 15:48 and 23:13                                | set by the slower browser job, about 10 to 12 minutes |
+| Only `infra/`                           | the same: everything ran                                     | 2:35                                                  |
+| Documents, and now the scripts for them | 0:27 for documents alone; everything ran if a script changed | 0:34                                                  |
+
+The same 230 browser tests run, 115 on each: 18.5 minutes in one job became 9.9 (phone) and 8.6 (desktop) side by side.
+
+## How the build differed from the plan
+
+- **The system packages are kept between runs.** Chromium's libraries and fonts are only 25 MB, but Ubuntu's servers took 222
+  seconds over them on some machines, in the 23-minute run and in the first split one (15:24). With two machines that happens to one
+  of them more often. The kept copy belongs to one version of GitHub's machine and of Playwright; the same packages are installed.
+- **`scripts/agent-docs.test.mjs`** counts as a script for documents. It is newer than the plan.
+- **`scripts/ci-changes.*` runs everything,** where the plan had it run only the document checks: a mistake in it would let later
+  pull requests skip checks they need.
+- **Any path no rule names runs everything,** not only a new top-level file: `scripts/stop.mjs` and `.claude/settings.json` do.
+- **The jobs have `if: !cancelled()`,** because a job whose `needs` failed is skipped, and GitHub counts skipped as passed. A run
+  cancelled during `changes` was tried: the other jobs report `cancelled`, which doesn't pass.
+- **Only `Typecheck, lint and unit tests` is a required check** in the ruleset on `main`, not all four as the plan says.
+- **The short paths were tried on GitHub** with two commits that hard-coded the answer, since a pull request that changes
+  `check.yml` always runs everything.
 
 ## Why
 

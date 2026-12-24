@@ -30,3 +30,40 @@ test('CI plans the server with the Terraform version that rebuilds it', () => {
   assert.ok(version('check'));
   assert.equal(version('rebuild'), version('check'));
 });
+
+/** The jobs of check.yml: id → the text of its block. */
+function checkJobs() {
+  const text = workflow('check')
+    .split('\njobs:\n')[1]
+    .replaceAll(/^ *#.*\n/gm, '');
+  return new Map([...text.matchAll(/^ {2}(\w+):\n((?: {4}.*\n|\n)+)/gm)].map((m) => [m[1], m[2]]));
+}
+
+test('CI runs the browser tests of every Playwright project', () => {
+  const run = /project: \[(.+?)\]/.exec(checkJobs().get('browser'))?.[1].split(', ');
+  const projects = read('Web/playwright.config.ts').split('projects: [')[1].split('webServer:')[0];
+  assert.deepEqual(
+    run,
+    [...projects.matchAll(/\bname: '(\w+)'/g)].map((m) => m[1]),
+  );
+});
+
+test("a job of check.yml runs even when `changes` fails, and skips a step only on that scope's `false`", () => {
+  const scopes = { check: 'app', browser: 'app', image: 'image', infra: 'infra' };
+  const jobs = checkJobs();
+  assert.deepEqual([...jobs.keys()].sort(), ['changes', 'e2e', ...Object.keys(scopes)].sort());
+  for (const [job, scope] of Object.entries(scopes)) {
+    const block = jobs.get(job);
+    // A skipped job counts as a passed check, so a job must never be skipped because `changes` broke.
+    assert.match(block, /^ {4}if: \$\{\{ !cancelled\(\) \}\}$/m, job);
+    const asked = [...block.matchAll(/needs\.changes\.outputs\.(\w+) (\S+) '(\w+)'/g)].map((m) => m.slice(1).join(' '));
+    assert.ok(asked.length > 0, job);
+    const allowed = [`${scope} != false`, ...(job === 'check' ? ['app == false'] : [])];
+    assert.deepEqual(
+      asked.filter((condition) => !allowed.includes(condition)),
+      [],
+      job,
+    );
+  }
+  assert.match(jobs.get('e2e'), /needs: browser\n {4}if: always\(\)/);
+});
