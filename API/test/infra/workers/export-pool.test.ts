@@ -57,8 +57,11 @@ async function manyHunts(count: number, stores: Stores = memoryStores()): Promis
 const job = (hunts: readonly StoredHunt[], format: 'csv' | 'xlsx'): HuntExportJob => ({
   format,
   hunts,
-  columns: ['distance', 'history', 'antlers'],
+  columns: ['distance', 'history', 'antlers', 'rut', 'notices', 'area-page'],
   antlers: new Map([[1, antlers]]),
+  ruts: new Map([[1, { parts: [{ peak_start: '11-24', counties: ['Irwin'], low_sample: false }] }]]),
+  notices: new Map([[1, ['A notice']]]),
+  areaPages: new Map(hunts.flatMap((h) => (h.publicLandId === null ? [] : [[h.publicLandId, 'https://a.example/1']]))),
 });
 
 /** Every cell and column width; the file itself also holds the minute it was made. */
@@ -88,6 +91,7 @@ describe('ExportPool', () => {
     const direct = await buildHuntExport(job(hunts, 'csv'));
     expect(Buffer.from(csv).equals(direct)).toBe(true);
     expect(Buffer.from(csv).toString()).toContain('162 4/8 non-typical,Scored buck,Bibb: 175 0/8');
+    expect(Buffer.from(csv).toString()).toContain('-11-24 to ');
     expect(await sheetOf(xlsx)).toEqual(await sheetOf(await buildHuntExport(job(hunts, 'xlsx'))));
   });
 

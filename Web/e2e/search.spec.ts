@@ -64,7 +64,7 @@ test('a hunt card links to Google Maps directions and to onX, in new tabs', asyn
 test('export downloads the filtered hunts, with the filters in the request body, not the URL', async ({ page }) => {
   await page.goto('/hunt/georgia?when=any&animal=%5B%22Bear%22%5D&weapon=%5B%22Archery%22%5D');
   await expect(page.getByText(/hunts? in 2026–2027$/)).toBeVisible();
-  await page.getByRole('button', { name: 'Export' }).click();
+  await page.getByRole('button', { name: 'Export or ask AI' }).click();
   const request = page.waitForRequest((r) => r.method() === 'POST' && r.url().endsWith('/api/hunts/export'));
   const download = page.waitForEvent('download');
   await page.getByRole('menuitem', { name: 'CSV' }).click();
@@ -74,6 +74,40 @@ test('export downloads the filtered hunts, with the filters in the request body,
   const csv = await readFile(await file.path(), 'utf8');
   expect(csv).toMatch(/^Location Type,Location Name,/);
   expect(csv).toContain('Bear');
+});
+
+test('Ask an AI: the hunts as a file and a prompt about them', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  // The narrowest phone: the button keeps its words, and nothing makes the page scroll sideways.
+  if (isPhone(page)) await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto(
+    '/hunt/georgia?view=list&start_date=2026-11-07&end_date=2026-11-15&animal=%5B%22Deer%22%5D&weapon=%5B%22Archery%22%5D',
+  );
+  const count = page.getByText(/^[\d,]+ hunts? in 2026–2027$/);
+  await expect(count).toBeVisible();
+  const hunts = /^[\d,]+/.exec((await count.textContent()) ?? '')?.[0] ?? '';
+  const open = page.getByRole('button', { name: 'Export or ask AI' });
+  await expect(open).toBeVisible();
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBe(0);
+  await page.screenshot({ path: `test-results/ask-ai-button-${test.info().project.name}.png` });
+  await open.click();
+  await page.getByRole('menuitem', { name: 'Ask an AI about these hunts' }).click();
+
+  const panel = page.getByRole('dialog', { name: 'Ask an AI about these hunts' });
+  const download = page.waitForEvent('download');
+  await panel.getByRole('button', { name: 'Download spreadsheet' }).click();
+  const csv = await readFile(await (await download).path(), 'utf8');
+  expect(csv.split('\n')[0]).toMatch(/,Peak rut \(est\.\),Notices,Area page\r?$/);
+  expect(csv).toMatch(/\d{4}-\d{2}-\d{2} to \d{4}-\d{2}-\d{2} \([A-Z]/);
+  await panel.getByRole('button', { name: 'Copy prompt' }).click();
+  await expect(panel.getByRole('button', { name: 'Copied. Paste it in your chat' })).toBeVisible();
+  const prompt = await page.evaluate(() => navigator.clipboard.readText());
+  expect(prompt).toContain(`lists ${hunts} public land deer hunts open November 7 to 15, 2026.`);
+  expect(prompt).toContain('Weapon: Archery');
+  await page.screenshot({ path: `test-results/ask-ai-${test.info().project.name}.png` });
 });
 
 test('map shows the matching locations', async ({ page }) => {

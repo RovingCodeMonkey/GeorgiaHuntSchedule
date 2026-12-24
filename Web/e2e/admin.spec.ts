@@ -451,6 +451,46 @@ test('staff accept an invite, set up an authenticator app, sign in with a code a
   }
 });
 
+test('staff rename a land, and an area page left open shows the new name when it is looked at again', async ({
+  page,
+  context,
+  browser,
+}, testInfo) => {
+  // Each project its own area: both write to the same database.
+  const name = testInfo.project.name === 'phone' ? 'Alexander WMA' : 'Beaverdam WMA';
+  const renamed = `${name} renamed`;
+  const filters = (await (await page.request.get('/api/hunts/filters')).json()) as {
+    publicLands: { id: number; name: string }[];
+  };
+  const id = String(filters.publicLands.find((l) => l.name === name)?.id);
+
+  const visitor = await browser.newContext({ baseURL: ADMIN_E2E_URL, serviceWorkers: 'block' });
+  try {
+    const open = await visitor.newPage();
+    await open.clock.install();
+    await open.goto(`/hunt/georgia/area/${id}`);
+    await expect(open.getByRole('heading', { level: 1, name, exact: true })).toBeVisible();
+
+    await staffSignIn(page, context, `rename-${testInfo.project.name}@example.org`, `/admin/public-lands/${id}`);
+    const box = page.getByRole('textbox', { name: 'Name' });
+    await box.fill(renamed);
+    await page.getByRole('button', { name: 'Save changes' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: renamed })).toBeVisible();
+
+    // The visitor comes back to the tab: who is signed in is asked again after a minute, and its answer tells.
+    await expect(open.getByRole('heading', { level: 1, name, exact: true })).toBeVisible();
+    await open.clock.fastForward('02:00');
+    await open.evaluate(() => document.dispatchEvent(new Event('visibilitychange', { bubbles: true })));
+    await expect(open.getByRole('heading', { level: 1, name: renamed })).toBeVisible();
+
+    await box.fill(name);
+    await page.getByRole('button', { name: 'Save changes' }).click();
+    await expect(page.getByRole('heading', { level: 1, name, exact: true })).toBeVisible();
+  } finally {
+    await visitor.close();
+  }
+});
+
 test('accounts without admin access are kept out of the admin area and its API', async ({ page }, testInfo) => {
   const email = `user-${testInfo.project.name}@example.org`;
   await acceptInviteAndSignIn(page, invite(email, 'user'), email);

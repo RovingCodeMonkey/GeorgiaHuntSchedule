@@ -2,15 +2,15 @@
 
 <!-- plan
 index: Plan hunts with an AI assistant
-status: Todo
-next: Build as four stacked PRs, `feat/season-planner` first (the last needs a migration)
+status: In progress
+next: `feat/season-planner` is built; next is `feat/plan-review` (no migration), then two more (the last needs one)
 mockups: yes
 build: Opus, medium
 gemini: Orchestrator (Neon)
 -->
 
-Status: **Todo** (Dec 22, 2026). The owner has chosen how it works and approved the screens. Only the last
-PR needs a migration (the next free number when built).
+Status: **In progress** (Dec 24, 2026): PR 1 is built, PRs 2 to 4 are left. The owner has chosen how it works and approved the
+screens. Only the last PR needs a migration (the next free number when built).
 
 Updated later that day, as the owner asked, to plan around the free and booked days on the Calendar's
 [Availability tab](../../history/2026-12-calendar-availability/README.md). Screens 4 and 6 changed for that, and 7 and 8 are new;
@@ -119,7 +119,23 @@ One rule everywhere. The first that applies wins:
 
 ## PR 1: `feat/season-planner` (no migration)
 
-Build with: Opus, medium (Antigravity: Orchestrator (Neon)).
+**Built** (Dec 24, 2026). How it works now is in
+[Season planner](../../architecture/api-domain-features.md#season-planner). What the build settled or changed:
+
+- **`days` is a list of sets,** each with dates, weekdays, or both: both together mean the weekdays inside the dates
+  ("weekends in November"). The sets add up. Weekdays without dates stop when the last hunt closes.
+- **Days before today are left out,** and the answer lists them.
+- **`max_trip_days` also holds for joined stays,** so one place never fills a month. Such days stay open with the reason
+  `stay_limit`, which an assistant can offer to lift. Booked days beside a stay don't count towards it.
+- **A joined trip can hold two hunts** (archery, then firearms at the same place), so a trip has a list of `hunts`.
+- **Longer trips are days in a row.** A hunt open Wednesdays and Saturdays takes one of them in a long run, and the days
+  between are planned again. After the tie-breaks below, more days at a hunt beats fewer, before the id.
+- **Priorities the hunter leaves out** follow in the default order. One put before rut or Bonus is compared before them.
+- **Deadlines:** DNR's page (read again Dec 24) also gives alligator June 1 to July 15, dog-deer September 1 to 30, dog-bear
+  August 1 to 15, and September 1 as the first day for quail and rabbit. Other bear and small game quota hunts have none
+  there, so they say to check with DNR.
+- **Free and booked days** are an argument of `buildSeasonPlan` for PR 4. The public routes never take them.
+- **For PR 2:** `/api/plans/resolve` gives the hunts as they are now, and not yet the alternatives its page needs.
 
 ### The planner
 

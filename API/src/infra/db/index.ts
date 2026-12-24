@@ -122,6 +122,10 @@ export function openDatabase(
       clearExpiredSignIns: (now) => settle(() => clearExpiredSignIns(connection.db, now)),
       backup: (reason) => backupSqlite(connection.sqlite, { databasePath, ...backup }, reason),
       dataVersion: () => settle(() => dataVersion.read()),
+      renewDataVersion: () =>
+        settle(() => {
+          dataVersion.renew();
+        }),
       health: () => settle(() => databaseHealth(connection.sqlite)),
       markAlive: (at) =>
         settle(() => {

@@ -1,7 +1,8 @@
-import { onlineManager, type Query } from '@tanstack/react-query';
+import { onlineManager, type Query, type QueryState } from '@tanstack/react-query';
 import { describe, expect, it, vi } from 'vitest';
+import { ApiError } from '../../src/api/client';
 import { createQueryClient } from '../../src/app/providers';
-import { PERSIST_MAX_AGE, shouldDehydratePublicQuery } from '../../src/app/queryPersist';
+import { SEARCH_MAX_AGE, shouldDehydratePublicQuery } from '../../src/app/queryPersist';
 
 function fakeQuery(queryKey: readonly unknown[], status: 'success' | 'error' | 'pending' = 'success'): Query {
   return {
@@ -76,16 +77,53 @@ describe('shouldDehydratePublicQuery', () => {
     expect(shouldDehydratePublicQuery(fakeQuery(['locations', { season: [2026], sort: ['recommended'] }]))).toBe(false);
   });
 
-  it('scopes 7-day gcTime defaults to public and anonymous queries, leaving admin and account short-lived', () => {
-    const client = createQueryClient({ publicGcTime: PERSIST_MAX_AGE });
-    expect(client.getQueryDefaults(['filters', 'all']).gcTime).toBe(PERSIST_MAX_AGE);
-    expect(client.getQueryDefaults(['hunts', 'anon', { season: [2026] }]).gcTime).toBe(PERSIST_MAX_AGE);
-    expect(client.getQueryDefaults(['locations', 'anon', { season: [2026] }]).gcTime).toBe(PERSIST_MAX_AGE);
-    expect(client.getQueryDefaults(['hunts', 'calendar-month', 'anon', {}]).gcTime).toBe(PERSIST_MAX_AGE);
-    expect(client.getQueryDefaults(['hunts', 'calendar-months', 'anon', {}]).gcTime).toBe(PERSIST_MAX_AGE);
-    expect(client.getQueryDefaults(['hunts', 'signed-in', { season: [2026] }]).gcTime).toBeUndefined();
-    expect(client.getQueryDefaults(['admin', 'users']).gcTime).toBeUndefined();
-    expect(client.getQueryDefaults(['account', 'sessions']).gcTime).toBeUndefined();
+  it('keeps public answers fresh until the data changes, and leaves signed-in, admin and account ones short-lived', () => {
+    const client = createQueryClient({ keepPublic: true });
+    const defaults = (...queryKey: unknown[]): unknown => {
+      const { staleTime, gcTime } = client.getQueryDefaults(queryKey);
+      return { staleTime, gcTime };
+    };
+    const search = { season: [2026] };
+    const reference = { staleTime: Infinity, gcTime: Infinity };
+    const searched = { staleTime: Infinity, gcTime: SEARCH_MAX_AGE };
+    expect(defaults('filters', 'all')).toEqual(reference);
+    expect(defaults('public-land', 'outlines')).toEqual(reference);
+    expect(defaults('hunts', 'anon', search)).toEqual(searched);
+    expect(defaults('locations', 'anon', search)).toEqual(searched);
+    expect(defaults('hunts', 'quick-filters', 'anon', search)).toEqual(searched);
+    expect(defaults('hunts', 'calendar-month', 'anon', search)).toEqual(searched);
+    expect(defaults('hunts', 'signed-in', search)).toEqual({});
+    expect(defaults('hunts', 'quick-filters', 'signed-in', search)).toEqual({});
+    expect(defaults('admin', 'users')).toEqual({});
+    expect(defaults('account', 'sessions')).toEqual({});
+    // A browser timer holds 31 bits of milliseconds: anything longer goes off at once and drops the answer.
+    expect(SEARCH_MAX_AGE).toBeLessThan(2 ** 31);
+  });
+
+  describe('when asking again fails', () => {
+    const refetch = async (queryKey: unknown[], error: Error): Promise<QueryState | undefined> => {
+      const client = createQueryClient({ retry: false });
+      client.setQueryData(queryKey, 'old');
+      const query = { queryKey, queryFn: () => Promise.reject(error), staleTime: 0 };
+      await expect(client.query(query)).rejects.toThrow();
+      return client.getQueryState(queryKey);
+    };
+    const unreachable = new ApiError('Could not reach the server.', 0, 'NETWORK', null);
+
+    it('keeps the answer it has, as out of date, when the server did not answer', async () => {
+      for (const key of [['public-land', 7], ['hunts', 'signed-in', {}], ['me']]) {
+        const kept = await refetch(key, unreachable);
+        expect(kept).toMatchObject({ status: 'success', data: 'old', error: null, isInvalidated: true });
+      }
+      expect(await refetch(['rut'], new ApiError('Busy', 503, 'BUSY', null))).toMatchObject({ status: 'success' });
+    });
+
+    it('shows a refusal, and errors of other queries', async () => {
+      expect(await refetch(['public-land', 7], new ApiError('Gone', 404, 'NOT_FOUND', null))).toMatchObject({
+        status: 'error',
+      });
+      expect(await refetch(['trips'], unreachable)).toMatchObject({ status: 'error' });
+    });
   });
 
   it('syncs onlineManager to offline when createQueryClient boots with navigator.onLine false', () => {

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef } from 'react';
 import type { AnimalGroup, FilterOptions, SearchScope } from '../api/client';
 import { cachedAllFilterOptions, useAllFilterOptions, useSeasons } from '../api/queries';
 import { isPausedWithoutData } from '../api/queryState';
+import { useToday } from '../hooks/useToday';
 import { useMarksParam } from '../marks/useMarks';
 import { clearCalendarReturn } from '../state/calendarReturn';
 import { useUiStore, type LocationSource } from '../state/ui';
@@ -16,7 +17,7 @@ import { rutFilterAvailable, withoutStaleRut } from '../rut/rut';
 import { LIST_FILTERS, parseNear, scopeOf, type LatLon, type SearchState, type When } from './schema';
 import { withoutStaleSpecialtyOnly, withoutStaleSpecifics } from './specifics';
 import { noteUserSearchChange } from './useSavedSearch';
-import { dateWindow, resolveWhen, todayIso, type DateWindow } from './when';
+import { dateWindow, resolveWhen, type DateWindow } from './when';
 
 const route = getRouteApi('/hunt/$state/');
 
@@ -189,8 +190,7 @@ export function useResolvedSearch(search: SearchState): ResolvedSearch {
   );
   const locationSource = statewide ? null : shared ? 'shared' : (userLocation?.source ?? null);
 
-  // Re-read on each render, so a page left open overnight moves on to the new day.
-  const today = todayIso();
+  const today = useToday();
   const isLatestSeason = search.season === undefined || (season !== null && season === latest);
   const marks = useMarksParam();
   const when = resolveWhen(search, isLatestSeason);

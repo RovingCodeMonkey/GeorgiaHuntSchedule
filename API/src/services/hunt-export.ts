@@ -1,5 +1,6 @@
 import { scoreText, type AntlerKind, type HuntAntlers } from '../domain/antlers.js';
 import type { ExportColumnKey, HuntExportJob } from '../domain/hunt-export.js';
+import { rutStages, type LandRut } from '../domain/rut.js';
 import type { StoredHunt } from '../domain/stores.js';
 import { toCsv, toXlsx, type ExtraColumn } from './export.js';
 
@@ -64,6 +65,18 @@ function antlerColumns(antlers: ReadonlyMap<number, HuntAntlers>): ExtraColumn<S
   ];
 }
 
+/** "2026-10-27 to 2026-11-09 (Jasper, Putnam); 2026-12-22 to 2027-01-04 (Decatur), less certain". */
+function peakRutLabel(rut: LandRut, season: number): string {
+  return rut.parts
+    .flatMap((part) => {
+      const note = `(${part.counties.join(', ')})${part.low_sample ? ', less certain' : ''}`;
+      return rutStages(part.peak_start, season)
+        .filter((stage) => stage.key === 'peak')
+        .map(({ from, to }) => `${from} to ${to} ${note}`);
+    })
+    .join('; ');
+}
+
 function columnsFor(key: ExportColumnKey, job: HuntExportJob): readonly ExtraColumn<StoredHunt>[] {
   switch (key) {
     case 'distance':
@@ -72,6 +85,27 @@ function columnsFor(key: ExportColumnKey, job: HuntExportJob): readonly ExtraCol
       return HISTORY_COLUMNS;
     case 'antlers':
       return antlerColumns(job.antlers);
+    case 'rut':
+      return [
+        {
+          header: 'Peak rut (est.)',
+          value: (h) => {
+            const rut = job.ruts.get(h.id);
+            return rut ? peakRutLabel(rut, h.seasonStartYear) : null;
+          },
+          width: 40,
+        },
+      ];
+    case 'notices':
+      return [{ header: 'Notices', value: (h) => job.notices.get(h.id)?.join('; ') ?? null, width: 40 }];
+    case 'area-page':
+      return [
+        {
+          header: 'Area page',
+          value: (h) => (h.publicLandId === null ? null : (job.areaPages.get(h.publicLandId) ?? null)),
+          width: 50,
+        },
+      ];
   }
 }
 

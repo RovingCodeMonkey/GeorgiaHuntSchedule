@@ -11,19 +11,19 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 
 | Plan                                                                                                                                                            | Status      | Next step                                                                                                                                                         | Mockups | Claude         | Antigravity (Gemini) |
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | -------------- | -------------------- |
+| [Plan hunts with an AI assistant](2026-12-ai-hunt-planning/README.md)                                                                                           | In progress | `feat/season-planner` is built; next is `feat/plan-review` (no migration), then two more (the last needs one)                                                     | Yes     | Opus, medium   | Orchestrator (Neon)  |
 | [Analytics and SEO](2026-12-analytics-and-seo/README.md)                                                                                                        | In progress | Parts 1, 2 and 4 are built; `feat/season-pages` (part 3) waits for the between-seasons wording                                                                    | Yes     | Opus, medium   | Orchestrator (Neon)  |
+| [Guide and prompts for using an AI assistant](2026-12-assistant-guide/README.md)                                                                                | In progress | PR 1 is built; `feat/assistant-guide` follows PR 3 of the AI assistant plan                                                                                       | Yes     | Opus, medium   | Orchestrator (Neon)  |
 | [AWS deployment](2026-12-aws-deployment.md)                                                                                                                     | In progress | The owner's first deploy, by the runbook (docs/ops/runbook.md), which has the uptime check too; the site's address will likely be huntgeorgia.rovingcodemonkey.io | No      | —              | —                    |
-| [Caching on the server and in the browser](2026-12-caching.md)                                                                                                  | In progress | PR 1 `feat/server-cache` (#192) and PR 2 `feat/near-lists` (#196) are merged; next is PR 3 `feat/browser-cache` (no migration); all before the July launch        | No      | Opus, high     | Neon, high           |
 | [Trips, stage 2: check-ins, home safe, following from home, overdue notices, phone notifications, no signal](2026-12-trips-2-check-ins.md)                      | In progress | PRs 1 (check-ins) and 2 (late notices) are built; next is PR 3 `feat/trip-followers` (next free migration)                                                        | Yes     | Opus, high     | Neon, extra          |
 | [Trips: the shared design (who sees what, the overdue steps, data, messaging)](2026-12-trips/README.md)                                                         | In progress | Stage 1 is built (#177, #183, #198), and check-ins and late notices of stage 2; `feat/trip-followers` is next                                                     | Yes     | —              | —                    |
-| [Plan hunts with an AI assistant](2026-12-ai-hunt-planning/README.md)                                                                                           | Todo        | Build as four stacked PRs, `feat/season-planner` first (the last needs a migration)                                                                               | Yes     | Opus, medium   | Orchestrator (Neon)  |
 | ["Archery & Primitive" deer hunts stored as firearms hunts (2023 to 2025)](2026-12-archery-primitive-label.md)                                                  | Todo        | Read the label as weapons, not as part of the area's name, as `fix/archery-primitive-label`                                                                       | No      | Opus, high     | Neon, extra          |
-| [Guide and prompts for using an AI assistant](2026-12-assistant-guide/README.md)                                                                                | Todo        | Build `feat/ask-ai-from-search` at any time (no migration); `feat/assistant-guide` follows PR 3 of the AI assistant plan                                          | Yes     | Opus, medium   | Orchestrator (Neon)  |
 | [A useful front page between seasons](2026-12-between-seasons.md)                                                                                               | Todo        | Show the owner designs for the off-season front page, then build as `feat/between-seasons`; must merge before the July launch                                     | No      | Opus, medium   | Orchestrator (Neon)  |
 | [Check that the leaner Claude Code setup works](2026-12-claude-setup-follow-up.md)                                                                              | Todo        | The owner compares `/usage` on January 6, 2027 (CI's short path passed on PR #197)                                                                                | No      | —              | —                    |
 | [Help and FAQ page](2026-12-help-page.md)                                                                                                                       | Todo        | After `open-registration` (and once Phase 2 copy settles), fix stale prose below and build as `feat/help-page` (no migration)                                     | No      | Sonnet, medium | Helium, high         |
 | [Lands whose counties disagree with their outline](2026-12-land-counties-check.md)                                                                              | Todo        | The owner decides which counties to correct (the two lists below), then build as `fix/land-counties`                                                              | No      | Opus, medium   | Orchestrator (Neon)  |
 | [Public launch readiness (privacy, terms, contact, email health)](2026-12-launch-readiness.md)                                                                  | Todo        | Owner sets up mail for the contact address (steps in it), then build as `feat/launch-readiness`; must merge before the July launch                                | No      | Opus, high     | Neon, high           |
+| [The load test on the real server](2026-12-load-test.md)                                                                                                        | Todo        | Run `scripts/load-test.mjs` once against the Lightsail server, before the site opens in July; nothing to build                                                    | No      | —              | —                    |
 | [A name on every straight side of an area's edge on the map](2026-12-map-edge-names-on-every-side.md)                                                           | Todo        | Build as `feat/map-edge-sides` (no migration), only if the edge names are missed in use                                                                           | No      | Opus, medium   | Orchestrator (Neon)  |
 | [Open registration and a Sign in button in the header](2026-12-open-registration/README.md)                                                                     | Todo        | Owner approves the auth screens in the mockups, then build as `feat/open-registration` (no migration)                                                             | Yes     | Opus, high     | Neon, extra          |
 | [Places still without a map of their own](2026-12-places-without-maps.md)                                                                                       | Todo        | Staff add Hensen and Wayne State Farm VPAs as lands; owner checks the eight access points                                                                         | No      | —              | —                    |
@@ -138,9 +138,8 @@ the season.
    [open design questions](2026-12-design-open-questions.md).
 8. **Done:** [Security and housekeeping follow-ups](../history/2026-12-security-hygiene.md). Only the owner's choice about
    [`/health`](2026-12-security-hygiene.md) is left.
-9. [Caching on the server and in the browser](2026-12-caching.md): PR 1 (`feat/server-cache`, #192) and PR 2
-   (`feat/near-lists`, #196) are **done**; next is PR 3 `feat/browser-cache`. Before the August import, or phones keep
-   last year's dates for up to a week.
+9. **Done:** [Caching on the server and in the browser](../history/2026-12-caching.md). Only the
+   [load test on the real server](2026-12-load-test.md) is left.
 10. **Done:** [Committed hunt seeds drift from a fresh re-import](../history/2026-12-hunt-seed-drift.md). **Pulled ahead of
     the July launch** so historical seed reloads cannot shift or merge `hunt_id`s after live users create marks and trips.
     It left two more changes to the seeds, best made before the launch for the same reason:
@@ -156,7 +155,7 @@ All of these are true, or the launch waits:
       the security follow-ups are merged.
 - [ ] A restore, a rebuild and a rollback have each been done once on the real server.
 - [ ] The [uptime check](../ops/runbook.md#uptime-check) alerts the owner.
-- [ ] The load test from the [caching plan](2026-12-caching.md) has been run once on the real server.
+- [ ] The [load test](2026-12-load-test.md) has been run once on the real server.
 - [ ] A test message to `huntgeorgia@rovingcodemonkey.io`, sent from another address, reaches the owner's inbox.
 - [ ] A sign-up email reaches a Gmail and an Outlook inbox from the site's own domain, outside the SES sandbox.
 - [ ] The first admin can sign in with the authenticator app on the live site, and its backup codes are stored somewhere
@@ -181,7 +180,7 @@ optional: each step removes hand work from that week.
 - **Done:** [Split monolithic stores, schema, and Trips pure-core boundary](../history/2026-12-modularize-core-stores-and-schema.md).
   Pure internal refactor (no migration) ahead of AI/MCP and Trips Stage 2.
 - [Plan hunts with an AI assistant](2026-12-ai-hunt-planning/README.md): four stacked PRs, and only the last needs a
-  migration.
+  migration. The first, `feat/season-planner`, is **done**; `feat/plan-review` is next.
   - The first three need nothing first, so they can start earlier if Phase 1 finishes early.
   - Announcing it needs the live site, open registration, the IPv6 item of the
     [security follow-ups](../history/2026-12-security-hygiene.md) (done), and the privacy page from
@@ -189,7 +188,7 @@ optional: each step removes hand work from that week.
   - It plans around the free dates of the [Availability tab](../history/2026-12-calendar-availability/README.md) from Phase 1.
   - Announce soon after the July launch, before deer quota applications close on September 1.
 - [Guide and prompts for using an AI assistant](2026-12-assistant-guide/README.md): two PRs, no migration.
-  - `feat/ask-ai-from-search` needs nothing first and works without the assistant connection, so it can go into any gap.
+  - **Done:** `feat/ask-ai-from-search`, which works without the assistant connection.
   - `feat/assistant-guide` ships with or right after the third PR of the plan above, and before announcing it.
 - [Places still without a map of their own](2026-12-places-without-maps.md). Staff data, any time.
 - **Done:** [Boundary edge labels and desktop hover readout on the map](../history/2026-12-map-edge-labels-and-hover.md).
