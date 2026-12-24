@@ -70,7 +70,7 @@ You need an AWS account, [Terraform](https://developer.hashicorp.com/terraform/i
 8. **Fill in GitHub's secrets and variables** ([below](#what-github-needs)).
 
 The server itself comes from the [rebuild workflow](../../.github/workflows/rebuild.yml): Actions, Rebuild environment, Run workflow.
-The plan's [first deploy](../../docs/plans/2026-12-aws-deployment.md#first-deploy-once-everything-above-is-merged) has the order.
+The [runbook](../../docs/ops/runbook.md#first-deploy) has the order, and everything after the first deploy.
 
 ## What GitHub needs
 

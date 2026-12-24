@@ -114,7 +114,8 @@ The root `Dockerfile` builds one image with the API and the Web app. [`deploy/`]
 Docker: HTTPS (Caddy), a continuous copy of the database to S3 (Litestream), and `deploy.sh`, which puts a release on and takes
 it back if it isn't healthy. The settings are in `deploy/.env.example`. The AWS server and what it needs are described in
 [`infra/terraform/`](infra/terraform/README.md), and aren't running yet
-([plan](docs/plans/2026-12-aws-deployment.md)). Every merge into `main` publishes an image to GitHub's registry
+([plan](docs/plans/2026-12-aws-deployment.md)). **What to do with the live server** (first deploy, uptime check, rebuild, going back)
+is in the [runbook](docs/ops/runbook.md). Every merge into `main` publishes an image to GitHub's registry
 ([`release.yml`](.github/workflows/release.yml)); once there is a server, it is deployed too. However it is run:
 
 - **One server process, one persistent disk.** The database is SQLite (`API/data/hunts.db`, WAL mode). Run a single
@@ -163,7 +164,8 @@ keeping the newest 20 (`BACKUP_KEEP`). For regular copies, schedule `npm run db:
 
 Copies contain account data (password hashes, sessions): keep them private and out of git (`data/backups/` is ignored).
 
-To restore, follow these steps in order:
+**The live server** copies its database to S3 all the time, and `deploy/restore.sh` puts it back to any moment of the last 7 days
+([runbook](docs/ops/runbook.md#back-to-an-earlier-moment)). Anywhere else, to restore, follow these steps in order:
 
 1. Stop the server.
 2. Replace `API/data/hunts.db` with the copy.

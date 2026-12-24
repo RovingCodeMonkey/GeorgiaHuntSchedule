@@ -13,6 +13,7 @@ npm-workspaces monorepo, one git repository. Run `npm install` once at the root.
   working there.
 - **[`deploy/`](deploy/compose.yaml)** and the root `Dockerfile`: the production server
   ([plan](docs/plans/2026-12-aws-deployment.md)). **[`infra/terraform/`](infra/terraform/README.md):** the AWS side.
+  **[`docs/ops/runbook.md`](docs/ops/runbook.md):** what the owner does with the live site.
 - **[`docs/architecture/`](docs/architecture/README.md):** how each feature is built. Its README lists every file's sections. Read the
   sections a task touches, not whole files.
 - **[`DESIGN.md`](DESIGN.md):** the brief for visual and UX work: the product, design system and rules, with one file per screen in
