@@ -15,6 +15,8 @@ Status: **Done** (Dec 23, 2026), in one PR (migration `0044`). Phase 0 #2.
 - **The app ends each connection itself, once its answers are sent.** `closeIdleConnections`, which the plan asked for,
   counts an answer as sent as soon as the handler is done with it. The first version called it every quarter second, and a
   review showed that it cut off a slow reader halfway through a download.
+  Connections without a request stay open a quarter second longer, for one on its way, and a request that comes too late to
+  be answered isn't run.
 - **A stopped data check counts as nothing**: no failure, no back-off, and the source stays due. "Check now" isn't
   stopped, only cut off with the other requests.
 - **Sign-in limit counts are kept for a day.** The [security plan](../plans/2026-12-security-hygiene.md) said 15 minutes, but the

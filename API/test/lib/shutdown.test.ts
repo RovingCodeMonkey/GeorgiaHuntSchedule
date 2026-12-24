@@ -156,6 +156,60 @@ describe('shutdown', () => {
     agent.destroy();
   });
 
+  /** Sends a raw request; what came back once the connection has ended. */
+  const raw = (port: number) => {
+    const socket = connect(port, '127.0.0.1');
+    let text = '';
+    socket.on('data', (chunk: Buffer) => (text += chunk.toString()));
+    socket.on('error', () => undefined);
+    return {
+      socket,
+      // As the server sees it: one it hasn't taken yet is lost when it stops listening.
+      connected: new Promise((resolve) => server.once('connection', resolve)),
+      ended: new Promise<string>((resolve) =>
+        socket.once('close', () => {
+          resolve(text);
+        }),
+      ),
+    };
+  };
+  const POST = 'POST / HTTP/1.1\r\nHost: x\r\nContent-Length: 0\r\n\r\n';
+
+  it('answers a request that was on its way', async () => {
+    let handled = 0;
+    const port = await listen((_req, res) => {
+      handled++;
+      res.end('saved');
+    });
+    const { shutdown, order } = shutdownOf({ drainMs: 5_000 });
+    const client = raw(port);
+    await client.connected;
+    const ended = shutdown('SIGTERM');
+    client.socket.write(POST);
+    expect(await client.ended).toContain('saved');
+    await ended;
+    expect(handled).toBe(1);
+    expect(order).toEqual(['database', 'exit 0']);
+  });
+
+  it('never runs a request it can no longer answer', async () => {
+    let handled = 0;
+    const port = await listen((_req, res) => {
+      handled++;
+      res.end('saved');
+    });
+    const { shutdown } = shutdownOf({ drainMs: 5_000 });
+    const client = raw(port);
+    await client.connected;
+    const ended = shutdown('SIGTERM');
+    client.socket.write(POST);
+    // The answer's end and this request cross each other.
+    client.socket.once('data', () => client.socket.write(POST));
+    expect((await client.ended).match(/saved/g)).toHaveLength(1);
+    await ended;
+    expect(handled).toBe(1);
+  });
+
   it('stops every job, and closes the database when one fails or never ends', async () => {
     await listen((_req, res) => res.end());
     const stopped: string[] = [];

@@ -2,7 +2,7 @@
  * Stops the server in order, and always closes the database: open requests get a while to finish, then their connections
  * are cut, and closing the database comes last. Litestream stops after the app, and copies the last writes from the WAL.
  */
-import type { Server } from 'node:http';
+import type { RequestListener, Server } from 'node:http';
 import { Server as NetServer, type Socket } from 'node:net';
 import type { Logger } from './logger.js';
 
@@ -15,13 +15,15 @@ const SETTLE_MS = 500;
  * for a lock; Docker kills after 15 s (`deploy/compose.yaml`).
  */
 const DEADLINE_MS = 10_000;
+/** A connection without a request stays open this long, for one that was already on its way. */
+const QUIET_MS = 250;
 
 export interface ShutdownOptions {
   /** Handed over before its first connection. */
   readonly server: Server;
   /**
    * Called at once: stops timers and tells running work to end. A returned promise is waited for, no longer than open
-   * requests are. A WebSocket has no open request, so its connection ends right after this: say goodbye on it here.
+   * requests are. A WebSocket has no open request, so its connection ends just after this: say goodbye on it here.
    */
   readonly stop: readonly (() => unknown)[];
   readonly closeDatabase: () => Promise<void>;
@@ -49,8 +51,15 @@ function trackConnections(server: Server): { readonly close: () => Promise<void>
     open.set(socket, 0);
     socket.once('close', () => open.delete(socket));
   });
-  server.prependListener('request', (req, res) => {
+  const handlers = server.listeners('request') as RequestListener[];
+  server.removeAllListeners('request');
+  server.on('request', (req, res) => {
     const { socket } = req;
+    // Too late: its answer could no longer be sent, so what it asks for must not happen either.
+    if (socket.writableEnded) {
+      socket.destroy();
+      return;
+    }
     open.set(socket, (open.get(socket) ?? 0) + 1);
     // After the last byte went out, or the connection broke.
     res.once('close', () => {
@@ -59,6 +68,7 @@ function trackConnections(server: Server): { readonly close: () => Promise<void>
       open.set(socket, left - 1);
       endIfDone(socket);
     });
+    for (const handle of handlers) handle(req, res);
   });
 
   return {
@@ -69,7 +79,9 @@ function trackConnections(server: Server): { readonly close: () => Promise<void>
         NetServer.prototype.close.call(server, () => {
           resolve();
         });
-        for (const socket of [...open.keys()]) endIfDone(socket);
+        setTimeout(() => {
+          for (const socket of [...open.keys()]) endIfDone(socket);
+        }, QUIET_MS).unref();
       }),
     cut: () => {
       for (const socket of [...open.keys()]) socket.destroy();
