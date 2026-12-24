@@ -35,39 +35,52 @@ export interface LandLinkChange {
   readonly after: string | null;
 }
 
+/** One listing whose counties change. */
+export interface LandCountiesChange {
+  readonly seasonStartYear: number;
+  readonly locationType: LocationType;
+  readonly locationName: string;
+  readonly before: readonly string[];
+  readonly after: readonly string[];
+}
+
 interface LinkedRecord {
   readonly location_type: LocationType;
   readonly location_name: string;
+  readonly counties: readonly string[];
   readonly publicLandKey: string | null;
 }
 
 /**
- * A hunt year's records with their land keys worked out again (`relink-lands` rewrites the seeds
- * with them), and the listings that changed. Staff rows keep theirs: staff may set a land by hand.
+ * A hunt year's records with their lands, and those lands' counties, worked out again (`relink-lands`
+ * rewrites the seeds with them), and the listings that changed. The booklet prints no counties for a
+ * place, so an import gives its hunts the land's (`resolveStateSeasons`); a relink must too, or the
+ * seeds differ from a re-import. Staff rows keep theirs: staff may set a land by hand.
  */
 export function relinkRecords<R extends LinkedRecord & { readonly origin?: string }>(
   seasonStartYear: number,
   records: readonly R[],
   index: LocationIndex,
-): { readonly records: R[]; readonly changes: LandLinkChange[] } {
+): { readonly records: R[]; readonly changes: LandLinkChange[]; readonly countyChanges: LandCountiesChange[] } {
   const changes = new Map<string, LandLinkChange>();
+  const countyChanges = new Map<string, LandCountiesChange>();
   const out = records.map((r) => {
-    if (r.origin === 'manual') return r;
-    const after = landKeyOf(index, r.location_type, r.location_name);
-    if (after === r.publicLandKey) return r;
-    const id = `${r.location_type}\u0000${r.location_name}\u0000${String(r.publicLandKey)}`;
-    if (!changes.has(id)) {
-      changes.set(id, {
-        seasonStartYear,
-        locationType: r.location_type,
-        locationName: r.location_name,
-        before: r.publicLandKey,
-        after,
-      });
+    if (r.origin === 'manual' || !PUBLIC_LAND_TYPES.has(r.location_type)) return r;
+    const land = index.find(r.location_name, r.location_type);
+    const after = land?.key ?? null;
+    const counties = [...(land?.counties ?? [])].sort(); // in the order the database exports them
+    const moved = after !== r.publicLandKey;
+    const recounted = counties.join() !== r.counties.join();
+    if (!moved && !recounted) return r;
+    const listing = { seasonStartYear, locationType: r.location_type, locationName: r.location_name };
+    const id = `${r.location_type}\u0000${r.location_name}`;
+    if (moved) changes.set(`${id}\u0000${String(r.publicLandKey)}`, { ...listing, before: r.publicLandKey, after });
+    if (recounted) {
+      countyChanges.set(`${id}\u0000${r.counties.join()}`, { ...listing, before: r.counties, after: counties });
     }
-    return { ...r, publicLandKey: after };
+    return { ...r, counties, publicLandKey: after };
   });
-  return { records: out, changes: [...changes.values()] };
+  return { records: out, changes: [...changes.values()], countyChanges: [...countyChanges.values()] };
 }
 
 /** Relinks every stored booklet row from its location name and the stored lands. */
