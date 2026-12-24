@@ -3,7 +3,7 @@
 #
 # First start, a release that migrates, one whose migration fails, one that doesn't start, a server lost and restored
 # from S3, and a migration that damages the database. Needs Docker and ports 80, 443 and 5000. It deletes the ga-hunts volumes, so never run it on a
-# server; it stops if there are any. CI runs it on every pull request that changes code (.github/workflows/check.yml).
+# server; it stops if there are any. CI runs it on every pull request that changes the app or these files (.github/workflows/check.yml).
 set -euo pipefail
 
 BASE=${1:?usage: stack.sh <image>}

@@ -61,9 +61,9 @@ Claude: `Opus, medium`. Antigravity: `Orchestrator (Neon)`. No migration.
   - In `code-review/SKILL.md`, encode repo failure modes: `visibleTrip`, `PUBLIC_TABLES`/`data_version`, `SAVED_KEYS`,
     `shouldDehydratePublicQuery`, Mantine `.layer.css`, `bundle-budget`, `DESIGN.md` rules 1–11, `deploy/compose.yaml`
     env sync, and `plans` metadata.
-- **Fast docs-only CI & formatting (`scripts/docs-only.mjs`, `scripts/docs-only.test.mjs`, `package.json`):**
+- **Fast docs-only CI & formatting (`scripts/ci-changes.mjs`, `scripts/ci-changes.test.mjs`, `package.json`):**
   - Add `AGENTS.md`, `GEMINI.md`, `(API|Web)/AGENTS.md`, `.agents/skills/**/*.md`, `.gemini/skills/**/*.md`, and
-    `.claude/rules/**/*.md` to `scripts/docs-only.mjs` (+ tests).
+    `.claude/rules/**/*.md` to `scripts/ci-changes.mjs` (+ tests).
   - Add `API/AGENTS.md`, `Web/AGENTS.md`, `.agents/skills`, `.claude/settings.json`, and `.gemini/settings.json` to
     root `format:check`.
 
@@ -115,6 +115,6 @@ Claude: `Opus, medium`. Antigravity: `Orchestrator (Neon)`. No migration.
 
 ## Verification & docs
 
-- Run `npm run check:docs` (including new `docs-only`, line-length, and skill-parity tests) and `npm run check:ci`.
+- Run `npm run check:docs` (including new `ci-changes`, line-length, and skill-parity tests) and `npm run check:ci`.
 - Exercise `npm run worktree`, `scripts/proc.mjs` worktree exclusion, and the `PreToolUse` / `.githooks/` guards.
 - Move this plan to `docs/history/` once both PRs merge, and run `npm run plans`.
