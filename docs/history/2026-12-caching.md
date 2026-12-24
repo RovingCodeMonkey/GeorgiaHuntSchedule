@@ -328,14 +328,18 @@ the same, so the 346 kB is downloaded again only when a shape really changed.
    - Every server start gives the data a new version, so a changed setting or a release also reaches browsers that keep
      answers for months.
    - Asking again without a connection, or with the server down, keeps the old answer, also in the saved copy. TanStack
-     Query would mark it as failed and drop it from there.
+     Query would mark it as failed and drop it from there. It is tried again when the page is looked at.
+   - A round waits for answers already on their way instead of starting them over, or a slow phone would never finish the
+     outlines during an import.
+   - Forms waiting for a connection are no longer saved with the public answers. TanStack Query did that by itself, so a
+     trip or a friend's email address could stay on the phone.
    - Signed-in searches are asked again on a new version too, and keep their 10 minutes besides.
    - A page left open moves to the new day by itself (`useToday`), but not while offline: the new day's lists aren't on the
      phone, yesterday's are.
    - Ages count from when an answer was last on screen, not from when it was fetched.
    - A save waits a second for others, and is committed at once when the page is hidden: a browser test showed that the
      last search was lost when the site was closed right after it.
-   - The code that saves and restores is a file of its own, so the first download shrank by 0.8 kB.
+   - The code that saves and restores is a file of its own, so the first download shrank by 0.7 kB.
 
 With other plans:
 
