@@ -184,6 +184,15 @@ describe('booklet excerpts', () => {
     expect(BookletSeedSchema.parse(JSON.parse(bookletText(seedOf())))).toEqual(seedOf());
   });
 
+  it('exports the excerpts in the order they were stored, whatever their page', async () => {
+    const [first] = extraction.excerpts;
+    if (!first) throw new Error('no excerpt');
+    const earlier = { ...first, key: 'table:25:0', page_from: 25, page_to: 25 };
+    const stored = { excerpts: [first, earlier], links: [] };
+    await storeBooklet(stores, 2025, stored, { file: 'regs-2025.pdf', sha256: SHA });
+    expect((await bookletSeedOf(stores, 2025))?.excerpts).toEqual([first, earlier]);
+  });
+
   it('replaces a year on the next store', async () => {
     await storeBooklet(stores, 2025, extraction, { file: 'regs-2025.pdf', sha256: SHA });
     await storeBooklet(stores, 2025, { excerpts: [], links: [] }, { file: 'regs-2025.pdf', sha256: SHA });

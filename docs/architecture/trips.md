@@ -3,9 +3,10 @@
 Reference for what is built. The owner's decisions, who sees what and why, and the later stages are in the
 [shared design](../plans/2026-12-trips/README.md) and the [stage 1 plan](../history/2026-12-trips-1-plan.md).
 
-**Built so far:** stage 1, whole: the API (migration `0040_trips`), the pages, and inviting friends; and the first part of
-[stage 2](../plans/2026-12-trips-2-check-ins.md): check-ins, Right now, the log and vehicles (migration `0045_trip_check_ins`).
-Nobody is asked or told when someone is late yet, and the pages say so.
+**Built so far:** stage 1, whole: the API (migration `0040_trips`), the pages, and inviting friends; and the first two parts of
+[stage 2](../plans/2026-12-trips-2-check-ins.md): check-ins, Right now, the log and vehicles (migration `0045_trip_check_ins`), and
+asking someone who misses their time and telling the others, by email and on the page (migration `0046_trip_overdue`).
+Following from home, phone notifications and checking in without signal come next.
 
 ## Rules (`API/src/domain/trips.ts`, pure)
 
@@ -60,13 +61,53 @@ Nobody is asked or told when someone is late yet, and the pages say so.
   safe. Deleting an account still works: the lines about its user go, and what they said about others stays as "Someone on the trip says".
 - **Limits:** a time at most 14 days ahead, a note of 300 characters, a place of 80, 1,000 lines a person and trip (never for home safe).
 
-**Where a phone was** (`trip_phone_places`) is the one thing no answer contains, not even the person's own:
+**Where a phone was** (`trip_phone_places`) is in no answer, not even the person's own, with one exception: the others on the trip get
+the latest one in `now[].late.search` while its person is 3 hours overdue (`loadSearches` in `infra/db/sqlite/trip-due-state.ts` reads it for nobody else):
 
 - It comes in `PUT /:id/check-ins/:eventId/place`, once, from the same person, within 10 minutes, only for `leaving` and `arrived`.
-  It adds nothing to `rev`, so nobody can tell that there is one, and no store method reads it.
-- It is deleted with an undone check-in, when its person leaves, and an hour after everyone is home safe: `startPhonePlaceTimer`
-  (`services/trips/clean-up.ts`), every 5 minutes and once at start. That is a timer of its own, not a daily task of
-  `housekeepingTasks`, because up to a day would be too late for it.
+  It adds nothing to `rev`, so nobody can tell that there is one. Its Georgia county is worked out as it arrives.
+- It is deleted with an undone check-in, when its person leaves, and an hour after everyone is home safe. The due timer does that
+  every 5 minutes: a daily task of `housekeepingTasks` could be up to a day late.
+
+## Someone misses their time (`API/src/domain/trip-due.ts` and `trip-notices.ts`, pure)
+
+- **What is watched (`dueOf`):** the earlier of the time in someone's latest word and their home-by time, as the one row they have in
+  `trip_due`. Nothing once they are home safe. `settleDue` (`infra/db/sqlite/trip-due.ts`) works it out again in every write that changes either.
+- **The steps (`nextStep`):** asked at the time; an hour later overdue and asked again; two hours after that the others are told.
+  The next step counts from **now**, so after an outage the person is still asked first. When the others should have known by then, they
+  hear at once that the site was down (`outage`).
+- **Nothing automatic ends an alarm.** A check-in tapped before the time that arrives after it leaves it as it is (`keepsDue`), unless it says that
+  they were safe (home, or arrived where they stay) or gives a time still to come. Any other new word or time starts from the top. Undoing the tap that ended one puts it back where it was (`before`).
+- **Where they were due (`duePlace`)** is home, or where they stay: "back by" on the way to a stand is back from it.
+- **When the trip or someone's own part moves**, a home-by time moves with its last day (`movedHomeBy`), for people who haven't checked in, and only to days still to
+  come. On a trip under way nothing puts a time off but a tap about it.
+- **While someone is asked or overdue** they aren't in "home safe" for several: they answer, or someone says they heard from them.
+- **Who sees what (`visibleTrip`):** `question` is only the person's own. The others see `late` from an hour on, and `late.search` (the
+  phone's place, the counties for 911, the phone number, vehicle and tag) only once they are told and until it ends. The line "asked" in the log is only the person's.
+- **The timer** (`services/trips/due-timer.ts`) looks every 30 seconds and once at start. `takeStep` reads the row again and writes
+  the step, its log line and its notices in one transaction, so a restart neither skips a step nor takes one twice. A row that fails is
+  put off (`retryAt`) and holds up nobody else. `/health` answers 503 when no pass finished for 5 minutes.
+
+**Notices** (`outbox`, `services/notices/outbox.ts`):
+
+- Every email is a row written in the transaction that caused it, with a key that is unique per event, person and channel. It goes out right after
+  the request, or with the timer. A tap's notices wait until it can't be undone (`NOTICE_HOLD_MS`).
+- **The words are written as it goes out** (`infra/mail/trip-notices.ts`), and one that is no longer true is dropped (`noticeStands`).
+- A failure is tried again after 1, 5 and 15 minutes, then hourly for a day, then logged without the address. A try is put down before
+  it is made: a crash can send an email twice, never lose it.
+- To the person: asked, asked again, "the others were told", and "Dale says you're home safe". To the others: 3 hours overdue, the all-clear (only
+  to whoever was told, also when the person has left the trip since or is being asked about a new time), and reaching or leaving where someone stays and home safe. Those last ones and the reminders follow the account's email switch; the rest always come.
+- **No email holds coordinates or the tag:** emails get forwarded. They hold the place's name as its reader may see it, the phone number, the
+  vehicle, the county and the link.
+
+**The email's buttons work without signing in.** `domain/link-keys.ts` signs `<id>.<signature>` over the purpose, the row and its `nonce`, with a
+key made from the sign-in secret (any configured one checks). It comes after the `#` of `/t/answer#<key>`, so no server log has it, and
+goes in the body of `POST /api/answers/look` and `POST /api/answers`. Looking changes nothing, because mail scanners open links. A new question has a
+new nonce, which ends the old key; wrong, old and over all answer the same 404.
+
+**How long it is kept** (`housekeepingTasks`, daily): 90 days after a trip ended its log, vehicles, times, notices, phone numbers and tags go
+(`finished-trips`); the trip and its pins stay. A trip nobody ended is never cleared, so `not-home-reminders` asks its maker, and those
+home already, on the first 3 days after the last day and then weekly for 8 weeks, and only about people who checked in or gave a home-by time.
 
 ## Tables (migration `0040_trips`)
 
@@ -88,6 +129,14 @@ Migration `0045_trip_check_ins` adds three tables, `trip_members.home_by`, and t
 | `trip_events`       | The log: who it is about, who said it, `kind`, the place's copy, `note`, `back_by`, `at` (tapped), `created_at`, `client_id` (once per sender), `rev`, `removed_at` (undone: the row stays without content) |
 | `trip_phone_places` | Where the phone was at one of those lines                                                                                                                                                                   |
 | `trip_vehicles`     | Where each person's vehicle is: a pin's copy, words, or a spot of its own with who may see it. The latest row counts; the one before it stays, for Undo                                                     |
+
+Migration `0046_trip_overdue` adds two tables, `trip_members.phone`, `vehicle` and `tag`, `trip_phone_places.county`, and
+`user_settings.trip_contact` (what someone last said, to fill in the next trip).
+
+| Table      | Holds                                                                                                                                                                          |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `trip_due` | One row a person and trip: `what` (`back` or `home`), `due_at`, `set_at`, `step`, `next_at`, `nonce`, when each step came, `failures`, `before` (the alarm the last tap ended) |
+| `outbox`   | Notices: `key` (unique), `channel`, `kind`, who it is about and to, `nonce`, `deliver_after` (null once done), `attempts`, `outcome`. No address and no words                  |
 
 - **`rev`:** every write adds one to `trips.rev` and stamps what it changed: `plan_rev` for people and plans,
   `info_rev` for the name and dates, `trip_items.rev` for a plan. A change names the `rev` it was made on; a later
@@ -113,6 +162,7 @@ minute) on every change, and 30 invites an hour (`trip-invite-send`, kept in `li
 | `DELETE /:id/check-ins/:eventId`    | Undo: whoever sent it, for 10 seconds (and 5 more for a slow connection)                                                                                                           |
 | `PUT /:id/check-ins/:eventId/place` | `{ lat, lon, accuracy_m?, at? }`: where the phone was                                                                                                                              |
 | `POST /:id/people/:userId/heard`    | `{ client_id, how: out \| home, back_by? }`: someone else heard from them                                                                                                          |
+| `POST /:id/due`                     | `{ client_id, answer: back \| later \| not_going, at, sent_at? }`: the user's answer to "Are you back?"; `later` is an hour from the tap                                           |
 | `PUT /:id/me/vehicle`               | `{ spot, seen_by?, note? }`: the vehicle, put on the map                                                                                                                           |
 | `PATCH /:id`                        | `{ rev, name?, from?, to? }` (editors)                                                                                                                                             |
 | `DELETE /:id`                       | The maker                                                                                                                                                                          |
@@ -120,10 +170,13 @@ minute) on every change, and 30 invites an hour (`trip-invite-send`, kept in `li
 | `PATCH /:id/items/:itemId`          | `{ rev, … }`; a hunt keeps its own place and days                                                                                                                                  |
 | `DELETE /:id/items/:itemId`         | `{ rev }` in the body                                                                                                                                                              |
 | `PUT /:id/items/:itemId/me`         | `{ on }`: in for a plan (a hunt is then marked Going), or off it                                                                                                                   |
-| `PUT /:id/me`                       | `{ status: going \| declined \| left, from?, to?, stay?, hunts?, home_by?, note? }`                                                                                                |
+| `PUT /:id/me`                       | `{ status: going \| declined \| left, from?, to?, stay?, hunts?, home_by?, phone?, vehicle?, tag?, note? }`                                                                        |
 | `POST /:id/invites`                 | `{ user_ids, note? }`: friends of the person asking (editors)                                                                                                                      |
 | `PATCH /:id/people/:userId`         | `{ can_edit }` (the maker)                                                                                                                                                         |
 | `DELETE /:id/people/:userId`        | Removes someone (the maker); they get a 404 from then on                                                                                                                           |
+
+Outside `/api/trips`, without a session: `POST /api/answers/look` `{ key }` and `POST /api/answers` `{ key, … }` (the email's buttons;
+30 in 10 minutes an address).
 
 - **Joining** (`PUT /:id/me` with `going`) is one transaction: own dates, where they stay, and the hunts for everyone
   they are in for (all of them when `hunts` is left out on joining). A ticked hunt is marked Going for `joiningDays`,
@@ -169,6 +222,11 @@ The screens are described in [the trips screen file](../design/screens/trips.md)
   a failure sends the same `client_id` and the time of the first tap. `useMarkHome` marks several people at once, so that Undo still works for all.
   A sheet left open past the time it shows asks again. The phone is asked where it is only in that tap, and its place
   goes after the check-in, which never waits for it.
+- **Someone late** (`trips/core/late.ts`, pure, has the words): `LatePanels.tsx` is the question on the Plan tab (`QuestionPanel`, yellow, red once the
+  others were told) and what the others need to find someone (`MissingPanel`, red). `HeardSheet` is "You've heard from Sam", `OverdueInfoSheet` is
+  "If you're overdue" on the People tab. `role="alert"` says each step once.
+- **The answer page** (`AnswerPage.tsx`, `/t/answer`, outside the signed-in part, private in `PAGE_ROUTES`) reads the key after the `#`. It is in
+  `ON_DEMAND_ADDRESSES`, so the installed app never answers it from its offline copy.
 - **The strip** (`TripStripSlot` in `PageShell` and `FilteredPageShell`, lazy) reads `me.user.trip_now`, and fetches the trip only when Check in is
   tapped.
 - **The plan** (`trips/core/plan.ts`, pure): `stopsOf(trip, me, day?)` groups the days that have the same plans into stops;
@@ -191,7 +249,8 @@ The screens are described in [the trips screen file](../design/screens/trips.md)
 - **The map** (`TripMap.tsx`) draws the trip's areas from `useAreaLands` (the area page's `['public-land', id]`
   queries), general areas as `@turf/circle` polygons and pins as markers. While the trip is on, the faces of
   those who said they are at a pin sit on it (not once their time has passed), and vehicles are square badges (`parkedVehicles`).
-  `data-map-idle`, `data-trip-pins`, `data-trip-areas` and `data-trip-vehicles` are for e2e. **The placer** (`PinPlacer.tsx`) keeps the pin (or a circle sized with
+  A red dot is where the phone of someone 3 hours overdue was. `data-map-idle`, `data-trip-pins`, `data-trip-areas`, `data-trip-vehicles` and
+  `data-trip-phones` are for e2e. **The placer** (`PinPlacer.tsx`) keeps the pin (or a circle sized with
   `metresPerPixel`) fixed in the middle; `areaAt` (`trips/core/geo.ts`, point in polygon, holes outside) names the area for
   the readout and the sheet, and the server stores its own answer.
 - **Sunrise and sunset** (`trips/core/sun.ts`) use the NOAA approximation in Georgia's time zone, at the day's first pin or
@@ -209,9 +268,14 @@ The screens are described in [the trips screen file](../design/screens/trips.md)
   a border, Florida).
 - `API/test/http/trips.test.ts`: the same through HTTP, the invite email, the hidden stand's coordinates absent from
   the JSON, the 409 body, `trip_now`, and account deletion passing the trip on.
-- `API/test/domain/trip-events.test.ts`, `API/test/infra/db/trip-check-ins.test.ts` and `API/test/services/trip-clean-up.test.ts`: order by tapped time,
+- `API/test/domain/trip-events.test.ts` and `API/test/infra/db/trip-check-ins.test.ts`: order by tapped time,
   the same check-in twice, undo, someone else's word and its correction, the end of a trip and its return, who sees which place, phone
   places in no answer and gone in time, and the clock changes. The HTTP side is in `trips.test.ts`.
+- `API/test/domain/trip-due.test.ts`, `API/test/http/trip-overdue.test.ts` and `API/test/services/due-timer.test.ts`: every step and outage, every
+  route for every viewer at every step, the emails (kept in memory by a test mailer) and what they leave out, retries, the link's key, the 90 days,
+  the reminders, and a timer that stopped.
+- `Web/test/trips/late.test.ts` and `Web/test/app/trip-overdue.test.tsx`: the words, the question, the panel for the others, "You've heard from
+  Sam", "If you're overdue" and the answer page.
 - `Web/test/trips/checkIn.test.ts` and `Web/test/app/trip-check-in.test.tsx`: what the sheet opens on in each situation, its sentence for each reader, the
   location refused, sending again, Undo, the strip, Right now, home safe for others, the log, and others' changes under an open form.
 - `Web/test/trips/plan.test.ts` and `helpers.test.ts`: stops, gaps, own plans, words, New trip's picks and dates, point
@@ -224,5 +288,6 @@ The screens are described in [the trips screen file](../design/screens/trips.md)
 - `Web/e2e/trips.spec.ts` (phone and desktop, the sign-in server): two Going hunts made a trip, a camp from the gap and
   a stand for one, its card, and a reload; then a friend invited, who joins with a hunt unticked and stays longer, and
   both calendars; then two people on a trip that is on, one checking in from the strip and the page, the other's open page
-  following. `e2e/a11y.spec.ts` checks New trip, the trip, the placer, the pin sheet, People, Your dates, Invite
+  following; then one who misses their time, asked, overdue, the other told, and the email's link answered signed out (`support/late.ts` takes
+  the server's next step at once and makes that link). `e2e/a11y.spec.ts` checks New trip, the trip, the placer, the pin sheet, People, Your dates, Invite
   friends, the invite page, Trips, the check-in sheet, Right now, Check-ins and the strip.

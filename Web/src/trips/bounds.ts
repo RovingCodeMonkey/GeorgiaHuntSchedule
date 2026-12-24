@@ -4,10 +4,14 @@ import { geometryBounds } from '../map/layers';
 import { boxAround, joinBoxes, type Box } from './core/geo';
 import type { TripDto } from './core/plan';
 
-/** The box around the trip's pins and the areas it is in, or null with nothing to show. */
-export function tripBounds(trip: Pick<TripDto, 'plans'>, lands: readonly PublicLandDto[]): Box | null {
+/**
+ * The box around the trip's pins, the areas it is in, and where the phone of someone 3 hours overdue was; null with
+ * nothing to show.
+ */
+export function tripBounds(trip: Pick<TripDto, 'plans' | 'now'>, lands: readonly PublicLandDto[]): Box | null {
+  const phones = trip.now.flatMap(({ late }) => (late?.search?.phone ? [late.search.phone] : []));
   let box: Box | null = boxAround(
-    trip.plans.flatMap((p) => (p.spot ? [[p.spot.lon, p.spot.lat] as const] : [])),
+    [...trip.plans.flatMap((p) => (p.spot ? [p.spot] : [])), ...phones].map((at) => [at.lon, at.lat] as const),
     0.005,
   );
   for (const land of lands) {

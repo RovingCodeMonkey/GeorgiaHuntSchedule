@@ -24,6 +24,8 @@ import { readCountyNames, readCountyShapes, zoneMapSeedFiles } from './infra/dat
 import { createAuthService, type AuthService } from './infra/auth/index.js';
 import { openDatabase } from './infra/db/index.js';
 import { createMailer } from './infra/mail/index.js';
+import { noticeLinks, tripNoticeEmail } from './infra/mail/trip-notices.js';
+import { outboxSender, type OutboxSender } from './services/notices/outbox.js';
 import type { Logger } from './lib/logger.js';
 import { seedCountyAreas } from './services/area-harvest.js';
 import { syncHuntLandLinks } from './services/hunt-land-links.js';
@@ -108,6 +110,8 @@ export interface Services {
   readonly stores: Stores;
   /** null when sign-in is off (BETTER_AUTH_SECRET unset). */
   readonly auth: AuthService | null;
+  /** Sends the notices about trips; only the server starts it (`startDueTimer`). Null when sign-in is off. */
+  readonly sender: OutboxSender | null;
 }
 
 /** The stores (seeded as in `openStores`) plus sign-in over the same database connection. */
@@ -166,19 +170,26 @@ export async function openServices(config: AppConfig, profile: BookletProfile, l
     await syncCorps(stores, profile.corps, logger, [...new Set([...seeded, ...relinked])]);
     // New and expanded land: staff's part from the seed file on a fresh database, then the rule.
     await syncLandChanges(stores, landChangeSeedFiles(config.seedDir), logger);
-    const auth =
-      config.auth &&
-      createAuthService({
-        config: config.auth,
-        database: authDatabase,
-        mailer: createMailer(config.auth, logger),
-        audit: stores.audit,
-        limits: stores.limits,
-        trips: stores.trips,
-        logger,
-      });
-    if (auth) await warnUnreadableMfa(auth, logger);
-    return { stores, auth };
+    if (!config.auth) return { stores, auth: null, sender: null };
+    const mailer = createMailer(config.auth, logger);
+    const auth = createAuthService({
+      config: config.auth,
+      database: authDatabase,
+      mailer,
+      audit: stores.audit,
+      limits: stores.limits,
+      trips: stores.trips,
+      logger,
+    });
+    await warnUnreadableMfa(auth, logger);
+    const links = noticeLinks(config.auth);
+    const sender = outboxSender({
+      outbox: stores.outbox,
+      mailer,
+      write: (facts, now) => tripNoticeEmail(facts, links, now),
+      logger,
+    });
+    return { stores, auth, sender };
   } catch (err) {
     await stores.close();
     throw err;

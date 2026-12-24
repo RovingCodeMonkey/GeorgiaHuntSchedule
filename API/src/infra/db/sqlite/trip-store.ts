@@ -9,6 +9,7 @@ import {
 import { daysWithin, huntDays, intersectDays } from '../../../domain/mark-days.js';
 import type {
   CheckInInput,
+  DueAnswerInput,
   HeardInput,
   NewTrip,
   PhonePlace,
@@ -41,15 +42,17 @@ import type { SqliteDb } from './client.js';
 import { settle, type SqliteTx } from './lookups.js';
 import { hunts, publicLands, tripItemPeople, tripItems, tripMembers, trips, user } from './schema.js';
 import {
+  answerDueTx,
   checkInTx,
   clearPhonePlaces,
   hasBegun,
   heardTx,
-  loadTripEvents,
   savePhonePlaceTx,
   setVehicleTx,
   undoTx,
 } from './trip-check-ins.js';
+import { hasAlarm, moveHomeBys } from './trip-due.js';
+import { loadTripEvents } from './trip-log.js';
 import {
   audiencePeople,
   checkPinDays,
@@ -59,6 +62,7 @@ import {
   inviteTx,
   joinHuntItem,
   joinTx,
+  lastContact,
   leaveTx,
   markGoing,
   markIn,
@@ -230,7 +234,15 @@ export class SqliteTripStore implements TripStore {
           .returning({ id: trips.id })
           .get().id;
         tx.insert(tripMembers)
-          .values({ tripId: id, userId, role: 'maker', status: 'going', invitedAt: at, joinedAt: at })
+          .values({
+            tripId: id,
+            userId,
+            role: 'maker',
+            status: 'going',
+            invitedAt: at,
+            joinedAt: at,
+            ...lastContact(tx, userId),
+          })
           .run();
         const dates = { from: trip.from, to: trip.to };
         for (const h of trip.hunts) {
@@ -293,6 +305,7 @@ export class SqliteTripStore implements TripStore {
           .set({ name: change.name ?? state.name, fromDate: from, toDate: to, rev, infoRev: rev })
           .where(eq(trips.id, tripId))
           .run();
+        moveHomeBys(tx, state, { from, to }, new Date());
       });
     });
   }
@@ -303,7 +316,7 @@ export class SqliteTripStore implements TripStore {
         const state = onTrip(tx, tripId, userId);
         if (!isMaker(goingMember(state, userId)))
           throw new ForbiddenError('Only the person who made it deletes a trip');
-        if (state.endedAt === null && hasBegun(tx, tripId)) {
+        if (state.endedAt === null && (hasBegun(tx, tripId) || hasAlarm(tx, tripId))) {
           throw new ConflictError('Everyone has to be home safe before you delete a trip');
         }
         tx.delete(trips).where(eq(trips.id, tripId)).run();
@@ -504,7 +517,9 @@ export class SqliteTripStore implements TripStore {
           return;
         }
         if (change.status === 'left') {
-          if (isOutIn(state, userId)) throw new ConflictError('Check in as home safe first');
+          if (isOutIn(state, userId) || hasAlarm(tx, tripId, userId)) {
+            throw new ConflictError('Check in as home safe first');
+          }
           leaveTx(tx, state, userId);
           return;
         }
@@ -558,7 +573,9 @@ export class SqliteTripStore implements TripStore {
           bumpTripRev(tx, tripId, state.rev + 1);
           return;
         }
-        if (isOutIn(state, otherId)) throw new ConflictError('They have to be home safe first');
+        if (isOutIn(state, otherId) || hasAlarm(tx, tripId, otherId)) {
+          throw new ConflictError('They have to be home safe first');
+        }
         leaveTx(tx, state, otherId);
       });
     });
@@ -580,6 +597,16 @@ export class SqliteTripStore implements TripStore {
         const state = onTrip(tx, tripId, userId);
         goingOrForbidden(state, userId);
         return heardTx(tx, state, userId, aboutId, input);
+      }),
+    );
+  }
+
+  answerDue(tripId: number, userId: string, input: DueAnswerInput): Promise<number> {
+    return settle(() =>
+      this.db.transaction((tx) => {
+        const state = onTrip(tx, tripId, userId);
+        goingOrForbidden(state, userId);
+        return answerDueTx(tx, state, userId, input);
       }),
     );
   }

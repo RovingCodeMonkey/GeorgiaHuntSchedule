@@ -20,7 +20,7 @@ so these faults now reach the Corps lakes too. Claims no migration.
   migratory rows don't change.
 - **The seeds carry only this change.** A fresh re-export also brings changes unrelated to this fix: filled counties
   and five rows. Main's parser gives them too. So the PR applies only its own rows to the committed seeds;
-  [the drift plan](../plans/2026-12-hunt-seed-drift.md) covers the rest.
+  [the drift plan](2026-12-hunt-seed-drift.md) covers the rest.
 - **Existing databases:** checked on one seeded from main's seeds. Start-up reloads all four years with ids kept (0
   inserted, 0 replaced) and rebuilds the Corps rows. Allatoona's and West Point's Corps rows read the fixed notes. A
   second start changes nothing.

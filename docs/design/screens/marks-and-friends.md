@@ -100,7 +100,8 @@ Signed-in users find people they know and become friends. Like marks, this adds 
   marks dot; the **Friends** and **Trips** menu items show their own numbers. Its accessible name says so: "Account
   menu (1 friend request, 1 hunt invite, 1 trip invite)".
 - **Account page, Friends section:** phone number (optional, unverified), "Let people find me by name" (off), "Share my
-  Interested and Going marks with friends" (on), "Email me about friend requests and invitations" (on).
+  Interested and Going marks with friends" (on), "Email me about friend requests, invitations and trips" (on; emails about
+  someone overdue on a trip always come).
 - **Friend bubbles** on hunt cards (left of the mark controls), under the location in the desktop table, and on the area
   page's season rows: up to three small avatars and "+N" for friends **going**, then for friends **interested**, each
   group followed by its word (colour is never the only signal). Its accessible name lists them: "2 friends going: Ann,
@@ -115,7 +116,7 @@ Signed-in users find people they know and become friends. Like marks, this adds 
   unfriending. Narrowing your Going days narrows waiting invites to the days they still share (or withdraws them).
 - Emails: a friend request (at most one a day from the same person), a site invitation, and a hunt invite (the
   hunt, the days and the note; at most one a day per hunt and friend). All but the site invitation follow "Email me
-  about friend requests and invitations".
+  about friend requests, invitations and trips".
 - Signing out, or another user signing in, drops the previous user's friends from the page.
 
 Screenshots:

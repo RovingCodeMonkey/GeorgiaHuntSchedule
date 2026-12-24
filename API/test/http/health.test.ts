@@ -48,6 +48,23 @@ describe('GET /health', () => {
     expect(text).not.toContain('secret');
   });
 
+  it('answers 503 when nobody overdue on a trip is being looked for', async () => {
+    let healthy = true;
+    const app = createApp({
+      config: loadConfig({ LLM_PROVIDER: 'none' }),
+      logger: createLogger('error'),
+      profile: georgiaProfile,
+      llm: null,
+      stores: memoryStores(),
+      dueTimer: { healthy: () => healthy },
+    });
+    expect((await app.request('/health')).status).toBe(200);
+    healthy = false;
+    const res = await app.request('/health');
+    expect(res.status).toBe(503);
+    expect(await res.json()).toEqual({ status: 'error', version: 'dev', db: { ok: true }, trips: { ok: false } });
+  });
+
   it('returns a JSON 404 with a request id for unknown API routes', async () => {
     const res = await testApp().request('/api/nope');
     expect(res.status).toBe(404);

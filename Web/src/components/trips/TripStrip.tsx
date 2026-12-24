@@ -1,11 +1,14 @@
 import type { TripNowDto } from '@ga-hunts/api/rpc';
 import { Button, Group, Stack, Text } from '@mantine/core';
 import { IconTent } from '@tabler/icons-react';
+import { useQueryClient } from '@tanstack/react-query';
 import { lazy, Suspense, useEffect, useState, type JSX } from 'react';
-import { stripLine } from '../../trips/core/checkIn';
+import { refreshMe } from '../../auth/session';
+import { isPastTime, stripLine } from '../../trips/core/checkIn';
 import { useNow } from '../../trips/useNow';
 import { useTrip } from '../../trips/useTrips';
 import { AnchorLink } from '../AnchorLink';
+import { ButtonLink } from '../ButtonLink';
 import { QueryErrorAlert } from '../QueryErrorAlert';
 import type * as CheckInModule from './CheckInSheet';
 import { TripSheet } from './TripSheet';
@@ -17,6 +20,7 @@ const CheckInSheet = lazy(loadSheet);
 /** The strip itself (`TripStripSlot` puts it on the pages): the trip that is on, where you are on it, and Check in. */
 export default function TripStrip({ trip }: { readonly trip: TripNowDto }): JSX.Element | null {
   const now = useNow();
+  const queryClient = useQueryClient();
   const [checkingIn, setCheckingIn] = useState(false);
   // The strip knows where this user is; the sheet offers places, so it needs the trip.
   const full = useTrip(trip.id, checkingIn);
@@ -27,6 +31,11 @@ export default function TripStrip({ trip }: { readonly trip: TripNowDto }): JSX.
     // Fetched now, so Check in opens at once later, where the signal may be worse.
     loadSheet().catch(() => undefined);
   }, []);
+  // Their time has passed: the site is about to ask, and nothing else on these pages would say so.
+  const unasked = trip.question === null && isPastTime(trip, now);
+  useEffect(() => {
+    if (unasked) void refreshMe(queryClient).catch(() => undefined);
+  }, [unasked, now, queryClient]);
   return (
     <section className={classes.strip} aria-label="Your trip now">
       <Group gap="sm" wrap="nowrap" style={{ minWidth: 0, flex: 1 }}>
@@ -47,16 +56,22 @@ export default function TripStrip({ trip }: { readonly trip: TripNowDto }): JSX.
           </Text>
         </Stack>
       </Group>
-      <Button
-        mih={44}
-        style={{ flexShrink: 0 }}
-        loading={checkingIn && full.isPending}
-        onClick={() => {
-          setCheckingIn(true);
-        }}
-      >
-        Check in
-      </Button>
+      {trip.question ? (
+        <ButtonLink to="/trips/$tripId" params={{ tripId: String(trip.id) }} mih={44} style={{ flexShrink: 0 }}>
+          Answer
+        </ButtonLink>
+      ) : (
+        <Button
+          mih={44}
+          style={{ flexShrink: 0 }}
+          loading={checkingIn && full.isPending}
+          onClick={() => {
+            setCheckingIn(true);
+          }}
+        >
+          Check in
+        </Button>
+      )}
       {checkingIn && full.data && (
         <Suspense fallback={null}>
           <CheckInSheet trip={full.data} onClose={close} />

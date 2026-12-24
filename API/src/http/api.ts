@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 import { adminRoutes } from './routes/admin/index.js';
+import { answerRoutes } from './routes/answers.js';
 import { authConfigRoutes, meRoutes } from './routes/auth.js';
 import { friendRoutes } from './routes/friends.js';
 import { inviteRoutes } from './routes/invites.js';
@@ -26,6 +27,7 @@ export const apiRoutes = new Hono<AppEnv>()
   .route('/me/friends', friendRoutes)
   .route('/me/invites', inviteRoutes)
   .route('/trips', tripRoutes)
+  .route('/answers', answerRoutes)
   .route('/hunts', huntRoutes)
   .route('/plans', planRoutes)
   .route('/public-lands', publicLandRoutes)

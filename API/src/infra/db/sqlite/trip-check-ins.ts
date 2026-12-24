@@ -1,14 +1,22 @@
 /**
  * Check-ins, where vehicles are, and where phones were (inside `SqliteTripStore`'s transactions). The rules and words
- * are `domain/trip-events.ts`'s. A phone's place is only ever written and deleted here: nothing reads one yet.
+ * are `domain/trip-events.ts`'s. A phone's place is only ever written and deleted here: `trip-due-state.ts` reads it.
  */
 import { and, count, desc, eq, inArray, isNotNull, isNull, lt, sql } from 'drizzle-orm';
-import { alias } from 'drizzle-orm/sqlite-core';
 import { ConflictError, NotFoundError, ValidationError } from '../../../domain/errors.js';
-import type { CheckInInput, HeardInput, PhonePlace, TripNow, TripVehicleInput } from '../../../domain/stores.js';
+import type {
+  CheckInInput,
+  DueAnswerInput,
+  HeardInput,
+  PhonePlace,
+  TripNow,
+  TripVehicleInput,
+} from '../../../domain/stores.js';
+import { DUE_STEP, HOME_PLACE, isAlarm, LATER_MS } from '../../../domain/trip-due.js';
 import {
   CHECK_IN_UNDO_GRACE_MS,
   CHECK_IN_UNDO_MS,
+  isBack,
   MAX_BACK_BY_DAYS,
   MAX_CHECK_INS,
   PHONE_PLACE_WINDOW_MS,
@@ -16,166 +24,33 @@ import {
   placeWords,
   statusOf,
   tappedAt,
+  TRIP_STATES,
   tripIsOn,
   type PlaceState,
-  type TripEventState,
-  type TripVehicleState,
+  type TripStateKind,
 } from '../../../domain/trip-events.js';
-import { canSeeItem, everyoneHome, goingMember, type TripItemState, type TripState } from '../../../domain/trips.js';
+import {
+  canSeeItem,
+  dueIn,
+  duePlace,
+  everyoneHome,
+  goingMember,
+  neverLeft,
+  placeOfItem,
+  statusIn,
+  visibleTrip,
+  type TripItemState,
+  type TripState,
+} from '../../../domain/trips.js';
 import type { SqliteDb } from './client.js';
 import type { SqliteTx } from './lookups.js';
-import { tripEvents, tripMembers, tripPhonePlaces, trips, tripVehicles, user } from './schema.js';
-import type { TripDb } from './trip-state.js';
+import { outbox, tripDue, tripEvents, tripMembers, tripPhonePlaces, trips, tripVehicles } from './schema.js';
+import { afterLine, forgetDue, settleDue } from './trip-due.js';
+import { loadLatestEvents, NO_PLACE, sinceJoining, toColumns, type PlaceColumns } from './trip-log.js';
+import { loadTripState } from './trip-state.js';
 
-type PlaceColumns = Pick<
-  typeof tripEvents.$inferSelect,
-  'placeKind' | 'itemId' | 'placeName' | 'placeArea' | 'placeSeenBy' | 'placePeople'
->;
-
-const NO_PLACE: PlaceColumns = {
-  placeKind: null,
-  itemId: null,
-  placeName: null,
-  placeArea: null,
-  placeSeenBy: 'trip',
-  placePeople: null,
-};
-
-const toColumns = (place: PlaceState | null): PlaceColumns =>
-  place === null
-    ? NO_PLACE
-    : {
-        placeKind: place.kind,
-        itemId: place.itemId,
-        placeName: place.name,
-        placeArea: place.area,
-        placeSeenBy: place.seenBy,
-        placePeople: place.people,
-      };
-
-const toPlace = (row: PlaceColumns): PlaceState | null =>
-  row.placeKind === null
-    ? null
-    : {
-        kind: row.placeKind,
-        itemId: row.itemId,
-        name: row.placeName ?? '',
-        area: row.placeArea,
-        seenBy: row.placeSeenBy,
-        people: row.placePeople,
-      };
-
-const about = alias(user, 'about');
-const by = alias(user, 'by_user');
-
-/** Joins a line to the person it is about, when it is from after they joined (again). */
-const sinceJoining = and(
-  eq(tripMembers.tripId, tripEvents.tripId),
-  eq(tripMembers.userId, tripEvents.aboutId),
-  sql`${tripEvents.createdAt} >= coalesce(${tripMembers.joinedAt}, '')`,
-);
-
-/** Lines of a trip's log: all of them, or those with these ids. */
-export function loadTripEvents(db: TripDb, tripId: number, ids?: readonly number[]): TripEventState[] {
-  if (ids?.length === 0) return [];
-  return db
-    .select({
-      e: tripEvents,
-      about: { id: about.id, name: about.name, image: about.image },
-      by: { id: by.id, name: by.name, image: by.image },
-    })
-    .from(tripEvents)
-    .innerJoin(about, eq(about.id, tripEvents.aboutId))
-    .leftJoin(by, eq(by.id, tripEvents.byId))
-    .where(and(eq(tripEvents.tripId, tripId), ids ? inArray(tripEvents.id, [...ids]) : undefined))
-    .all()
-    .map((r) => ({
-      id: r.e.id,
-      about: r.about,
-      by: r.by,
-      kind: r.e.kind,
-      place: toPlace(r.e),
-      note: r.e.note,
-      backBy: r.e.backBy,
-      at: r.e.at,
-      createdAt: r.e.createdAt,
-      rev: r.e.rev,
-      removed: r.e.removedAt !== null,
-    }));
-}
-
-/**
- * The lines that say where each person is (`statusOf`): their latest check-in, and the latest "is OK" about them, since they
- * joined. Someone who was home safe, left and joined again isn't home from it yet.
- */
-export function loadLatestEvents(db: TripDb, tripId: number): TripEventState[] {
-  const ranked = db
-    .select({
-      id: tripEvents.id,
-      n: sql<number>`row_number() over (partition by ${tripEvents.aboutId}, ${tripEvents.kind} = 'out' order by ${tripEvents.at} desc, ${tripEvents.id} desc)`.as(
-        'n',
-      ),
-    })
-    .from(tripEvents)
-    .innerJoin(tripMembers, sinceJoining)
-    .where(
-      and(
-        eq(tripEvents.tripId, tripId),
-        isNull(tripEvents.removedAt),
-        inArray(tripEvents.kind, ['leaving', 'arrived', 'home', 'out']),
-      ),
-    )
-    .as('ranked');
-  const ids = db.select({ id: ranked.id }).from(ranked).where(eq(ranked.n, 1)).all();
-  return loadTripEvents(
-    db,
-    tripId,
-    ids.map((r) => r.id),
-  );
-}
-
-/** Where each person's vehicle is: the latest row of each. */
-export function loadVehicles(db: TripDb, tripId: number): TripVehicleState[] {
-  const seen = new Set<string>();
-  return db
-    .select()
-    .from(tripVehicles)
-    .where(eq(tripVehicles.tripId, tripId))
-    .orderBy(desc(tripVehicles.since), desc(tripVehicles.id))
-    .all()
-    .flatMap((r) => {
-      const place = toPlace(r);
-      if (seen.has(r.userId) || !place) return [];
-      seen.add(r.userId);
-      return [{ userId: r.userId, place, lat: r.lat, lon: r.lon, note: r.note, since: r.since }];
-    });
-}
-
-const kindNames: Readonly<Record<string, string>> = {
-  tent: 'Tent',
-  rv: 'RV',
-  hotel: 'Hotel',
-  cabin: 'Cabin',
-  spot: 'Hunting spot',
-  hike: 'Hike',
-  parking: 'Parking',
-  meet: 'Meet up',
-};
-
-/** A plan as a place someone names: a copy of its name, its area and who may see it. */
-function placeOfItem(item: TripItemState): PlaceState {
-  return {
-    kind: 'plan',
-    itemId: item.id,
-    name: item.name.trim() || (item.hunt?.locationName ?? kindNames[item.kind] ?? item.kind),
-    area: item.landName,
-    seenBy: item.audience === 'everyone' ? 'trip' : item.seenBy,
-    people: item.audience === 'everyone' ? null : item.people.filter((p) => p.on).map((p) => p.userId),
-  };
-}
-
-const wordsPlace = (kind: 'home' | 'words', name: string): PlaceState => ({
-  kind,
+const wordsPlace = (name: string): PlaceState => ({
+  kind: 'words',
   itemId: null,
   name,
   area: null,
@@ -235,7 +110,10 @@ export function settleTrip(tx: SqliteTx, state: TripState, rev: number, now: str
   settleEnd(tx, state.id, now);
 }
 
-/** Sets or clears `ended_at` by who is home now. Call after any change to who is going or where they are. */
+/**
+ * Sets or clears `ended_at` by who is home now. Call after any change to who is going or where they are. A trip whose log is
+ * gone (90 days after it ended) stays ended: there is nothing left to say who was home.
+ */
 export function settleEnd(tx: SqliteTx, tripId: number, now: string): void {
   const ended = tx.select({ at: trips.endedAt }).from(trips).where(eq(trips.id, tripId)).get();
   if (!ended) return;
@@ -247,7 +125,9 @@ export function settleEnd(tx: SqliteTx, tripId: number, now: string): void {
     .map((m) => m.id);
   const home = everyoneHome({ latest: loadLatestEvents(tx, tripId) }, going);
   if (home && ended.at === null) tx.update(trips).set({ endedAt: now }).where(eq(trips.id, tripId)).run();
-  if (!home && ended.at !== null) tx.update(trips).set({ endedAt: null }).where(eq(trips.id, tripId)).run();
+  if (home || ended.at === null) return;
+  const log = tx.select({ id: tripEvents.id }).from(tripEvents).where(eq(tripEvents.tripId, tripId)).limit(1).get();
+  if (log) tx.update(trips).set({ endedAt: null }).where(eq(trips.id, tripId)).run();
 }
 
 /** Writes where someone's vehicle is. Of their earlier rows only the latest stays, for Undo. */
@@ -286,30 +166,24 @@ export function checkInTx(tx: SqliteTx, state: TripState, userId: string, input:
     : where === null || 'itemId' in where
       ? null
       : 'home' in where
-        ? wordsPlace('home', 'Home')
-        : wordsPlace('words', where.words);
+        ? HOME_PLACE
+        : wordsPlace(where.words);
   const rev = state.rev + 1;
-  const id = tx
-    .insert(tripEvents)
-    .values({
-      tripId: state.id,
-      aboutId: userId,
-      byId: userId,
-      kind: input.what,
-      ...toColumns(place),
-      note: input.note,
-      backBy: input.backBy,
-      at,
-      createdAt: now,
-      clientId: input.clientId,
-      rev,
-    })
-    .returning({ id: tripEvents.id })
-    .get().id;
+  const id = writeLine(tx, state, {
+    aboutId: userId,
+    byId: userId,
+    kind: input.what,
+    place,
+    note: input.note,
+    backBy: input.backBy,
+    at,
+    createdAt: now,
+    clientId: input.clientId,
+  });
   if (vehicle !== null) {
     // "Right here" is the place they named, never where the phone is.
     const parked = 'itemId' in vehicle ? seenItem(state, vehicle.itemId, userId) : 'here' in vehicle ? item : null;
-    const spot = parked ? placeOfItem(parked) : 'elsewhere' in vehicle ? wordsPlace('words', vehicle.elsewhere) : place;
+    const spot = parked ? placeOfItem(parked) : 'elsewhere' in vehicle ? wordsPlace(vehicle.elsewhere) : place;
     writeVehicle(tx, state.id, userId, {
       ...toColumns(spot),
       ...(parked ? spotOfItem(parked) : { lat: null, lon: null }),
@@ -319,6 +193,67 @@ export function checkInTx(tx: SqliteTx, state: TripState, userId: string, input:
     });
   }
   settleTrip(tx, state, rev, now);
+  afterLine(tx, state, { id, aboutId: userId, byId: userId }, received);
+  return id;
+}
+
+interface NewLine {
+  readonly aboutId: string;
+  readonly byId: string;
+  readonly kind: TripStateKind;
+  readonly place: PlaceState | null;
+  readonly note?: string;
+  readonly backBy: string | null;
+  readonly at: string;
+  readonly createdAt: string;
+  readonly clientId: string;
+}
+
+/** Writes a line of the log with the trip's next `rev`; returns its id. */
+function writeLine(tx: SqliteTx, state: TripState, { place, ...line }: NewLine): number {
+  return tx
+    .insert(tripEvents)
+    .values({ tripId: state.id, ...line, ...toColumns(place), rev: state.rev + 1 })
+    .returning({ id: tripEvents.id })
+    .get().id;
+}
+
+/**
+ * Answers "Are you back?": back at the place they were due (or home), an hour more from the tap, or they never left. Only
+ * while the site is asking: after someone else answered, a stale page must not check them in.
+ */
+export function answerDueTx(tx: SqliteTx, state: TripState, userId: string, input: DueAnswerInput): number {
+  const before = sentBefore(tx, state.id, userId, input.clientId);
+  if (before !== null) return before;
+  const due = dueIn(state, userId);
+  if (!isAlarm(due) || (input.nonce !== undefined && input.nonce !== due.nonce)) {
+    throw new ConflictError('This question is over. Check in instead.');
+  }
+  const received = new Date();
+  const now = received.toISOString();
+  // Nobody answers before they are asked: a phone's odd clock must not put the answer before what it answers.
+  const tapped = tappedAt(input.at, input.sentAt, received);
+  const at = due.askedAt !== null && tapped < due.askedAt ? due.askedAt : tapped;
+  const home = due.what === 'home';
+  const line = { aboutId: userId, byId: userId, at, createdAt: now, clientId: input.clientId, backBy: null };
+  let id: number;
+  if (input.answer === 'later') {
+    checkRoom(tx, state.id, userId);
+    const backBy = new Date(Date.parse(at) + LATER_MS).toISOString();
+    id = writeLine(tx, state, { ...line, kind: 'out', place: home ? HOME_PLACE : null, backBy });
+  } else if (input.answer === 'back') {
+    id = writeLine(
+      tx,
+      state,
+      home ? { ...line, kind: 'home', place: null } : { ...line, kind: 'arrived', place: duePlace(state, userId, due) },
+    );
+  } else {
+    if (!neverLeft(statusIn(state, userId)))
+      throw new ConflictError('You checked in on this trip. Say you’re home instead.');
+    id = writeLine(tx, state, { ...line, kind: 'not_going', place: null });
+  }
+  settleTrip(tx, state, state.rev + 1, now);
+  afterLine(tx, state, { id, aboutId: userId, byId: userId }, received);
   return id;
 }
 
@@ -328,33 +263,32 @@ export function heardTx(tx: SqliteTx, state: TripState, userId: string, aboutId:
   const before = sentBefore(tx, state.id, userId, input.clientId);
   if (before !== null) return before;
   if (!goingMember(state, aboutId)) throw new NotFoundError('They are not on this trip');
-  const now = new Date().toISOString();
+  const received = new Date();
+  const now = received.toISOString();
   checkBackBy(now, input.backBy);
   if (input.how !== 'home') checkRoom(tx, state.id, aboutId);
-  const rev = state.rev + 1;
-  const id = tx
-    .insert(tripEvents)
-    .values({
-      tripId: state.id,
-      aboutId,
-      byId: userId,
-      kind: input.how,
-      backBy: input.backBy,
-      at: now,
-      createdAt: now,
-      clientId: input.clientId,
-      rev,
-    })
-    .returning({ id: tripEvents.id })
-    .get().id;
-  settleTrip(tx, state, rev, now);
+  // The new time is for what they were asked about: home, or back at a place.
+  const due = dueIn(state, aboutId);
+  const toHome = input.how === 'out' && input.backBy !== null && isAlarm(due) && due.what === 'home';
+  const id = writeLine(tx, state, {
+    aboutId,
+    byId: userId,
+    kind: input.how,
+    place: toHome ? HOME_PLACE : null,
+    backBy: input.backBy,
+    at: now,
+    createdAt: now,
+    clientId: input.clientId,
+  });
+  settleTrip(tx, state, state.rev + 1, now);
+  afterLine(tx, state, { id, aboutId, byId: userId }, received);
   return id;
 }
 
 /** Whoever sent a line takes it back, within the undo time. Its row stays without content; its phone place goes. */
 export function undoTx(tx: SqliteTx, state: TripState, eventId: number, userId: string): void {
   const row = tx
-    .select({ createdAt: tripEvents.createdAt, removedAt: tripEvents.removedAt })
+    .select({ aboutId: tripEvents.aboutId, createdAt: tripEvents.createdAt, removedAt: tripEvents.removedAt })
     .from(tripEvents)
     .where(and(eq(tripEvents.id, eventId), eq(tripEvents.tripId, state.id), eq(tripEvents.byId, userId)))
     .get();
@@ -371,7 +305,10 @@ export function undoTx(tx: SqliteTx, state: TripState, eventId: number, userId: 
     .run();
   tx.delete(tripPhonePlaces).where(eq(tripPhonePlaces.eventId, eventId)).run();
   tx.delete(tripVehicles).where(eq(tripVehicles.eventId, eventId)).run();
+  // Its notices wait longer than the undo time (`NOTICE_HOLD_MS`): none has gone out.
+  tx.delete(outbox).where(eq(outbox.eventId, eventId)).run();
   settleTrip(tx, state, rev, now.toISOString());
+  settleDue(tx, state.id, row.aboutId, now, { undone: true });
 }
 
 /** Someone's vehicle, put on the map. */
@@ -399,7 +336,7 @@ export function setVehicleTx(tx: SqliteTx, state: TripState, userId: string, inp
 
 /**
  * Where the phone was at someone's own check-in: once, soon after it, and never at home. It changes no `rev`, so nobody
- * is told that there is one.
+ * is told that there is one; once the others are looking for them, it does.
  */
 export function savePhonePlaceTx(
   tx: SqliteTx,
@@ -430,11 +367,25 @@ export function savePhonePlaceTx(
     throw new ConflictError('It’s too late for this check-in’s place');
   }
   const at = place.at !== null && place.at < now.toISOString() ? place.at : now.toISOString();
-  tx.insert(tripPhonePlaces).values({ eventId, lat: place.lat, lon: place.lon, accuracyM: place.accuracyM, at }).run();
+  tx.insert(tripPhonePlaces)
+    .values({ eventId, lat: place.lat, lon: place.lon, accuracyM: place.accuracyM, county: place.county, at })
+    .run();
+  const told = tx
+    .select({ step: tripDue.step })
+    .from(tripDue)
+    .where(and(eq(tripDue.tripId, tripId), eq(tripDue.userId, userId), eq(tripDue.step, DUE_STEP.told)))
+    .get();
+  if (told) {
+    tx.update(trips)
+      .set({ rev: sql`${trips.rev} + 1` })
+      .where(eq(trips.id, tripId))
+      .run();
+  }
 }
 
-/** Someone is off the trip: nothing can need their phone's places or their vehicle's any more. */
+/** Someone is off the trip: nothing can need their phone's places, their vehicle's or the time they gave any more. */
 export function forgetPerson(tx: SqliteTx, tripId: number, userId: string): void {
+  forgetDue(tx, tripId, userId);
   const theirs = tx
     .select({ id: tripEvents.id })
     .from(tripEvents)
@@ -463,13 +414,23 @@ export function hasBegun(tx: SqliteTx, tripId: number): boolean {
       .select({ id: tripEvents.id })
       .from(tripEvents)
       .innerJoin(tripMembers, sinceJoining)
-      .where(and(eq(tripEvents.tripId, tripId), isNull(tripEvents.removedAt), eq(tripMembers.status, 'going')))
+      .where(
+        and(
+          eq(tripEvents.tripId, tripId),
+          isNull(tripEvents.removedAt),
+          inArray(tripEvents.kind, [...TRIP_STATES]),
+          eq(tripMembers.status, 'going'),
+        ),
+      )
       .limit(1)
       .get() !== undefined
   );
 }
 
-/** The trip that is on for this user (`tripIsOn`), by their own dates: one they are out on first, then the latest to start. */
+/**
+ * The trip that is on for this user (`tripIsOn`), by their own dates, or that asks them whether they are back: one that asks
+ * first, then one they are out on, then the latest to start.
+ */
 export function tripNow(
   db: SqliteDb,
   userId: string,
@@ -479,9 +440,10 @@ export function tripNow(
   const to = sql<string>`coalesce(${tripMembers.toDate}, ${trips.toDate})`;
   const checkedIn = sql`exists (select 1 from trip_events e where e.trip_id = ${trips.id} and e.about_id = ${userId} and e.removed_at is null)`;
   const rows = db
-    .select({ id: trips.id, name: trips.name, from, to })
+    .select({ id: trips.id, name: trips.name, from, to, step: tripDue.step })
     .from(tripMembers)
     .innerJoin(trips, eq(trips.id, tripMembers.tripId))
+    .leftJoin(tripDue, and(eq(tripDue.tripId, trips.id), eq(tripDue.userId, tripMembers.userId)))
     .where(
       and(
         eq(tripMembers.userId, userId),
@@ -491,23 +453,35 @@ export function tripNow(
       ),
     )
     .all()
-    .flatMap((trip) => {
+    .flatMap(({ step, ...trip }) => {
       const status = statusOf(loadLatestEvents(db, trip.id).filter((e) => e.about.id === userId));
-      return tripIsOn(trip, status?.state ?? null, window) ? [{ trip, status }] : [];
+      const asking = step !== null && step !== DUE_STEP.waiting;
+      return asking || tripIsOn(trip, status?.state ?? null, window) ? [{ trip, status, asking }] : [];
     })
     .sort(
       (a, b) =>
+        Number(b.asking) - Number(a.asking) ||
         (b.status?.since ?? '').localeCompare(a.status?.since ?? '') ||
         b.trip.from.localeCompare(a.trip.from) ||
         a.trip.id - b.trip.id,
     );
   const [first] = rows;
   if (!first) return null;
-  const { trip, status } = first;
+  const { trip, status, asking } = first;
+  const state = asking ? loadTripState(db, trip.id) : null;
+  const question = state && visibleTrip(state, { userId })?.question;
   return {
     ...trip,
-    state: status && status.state !== 'home' ? status.state : null,
+    state: status && !isBack(status.state) ? (status.state as TripNow['state']) : null,
     place: status?.place ? placeWords(status.place) : null,
     backBy: status?.backBy ?? null,
+    question: question
+      ? {
+          what: question.due.what,
+          at: question.due.at,
+          place: question.place && placeWords(question.place),
+          step: question.step,
+        }
+      : null,
   };
 }

@@ -3,27 +3,24 @@ import type { DayRange } from '../../domain/mark-days.js';
 
 const APP_NAME = 'Georgia Hunts';
 
-/** Plain text plus a minimal HTML body; every value is escaped, links are the only markup. */
-function message(
+const UNEXPECTED = `If you didn't expect this email, you can ignore it.`;
+
+/** Plain text plus a minimal HTML body; every value is escaped, links are the only markup. `after` stands under the link. */
+export function message(
   to: string,
   subject: string,
   lines: readonly string[],
   link: { label: string; url: string },
+  after = UNEXPECTED,
 ): MailMessage {
-  const text = [
-    ...lines,
-    '',
-    `${link.label}: ${link.url}`,
-    '',
-    `If you didn't expect this email, you can ignore it.`,
-  ].join('\n');
+  const text = [...lines, '', `${link.label}: ${link.url}`, '', after].join('\n');
   const paragraphs = lines.map((l) => `<p>${escapeHtml(l)}</p>`).join('');
   const html =
     `<!doctype html><html><body style="font-family:system-ui,sans-serif;line-height:1.5;max-width:560px">` +
     paragraphs +
     `<p><a href="${escapeHtml(link.url)}" style="display:inline-block;padding:10px 16px;background:#2f6b3a;color:#fff;border-radius:6px;text-decoration:none">${escapeHtml(link.label)}</a></p>` +
     `<p style="color:#666;font-size:13px">Or paste this link into your browser:<br>${escapeHtml(link.url)}</p>` +
-    `<p style="color:#666;font-size:13px">If you didn't expect this email, you can ignore it.</p>` +
+    `<p style="color:#666;font-size:13px">${escapeHtml(after)}</p>` +
     `</body></html>`;
   return { to, subject, text, html };
 }
@@ -200,7 +197,7 @@ export function deleteAccountEmail(to: string, url: string): MailMessage {
 }
 
 /** A user-chosen name, safe for a subject line: one line, at most 80 characters. */
-function oneLine(name: string): string {
+export function oneLine(name: string): string {
   return name.replace(/\s+/g, ' ').trim().slice(0, 80) || 'Someone';
 }
 

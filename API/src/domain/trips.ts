@@ -7,15 +7,28 @@
  */
 import { z } from 'zod';
 import { DayRangesSchema, fitDays, huntDays, intersectDays, normalizeDays, type DayRange } from './mark-days.js';
+import { normalizePhone } from './friends.js';
+import {
+  DUE_STEP,
+  HOME_PLACE,
+  isAlarm,
+  type DueStep,
+  type DueTime,
+  type TripDueState,
+  type TripSearchState,
+} from './trip-due.js';
 import {
   byTapped,
   canSeePlace,
+  easternMoment,
+  easternTime,
+  isBack,
   isOut,
   statusOf,
   visiblePlace,
   type PlaceState,
-  type TripEventKind,
   type TripEventState,
+  type TripStateKind,
   type TripStatus,
   type TripVehicleState,
   type VisiblePlace,
@@ -64,6 +77,9 @@ export const MAX_OPEN_TRIPS = 50;
 export const MAX_TRIP_NAME = 80;
 export const MAX_PIN_NAME = 60;
 export const MAX_TRIP_NOTE = 300;
+/** "White Ford F-150", and its tag. */
+export const MAX_VEHICLE = 60;
+export const MAX_TAG = 20;
 /** Hunts one new trip may start with. */
 export const MAX_NEW_TRIP_HUNTS = 50;
 /** Past trips the list shows. */
@@ -181,6 +197,18 @@ export const TripItemDeleteBodySchema = z.object({ rev: Rev });
 /** PUT /api/trips/:id/items/:itemId/me: this person is in for a plan, or takes themselves off it. */
 export const TripItemMeBodySchema = z.object({ on: z.boolean() });
 
+/** A US number as E.164, one from another country as it was dialled with its `+`; '' takes it back. */
+const ContactPhone = z
+  .string()
+  .trim()
+  .max(30)
+  .transform((v, ctx) => {
+    if (v === '') return '';
+    const phone = normalizePhone(v) ?? (/^\+[\d\s().-]{8,}$/.test(v) ? `+${v.replace(/\D/g, '')}` : null);
+    if (phone === null) ctx.addIssue({ code: 'custom', message: 'That isn’t a phone number' });
+    return phone ?? '';
+  });
+
 /**
  * PUT /api/trips/:id/me: join (with own dates, where they stay and the hunts they are in for),
  * decline an invite, or leave. Members already going change their dates, stay or hunts the same way.
@@ -200,6 +228,10 @@ export const TripMeBodySchema = z
       .transform((v) => new Date(v).toISOString())
       .nullable()
       .optional(),
+    /** For the others, once this person is 3 hours overdue; '' takes one back. */
+    phone: ContactPhone.optional(),
+    vehicle: z.string().trim().max(MAX_VEHICLE).optional(),
+    tag: z.string().trim().max(MAX_TAG).optional(),
   })
   .refine((b) => b.from === undefined || b.to === undefined || b.from <= b.to, {
     error: '"from" must not be after "to"',
@@ -238,6 +270,13 @@ export interface TripPerson {
   readonly image: string | null;
 }
 
+/** How to reach someone and what they drive, '' where not given. The others get it once they are 3 hours overdue. */
+export interface TripContact {
+  readonly phone: string;
+  readonly vehicle: string;
+  readonly tag: string;
+}
+
 export interface TripMemberState {
   readonly user: TripPerson;
   readonly role: TripRole;
@@ -255,6 +294,7 @@ export interface TripMemberState {
   readonly joinedAt: string | null;
   /** When they expect to be home from the trip (ISO timestamp), when they said. */
   readonly homeBy: string | null;
+  readonly contact: TripContact;
 }
 
 export interface TripHuntState {
@@ -312,6 +352,10 @@ export interface TripState {
   readonly latest: readonly TripEventState[];
   /** Where each person's vehicle is: one row each. */
   readonly vehicles: readonly TripVehicleState[];
+  /** The times being watched, one row a person at most. */
+  readonly dues: readonly TripDueState[];
+  /** By user id: where those three hours overdue were last. The store loads it for nobody else. */
+  readonly searches: ReadonlyMap<string, TripSearchState>;
 }
 
 export const tripMarkKey = (userId: string, huntId: number): string => `${userId}\u0000${String(huntId)}`;
@@ -557,11 +601,38 @@ export interface VisibleVehicle {
   readonly since: string;
 }
 
+/** What the others need to find someone 3 hours overdue. */
+export interface VisibleSearch extends TripSearchState {
+  readonly contact: TripContact;
+}
+
+/** Someone who missed their time by an hour or more. */
+export interface VisibleLate {
+  readonly due: DueTime;
+  readonly place: VisiblePlace | null;
+  /** When they were asked, and when the others were told (null until then). */
+  readonly askedAt: string | null;
+  readonly overdueAt: string | null;
+  readonly toldAt: string | null;
+  /** Once the others are told, and never for the person themself. */
+  readonly search: VisibleSearch | null;
+}
+
+/** The question the viewer is being asked. */
+export interface VisibleQuestion {
+  readonly due: DueTime;
+  readonly place: VisiblePlace | null;
+  readonly step: Exclude<DueStep, 0>;
+  readonly nextAt: string | null;
+  /** They never checked in, so they may not have left at all. */
+  readonly canSayNotGoing: boolean;
+}
+
 /** Where someone is, as this viewer may see it. */
 export interface VisibleStatus {
   readonly userId: string;
-  /** Null when they haven't checked in (only their vehicle is known). */
-  readonly state: TripEventKind | null;
+  /** Null when they haven't checked in (only their vehicle is known, or they are overdue for home). */
+  readonly state: TripStateKind | null;
   readonly place: VisiblePlace | null;
   readonly since: string | null;
   readonly backBy: string | null;
@@ -569,6 +640,7 @@ export interface VisibleStatus {
   readonly heard: { readonly by: TripPerson | null; readonly at: string } | null;
   /** Not shown once they are home. */
   readonly vehicle: VisibleVehicle | null;
+  readonly late: VisibleLate | null;
 }
 
 export interface VisibleTrip {
@@ -590,6 +662,9 @@ export interface VisibleTrip {
   readonly now: readonly VisibleStatus[];
   /** When this viewer expects to be home from the trip; nobody else's is in the answer. */
   readonly homeBy: string | null;
+  /** This viewer's own, for the others if they are 3 hours overdue. */
+  readonly contact: TripContact;
+  readonly question: VisibleQuestion | null;
 }
 
 function visiblePerson(trip: TripState, m: TripMemberState, viewer: TripViewer): VisiblePerson {
@@ -671,8 +746,91 @@ export const isOutIn = (trip: TripState, userId: string): boolean => isOut(statu
 
 /** A trip ends when everyone going (user ids) is home safe; one who never checked in keeps it open. */
 export function everyoneHome(trip: Pick<TripState, 'latest'>, going: readonly string[]): boolean {
-  return going.length > 0 && going.every((id) => statusIn(trip, id)?.state === 'home');
+  return going.length > 0 && going.every((id) => isBack(statusIn(trip, id)?.state ?? null));
 }
+
+const kindNames: Readonly<Record<string, string>> = {
+  tent: 'Tent',
+  rv: 'RV',
+  hotel: 'Hotel',
+  cabin: 'Cabin',
+  spot: 'Hunting spot',
+  hike: 'Hike',
+  parking: 'Parking',
+  meet: 'Meet up',
+};
+
+/** A plan as a place someone names: a copy of its name, its area and who may see it. */
+export function placeOfItem(item: TripItemState): PlaceState {
+  return {
+    kind: 'plan',
+    itemId: item.id,
+    name: item.name.trim() || (item.hunt?.locationName ?? kindNames[item.kind] ?? item.kind),
+    area: item.landName,
+    seenBy: item.audience === 'everyone' ? 'trip' : item.seenBy,
+    people: item.audience === 'everyone' ? null : item.people.filter((p) => p.on).map((p) => p.userId),
+  };
+}
+
+/** Where someone stays: their own place before the trip's camp, and one for that night before another. */
+export function stayOn(trip: TripState, userId: string, day: string): TripItemState | null {
+  const stays = trip.items.filter((i) => isStayKind(i.kind) && peopleOn(trip, i).includes(userId));
+  const rank = (i: TripItemState): number =>
+    (i.days === null || i.days.some((d) => d.from <= day && day <= d.to) ? 0 : 2) + (i.audience === 'everyone' ? 1 : 0);
+  return [...stays].sort((a, b) => rank(a) - rank(b) || a.id - b.id)[0] ?? null;
+}
+
+/** Whether a place someone named is a plan of the trip to sleep at. */
+export const isStayPlace = (trip: Pick<TripState, 'items'>, place: PlaceState): boolean =>
+  trip.items.some((i) => i.id === place.itemId && isStayKind(i.kind));
+
+/**
+ * Someone's time to be home after the last day of a trip, or of their part of it, moved from `was`: the same hour, as many
+ * days on. Only while the new days are still to come: on a trip under way nothing puts off a time but a tap about it.
+ */
+export function movedHomeBy(homeBy: string, was: string, dates: DayRange, now: Date): string {
+  if (was === dates.to || dates.from <= easternTime(now).day) return homeBy;
+  const { day, minutes } = easternTime(new Date(homeBy));
+  const moved = addDays(day, was < dates.to ? dayCount(was, dates.to) - 1 : 1 - dayCount(dates.to, was));
+  return easternMoment(moved < dates.from ? dates.from : moved, minutes).toISOString();
+}
+
+/**
+ * Where someone was due: home, or where they stay. "Back by" on the way to a stand is back from it, so a place they were
+ * heading to counts only when it is one to stay at. Null when nobody said.
+ */
+export function duePlace(trip: TripState, userId: string, due: DueTime): PlaceState | null {
+  if (due.what === 'home') return HOME_PLACE;
+  const status = statusIn(trip, userId);
+  if (status?.state === 'leaving' && status.place && isStayPlace(trip, status.place)) return status.place;
+  const stay = stayOn(trip, userId, easternTime(new Date(due.at)).day);
+  return stay && placeOfItem(stay);
+}
+
+export const dueIn = (trip: Pick<TripState, 'dues'>, userId: string): TripDueState | null =>
+  trip.dues.find((d) => d.userId === userId) ?? null;
+
+/** The place in someone's latest word that they were at: nothing while they were on the way. */
+export function lastPlace(trip: Pick<TripState, 'latest'>, userId: string): PlaceState | null {
+  const status = statusIn(trip, userId);
+  return status?.state === 'arrived' ? status.place : null;
+}
+
+function visibleQuestion(trip: TripState, viewer: TripViewer): VisibleQuestion | null {
+  const due = dueIn(trip, viewer.userId);
+  if (!isAlarm(due) || due.step === DUE_STEP.waiting) return null;
+  const place = duePlace(trip, viewer.userId, due);
+  return {
+    due: { what: due.what, at: due.at },
+    place: place && visiblePlace(place, true),
+    step: due.step,
+    nextAt: due.nextAt,
+    canSayNotGoing: neverLeft(statusIn(trip, viewer.userId)),
+  };
+}
+
+/** Whether someone may answer "I didn't go": they never checked in themselves. */
+export const neverLeft = (status: TripStatus | null): boolean => status === null || status.state === 'out';
 
 function visibleNow(trip: TripState, viewer: TripViewer): VisibleStatus[] {
   const show = placeFor(trip, viewer);
@@ -681,8 +839,22 @@ function visibleNow(trip: TripState, viewer: TripViewer): VisibleStatus[] {
     .flatMap((m): VisibleStatus[] => {
       const id = m.user.id;
       const status = statusIn(trip, id);
-      const at = status?.state === 'home' ? undefined : trip.vehicles.find((v) => v.userId === id);
-      if (!status && !at) return [];
+      const at = isBack(status?.state ?? null) ? undefined : trip.vehicles.find((v) => v.userId === id);
+      const due = dueIn(trip, id);
+      let late: VisibleLate | null = null;
+      if (due && due.step >= DUE_STEP.overdue) {
+        const place = duePlace(trip, id, due);
+        const search = due.step === DUE_STEP.told && id !== viewer.userId ? trip.searches.get(id) : undefined;
+        late = {
+          due: { what: due.what, at: due.at },
+          place: place && show(place, id),
+          askedAt: due.askedAt,
+          overdueAt: due.overdueAt,
+          toldAt: due.toldAt,
+          search: search ? { phone: search.phone, counties: search.counties, contact: m.contact } : null,
+        };
+      }
+      if (!status && !at && !late) return [];
       let vehicle: VisibleVehicle | null = null;
       if (at) {
         const place = show(at.place, id);
@@ -699,6 +871,7 @@ function visibleNow(trip: TripState, viewer: TripViewer): VisibleStatus[] {
           backBy: status?.backBy ?? null,
           heard: status?.heard ? { by: status.heard.by, at: status.heard.at } : null,
           vehicle,
+          late,
         },
       ];
     });
@@ -720,7 +893,8 @@ export interface VisibleEvent {
 
 /**
  * The lines of the log changed after `after`, oldest first by when they were tapped, and the ids of those taken back
- * since. `events` is the whole log: "leaving Food plot stand" comes from the line before it. Only members going see it.
+ * since. `events` is the whole log: "leaving Food plot stand" comes from the line before it. Only members going see it, and
+ * only the person asked sees that the site asked them.
  */
 export function visibleLog(
   trip: TripState,
@@ -735,9 +909,10 @@ export function visibleLog(
   const at = new Map<string, PlaceState | null>();
   const lines: VisibleEvent[] = [];
   for (const e of sorted) {
+    if (e.kind === 'asked' && e.about.id !== viewer.userId) continue;
     const before = at.get(e.about.id) ?? null;
     if (e.kind === 'arrived') at.set(e.about.id, e.place);
-    else if (e.kind === 'leaving' || e.kind === 'home') at.set(e.about.id, null);
+    else if (e.kind === 'leaving' || isBack(e.kind)) at.set(e.about.id, null);
     lines.push({
       id: e.id,
       kind: e.kind,
@@ -794,6 +969,8 @@ export function visibleTrip(trip: TripState, viewer: TripViewer): VisibleTrip | 
     privateSpots,
     now: own.status === 'going' ? visibleNow(trip, viewer) : [],
     homeBy: own.homeBy,
+    contact: own.contact,
+    question: own.status === 'going' ? visibleQuestion(trip, viewer) : null,
   };
 }
 

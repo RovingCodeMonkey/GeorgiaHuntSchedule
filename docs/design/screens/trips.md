@@ -54,19 +54,31 @@ Friends join it for the days, hunts and place to sleep that suit them, and each 
     PM". Never that they are there.
   - From the evening of a person's last day: **Mark home safe** on each one who isn't home, one button for several, and **I'm home safe** on the
     user's own line. Marking always asks first ("Only say so if you know"). Someone past their time isn't in the button for several.
+  - Someone overdue has **I've heard from Sam** in place of Mark home safe, for the others.
   - Once the user is home: a green card, "You're home safe", who said so when it was someone else, and **Not home? Check in**.
+- **Someone misses their time.** Yellow is a question, red means that the others were told. Nothing but a tap ends it.
+  - **Asked** (at the time): the user alone gets a yellow panel above Right now, "Are you back?", with **I'm back**, **1 more hour**, and "I didn't
+    go" for someone who never checked in. It says when the others will be told. An hour later: "You're overdue. Are you OK?", and the
+    others' Right now says "Overdue · due back by 6:30 PM", without a notice of its own.
+  - **3 hours overdue** the user's panel is red and says that the others were told. The others get a red one: "Sam is 3 hours overdue", when and
+    where they were last heard from, their vehicle and tag, their phone (**Call Sam**), "Call 911 and say it's for Seminole County, Georgia.
+    Don't wait for morning." (coordinates when it's in no Georgia county) and **I've heard from Sam**. The map shows where the phone was as a red dot.
+  - **You've heard from Sam** (sheet): **Home safe**, or **OK, still out** with a new time. It says what the others will read, and that Sam is told.
+  - **The email's page** (`/t/answer`, no signing in): the question with the same buttons, then "Thanks for answering". An old link: "This link
+    has stopped working".
 - **Check-ins** (the tab): the log by day, newest at the bottom, a line each with a small picture, the sentence, a note in quotes and the time.
   Stage 3 puts the messages into it.
 - **The strip** (under the header of the search, harvest and signed-in pages while a trip is on): a light green row with the trip's name (a
-  link), "Day 2 of 5 · at Food plot stand" and **Check in**. "Starts tomorrow" before (or "Starts Sat 26"); "You said back by 6:30 PM" once that has passed;
+  link), "Day 2 of 5 · at Food plot stand" and **Check in**. "Starts tomorrow" before (or "Starts Sat 26"); "You said back by 6:30 PM" once that has passed,
+  and "Are you back?" with **Answer** while the user is asked;
   "Are you home safe?" after the last day.
 - **Check in** (bottom sheet on phones, dialog on desktops): two taps when the first guess is right.
   - "You're at Food plot stand since 2:48 PM.", then **Leaving / Arrived / Home safe**, open on the likely next step.
   - **Where to?** or **Where are you?**: cards, the likely one ticked (the day's plan, where they sleep, Home), then **Another pin, or somewhere
     else** (a pin of the trip, or words).
   - Arriving: **Where's your vehicle?** (the parking nearby, Right here, Elsewhere). Nothing is picked when it isn't clear.
-  - **Back at camp by** (or Back by, Home by): an hour after sunset to start with. It can be cleared. The hint says that the site doesn't check on
-    anyone yet; that line goes when it does.
+  - **Back at camp by** (or Back by, Home by): an hour after sunset to start with. The hint: "We ask you then, and tell the others 3 hours later." It
+    can be cleared: "No time: we won't check on you."
   - **Save where my phone is**, ticked, "Nobody sees it unless you're 3 hours overdue." When the browser refuses the location the box is off
     and says how to allow it.
   - **Add a note** (everyone on the trip reads it), then a grey box with the note and the sentence the others will read, by who reads it when some may not see the place, and "Only people on
@@ -80,6 +92,8 @@ Friends join it for the days, hunts and place to sleep that suit them, and each 
   - The user's own row has **Your dates**: when they are there (up to 30 days either side of the trip) and **Where are
     you staying?**: the trip's camp by name, **My own place** (the placer opens next, to pin it) or **Not staying the
     night**. It changes only their part.
+  - **If you're overdue** (the user's own card): when they'll be home (8 PM on their last day to start with), phone, vehicle and tag, filled in from the last trip.
+    The others see the phone, vehicle and tag only once the user is 3 hours overdue.
   - The maker's ⋯ on the others: **Let them edit the trip**, **Take back the invite**, or **Remove from this trip**
     (asked first, saying what goes and what stays).
   - **Invite friends** (the maker and those who can edit): the friends not on it yet, to tick, and a note. At most 20
@@ -128,6 +142,6 @@ Screenshots:
 
 ## Where things live
 
-| Area  | Files                                                                                                                                                                                                                                                            |
-| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Trips | `Web/src/pages/trips/`, `Web/src/components/trips/` (plan, map, placer, pin sheet and card, check-in sheet, Right now, strip), `Web/src/trips/` (stops and words `plan.ts`, checking in `checkIn.ts`, New trip `newTrip.ts`, queries `useTrips.ts`, sun, `.ics`) |
+| Area  | Files                                                                                                                                                                                                                                                                                                 |
+| ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Trips | `Web/src/pages/trips/`, `Web/src/components/trips/` (plan, map, placer, pin sheet and card, check-in sheet, Right now, late panels, strip), `Web/src/trips/` (stops and words `plan.ts`, checking in `checkIn.ts`, someone late `late.ts`, New trip `newTrip.ts`, queries `useTrips.ts`, sun, `.ics`) |
