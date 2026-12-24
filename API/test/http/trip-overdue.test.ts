@@ -188,16 +188,16 @@ describe('someone on a trip is overdue', () => {
     return passAt(6 * HOUR + 42 * MINUTE);
   };
 
-  /** Who finds the phone's place, how to reach Sam, or the tag, in any answer they can get. */
-  const whoSees = async (secret: string) => {
-    const found: string[] = [];
+  /** Reads every answer each person can get now. The result says who finds the phone's place, a number or a tag in theirs. */
+  const answersNow = async () => {
+    const answers: { readonly from: string; readonly text: string }[] = [];
     for (const [name, who] of Object.entries({ sam, dale, marcus, eve })) {
       for (const url of [path(), `${path()}/changes?after=0`, '/api/trips', '/api/me']) {
         const res = await as(who, url);
-        if ((await res.text()).includes(secret)) found.push(`${name} ${url.replace(path(), 'trip')}`);
+        answers.push({ from: `${name} ${url.replace(path(), 'trip')}`, text: await res.text() });
       }
     }
-    return found;
+    return (secret: string) => answers.filter((a) => a.text.includes(secret)).map((a) => a.from);
   };
 
   it('asks at the time, again an hour later, and tells the others 2 hours after that', async () => {
@@ -268,10 +268,11 @@ describe('someone on a trip is overdue', () => {
   it('shows where the phone was, the number and the tag to the others only, and only while they are told', async () => {
     const secrets = ['30.9533', '84.8744', '4045550142', 'ABC 1234'];
     const nobody = async (step: string) => {
+      const whoSees = await answersNow();
       for (const secret of secrets) {
         // Sam's own number and tag come back to Sam alone, to change them.
         const own = secret === '4045550142' || secret === 'ABC 1234' ? ['sam trip'] : [];
-        expect(await whoSees(secret), `${step}: ${secret}`).toEqual(own);
+        expect(whoSees(secret), `${step}: ${secret}`).toEqual(own);
       }
     };
     await samAtStand();
@@ -281,8 +282,9 @@ describe('someone on a trip is overdue', () => {
     await passAt(4 * HOUR + 42 * MINUTE);
     await nobody('overdue');
     await passAt(6 * HOUR + 42 * MINUTE);
-    expect(await whoSees('30.9533')).toEqual(['dale trip', 'marcus trip']);
-    expect(await whoSees('ABC 1234')).toEqual(['sam trip', 'dale trip', 'marcus trip']);
+    const whoSees = await answersNow();
+    expect(whoSees('30.9533')).toEqual(['dale trip', 'marcus trip']);
+    expect(whoSees('ABC 1234')).toEqual(['sam trip', 'dale trip', 'marcus trip']);
     expect((await as(eve, path())).status).toBe(404);
     go(7 * HOUR);
     expect((await answer(sam, 'back')).status).toBe(200);
