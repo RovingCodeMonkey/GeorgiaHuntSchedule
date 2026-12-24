@@ -41,16 +41,18 @@ Before changing a file, read the rule file that covers it. Claude Code loads the
 
 Every change goes through a pull request; the owner reviews and merges.
 
-- **NEVER merge, and NEVER push to `main`.** Don't run `gh pr merge`, push to `main`, or force-push (enforced by a GitHub ruleset and,
-  in Claude Code, `.claude/settings.json`). NEVER edit or commit on `main` either.
-- **Worktree per session:** before changing any file, start a new worktree under `.claude/worktrees/`, named after the task (e.g.
-  `fix-zone-popup`), then run `npm ci` in it. Read-only sessions need none. Set-up details:
+- **NEVER merge, and NEVER push to `main`.** Don't run `gh pr merge`, push to `main`, or force-push. NEVER edit or commit on `main` either.
+  A GitHub ruleset, Claude Code's settings and hook, and the opt-in git hooks refuse these ([Guards](docs/architecture/local-development.md#guards)):
+  a refusal is the rule, never something to work around.
+- **Worktree per session:** before changing any file, start a new worktree named after the task: `npm run worktree -- fix/zone-popup`, which also
+  runs `npm ci` (in Claude Code `EnterWorktree`, then `npm ci`). Read-only sessions need none. Set-up details:
   [Local development](docs/architecture/local-development.md).
 - **Branch names:** `feat/…`, `fix/…`, `docs/…`, `chore/…`. Rename the worktree branch with `git branch -m` before the first push. Use
   small commits with Conventional Commit messages.
 - **Use the `ship-pr` skill before pushing**, when opening a PR, and when picking up an open one: it holds the steps for syncing with
   `main`, checks, documents, and finished plans.
-- **After merge:** remove the worktree (`git worktree remove <path>`, then `git branch -d <branch>`).
+- **After merge:** `npm run worktree -- --remove <name>`, from the main checkout. It keeps a worktree that is locked, in use or holds work, and
+  says why. NEVER force it or take off a lock without the owner's yes.
 
 ## Commands (from the root)
 
@@ -60,18 +62,20 @@ Every change goes through a pull request; the owner reviews and merges.
 
 ## What to run
 
-| The change                                           | Before pushing                                                                                            |
-| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Only Markdown, or pictures and mockups under `docs/` | `npm run check:docs` (the `scripts/` tests and the format check, seconds)                                 |
-| `API/`                                               | `npm run check`; the browser specs for what changed, when an answer or a page changes                     |
-| `Web/`                                               | `npm run check`; `npm run build` and `node scripts/bundle-budget.mjs`; the browser specs for what changed |
-| `deploy/`, `Dockerfile`, `.github/workflows/`        | `npm run check:docs`; CI's `image` job is the test (it needs Docker)                                      |
-| `infra/`                                             | `npm run check:docs`; CI's `infra` job is the test                                                        |
-| `scripts/`, or settings at the root                  | `npm run check`                                                                                           |
+| The change                                           | Before pushing                                                                        |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Only Markdown, or pictures and mockups under `docs/` | `npm run check:docs` (the `scripts/` tests and the format check, seconds)             |
+| `API/`                                               | `npm run check`; the browser specs for what changed, when an answer or a page changes |
+| `Web/`                                               | `npm run check:ci`; the browser specs for what changed                                |
+| `deploy/`, `Dockerfile`, `.github/workflows/`        | `npm run check:docs`; CI's `image` job is the test (it needs Docker)                  |
+| `infra/`                                             | `npm run check:docs`; CI's `infra` job is the test                                    |
+| `scripts/`, or settings at the root                  | `npm run check`                                                                       |
 
 - `npm run check` is the `scripts/` tests, the format check, then typecheck, lint and unit tests for **both** workspaces.
+  `npm run check:ci` adds the build and the first-load budget, as CI does.
 - Browser specs: `npm run test:e2e -- e2e/marks.spec.ts`. It builds Web and runs Playwright (`phone` + `desktop`) against throwaway
-  servers and databases. Don't run the full suite: CI does, on every PR that changes code.
+  servers and databases. `npm run test:e2e:run` skips the build: only when
+  nothing under `Web/` or `API/src` but the specs changed since the last one. Don't run the full suite: CI does, on every PR that changes code.
 
 ## Rules for both workspaces
 
@@ -89,6 +93,6 @@ Every change goes through a pull request; the owner reviews and merges.
   `!`, use `String(n)` in templates).
 - **Prettier:** `singleQuote: true`, width 120; the root `.prettierrc.json` matches the workspaces'.
 - **Regexes and backslashes:** edit code containing them with your file-editing tool, NEVER with shell heredocs or `sed`; they
-  silently corrupt escapes on Windows.
+  silently corrupt escapes on Windows (Claude Code's hook refuses both for code files).
 - **Long lines in guides:** no line over 800 characters in these guides, the rules, the skills or `docs/architecture/`
   (`scripts/agent-docs.test.mjs`): a search prints the whole line.

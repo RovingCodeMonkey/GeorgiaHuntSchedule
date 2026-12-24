@@ -88,6 +88,14 @@ test("the main checkout never claims a worktree's server", () => {
   assert.equal(commandInCheckout(API_IN_WORKTREE, MAIN, { platform: 'win32', main: true }), false);
 });
 
+test('the main checkout knows worktrees made anywhere inside it, and ones git has forgotten', () => {
+  const options = { platform: 'linux', main: true, worktrees: ['/w/repo', '/w/repo/tasks/a'] };
+  const vite = (dir) => commandInCheckout(`node ${dir}/node_modules/vite/bin/vite.js`, '/w/repo', options);
+  assert.equal(vite('/w/repo'), true);
+  assert.equal(vite('/w/repo/tasks/a'), false);
+  assert.equal(vite('/w/repo/.worktrees/gone'), false);
+});
+
 test('a sibling folder with the same prefix is not the checkout', () => {
   assert.equal(
     commandInCheckout('node /w/repo-old/node_modules/vite/bin/vite.js', '/w/repo', { platform: 'linux' }),

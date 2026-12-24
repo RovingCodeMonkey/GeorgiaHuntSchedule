@@ -51,6 +51,12 @@ test('documents and the tools for them need no scope', () => {
     'scripts/screenshots.test.mjs',
     'scripts/agent-docs.test.mjs',
     'scripts/sync-main.mjs',
+    'scripts/worktree.mjs',
+    'scripts/agent-guard.test.mjs',
+    'scripts/git-hooks.test.mjs',
+    'scripts/session-start.mjs',
+    '.claude/settings.json',
+    '.githooks/pre-push',
   ]) {
     assert.deepEqual(needed(path), [], path);
   }
@@ -102,7 +108,6 @@ test('a path no rule names, or no changed files, runs everything', () => {
     'new-folder/a.md',
     'notdocs/a.png',
     'something.toml',
-    '.claude/settings.json',
     '.gitattributes',
     '.github/CODEOWNERS',
     'scripts/new-tool.mjs',

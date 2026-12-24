@@ -1,0 +1,17 @@
+#!/bin/sh
+# Opt-in (`git config core.hooksPath .githooks`, once per clone): refuses a push to main, and a forced push to any branch.
+# Git sends one line for each branch: <local ref> <local commit> <remote ref> <remote commit>; all zeros means "none".
+while read -r _ local remote_ref remote; do
+  if [ "$remote_ref" = refs/heads/main ]; then
+    echo 'pre-push: never push to main. Push your own branch and open a pull request.' >&2
+    exit 1
+  fi
+  case $remote_ref in refs/heads/*) ;; *) continue ;; esac
+  # A new branch, or deleting one, overwrites nothing.
+  case $remote in *[!0]*) ;; *) continue ;; esac
+  case $local in *[!0]*) ;; *) continue ;; esac
+  if ! git merge-base --is-ancestor "$remote" "$local" 2>/dev/null; then
+    echo "pre-push: this would replace commits on ${remote_ref#refs/heads/}. Run npm run sync, then push without force." >&2
+    exit 1
+  fi
+done

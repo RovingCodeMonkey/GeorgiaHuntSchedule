@@ -3,6 +3,31 @@
     "baseRef": "fresh"
   },
   "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/scripts/session-start.mjs"],
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell|Edit|Write|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/scripts/agent-guard.mjs"],
+            "timeout": 15
+          }
+        ]
+      }
+    ],
     "SessionEnd": [
       {
         "hooks": [
@@ -16,9 +41,44 @@
     ]
   },
   "permissions": {
+    "allow": [
+      "Bash(npm run check)",
+      "Bash(npm run check:docs)",
+      "Bash(npm run check:ci)",
+      "Bash(npm run plans)",
+      "Bash(npm run plans -- --check)",
+      "Bash(npm run ports)",
+      "Bash(gh pr list *)",
+      "Bash(gh pr view *)",
+      "Bash(gh pr checks *)",
+      "PowerShell(npm run check)",
+      "PowerShell(npm run check:docs)",
+      "PowerShell(npm run check:ci)",
+      "PowerShell(npm run plans)",
+      "PowerShell(npm run plans -- --check)",
+      "PowerShell(npm run ports)",
+      "PowerShell(gh pr list *)",
+      "PowerShell(gh pr view *)",
+      "PowerShell(gh pr checks *)"
+    ],
     "deny": [
       "Read(**/.env)",
       "Read(//**/.env)",
+      "Read(**/.env.*)",
+      "Read(**/*.tfstate*)",
+      "Read(**/*.tfvars)",
+      "Read(**/ga-hunts-owner*)",
+      "Read(**/ga-hunts-deploy*)",
+      "Read(//**/.env.local)",
+      "Read(//**/.env.*.local)",
+      "Read(//**/.env.production)",
+      "Read(//**/.env.development)",
+      "Read(//**/.env.test)",
+      "Read(//**/*.tfstate*)",
+      "Read(//**/*.tfvars)",
+      "Read(//**/ga-hunts-owner*)",
+      "Read(//**/ga-hunts-deploy*)",
+      "Read(!**/.env.example)",
       "Bash(gh pr merge *)",
       "Bash(git push *main)",
       "Bash(git push *main *)",
@@ -28,6 +88,14 @@
       "Bash(git push -f *)",
       "Bash(git push * -f)",
       "Bash(git push * -f *)",
+      "Bash(git push --force-with-lease*)",
+      "Bash(git push * --force-with-lease*)",
+      "Bash(git push --force-if-includes*)",
+      "Bash(git push * --force-if-includes*)",
+      "Bash(terraform apply*)",
+      "Bash(terraform -chdir* apply*)",
+      "Bash(terraform destroy*)",
+      "Bash(terraform -chdir* destroy*)",
       "PowerShell(gh pr merge *)",
       "PowerShell(git push *main)",
       "PowerShell(git push *main *)",
@@ -36,7 +104,15 @@
       "PowerShell(git push * --force *)",
       "PowerShell(git push -f *)",
       "PowerShell(git push * -f)",
-      "PowerShell(git push * -f *)"
+      "PowerShell(git push * -f *)",
+      "PowerShell(git push --force-with-lease*)",
+      "PowerShell(git push * --force-with-lease*)",
+      "PowerShell(git push --force-if-includes*)",
+      "PowerShell(git push * --force-if-includes*)",
+      "PowerShell(terraform apply*)",
+      "PowerShell(terraform -chdir* apply*)",
+      "PowerShell(terraform destroy*)",
+      "PowerShell(terraform -chdir* destroy*)"
     ]
   }
 }

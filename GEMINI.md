@@ -9,9 +9,9 @@ never here. This file doesn't import it, or it would be loaded twice.
   in `AGENTS.md`).
 - **Find the right section:** start at [`docs/architecture/README.md`](docs/architecture/README.md), then read only the sections the
   task touches.
-- **Worktree:** `git worktree add .claude/worktrees/<name> -b <type>/<name> origin/main`, then `npm ci` in it. Keep it under
-  `.claude/worktrees/`: the server scripts recognise worktrees there. It has no `API/.env`; never read or copy that file, the API runs
-  without it.
+- **Worktree:** `npm run worktree -- <type>/<name>`. It copies `API/.env` by itself, if there is one: never read or copy that file.
+- **Claude Code's hook doesn't run here.** `git config core.hooksPath .githooks` (the owner's choice, once per clone) has git itself refuse
+  commits on `main`, pushes to it and forced pushes.
 - **Model:** a plan's `gemini:` line (the Antigravity column in [`docs/plans/README.md`](docs/plans/README.md)) is the recommendation
   for its next PR. Say what it asks for, then go on; the `build:` line is for Claude Code.
 - **Skills:** `build-plan`, `ship-pr` and `review-checklist` are in `.agents/skills/`.

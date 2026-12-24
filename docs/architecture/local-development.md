@@ -5,17 +5,54 @@ Setting up a checkout, dependencies, and the servers' ports. The rules every ses
 
 ## A new worktree
 
-- It goes under `.claude/worktrees/`, on a new branch from `origin/main`. Claude Code's `EnterWorktree` does that; in any other tool
-  (or by hand), `git worktree add .claude/worktrees/<name> -b <type>/<name> origin/main`.
-- Run `npm ci` first, because `node_modules` isn't shared. Dependencies are hoisted to the root `node_modules`.
-- `API/.env` is git-ignored. `.worktreeinclude` has Claude Code copy it from the main checkout, when there is one, into each
-  worktree it creates; a worktree made with `git worktree add` doesn't get it. The API runs without it, seeding from
-  `API/seed/`: only Gemini and sign-in need it.
+- `npm run worktree -- <type>/<name> [base]` (`scripts/worktree.mjs`) makes `.worktrees/<name>` on the new branch `<type>/<name>` from
+  `origin/main` (or `base`, for a stacked pull request), copies the files below, takes a port slot and runs `npm ci`.
+- Claude Code's `EnterWorktree` makes its own under `.claude/worktrees/`. Run `npm ci` there first: `node_modules` isn't shared.
+  Dependencies are hoisted to the root `node_modules`.
+- `API/.env` is git-ignored. Both copy it from the main checkout, when there is one, because `.worktreeinclude` names it (the script
+  takes only plain paths there, no patterns). The API runs without it, seeding from `API/seed/`: only Gemini and sign-in need it.
   - The copied values apply in the worktree too. In the main checkout's file, leave `APP_URL` and `PORT` unset (each checkout has its
     own ports) and `DATABASE_URL` unset or relative, or a worktree's migrations reach the main checkout's database. With
     `SMTP_URL` set, a worktree sends real email.
-- Never read or commit `.env`. `.claude/settings.json` refuses Claude Code any `.env` on the computer, copying one with `cp`
-  included. `.env.example` stays readable.
+- Never read or commit `.env` (see [Guards](#guards)).
+
+### Removing one
+
+`npm run worktree -- --list` says what keeps each worktree, and `-- --remove <name>` removes a finished one with its branch. It never
+forces, and keeps a worktree that:
+
+- is locked. Claude Code locks the worktree of each session, and Remote Control leaves the lock on after the session ends. The lock names
+  Remote Control's own process, so a running process doesn't prove that the session is. Only the owner decides to
+  `git worktree unlock` it.
+- is in use: a program's command line names it, or (Windows and Linux) a program was started in it. A Git Bash window that
+  changed into it with `cd` isn't noticed on Windows.
+- holds work: uncommitted or untracked files, commits not on `origin/main`, or ignored files that no command makes again. A copied
+  `API/.env` counts only when it differs from the main checkout's. The worktree's own `API/data/` goes with it.
+
+## Guards
+
+What `AGENTS.md` says never to do is refused in four places. All but the first are against mistakes, not a security boundary:
+
+| Where                                        | Covers                | Refuses                                                                                                                                     |
+| -------------------------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| GitHub's ruleset on `main`                   | Everyone              | Pushes to `main`, forced pushes                                                                                                             |
+| `deny` in `.claude/settings.json`            | Claude Code           | Those, merging, `terraform apply` and `destroy`, opening `.env`, Terraform state, `*.tfvars` and `ga-hunts-*` keys                          |
+| `scripts/agent-guard.mjs`, run before a tool | Claude Code           | The same commands in other spellings (`git -C …`, `terraform -chdir=…`), edits and commits on `main`, `sed -i` and heredocs that write code |
+| `.githooks/`, opt-in                         | Every tool and person | Commits on `main`, committed secrets, pushes to `main`, forced pushes                                                                       |
+
+- **Turning on the git hooks** is the owner's choice, once per clone: `git config core.hooksPath .githooks`. It covers every worktree
+  whose branch has the folder. `git config --unset core.hooksPath` turns them off.
+- **The guard lets through what it can't read,** and a call when it fails itself. A new rule gets a case in `scripts/agent-guard.test.mjs`.
+- **`.env.example` stays readable** through `Read(!**/.env.example)`, which must stand after the rules it makes an exception to.
+  It can't make one to a rule for the whole computer (`//**/`), so those name the usual
+  files (`.env.local`, `.env.production` and so on) one by one.
+- **At the start of a session** `scripts/session-start.mjs` tells Claude Code the branch, the port slot, and whether `npm ci` is missing.
+
+## Local checks
+
+`npm run check` runs the document checks, typechecks and lints of both workspaces at the same time (`check:static`: one core each), then
+the API's tests, then the Web's. Never run both test suites at once: each already uses every core, and together they took ten minutes and
+timed out on the owner's computer.
 
 ## What CI runs
 

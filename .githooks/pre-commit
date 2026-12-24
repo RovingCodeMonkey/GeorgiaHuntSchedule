@@ -1,0 +1,15 @@
+#!/bin/sh
+# Opt-in (`git config core.hooksPath .githooks`, once per clone): refuses a commit on main, and secrets in any commit.
+if [ "$(git symbolic-ref --short -q HEAD)" = main ]; then
+  echo 'pre-commit: never commit on main. Start a worktree: npm run worktree -- <type>/<name>' >&2
+  exit 1
+fi
+
+secrets=$(git diff --cached --name-only --diff-filter=ACMRT |
+  grep -E '(^|/)(\.env(\..*)?|[^/]*\.tfstate(\..*)?|[^/]*\.tfvars|ga-hunts-(owner|deploy)[^/]*)$' |
+  grep -vE '(^|/)\.env\.example$')
+if [ -n "$secrets" ]; then
+  echo 'pre-commit: these files hold secrets and are never committed. Take them out with git restore --staged <file>:' >&2
+  echo "$secrets" >&2
+  exit 1
+fi
