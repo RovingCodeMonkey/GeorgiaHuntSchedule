@@ -6,6 +6,7 @@
 import type { QueryClient } from '@tanstack/react-query';
 import {
   PersistQueryClientProvider,
+  persistQueryClientSave,
   type PersistedClient,
   type Persister,
   type PersistQueryClientProviderProps,
@@ -62,12 +63,17 @@ export interface SavedCopy extends PersistedClient {
 
 /** How the saved copy is read and written: the options of TanStack Query's own provider. */
 export function savedCopyOptions(client: QueryClient): PersistQueryClientProviderProps['persistOptions'] {
-  return {
-    persister: createIdbPersister(client),
+  const options = {
+    persister: createIdbPersister(client, () => void persistQueryClientSave({ ...options, queryClient: client })),
     maxAge: PERSIST_MAX_AGE,
     buster: PERSIST_BUSTER,
-    dehydrateOptions: { shouldDehydrateQuery: shouldDehydratePublicQuery },
+    dehydrateOptions: {
+      shouldDehydrateQuery: shouldDehydratePublicQuery,
+      // A form sent without a connection waits as a mutation: a trip, or a friend's email address.
+      shouldDehydrateMutation: () => false,
+    },
   };
+  return options;
 }
 
 /** The query provider that restores the saved copy before the first question, and keeps it up to date. */
@@ -82,8 +88,11 @@ export function savedAnswersProvider(client: QueryClient): ComponentType<PropsWi
   };
 }
 
-/** Reads and writes IndexedDB; tolerates private browsing and a full disk silently. */
-function createIdbPersister(queryClient: QueryClient): Persister {
+/**
+ * Reads and writes IndexedDB; tolerates private browsing and a full disk silently. `handOver` gives `persistClient` the
+ * answers as they are now.
+ */
+function createIdbPersister(queryClient: QueryClient, handOver: () => void): Persister {
   const cache = queryClient.getQueryCache();
   /** When answers were last on screen. Personal ones too, so only the saved answers' times are ever written. */
   const used = new Map<string, number>();
@@ -108,9 +117,14 @@ function createIdbPersister(queryClient: QueryClient): Persister {
       /* ignore storage failures offline or in private windows */
     }
   };
-  // A phone may never come back to a page it put away.
+  /** Until the saved copy has been read, writing would replace it with next to nothing. */
+  let isRead = false;
+  // A phone may never come back to a page it put away. Written even when no answer changed: opening a search that is
+  // already here changes only when it was last used.
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') void save();
+    if (document.visibilityState !== 'hidden') return;
+    if (isRead) handOver();
+    void save();
   });
 
   return {
@@ -130,6 +144,8 @@ function createIdbPersister(queryClient: QueryClient): Persister {
         return { ...copy, clientState: { ...copy.clientState, queries } };
       } catch {
         return undefined;
+      } finally {
+        isRead = true;
       }
     },
     removeClient: async () => {

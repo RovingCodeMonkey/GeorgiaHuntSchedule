@@ -127,7 +127,8 @@ export async function unwrap<T>(
   const request = nextRequest();
   const response = await reached(responsePromise);
   if (!response.ok) throw await failure(response as unknown as Response);
-  const body = await response.json();
+  // The connection can also be lost halfway through an answer.
+  const body = await reached(response.json());
   heardVersion(response.headers.get('X-Data-Version'), request);
   return body;
 }

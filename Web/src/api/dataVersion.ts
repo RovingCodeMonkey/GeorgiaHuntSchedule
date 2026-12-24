@@ -29,7 +29,9 @@ export function checkedVersion(): string | null {
 /** Answers restored from a saved copy belong to this version ("" when the copy doesn't say). */
 export function startFromVersion(version: string | null): void {
   checked = version ?? '';
-  newest = { version: checked, request: 0 };
+  // An answer may have come before the copy was read, with news about it.
+  newest ??= { version: checked, request: 0 };
+  askAgainIfOther(newest.version);
 }
 
 /** Takes the version of an answer that has arrived. */
@@ -38,6 +40,10 @@ export function heardVersion(version: string | null, request: number): void {
   if (newest === null || request > newest.request) newest = { version, request };
   checked ??= version;
   // An older request may bring an older version: its own answer, now in the cache, is the one that is out of date.
+  askAgainIfOther(version);
+}
+
+function askAgainIfOther(version: string): void {
   if (version !== checked) timer ??= setTimeout(askAgain, Math.max(0, lastRound + ROUND_GAP_MS - Date.now()));
 }
 

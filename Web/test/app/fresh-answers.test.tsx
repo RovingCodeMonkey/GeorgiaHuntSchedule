@@ -140,6 +140,34 @@ describe('a page looked at again', () => {
     expect(screen.queryByText(/Could not/)).not.toBeInTheDocument();
     const kept = queryClient.getQueryCache().findAll({ queryKey: ['hunts', 'anon'] });
     expect(kept.map((q) => [q.state.status, q.state.isInvalidated])).toEqual([['success', true]]);
+
+    // The same version is heard from now on, so what was missed has to be asked for by itself.
+    reachable = true;
+    area = 'Renamed WMA';
+    await lookAgainAfter(5);
+    expect((await screen.findAllByText('Renamed WMA')).length).toBeGreaterThan(0);
+  });
+
+  it('keeps the old answers when the connection is lost halfway through the new ones', async () => {
+    const queryClient = await open();
+    let halves = 0;
+    version = 'v2';
+    server.use(
+      http.post('*/api/hunts/search', () => {
+        halves++;
+        return new HttpResponse('{"hunts":[{"id":', { headers: { 'Content-Type': 'application/json' } });
+      }),
+    );
+    await lookAgainAfter(5);
+    await waitFor(() => {
+      expect(halves).toBe(1);
+    });
+    await waitFor(() => {
+      expect(queryClient.isFetching()).toBe(0);
+    });
+    expect(screen.getAllByText('Allatoona WMA').length).toBeGreaterThan(0);
+    const kept = queryClient.getQueryCache().findAll({ queryKey: ['hunts', 'anon'] });
+    expect(kept.map((q) => [q.state.status, q.state.isInvalidated])).toEqual([['success', true]]);
   });
 });
 

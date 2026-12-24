@@ -1,6 +1,6 @@
 import { MantineProvider } from '@mantine/core';
 import { Notifications } from '@mantine/notifications';
-import { QueryClientProvider, type QueryClient } from '@tanstack/react-query';
+import { focusManager, QueryClientProvider, type Query, type QueryClient } from '@tanstack/react-query';
 import { RouterProvider } from '@tanstack/react-router';
 import { useEffect, useMemo, type ComponentType, type JSX, type PropsWithChildren } from 'react';
 import { onOutdated } from '../api/dataVersion';
@@ -25,8 +25,24 @@ export interface AppProps {
 export function App({ router, queryClient, SavedAnswers }: AppProps): JSX.Element {
   const accent = useUiStore((s) => s.accent);
   const theme = useMemo(() => buildTheme(accent), [accent]);
-  // The public data changed: what is on screen is asked for again now, and the rest when next opened.
-  useEffect(() => onOutdated(() => void queryClient.invalidateQueries({ predicate: isPublicQuery })), [queryClient]);
+  useEffect(() => {
+    // An answer already on its way is waited for: if it turns out to be an older one, the next round asks again.
+    const waitForRunning = { cancelRefetch: false };
+    // The public data changed: what is on screen is asked for again now, and the rest when next opened.
+    const stopListening = onOutdated(
+      () => void queryClient.invalidateQueries({ predicate: isPublicQuery }, waitForRunning),
+    );
+    // What could not be fetched then kept its old answer (`keepAnswer`): try once more when the page is looked at.
+    const stopWatching = focusManager.subscribe((focused) => {
+      if (!focused) return;
+      const missed = (query: Query): boolean => query.state.isInvalidated && isPublicQuery(query);
+      void queryClient.refetchQueries({ type: 'active', predicate: missed }, waitForRunning);
+    });
+    return () => {
+      stopListening();
+      stopWatching();
+    };
+  }, [queryClient]);
   const content = <RouterProvider router={router} context={{ queryClient }} />;
   return (
     <MantineProvider theme={theme} defaultColorScheme="auto" cssVariablesResolver={cssVariablesResolver}>

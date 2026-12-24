@@ -55,6 +55,15 @@ describe('the version of the public data', () => {
     expect(outdated).toHaveBeenCalledTimes(1);
   });
 
+  it('remembers the version of an answer that came before the saved copy was read', () => {
+    hear('b');
+    startFromVersion('a');
+    expect(checkedVersion()).toBe('a');
+    vi.advanceTimersByTime(0);
+    expect(outdated).toHaveBeenCalledTimes(1);
+    expect(checkedVersion()).toBe('b');
+  });
+
   it('checks a saved copy that names no version', () => {
     startFromVersion(null);
     hear('a');

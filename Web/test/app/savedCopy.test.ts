@@ -1,4 +1,4 @@
-import { hashKey, type QueryClient } from '@tanstack/react-query';
+import { hashKey, QueryObserver, type QueryClient } from '@tanstack/react-query';
 import { persistQueryClientRestore, persistQueryClientSave } from '@tanstack/react-query-persist-client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { checkedVersion, forgetVersion, heardVersion, nextRequest } from '../../src/api/dataVersion';
@@ -63,19 +63,28 @@ function visit(): {
   client: QueryClient;
   restore: () => Promise<void>;
   save: (done?: () => void) => Promise<void>;
+  putAway: () => void;
 } {
   forgetVersion();
   const client = createQueryClient({ retry: false, keepPublic: true });
+  // Only this page is put away: the other visits' pages share the test's one document.
+  const listen = vi.spyOn(document, 'addEventListener').mockImplementation(() => undefined);
   const options = { ...savedCopyOptions(client), queryClient: client };
+  const onVisibility = listen.mock.calls.find(([type]) => type === 'visibilitychange')?.[1] as () => void;
+  listen.mockRestore();
+  const putAway = (): void => {
+    Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'hidden' });
+    onVisibility();
+  };
   return {
     client,
+    putAway,
     restore: () => persistQueryClientRestore(options),
     save: async (done) => {
       const before = disk.writes.length;
       await persistQueryClientSave(options);
-      // At once, as when the page is put away.
-      Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'hidden' });
-      document.dispatchEvent(new Event('visibilitychange'));
+      // At once, not a second later.
+      putAway();
       await vi.waitFor(
         done ??
           (() => {
@@ -179,6 +188,52 @@ describe('the saved copy of public answers', () => {
     expect(after.getQueryData(['filters', 'all'])).toBeDefined();
     const muchLater = await visitAfter(PERSIST_MAX_AGE + DAY);
     expect(muchLater.getQueryData(['filters', 'all'])).toBeUndefined();
+  });
+
+  it('keeps a search that was only opened again, as its time of use is saved when the page is put away', async () => {
+    const start = Date.now();
+    const first = visit();
+    first.client.setQueryData(search(1), { total: 1 });
+    await first.save();
+
+    vi.setSystemTime(start + 5 * DAY);
+    const second = visit();
+    await second.restore();
+    const stop = new QueryObserver(second.client, { queryKey: search(1), enabled: false }).subscribe(() => undefined);
+    stop();
+    const before = disk.writes.length;
+    second.putAway();
+    await vi.waitFor(() => {
+      expect(disk.writes.length).toBeGreaterThan(before);
+    });
+
+    vi.setSystemTime(start + 10 * DAY);
+    const third = visit();
+    await third.restore();
+    expect(third.client.getQueryData(search(1))).toEqual({ total: 1 });
+  });
+
+  it('is not replaced by a page put away before it has read the copy', async () => {
+    const first = visit();
+    first.client.setQueryData(['rut'], {});
+    await first.save();
+    const before = disk.writes.length;
+    const second = visit();
+    second.client.setQueryData(['filters', 'all'], {});
+    second.putAway();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(disk.writes.length).toBe(before);
+    expect(savedHashes()).toEqual([JSON.stringify(['rut'])]);
+  });
+
+  it('saves nothing of a form waiting for a connection', async () => {
+    const page = visit();
+    page.client.setQueryData(['rut'], {});
+    const form = page.client.getMutationCache().build(page.client, { mutationKey: ['invite'] });
+    form.state = { ...form.state, isPaused: true, variables: { email: 'ann@example.org' } };
+    await page.save();
+    expect(saved().clientState.mutations).toEqual([]);
+    expect(JSON.stringify([...disk.records])).not.toContain('ann@');
   });
 
   it('saves only the searches used most recently', async () => {
