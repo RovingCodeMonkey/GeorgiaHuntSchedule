@@ -20,7 +20,8 @@ export interface StateSeasonResult {
  *  - deer use the area's zone colour tables ("Zone Green"), one set per zone;
  *  - animals with county-defined zones (bear) use the zone holding the area's county;
  *  - other animals use the public-land variant if one exists, else "Statewide";
- *  - special methods (falconry, trapping) are not part of the general season.
+ *  - special methods (falconry, trapping) are not part of the general season;
+ *  - a draft whose label named several weapons ("ARCHERY & PRIMITIVE") takes only its own weapon's rows.
  * Every resolved row is tagged "State Season".
  */
 export function resolveStateSeasons(
@@ -65,6 +66,7 @@ export function resolveStateSeasons(
         }
       }
 
+      if (draft.own_weapon_season) sources = sources.filter((s) => s.source.weapon_type === draft.weapon_type);
       if (sources.length === 0) continue;
       resolvedAny = true;
       if (archeryOnlyDraft(draft) && config.zoneAnimals.includes(animal)) {

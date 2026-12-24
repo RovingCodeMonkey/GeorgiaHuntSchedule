@@ -20,8 +20,10 @@ paths:
 - **One row per animal and per date range:** deer-only tags stay on deer rows; `"State Season"` expands statewide/zone dates.
   - Archery-only area deer hunts without printed weapons default to **Archery** (never overriding printed weapons), and state-season deer listings there become one Archery span per zone (`resolveStateSeasons`).
   - Where the area's notes say so plainly (profile `archeryAllText`: "No firearms hunting allowed", "Archery only for all species"; five areas, pinned by `test/config/archery-all.test.ts`), every animal that prints no weapon is Archery, except those its line excepts ("…, except small game").
+  - A label naming several weapons ("ARCHERY & PRIMITIVE", a list in `weaponHeaders`) gives one draft per weapon; under it a state season gives each only its own weapon's dates (`own_weapon_season`).
   - A hunt printing a firearm (`firearmWeapons`) never carries the "Archery Only Area" tag (Clayhole Swamp's firearms deer hunts lie outside its archery-only part).
 - **Re-import rule (`importSeasonTx` in `hunt-store.ts`):** hunt ids stay stable across re-imports within a DB.
   - Matches earlier booklet rows on same type, name, animal, and overlapping weapon/dates (with `"Not Specified"` → named weapon, an archery-only area's Archery record → a `"Small Game Weapons"` row, and archery-only state-season exceptions).
+  - A row an older parser named after such a label ("X (Archery & Primitive)", weapon Firearms) matches area X's new rows (`earlierNames`, `labelSeason`), so marks and trips move with it.
   - Updates the best match (`version` bumps only on change), replaces county/spec links, and absorbs leftover matches via `absorbHunts` (moving marks, invites and trip plans before deletion).
   - Staff rows (`origin = 'manual'`) are never overwritten by imports (`pending_import_json` surfaces changes for staff accept/dismiss); `imported_json` stays the original booklet version; rule-made hunts (`hog-rule`, `corps-rule`) are excluded from import matching and seed export.

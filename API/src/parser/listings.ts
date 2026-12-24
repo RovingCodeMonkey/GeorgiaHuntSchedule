@@ -9,7 +9,7 @@ import { parseDateList } from './dates.js';
 import { DEFAULT_LAYOUT_OPTIONS, joinItems, readingOrderLines, type Line } from './layout.js';
 import { legendBox, resolveIcon } from './legend.js';
 import { areaKey, cleanNote, isUpperCase, joinHeaderLines, normalizeHeader, toTitleCase } from './text.js';
-import { isWeekdayLabel, speciesOf, speciesWithWeapon, weaponOf, weekdaysOf } from './vocab.js';
+import { isWeekdayLabel, speciesOf, speciesWithWeapon, weaponsOf, weekdaysOf } from './vocab.js';
 
 /** A problem the parser could not resolve; pages with issues are sent to the LLM. */
 export interface ParseIssue {
@@ -133,12 +133,19 @@ interface BoxState {
   readonly subArea: string | null;
   readonly header: string;
   readonly page: number;
-  weapon: string | null;
-  /** Weapon declared at species-box level (before any sub-area label); sub-areas inherit it. */
-  baseWeapon: string | null;
+  /** The current label's weapons: several for "ARCHERY & PRIMITIVE", whose hunts become one draft each. */
+  weapons: readonly string[] | null;
+  /** Weapons declared at species-box level (before any sub-area label); sub-areas inherit them. */
+  baseWeapons: readonly string[] | null;
   weekdays: readonly Weekday[];
   readonly notes: string[];
-  readonly hunts: { readonly decoded: DecodedHunt; readonly page: number; readonly line: number }[];
+  readonly hunts: {
+    readonly decoded: DecodedHunt;
+    /** The label's weapons when the hunt line was read. */
+    readonly weapons: readonly string[] | null;
+    readonly page: number;
+    readonly line: number;
+  }[];
   /** Excerpt line of the box's heading (-1 when none), and of its prose. */
   headerLine: number;
   readonly noteLines: number[];
@@ -504,7 +511,7 @@ class ListingStateMachine {
   private isVocabLabel(text: string): boolean {
     const vocab = this.vocab;
     return (
-      weaponOf(text, vocab) !== null ||
+      weaponsOf(text, vocab) !== null ||
       speciesOf(text, vocab) !== null ||
       speciesWithWeapon(text, vocab) !== null ||
       isWeekdayLabel(text, vocab) ||
@@ -607,14 +614,14 @@ class ListingStateMachine {
     if (animals) {
       const subArea = parenSubArea ?? (kind === 'label' ? (this.box?.subArea ?? null) : null);
       this.openBox(page, normalizeHeader(text), animals, subArea);
-      if (combo && this.box) this.box.weapon = combo.weapon;
+      if (combo && this.box) this.box.weapons = combo.weapons;
       return 'box';
     }
     const box = this.box;
-    const weapon = weaponOf(text, vocab);
-    if (weapon && box) {
-      box.weapon = weapon;
-      if (box.subArea === null) box.baseWeapon = weapon;
+    const weapons = weaponsOf(text, vocab);
+    if (weapons && box) {
+      box.weapons = weapons;
+      if (box.subArea === null) box.baseWeapons = weapons;
       box.weekdays = [];
       return 'label';
     }
@@ -631,7 +638,7 @@ class ListingStateMachine {
     if (kind === 'label' && box) {
       // A non-vocabulary label names a sub-area within the box ("FIELD 1 (MCDUFFIE)").
       this.openBox(page, box.header, box.animals, toTitleCase(cleanNote(text), vocab.acronyms));
-      if (this.box) this.box.weapon = this.box.baseWeapon = box.baseWeapon;
+      if (this.box) this.box.weapons = this.box.baseWeapons = box.baseWeapons;
       return 'label';
     }
     return null;
@@ -693,9 +700,9 @@ class ListingStateMachine {
         box.hunts.push({
           decoded: {
             ...result,
-            weapon: result.weapon ?? box.weapon,
             weekdays: result.weekdays.length > 0 ? result.weekdays : box.weekdays,
           },
+          weapons: box.weapons,
           page,
           line: at,
         });
@@ -710,8 +717,8 @@ class ListingStateMachine {
     this.closeBox();
     this.box = {
       animals,
-      weapon: null,
-      baseWeapon: null,
+      weapons: null,
+      baseWeapons: null,
       weekdays: [],
       subArea,
       notes: [],
@@ -736,8 +743,9 @@ class ListingStateMachine {
     const proseLines = box.noteLines.length > 0 ? box.noteLines : [box.headerLine];
 
     if (box.hunts.length > 0) {
-      for (const { decoded, page, line } of box.hunts) {
-        this.emit({ ...decoded, tags: [...new Set([...decoded.tags, ...noteTags])] }, page, box, boxNotes, [line]);
+      for (const { decoded, weapons, page, line } of box.hunts) {
+        const tags = [...new Set([...decoded.tags, ...noteTags])];
+        this.emit({ ...decoded, tags }, page, box, boxNotes, [line], weapons);
       }
       return;
     }
@@ -940,6 +948,7 @@ class ListingStateMachine {
     box: BoxState | null,
     extraNotes: readonly string[],
     lines: readonly number[],
+    labelWeapons: readonly string[] | null = null,
   ): void {
     const area = this.area;
     if (!area) return;
@@ -949,19 +958,23 @@ class ListingStateMachine {
       this.issue(page, 'hunt without a species', decoded.source);
       return;
     }
-    const printed = decoded.weapon ?? box?.weapon ?? null;
+    // The line's own weapon, else its label's: a label naming several ("ARCHERY & PRIMITIVE") gives a draft for each.
+    const printedWeapons = decoded.weapon !== null ? [decoded.weapon] : (labelWeapons ?? box?.weapons ?? null);
     // An archery-only area's deer hunts print only dates: the area's line names the weapon. A printed weapon
     // always wins; a box shared with other animals ("DEER & SMALL GAME") splits so only the deer take Archery.
     const archeryArea = area.areaTags.includes('Archery Only Area');
     const archery =
-      printed === null && archeryArea
+      printedWeapons === null && archeryArea
         ? animals.filter((a) => this.vocab.archeryOnlyAnimals.includes(a) && !area.archeryExcept.includes(a))
         : [];
     const others = animals.filter((a) => !archery.includes(a));
     const notes = [...new Set([decoded.notes, ...extraNotes].map(cleanNote).filter(Boolean))];
     const subArea = decoded.subArea ?? box?.subArea ?? null;
 
-    for (const group of [archery, others]) {
+    const drafts = [archery, others].flatMap((group) =>
+      (printedWeapons ?? [null]).map((printed) => ({ group, printed })),
+    );
+    for (const { group, printed } of drafts) {
       if (group.length === 0) continue;
       const isSmallGame = group.every((a) => this.vocab.smallGameAnimals.includes(a));
       const weapon = printed ?? (group === archery ? 'Archery' : isSmallGame ? 'Small Game Weapons' : 'Not Specified');
@@ -982,6 +995,7 @@ class ListingStateMachine {
         weapon_type: weapon,
         date_ranges: decoded.ranges,
         follows_state_season: decoded.stateSeason,
+        ...(printedWeapons !== null && printedWeapons.length > 1 ? { own_weapon_season: true } : {}),
         dates_not_published: decoded.datesNotPublished,
         weekdays: decoded.weekdays.length > 0 ? decoded.weekdays : (box?.weekdays ?? []),
         specifications: [...new Set([...decoded.tags, ...areaTags])],
@@ -1055,7 +1069,7 @@ class ListingStateMachine {
     return (
       speciesOf(base, vocab) !== null ||
       speciesWithWeapon(base, vocab) !== null ||
-      weaponOf(text, vocab) !== null ||
+      weaponsOf(text, vocab) !== null ||
       vocab.areaNotesHeader.test(upper) ||
       vocab.directionsHeader.test(upper) ||
       vocab.nonHuntBoxes.test(upper)

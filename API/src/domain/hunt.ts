@@ -152,6 +152,11 @@ export interface DraftHunt {
   readonly weapon_type: string;
   readonly date_ranges: readonly RawDateRange[];
   readonly follows_state_season: boolean;
+  /**
+   * Set when one label named several weapons ("ARCHERY & PRIMITIVE") and this draft is one of them: a state season
+   * gives it only its own weapon's dates, never the state's firearms season.
+   */
+  readonly own_weapon_season?: boolean;
   readonly dates_not_published: boolean;
   readonly weekdays: readonly Weekday[];
   readonly specifications: readonly SpecificationTag[];

@@ -244,6 +244,18 @@ describe('re-importing a season with staff rows', () => {
     });
   });
 
+  it('recognises a staff row named after an "Archery & Primitive" label by the area and its state season', async () => {
+    await edit({ location_name: 'Allatoona WMA (Archery & Primitive)', weapon_type: 'Firearms' });
+    const summary = await stores.hunts.importSeason(
+      season([booklet({ specifications: ['State Season'], bag_limit_notes: 'reread' })]),
+    );
+    expect(summary).toMatchObject({ rowsKept: 1, rowsInserted: 0 });
+    expect((await stores.hunts.pendingImport(id))?.values).toMatchObject({
+      location_name: 'Allatoona WMA',
+      weapon_type: 'Archery',
+    });
+  });
+
   it('absorbs the booklet rows a covered record matches into the staff row', async () => {
     // The booklet adds a second, overlapping deer row; then staff edit the first.
     await stores.hunts.importSeason(season([booklet(), booklet({ end_date: '2026-09-20', bag_limit_notes: 'b' })]));
