@@ -614,7 +614,11 @@ describe('someone on a trip is overdue', () => {
     for (const who of [sam, dale, marcus]) await checkIn(who, { what: 'home' });
     const ended = Date.now();
     expect((await trip(dale)).ended_at).not.toBeNull();
-    expect(await ctx.stores.outbox.clearOldTrips(new Date(ended + 89 * DAY))).toEqual({ events: 0, people: 0 });
+    expect(await ctx.stores.outbox.clearOldTrips(new Date(ended + 89 * DAY))).toEqual({
+      events: 0,
+      people: 0,
+      followers: 0,
+    });
     const cleared = await ctx.stores.outbox.clearOldTrips(new Date(ended + 91 * DAY));
     expect(cleared.events).toBeGreaterThan(3);
     expect(cleared.people).toBe(1);
