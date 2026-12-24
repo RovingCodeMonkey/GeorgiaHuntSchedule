@@ -18,11 +18,12 @@ export function useDocumentTitle(page: string | null): void {
 
 /**
  * For a public page: its title as search results show it (`searchTitle`, `harvestTitle` and `areaTitle` in
- * `@ga-hunts/api/addresses`), the same as the server wrote into the page.
+ * `@ga-hunts/api/addresses`), the same as the server wrote into the page. Null while the data it needs loads: the
+ * server's title then stays, instead of giving way to a lesser one.
  */
-export function useWholeTitle(title: string): void {
+export function useWholeTitle(title: string | null): void {
   useEffect(() => {
-    document.title = title;
+    if (title !== null) document.title = title;
   }, [title]);
   useEffect(
     () => () => {

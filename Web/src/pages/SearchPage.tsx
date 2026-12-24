@@ -89,7 +89,8 @@ export function SearchPage(): JSX.Element {
   // My hunts and Availability step the search's filters aside (no sidebar, drawer or quick filters):
   // My hunts ignores them, and Availability picks its animal beside the free days.
   const myHunts = calendar && search.cal !== undefined;
-  useWholeTitle(calendar ? documentTitle('Season calendar') : searchTitle(STATE_NAME, resolved.season));
+  const listTitle = resolved.season === null ? null : searchTitle(STATE_NAME, resolved.season);
+  useWholeTitle(calendar ? documentTitle('Season calendar') : listTitle);
   const showList = view === 'list' || view === 'split';
   const showMap = view === 'map' || view === 'split';
   const hasLocation = resolved.location !== null;

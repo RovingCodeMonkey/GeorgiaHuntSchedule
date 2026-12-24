@@ -2,11 +2,14 @@
  * What the public pages say without the app: for search engines, shared links, and readers without JavaScript
  * (`http/pages/`). The same facts as the app shows, read from the same stores, with nothing merged or left out silently.
  */
+import type { SpecificationTag } from '../domain/hunt.js';
 import type { Stores, StoredHunt } from '../domain/stores.js';
+import { NOT_SPECIFIED } from '../domain/vocabulary.js';
 
 /** One hunt as a line of the dates table. */
 export interface PageHunt {
-  readonly animal: string;
+  /** null for a land whose entry in the booklet is only text: how to get a permit, where to look for dates. */
+  readonly animal: string | null;
   /** null when the booklet names none. */
   readonly weapon: string | null;
   /** "Sep 12 – Oct 16, 2026", or why there are no dates. */
@@ -17,7 +20,20 @@ export interface PageHunt {
   readonly place: string | null;
   /** The rules shown on the hunt's card ("Quota: 30", "Youth"). */
   readonly rules: readonly string[];
+  /** The booklet's own words about the hunt; empty for none. */
+  readonly notes: string;
+  /** Whether anyone may hunt, or only some people (youth, veterans…). */
+  readonly forEveryone: boolean;
 }
+
+/** Tags of hunts for some people only. A quota hunt isn't one: anyone may apply. */
+const LIMITED_TAGS: readonly string[] = [
+  'Youth',
+  'Mobility-Impaired',
+  'Hunt & Learn',
+  'Veteran',
+  'Specialty',
+] satisfies SpecificationTag[];
 
 export interface AreaFacts {
   readonly id: number;
@@ -66,8 +82,10 @@ function pageHunt(hunt: StoredHunt, landName: string): PageHunt {
   const dated = start !== null && end !== null;
   const numbered = tags.some((t) => t.startsWith('Quota: '));
   return {
-    animal: hunt.animal,
-    weapon: hunt.weapon_type.toLowerCase() === 'not specified' ? null : hunt.weapon_type,
+    animal: hunt.animal === NOT_SPECIFIED ? null : hunt.animal,
+    weapon: hunt.weapon_type === NOT_SPECIFIED ? null : hunt.weapon_type,
+    notes: hunt.bag_limit_notes.trim(),
+    forEveryone: !tags.some((t) => LIMITED_TAGS.includes(t)),
     dates: dated ? dateRange(start, end) : tags.includes('State Season') ? 'State season' : 'Dates not published',
     start,
     place: hunt.location_name === landName ? null : hunt.location_name,

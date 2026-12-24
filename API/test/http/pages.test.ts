@@ -82,7 +82,8 @@ describe('the public pages', () => {
     expect(headOf(area)).toEqual({
       title: 'Near WMA Hunting Seasons 2026–27',
       description:
-        '2026–27 hunt dates for Near WMA. First dates: deer archery Sep 12, turkey Apr 1. With a map and the rules for each hunt.',
+        // Not the archery hunt from Sep 12, which is for youth only.
+        '2026–27 hunt dates for Near WMA. First dates: deer firearms Oct 17, turkey Apr 1. With a map and the rules for each hunt.',
       canonical: `${SITE}${path}`,
       h1: 'Near WMA hunting seasons 2026–27',
     });
@@ -108,6 +109,38 @@ describe('the public pages', () => {
     ]);
     const other = await html(`/hunt/georgia/area/${String((await land('Other WMA')).id)}-other-wma`);
     expect(other).toContain('<tr><td>Dove</td><td>Dates not published</td><td></td></tr>');
+  });
+
+  it("give the booklet's own words for a land whose entry is only text", async () => {
+    const { stores, html, land } = await site();
+    await stores.hunts.importSeason({
+      seasonStartYear: 2027,
+      sourceFile: '2027.pdf',
+      fileSha256: '2027',
+      llmCalls: 0,
+      warnings: [],
+      records: [
+        {
+          location_type: 'Federal Land',
+          location_name: 'Other WMA',
+          counties: [],
+          animal: 'Not Specified',
+          weapon_type: 'Not Specified',
+          start_date: null,
+          end_date: null,
+          specifications: ['Dates Not Published'],
+          bag_limit_notes: 'All hunters must acquire a permit at the gate.',
+          source_page: 1,
+          source_text: '',
+          publicLandKey: 'OTHER WMA',
+        },
+      ],
+    });
+    const page = await html(`/hunt/georgia/area/${String((await land('Other WMA')).id)}-other-wma`);
+    expect(page).toContain(
+      '<tr><td>All hunting</td><td>Dates not published</td><td>All hunters must acquire a permit at the gate.</td></tr>',
+    );
+    expect(page).not.toMatch(/Not Specified|1 season/);
   });
 
   it('come out escaped, whatever a land is called', async () => {
@@ -231,6 +264,8 @@ describe('the pictures of shared links', () => {
       const res = await app.request(`/og/area/${String(id)}.png`);
       expect([res.status, res.headers.get('content-type')]).toEqual([200, 'image/png']);
       expect(res.headers.get('cache-control')).toBe('public, max-age=86400');
+      // Forums and chats show the picture in their own pages.
+      expect(res.headers.get('cross-origin-resource-policy')).toBe('cross-origin');
     }
     expect((await app.request('/og/site.png')).status).toBe(200);
     expect(drawn).toEqual([

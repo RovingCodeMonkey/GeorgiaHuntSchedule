@@ -95,6 +95,7 @@ export function areaContent(state: StateNames, area: AreaFacts): PageContent {
   const counties = shortCounties(area.counties);
   const where = `${area.name}${counties === null ? '' : ` in ${counties}`}`;
   const dates = firstDates(area.hunts);
+  const seasons = area.hunts.filter((h) => h.animal !== null).length;
   return {
     title: areaTitle(area.name, area.season),
     description: `${year}hunt dates for ${where}${dates === null ? '' : `. First dates: ${dates}`}. With a map and the rules for each hunt.`,
@@ -108,7 +109,10 @@ export function areaContent(state: StateNames, area: AreaFacts): PageContent {
         ? [paragraph(`We have no ${year}hunts for this area.`)]
         : [
             paragraph(
-              `${String(area.hunts.length)} ${area.hunts.length === 1 ? 'season' : 'seasons'} in the ${year}hunt year. ` +
+              // An entry that is only text is no season.
+              (seasons === 0
+                ? ''
+                : `${String(seasons)} ${seasons === 1 ? 'season' : 'seasons'} in the ${year}hunt year. `) +
                 `Read the rules in the ${stateName} DNR’s booklet, which is the authority, before you hunt.`,
             ),
             datesTable(area.hunts),
@@ -138,18 +142,23 @@ function datesTable(hunts: readonly PageHunt[]): string {
   const cell = (text: string): string => `<td>${escapeHtml(text)}</td>`;
   // One row for each hunt, never merged: the same dates can have other rules.
   const rows = hunts.map((h) => {
-    const hunt = h.weapon === null ? h.animal : `${h.animal} · ${h.weapon}`;
-    const details = [...(h.place === null ? [] : [h.place]), ...h.rules].join('; ');
+    const hunt = [h.animal ?? 'All hunting', ...(h.weapon === null ? [] : [h.weapon])].join(' · ');
+    const details = [...(h.place === null ? [] : [h.place]), ...h.rules, ...(h.notes === '' ? [] : [h.notes])].join(
+      '; ',
+    );
     return `<tr>${cell(hunt)}${cell(h.dates)}${cell(details)}</tr>`;
   });
   return `<table><thead><tr><th>Hunt</th><th>Dates</th><th>Details</th></tr></thead><tbody>\n${rows.join('\n')}\n</tbody></table>`;
 }
 
-/** "deer archery Sep 12, turkey Apr 3": each animal's first hunt with dates, in date order; null without any. */
+/**
+ * "deer archery Sep 12, turkey Apr 3": each animal's first hunt with dates that anyone may join, in date order; null
+ * without any. A youth hunt's date would read as everyone's.
+ */
 function firstDates(hunts: readonly PageHunt[]): string | null {
   const first = new Map<string, string>();
-  for (const { animal, weapon, start } of hunts) {
-    if (start === null || first.has(animal)) continue;
+  for (const { animal, weapon, start, forEveryone } of hunts) {
+    if (animal === null || start === null || !forEveryone || first.has(animal)) continue;
     first.set(
       animal,
       `${[animal, weapon]

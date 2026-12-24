@@ -30,6 +30,11 @@ export function createApp(deps: AppDeps): Hono<AppEnv> {
   });
 
   app.use('*', requestId());
+  // Before `secureHeaders`, which writes "same-origin" on the way out: other sites show these pictures in their pages.
+  app.use('/og/*', async (c, next) => {
+    await next();
+    c.header('Cross-Origin-Resource-Policy', 'cross-origin');
+  });
   app.use('*', secureHeaders());
   app.use('*', async (c, next) => {
     const log = deps.logger.child({ requestId: c.var.requestId });
