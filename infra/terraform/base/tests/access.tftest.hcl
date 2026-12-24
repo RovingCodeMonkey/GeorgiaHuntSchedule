@@ -62,3 +62,17 @@ run "not_a_host_name" {
   }
   expect_failures = [var.domain_name]
 }
+
+run "not_a_google_value" {
+  command = plan
+
+  # As above: not the email records.
+  plan_options {
+    target = [aws_route53_record.google]
+  }
+
+  variables {
+    google_site_verification = "abc123"
+  }
+  expect_failures = [var.google_site_verification]
+}

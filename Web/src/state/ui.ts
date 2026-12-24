@@ -46,6 +46,8 @@ interface UiState {
   filterSections: readonly FilterSection[];
   /** Whether someone was signed in here at the last answer, so the first search waits for theirs (`useSearchViewer`). */
   wasSignedIn: boolean;
+  /** Staff's "Don't count this device": it sends no visit counts, signed out too (`stats/track.ts`). */
+  notCounted: boolean;
   /** Filter values dropped after switching hunt years (shown once). */
   removedOnSeasonChange: readonly string[];
   setUserLocation: (location: UserLocation) => void;
@@ -57,6 +59,7 @@ interface UiState {
   setFiltersHidden: (hidden: boolean) => void;
   toggleFilterSection: (section: FilterSection) => void;
   setWasSignedIn: (signedIn: boolean) => void;
+  setNotCounted: (notCounted: boolean) => void;
   setRemovedOnSeasonChange: (values: readonly string[]) => void;
 }
 
@@ -71,6 +74,7 @@ export const useUiStore = create<UiState>()(
       filtersHidden: false,
       filterSections: [],
       wasSignedIn: false,
+      notCounted: false,
       removedOnSeasonChange: [],
       setUserLocation: (userLocation) => {
         set({ userLocation, pickingLocation: false });
@@ -103,6 +107,9 @@ export const useUiStore = create<UiState>()(
       setWasSignedIn: (wasSignedIn) => {
         set({ wasSignedIn });
       },
+      setNotCounted: (notCounted) => {
+        set({ notCounted });
+      },
       setRemovedOnSeasonChange: (removedOnSeasonChange) => {
         set({ removedOnSeasonChange });
       },
@@ -119,6 +126,7 @@ export const useUiStore = create<UiState>()(
         filtersHidden: s.filtersHidden,
         filterSections: s.filterSections,
         wasSignedIn: s.wasSignedIn,
+        notCounted: s.notCounted,
       }),
       // Ignore an unknown saved accent or filter section (e.g. one removed in a later version).
       merge: (persisted, current) => {

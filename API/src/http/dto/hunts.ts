@@ -267,6 +267,8 @@ export interface FilterOptionsResponse extends FilterOptions {
    * side only: lands with hunts that year flagged then or the year before. Empty on the statewide side.
    */
   readonly landChanges: readonly LandChangeKind[];
+  /** The visit counter's origin (`Web/src/stats/`); null when nothing is counted. */
+  readonly statsUrl: string | null;
 }
 
 export interface HuntSearchResponse {

@@ -133,6 +133,8 @@ const EnvSchema = z.object({
     .optional(),
   /** The origin people open in the browser (OAuth callbacks, email links). */
   APP_URL: z.url({ protocol: /^https?$/ }).optional(),
+  /** The visit counter's origin (GoatCounter, `deploy/compose.yaml`). Unset: the Web counts nothing. */
+  STATS_URL: z.url({ protocol: /^https?$/ }).optional(),
   /** Extra browser origins allowed to call the API (e.g. the LAN dev server). */
   TRUSTED_ORIGINS: csvList.pipe(z.array(z.url())).optional(),
   /** invite: admins create accounts. open: anyone may register. approval: register, then an admin approves. */
@@ -235,6 +237,8 @@ export interface AppConfig {
    * a test site is never listed.
    */
   readonly siteUrl: string | null;
+  /** The visit counter's origin (STATS_URL), which pages may send counts to. null: nothing is counted. */
+  readonly statsUrl: string | null;
   /** null: sign-in and the admin area are off (their endpoints return 404). */
   readonly auth: AuthConfig | null;
   readonly webDistPath: string;
@@ -297,6 +301,7 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): AppConfig {
     backup: { dir: env.BACKUP_DIR ?? null, keep: env.BACKUP_KEEP },
     nodeEnv: env.NODE_ENV,
     siteUrl: publicOrigin(env.APP_URL),
+    statsUrl: env.STATS_URL === undefined ? null : new URL(env.STATS_URL).origin,
     auth: authConfig(env),
     webDistPath: env.WEB_DIST,
     harvestStats: env.HARVEST_STATS_URL === 'off' ? null : { url: env.HARVEST_STATS_URL, rpm: env.HARVEST_STATS_RPM },

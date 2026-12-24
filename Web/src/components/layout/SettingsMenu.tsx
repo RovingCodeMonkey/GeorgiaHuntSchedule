@@ -14,10 +14,14 @@ import {
 } from '@mantine/core';
 import { useClipboard } from '@mantine/hooks';
 import { IconCheck, IconDeviceDesktop, IconDotsVertical, IconMoon, IconShare, IconSun } from '@tabler/icons-react';
-import type { JSX } from 'react';
+import { lazy, Suspense, type JSX } from 'react';
 import { ACCENT_IDS, ACCENTS, accentSwatch, PAGE_BACKGROUND } from '../../app/themes';
 import { shareableUrl } from '../../search/share';
+import { useMe } from '../../auth/session';
 import { useUiStore } from '../../state/ui';
+import { countUse } from '../../stats/count';
+
+const CountSwitch = lazy(() => import('./CountSwitch').then((m) => ({ default: m.CountSwitch })));
 
 const SCHEMES: readonly { value: MantineColorScheme; label: string; icon: JSX.Element }[] = [
   { value: 'light', label: 'Light', icon: <IconSun size={14} /> },
@@ -46,9 +50,11 @@ export function SettingsMenu({ share: shareKind = 'search' }: { readonly share?:
   const setAccent = useUiStore((s) => s.setAccent);
   const shareWithLocation = useUiStore((s) => s.shareWithLocation);
   const userLocation = useUiStore((s) => s.userLocation);
+  const staff = useMe().data?.user?.staff === true;
   const name = shareKind ? 'Share and settings' : 'Settings';
 
   const share = (): void => {
+    countUse((names) => names.ACTIONS.share);
     const href = shareableUrl(window.location.href, { location: userLocation, includeLocation: shareWithLocation });
     if (typeof navigator.share === 'function' && window.matchMedia('(pointer: coarse)').matches) {
       void navigator.share({ title: 'Georgia hunting seasons', url: href }).catch(() => undefined);
@@ -124,6 +130,11 @@ export function SettingsMenu({ share: shareKind = 'search' }: { readonly share?:
             </Group>
           </div>
         </Stack>
+        {staff && (
+          <Suspense fallback={null}>
+            <CountSwitch />
+          </Suspense>
+        )}
       </Menu.Dropdown>
     </Menu>
   );

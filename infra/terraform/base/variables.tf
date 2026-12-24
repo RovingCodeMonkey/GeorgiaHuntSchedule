@@ -8,6 +8,17 @@ variable "domain_name" {
   }
 }
 
+variable "google_site_verification" {
+  description = "The TXT value Google Search Console gives, google-site-verification=... included. Not secret: put it here as the default, so that no later apply forgets it (docs/ops/runbook.md)."
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = can(regex("^(google-site-verification=[A-Za-z0-9_-]+)?$", var.google_site_verification))
+    error_message = "The whole value, such as google-site-verification=abc123, or nothing."
+  }
+}
+
 variable "bucket_prefix" {
   description = "Start of every bucket name. Names are shared by all of AWS: ../README.md checks them first. The bucket in both versions.tf files must match."
   type        = string
