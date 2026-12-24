@@ -1,10 +1,11 @@
-import type { Feature, FeatureCollection, Point } from 'geojson';
+import type { Feature, FeatureCollection, MultiPolygon, Point, Polygon } from 'geojson';
 import type { SymbolLayerSpecification } from 'maplibre-gl';
 import type { LayerProps } from 'react-map-gl/maplibre';
 import type { HuntLocationFeature, LandMapFeature } from '../api/client';
 import type { Basemap } from '../state/ui';
 import type { ColorScheme } from './basemaps';
-import { LOCATION_TYPE_COLORS, OTHER_COLOR } from './layers';
+import { darkenToContrast, LABEL_CONTRAST } from './contrast';
+import { landIn, LOCATION_TYPE_COLORS, OTHER_COLOR, OUTLINES_SOURCE } from './layers';
 
 /**
  * Name labels on the search map's areas (pure). Each land in the results gets a label in each
@@ -12,6 +13,7 @@ import { LOCATION_TYPE_COLORS, OTHER_COLOR } from './layers';
  * outline. A label fades in as the clusters break up and fades out as its piece grows on screen (its
  * `fit_zoom`, the zoom at which the piece spans about 600 px), so it names small areas and never sits
  * over the ground a hunter zoomed in on, and a tract far from the land's biggest block keeps a name.
+ * Closer in, the name follows the outline's edge instead (`edgeLabelLayer`).
  */
 
 export const LABELS_SOURCE = 'land-labels';
@@ -149,49 +151,6 @@ function opacityExpression(fadeZoom: number): unknown[] {
 
 // --- Colour ---
 
-function channels(hex: string): [number, number, number] {
-  const n = Number.parseInt(hex.slice(1), 16);
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-}
-
-function toHex([r, g, b]: readonly number[]): string {
-  return `#${[r, g, b]
-    .map((c) =>
-      Math.round(c ?? 0)
-        .toString(16)
-        .padStart(2, '0'),
-    )
-    .join('')}`;
-}
-
-/** WCAG relative luminance of a #rrggbb colour. */
-function luminance(hex: string): number {
-  const [r, g, b] = channels(hex).map((c) => {
-    const s = c / 255;
-    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * (r ?? 0) + 0.7152 * (g ?? 0) + 0.0722 * (b ?? 0);
-}
-
-/** WCAG contrast ratio of two #rrggbb colours. */
-export function contrastRatio(a: string, b: string): number {
-  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return ((hi ?? 0) + 0.05) / ((lo ?? 0) + 0.05);
-}
-
-/** Text must reach this against its halo (WCAG AA). */
-export const LABEL_CONTRAST = 4.5;
-
-/** `hex` darkened towards black until it reaches `min` contrast against `background` (unchanged if it already does). */
-export function darkenToContrast(hex: string, background: string, min = LABEL_CONTRAST): string {
-  const base = channels(hex);
-  for (let keep = 1; keep > 0; keep -= 0.02) {
-    const color = toHex(base.map((c) => c * keep));
-    if (contrastRatio(color, background) >= min) return color;
-  }
-  return '#000000';
-}
-
 /** A type colour darkened towards black until white reaches `LABEL_CONTRAST` against it. */
 function darkened(hex: string): string {
   return darkenToContrast(hex, '#ffffff', LABEL_CONTRAST + 0.1);
@@ -295,6 +254,61 @@ export function labelLayers({ emphasised, scheme, basemap }: LabelLayerOptions):
     layer(EMPHASIS_LABEL_LAYER, emphasisZoom, isEmphasised, false),
     layer(EMPHASIS_BARE_LABEL_LAYER, emphasisZoom, isEmphasised, true),
   ];
+}
+
+// --- Names along the edges, close in ---
+
+/** Not one of `LABEL_LAYER_IDS`: those are the names inside the areas, which fade out as this one fades in. */
+export const OUTLINE_EDGE_LABEL_LAYER = 'land-outline-edge-label';
+
+/** When the names along the edges fade in, as the biggest pieces lose theirs (`LABEL_FADE.minFit`). */
+export const EDGE_LABEL_FADE = { inStart: LABEL_FADE.minFit, inEnd: LABEL_FADE.minFit + 1, opacity: 0.85 } as const;
+
+/** The outlines as the map's source holds them: those of lands in the results carry their name (as a label). */
+export function namedOutlines(
+  outlines: readonly LandMapFeature[],
+  results: ReadonlyMap<number, HuntLocationFeature>,
+): FeatureCollection<Polygon | MultiPolygon> {
+  return {
+    type: 'FeatureCollection',
+    features: outlines.map((outline) => {
+      const land = results.get(outline.id);
+      if (!land) return outline;
+      return { ...outline, properties: { ...outline.properties, name: labelName(land.properties.name) } };
+    }),
+  };
+}
+
+/** The name of each `shown` land, repeated along its outline's edge once zoomed in past the names inside. */
+export function edgeLabelLayer(shown: readonly number[], scheme: ColorScheme, basemap: Basemap): LayerProps {
+  const { inStart, inEnd, opacity } = EDGE_LABEL_FADE;
+  return {
+    id: OUTLINE_EDGE_LABEL_LAYER,
+    type: 'symbol',
+    source: OUTLINES_SOURCE,
+    // Not before the fade: a name at opacity 0 would still push the base map's names away.
+    minzoom: inStart,
+    filter: landIn(shown) as never,
+    layout: {
+      'symbol-placement': 'line',
+      // How often a place is tried: a shoreline bends too much (`text-max-angle`) at many of them.
+      'symbol-spacing': 100,
+      'text-field': ['get', 'name'],
+      'text-font': LABEL_FONT_BOLD,
+      'text-size': 11,
+      'text-max-angle': 45,
+      // Beside the edge, which would otherwise run through the letters.
+      'text-offset': [0, 0.9],
+      'text-letter-spacing': 0.02,
+    },
+    paint: {
+      'text-color': colorExpression('text', scheme, basemap) as never,
+      'text-halo-color': colorExpression('halo', scheme, basemap) as never,
+      'text-halo-width': 1.5,
+      'text-halo-blur': 0.5,
+      'text-opacity': ['interpolate', ['linear'], ['zoom'], inStart, 0, inEnd, opacity],
+    },
+  };
 }
 
 /** Every label layer's id (for `queryRenderedFeatures`). */

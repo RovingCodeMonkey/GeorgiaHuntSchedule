@@ -58,8 +58,10 @@ async function zoomTo(page: Page, map: Locator, zoom: number): Promise<void> {
   }
 }
 
-const labelsOf = async (map: Locator): Promise<number[]> =>
-  ((await map.getAttribute('data-visible-labels')) ?? '').split(',').filter(Boolean).map(Number);
+const idsIn = async (map: Locator, attribute: string): Promise<number[]> =>
+  ((await map.getAttribute(attribute)) ?? '').split(',').filter(Boolean).map(Number);
+const labelsOf = (map: Locator): Promise<number[]> => idsIn(map, 'data-visible-labels');
+const edgeLabelsOf = (map: Locator): Promise<number[]> => idsIn(map, 'data-visible-edge-labels');
 
 test('names an area inside its outline and fades the name as the area fills the map', async ({ page, request }) => {
   const name = 'Blanton Creek WMA';
@@ -71,6 +73,7 @@ test('names an area inside its outline and fades the name as the area fills the 
   await expect(map).toHaveAttribute('data-rendered-outlines', '1', { timeout: 60_000 });
   // The fit lands past the clusters and short of the land's fit zoom: its name shows.
   await expect.poll(() => labelsOf(map), { timeout: 20_000 }).toContain(id);
+  expect(await edgeLabelsOf(map)).toEqual([]);
   if (isPhone(page)) await page.screenshot({ path: 'test-results/map-labels-phone.png' });
 
   // The name takes no clicks: a click on the area (its name is near the middle) opens the popup.
@@ -87,6 +90,102 @@ test('names an area inside its outline and fades the name as the area fills the 
   await zoomTo(page, map, fadeBucket(fitZoom));
   await expect.poll(() => labelsOf(map), { timeout: 20_000 }).not.toContain(id);
   await page.screenshot({ path: `test-results/map-label-faded-${test.info().project.name}.png` });
+});
+
+test('names an area along its edge once the name inside has faded', async ({ page, request }) => {
+  const { id, fitZoom } = await landWithOutline(request, 'Blanton Creek WMA');
+  await page.goto(`/hunt/georgia?view=map&when=any&public_land=%5B${String(id)}%5D`);
+  const canvas = page.locator('canvas.maplibregl-canvas');
+  await expect(canvas).toBeVisible({ timeout: 30_000 });
+  const map = page.locator('[data-visible-labels]');
+  await expect(map).toHaveAttribute('data-rendered-outlines', '1', { timeout: 60_000 });
+
+  // The middle of the outline's longest straight side, kept under the pointer while zooming in: room for the name.
+  // (Between the bends of a shoreline there may be none.)
+  type Rings = [number, number][][];
+  const outlines = (await (await request.get('/api/public-lands/outlines')).json()) as {
+    features: {
+      id: number;
+      geometry: { type: 'Polygon'; coordinates: Rings } | { type: 'MultiPolygon'; coordinates: Rings[] };
+    }[];
+  };
+  const geometry = outlines.features.find((f) => f.id === id)?.geometry;
+  if (!geometry) throw new Error('no outline');
+  let side: [number, number] = [0, 0];
+  let longest = 0;
+  for (const ring of geometry.type === 'Polygon' ? geometry.coordinates : geometry.coordinates.flat()) {
+    for (const [i, [lon, lat]] of ring.entries()) {
+      const next = ring[i + 1];
+      if (!next) continue;
+      const length = Math.hypot(next[0] - lon, next[1] - lat);
+      if (length <= longest) continue;
+      longest = length;
+      side = [(lon + next[0]) / 2, (lat + next[1]) / 2];
+    }
+  }
+  // At 13 the map lays the names out anew; at 12.5 its fixed tries along this outline all fall on bends.
+  const goal = Math.max(fadeBucket(fitZoom), 13);
+  for (let i = 0; i < 20 && Number(await map.getAttribute('data-map-zoom')) < goal; i++) {
+    const { x, y } = await onCanvas(map, canvas, side);
+    const box = await canvas.boundingBox();
+    if (!box) throw new Error('no canvas');
+    const before = await map.getAttribute('data-map-zoom');
+    await page.mouse.move(box.x + x, box.y + y);
+    await page.mouse.wheel(0, -300);
+    await expect(map).not.toHaveAttribute('data-map-zoom', before ?? '', { timeout: 10_000 });
+  }
+  await page.mouse.move(1, 1);
+  await expect.poll(() => edgeLabelsOf(map), { timeout: 20_000 }).toContain(id);
+  await expect.poll(() => labelsOf(map), { timeout: 20_000 }).not.toContain(id);
+  await page.screenshot({ path: `test-results/map-edge-label-${test.info().project.name}.png` });
+});
+
+test('names the area under the mouse in the corner', async ({ page, request }) => {
+  const { id } = await landWithOutline(request, 'Blanton Creek WMA');
+  await page.goto(`/hunt/georgia?view=map&when=any&public_land=%5B${String(id)}%5D`);
+  const canvas = page.locator('canvas.maplibregl-canvas');
+  await expect(canvas).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator('[data-visible-labels]')).toHaveAttribute('data-rendered-outlines', '1', {
+    timeout: 60_000,
+  });
+  const box = await canvas.boundingBox();
+  if (!box) throw new Error('no canvas');
+  const middle = { x: box.width / 2, y: box.height / 2 };
+  const readout = page.locator('[data-hovered-land]');
+  if (isPhone(page)) {
+    await page.touchscreen.tap(box.x + middle.x, box.y + middle.y);
+    await expect(page.getByRole('link', { name: 'Area page' })).toBeVisible({ timeout: 10_000 });
+    await page.locator('.maplibregl-popup-close-button').click();
+    await expect(readout).toBeHidden();
+    return;
+  }
+  await page.mouse.move(box.x + middle.x, box.y + middle.y, { steps: 3 });
+  await expect(readout).toBeVisible();
+  await expect(readout).toContainText('Blanton Creek WMA');
+  // Clear of the map's own corners.
+  const pill = await readout.boundingBox();
+  if (!pill) throw new Error('no readout');
+  for (const other of ['.maplibregl-ctrl-bottom-right', '.maplibregl-ctrl-top-right', '[aria-label="Map legend"]']) {
+    const rect = await page.locator(other).boundingBox();
+    if (!rect) throw new Error(`no ${other}`);
+    const apart =
+      pill.x + pill.width <= rect.x ||
+      rect.x + rect.width <= pill.x ||
+      pill.y + pill.height <= rect.y ||
+      rect.y + rect.height <= pill.y;
+    expect(apart, other).toBe(true);
+  }
+  await page.screenshot({ path: 'test-results/map-readout-desktop.png' });
+
+  // The popup says it all: the corner is empty while it is open.
+  await canvas.click({ position: middle });
+  await expect(page.getByRole('link', { name: 'Area page' })).toBeVisible({ timeout: 10_000 });
+  await expect(readout).toBeHidden();
+  await page.locator('.maplibregl-popup-close-button').click();
+  await page.mouse.move(box.x + middle.x + 5, box.y + middle.y);
+  await expect(readout).toBeVisible();
+  await page.mouse.move(1, 1);
+  await expect(readout).toBeHidden();
 });
 
 test('thickens the edge of the area under the mouse, also after another base map', async ({ page, request }) => {

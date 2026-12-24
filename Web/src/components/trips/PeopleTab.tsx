@@ -22,6 +22,7 @@ import { useTripChange } from '../../trips/useTrips';
 import { AnchorLink } from '../AnchorLink';
 import { Section } from '../Section';
 import { UserAvatar } from '../UserAvatar';
+import { OverdueInfo } from './OverdueInfo';
 import { TripSheet } from './TripSheet';
 import { YourPart } from './YourPart';
 
@@ -44,25 +45,28 @@ function aboutPerson(trip: TripDto, person: TripPersonDto, today: string): strin
 
 /**
  * The People tab: who is on the trip, with each one's own dates, and who hasn't answered. Your row has Your dates;
- * the trip's maker has a menu on the others' rows; editors invite friends.
+ * the trip's maker has a menu on the others' rows; editors invite friends. Below it, what the others get if you are
+ * overdue.
  */
 export function PeopleTab({
   trip,
   me,
   onYourDates,
   onInvite,
+  onOverdueInfo,
 }: {
   readonly trip: TripDto;
   readonly me: string;
   readonly onYourDates: () => void;
   readonly onInvite: () => void;
+  readonly onOverdueInfo: () => void;
 }): JSX.Element {
   const { touch } = useTouch();
   const today = todayIso();
   const maker = trip.me.role === 'maker';
   const canEdit = maker || trip.me.role === 'editor';
   const full = trip.people.length >= MAX_TRIP_PEOPLE;
-  return (
+  const members = (
     <Section
       title="On this trip"
       description="Everyone here sees the whole plan, and adds their own dates, place to stay and pins."
@@ -128,6 +132,12 @@ export function PeopleTab({
         </Group>
       )}
     </Section>
+  );
+  return (
+    <Stack gap="md">
+      {members}
+      <OverdueInfo trip={trip} onChange={onOverdueInfo} />
+    </Stack>
   );
 }
 
@@ -198,7 +208,7 @@ function PersonMenu({ trip, person }: { readonly trip: TripDto; readonly person:
         <Stack gap="sm">
           <Text size="sm">
             {out
-              ? `${name} has checked in and isn’t home yet. Once they are home safe, you can remove them.`
+              ? `${name} isn’t home yet. Once they are home safe, you can remove them.`
               : 'Their own pins go, and they no longer see the trip. What they added for everyone stays, and their hunts stay Going on their own calendar.'}
           </Text>
           <Group justify="flex-end" gap="xs">
@@ -432,7 +442,7 @@ export function LeaveTripModal({
     onClose();
     await navigate({ to: '/trips' });
   };
-  if (isOut(trip, trip.me.user.id)) {
+  if (isOut(trip, trip.me.user.id) || trip.question !== null) {
     return (
       <Modal opened onClose={onClose} title="Leave this trip?" centered closeButtonProps={{ 'aria-label': 'Close' }}>
         <Stack gap="sm">

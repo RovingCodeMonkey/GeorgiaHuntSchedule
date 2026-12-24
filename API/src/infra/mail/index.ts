@@ -9,7 +9,13 @@ import type { Logger } from '../../lib/logger.js';
  */
 export function createMailer(config: AuthConfig, logger: Logger): Mailer {
   if (config.smtpUrl === null) return logMailer(logger);
-  const transport = nodemailer.createTransport(config.smtpUrl);
+  // The defaults wait up to 10 minutes: notices about someone overdue go out one after another.
+  const transport = nodemailer.createTransport({
+    url: config.smtpUrl,
+    connectionTimeout: 10_000,
+    greetingTimeout: 10_000,
+    socketTimeout: 30_000,
+  });
   return {
     async send(message) {
       await transport.sendMail({ from: config.mailFrom, ...message });

@@ -1,10 +1,9 @@
-import { ActionIcon, Alert, Button, Group, Menu, SimpleGrid, Skeleton, Stack, Text } from '@mantine/core';
+import { Alert, Button, Group, Menu, SimpleGrid, Skeleton, Stack, Text } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
 import { IconDownload, IconFilterOff } from '@tabler/icons-react';
-import { useMutation, type UseQueryResult } from '@tanstack/react-query';
-import { useMemo, type JSX } from 'react';
+import type { UseQueryResult } from '@tanstack/react-query';
+import { lazy, Suspense, useMemo, useState, type JSX } from 'react';
 import type { HuntSearchResponse } from '../../api/client';
-import { downloadExport } from '../../api/queries';
 import { isPausedWithoutData } from '../../api/queryState';
 import { useShowMarks } from '../../marks/useMarks';
 import { countLabel, seasonLabel } from '../../search/format';
@@ -22,6 +21,7 @@ import {
 } from '../../search/sort';
 import { CLEAR_DATES, whenChipLabel, type DateWindow } from '../../search/when';
 import { useUiStore } from '../../state/ui';
+import { countUse } from '../../stats/count';
 import { BackToCalendar } from '../calendar/BackToCalendar';
 import { EmptyState } from '../EmptyState';
 import { OfflineUnavailableState } from '../OfflineUnavailableState';
@@ -41,6 +41,9 @@ import { useSearchOptions } from '../../search/useSearchOptions';
 import { HuntCard } from './HuntCard';
 import { HuntsTable } from './HuntsTable';
 import { PagerRow } from './PagerRow';
+import { useExportDownload } from './useExportDownload';
+
+const AskAiPanel = lazy(() => import('./AskAiPanel'));
 
 /** Every hunt year's label is as wide. */
 const ANY_YEAR = 2026;
@@ -98,7 +101,8 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
   // The all-years lists have the same groups and arrive sooner, so the note above the first hunts comes with them.
   const groups = options?.animalGroups ?? recommend?.groups;
   const rutFiltered = rutFilterAvailable(search, groups) && (search.rut?.length ?? 0) > 0;
-  const markedOnly = markedOnlySentence(useShowMarks());
+  const marks = useShowMarks();
+  const markedOnly = markedOnlySentence(marks);
   const isPhone = useMediaQuery('(max-width: 36em)');
   const removed = useUiStore((s) => s.removedOnSeasonChange);
   const clearRemoved = useUiStore((s) => s.setRemovedOnSeasonChange);
@@ -119,12 +123,11 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
   );
   const size = pageSize(search);
   const pages = data ? Math.max(1, Math.ceil(data.total / size)) : 1;
-  const download = useMutation({
-    mutationFn: ({ request, format }: { request: ApiSearchBody; format: 'csv' | 'xlsx' }) =>
-      downloadExport(request, format),
-  });
+  const download = useExportDownload();
+  const [asking, setAsking] = useState(false);
 
   const setSort = (rules: readonly SortRule[]): void => {
+    countUse((names) => names.sortName(rules));
     // Recommended is the default whenever it applies: picking it keeps `sort` out of the URL, so a
     // shared link opens on it too (and falls back for a recipient searching other animals).
     const isDefault = recommendOk && matchingPreset(rules)?.id === 'recommended';
@@ -191,26 +194,16 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
           {body && (
             <Menu position="bottom-end" shadow="md">
               <Menu.Target>
-                {isPhone ? (
-                  <ActionIcon
-                    variant="default"
-                    size={36}
-                    aria-label="Export"
-                    disabled={paused || !data || data.total === 0}
-                    loading={download.isPending}
-                  >
-                    <IconDownload size={18} />
-                  </ActionIcon>
-                ) : (
-                  <Button
-                    variant="default"
-                    leftSection={<IconDownload size={16} />}
-                    disabled={paused || !data || data.total === 0}
-                    loading={download.isPending}
-                  >
-                    Export
-                  </Button>
-                )}
+                <Button
+                  variant="default"
+                  px="sm"
+                  style={{ flexShrink: 0 }}
+                  leftSection={isPhone ? undefined : <IconDownload size={16} />}
+                  disabled={paused || !data || data.total === 0}
+                  loading={download.isPending}
+                >
+                  Export or ask AI
+                </Button>
               </Menu.Target>
               <Menu.Dropdown>
                 <Menu.Label>All {data ? countLabel(data.hunt_total, 'hunt') : ''}</Menu.Label>
@@ -228,8 +221,28 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
                 >
                   Excel (XLSX)
                 </Menu.Item>
+                <Menu.Divider />
+                <Menu.Item
+                  onClick={() => {
+                    setAsking(true);
+                  }}
+                >
+                  Ask an AI about these hunts
+                </Menu.Item>
               </Menu.Dropdown>
             </Menu>
+          )}
+          {asking && body && data && (
+            <Suspense fallback={null}>
+              <AskAiPanel
+                search={search}
+                body={body}
+                facts={{ hunts: data.hunt_total, season, dates, landNames, groups, marks }}
+                onClose={() => {
+                  setAsking(false);
+                }}
+              />
+            </Suspense>
           )}
         </Group>
       </Group>
@@ -330,6 +343,7 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
             variant="subtle"
             size="compact-sm"
             onClick={() => {
+              countUse((names) => names.viewName('calendar'));
               update({ view: 'calendar' });
             }}
           >

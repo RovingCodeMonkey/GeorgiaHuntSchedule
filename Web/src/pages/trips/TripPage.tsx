@@ -42,6 +42,9 @@ import { QueryErrorAlert } from '../../components/QueryErrorAlert';
 import CheckInSheet from '../../components/trips/CheckInSheet';
 import { CheckInsTab } from '../../components/trips/CheckInsTab';
 import { Faces } from '../../components/trips/Faces';
+import { HeardSheet } from '../../components/trips/HeardSheet';
+import { MissingPanel, QuestionPanel } from '../../components/trips/LatePanels';
+import { OverdueInfoSheet } from '../../components/trips/OverdueInfo';
 import { InviteFriendsSheet, LeaveTripModal, PeopleTab, YourDatesSheet } from '../../components/trips/PeopleTab';
 import { PinCard } from '../../components/trips/PinCard';
 import type { PlacedSpot } from '../../components/trips/PinPlacer';
@@ -53,7 +56,7 @@ import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { useFullscreenMapDialog } from '../../hooks/useFullscreenMapDialog';
 import { huntOfMark } from '../../marks/marks';
 import { useMarkLookup } from '../../marks/useMarks';
-import { onFor, showsRightNow } from '../../trips/core/checkIn';
+import { onFor, showsRightNow, statusFor } from '../../trips/core/checkIn';
 import { areaAt } from '../../trips/core/geo';
 import { downloadTripCalendar } from '../../trips/ics';
 import {
@@ -66,6 +69,7 @@ import {
   waitingLabel,
   type Stop,
   type TripDto,
+  type TripPersonDto,
   type TripPlanDto,
 } from '../../trips/core/plan';
 import { sunLabel } from '../../trips/core/sun';
@@ -92,7 +96,7 @@ type Adding =
 /** A place to stay for just this user, on all their nights. */
 const OWN_PLACE: PinStart = { kind: 'tent', audience: 'one', days: null };
 
-type Sheet = 'info' | 'add' | 'delete' | 'leave' | 'dates' | 'invite' | 'check-in' | 'home' | null;
+type Sheet = 'info' | 'add' | 'delete' | 'leave' | 'dates' | 'invite' | 'overdue-info' | 'check-in' | 'home' | null;
 
 /**
  * One trip (`/trips/$tripId`): its map and plan, day by day, and its people; for someone invited, the page where they
@@ -163,6 +167,8 @@ function TripLoaded({ trip, me }: { readonly trip: TripDto; readonly me: string 
   const [adding, setAdding] = useState<Adding | null>(null);
   const [opened, setOpened] = useState<TripPlanDto | null>(null);
   const [sheet, setSheet] = useState<Sheet>(null);
+  /** "I've heard from Sam": the sheet is about them. */
+  const [heardFrom, setHeardFrom] = useState<TripPersonDto | null>(null);
   const plan = usePlanSheet();
   const marks = useMarkLookup();
   const queryClient = useQueryClient();
@@ -383,6 +389,27 @@ function TripLoaded({ trip, me }: { readonly trip: TripDto; readonly me: string 
 
   const planBody = (
     <>
+      {trip.question && (
+        <QuestionPanel
+          key={`${trip.question.at} ${String(trip.question.step)}`}
+          trip={trip}
+          question={trip.question}
+          now={now}
+        />
+      )}
+      {going
+        .filter((p) => statusFor(trip, p.user.id)?.late?.search)
+        .map((p) => (
+          <MissingPanel
+            key={p.user.id}
+            trip={trip}
+            person={p}
+            now={now}
+            onHeard={() => {
+              setHeardFrom(p);
+            }}
+          />
+        ))}
       {showsRightNow(trip, now) && (
         <RightNow
           trip={trip}
@@ -392,6 +419,7 @@ function TripLoaded({ trip, me }: { readonly trip: TripDto; readonly me: string 
           onHome={() => {
             setSheet('home');
           }}
+          onHeard={setHeardFrom}
         />
       )}
       <DayRow trip={trip} day={shownDay} today={today} onDay={setDay} />
@@ -407,6 +435,9 @@ function TripLoaded({ trip, me }: { readonly trip: TripDto; readonly me: string 
       }}
       onInvite={() => {
         setSheet('invite');
+      }}
+      onOverdueInfo={() => {
+        setSheet('overdue-info');
       }}
     />
   );
@@ -619,6 +650,23 @@ function TripLoaded({ trip, me }: { readonly trip: TripDto; readonly me: string 
           trip={trip}
           onClose={() => {
             setSheet(null);
+          }}
+        />
+      )}
+      {sheet === 'overdue-info' && (
+        <OverdueInfoSheet
+          trip={trip}
+          onClose={() => {
+            setSheet(null);
+          }}
+        />
+      )}
+      {heardFrom && (
+        <HeardSheet
+          trip={trip}
+          person={heardFrom}
+          onClose={() => {
+            setHeardFrom(null);
           }}
         />
       )}

@@ -32,7 +32,7 @@ import type {
   SavedSearchStore,
   UserBootstrap,
 } from './social.js';
-import type { TripStore } from './trips.js';
+import type { OutboxStore, TripDueStore, TripStore } from './trips.js';
 
 export * from './admin.js';
 export * from './harvest.js';
@@ -69,6 +69,8 @@ export interface Stores {
   readonly friends: FriendStore;
   readonly invites: HuntInviteStore;
   readonly trips: TripStore;
+  readonly tripDue: TripDueStore;
+  readonly outbox: OutboxStore;
   readonly zoneMaps: ZoneMapStore;
   readonly rut: RutStore;
   readonly antlers: AntlerStore;
@@ -94,6 +96,11 @@ export interface Stores {
    * CLI, another process). Accounts, marks, trips and staff bookkeeping don't change it. Cheap enough for every request.
    */
   dataVersion(): Promise<string>;
+  /**
+   * Replaces that token without a change to the data, once per server start (`index.ts`): public answers also hold
+   * settings and are worked out by code, and both change only with a restart. Browsers keep them until the token changes.
+   */
+  renewDataVersion(): Promise<void>;
   /**
    * Proves the database answers (for GET /health); rejects when it doesn't. Returns the newest
    * applied migration's time, so a deploy can tell its migrations ran.

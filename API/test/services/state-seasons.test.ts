@@ -63,6 +63,16 @@ const days = (h: DraftHunt): string[] =>
   );
 
 describe('resolveStateSeasons', () => {
+  it("gives a place its land's counties or none, never the draft's own guess", () => {
+    const guess = draft({ origin: 'llm', counties: ['Hart'] });
+    expect(resolve(['Green'], guess).map((r) => r.counties)).toEqual([['Baldwin']]);
+    const unlinked = resolveStateSeasons([guess], STATEWIDE, buildLocationIndex([]), georgiaProfile).drafts;
+    expect(unlinked.map((r) => r.counties)).toEqual([[]]);
+    // A statewide row prints its own.
+    const statewide = { ...guess, location_type: 'Statewide' as const, location_name: 'Statewide' };
+    expect(resolve([], statewide).map((r) => r.counties)).toEqual([['Hart']]);
+  });
+
   it('clones every zone weapon for an ordinary "State seasons" deer listing', () => {
     const rows = resolve(['Green'], draft({ follows_state_season: true }));
     expect(rows.map((r) => r.weapon_type)).toEqual(['Archery', 'Primitive Weapons', 'Firearms']);

@@ -75,6 +75,7 @@ export const PRIVATE_TABLES = [
   'hunt_mark_days',
   'hunt_marks',
   'limit_hits',
+  'outbox',
   'place_aliases',
   'rate_limit',
   'saved_searches',
@@ -82,6 +83,7 @@ export const PRIVATE_TABLES = [
   'seeded_land_keys',
   'session',
   'source_checks',
+  'trip_due',
   'trip_events',
   'trip_item_days',
   'trip_item_people',
@@ -109,6 +111,7 @@ export const triggerName = (table: string, event: (typeof TRIGGER_EVENTS)[number
  */
 export class DataVersion {
   private readonly token: Database.Statement<[], string>;
+  private readonly replace: Database.Statement<[]>;
   private readonly otherWrites: Database.Statement<[], number>;
   /** Both values as of one moment: a commit between two separate reads would be missed for good. */
   private readonly snapshot: () => { readonly token: string; readonly others: number };
@@ -119,6 +122,8 @@ export class DataVersion {
     private readonly onOutsideChange: () => void,
   ) {
     this.token = sqlite.prepare<[], string>('SELECT token FROM data_version WHERE id = 1').pluck();
+    // As the triggers do.
+    this.replace = sqlite.prepare<[]>('UPDATE data_version SET token = lower(hex(randomblob(8)))');
     // Changes only when another connection commits; never for this one's own writes.
     this.otherWrites = sqlite.prepare<[], number>('PRAGMA data_version').pluck();
     this.snapshot = sqlite.transaction(() => {
@@ -128,6 +133,11 @@ export class DataVersion {
     });
     // Before start-up fills what the stores keep in memory, so no later write goes unnoticed.
     this.last = this.snapshot();
+  }
+
+  /** A new token although no data changed (`Stores.renewDataVersion` says when). */
+  renew(): void {
+    this.replace.run();
   }
 
   read(): string {

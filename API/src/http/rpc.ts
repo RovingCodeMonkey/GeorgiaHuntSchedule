@@ -30,6 +30,18 @@ export type {
   QuickFilterEntryDto,
   QuickFiltersResponse,
 } from './dto/hunts.js';
+export type {
+  PlanApplicationDto,
+  PlanBuildResponse,
+  PlanHuntDto,
+  PlanItemDto,
+  PlannedHuntDto,
+  PlanOpenDaysDto,
+  PlanQuotaHuntDto,
+  PlanResolveResponse,
+  PlanRutDto,
+  PlanTripDto,
+} from './dto/plans.js';
 export type { LandAntlersDto } from './routes/admin/public-lands.js';
 export type { AnimalGroup } from '../domain/animal-groups.js';
 export type { AnimalIconKey } from '../domain/calendar.js';
@@ -152,8 +164,24 @@ export type {
   TripSummaryDto,
   TripsResponse,
 } from './routes/trips.js';
-export type { TripEventDto, TripPlaceDto, TripStatusDto, TripVehicleDto } from './routes/trip-now-dto.js';
-export type { CheckInBody, CheckInWhat, HeardBody, TripEventKind } from '../domain/trip-events.js';
+export type { AnswerQuestionResponse, AnswerSavedResponse } from './routes/answers.js';
+export type {
+  TripContactDto,
+  TripEventDto,
+  TripLateDto,
+  TripPlaceDto,
+  TripQuestionDto,
+  TripStatusDto,
+  TripVehicleDto,
+} from './routes/trip-now-dto.js';
+export type {
+  CheckInBody,
+  CheckInWhat,
+  DueAnswer,
+  HeardBody,
+  TripEventKind,
+  TripStateKind,
+} from '../domain/trip-events.js';
 export type {
   TripAudience,
   TripItemKind,

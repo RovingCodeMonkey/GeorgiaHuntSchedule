@@ -1,4 +1,4 @@
-import { keepPreviousData, useQueries, useQuery, type UseQueryResult } from '@tanstack/react-query';
+import { keepPreviousData, useQueries, useQuery, type QueryClient, type UseQueryResult } from '@tanstack/react-query';
 import type { ApiSearchBody } from '../search/request';
 import {
   api,
@@ -43,6 +43,11 @@ const allFilterOptions = {
 
 export function useAllFilterOptions(): UseQueryResult<FilterOptions> {
   return useQuery(allFilterOptions);
+}
+
+/** The same options when already fetched, without asking for them. */
+export function cachedAllFilterOptions(queryClient: QueryClient): FilterOptions | undefined {
+  return queryClient.getQueryData<FilterOptions>(allFilterOptions.queryKey);
 }
 
 const seasonsOf = (options: FilterOptions): readonly number[] => options.seasons;
@@ -118,7 +123,7 @@ export function useHuntNames(
 /**
  * How many hunts each header quick filter would find (`quickFilterBody`). Keyed under 'hunts', so staff
  * edits refresh it, and a body with `marks` is dropped with the user's other personal queries. The
- * body holds today's dates, so the key changes at local midnight.
+ * body holds today's dates, so the key changes at local midnight (`useToday`).
  */
 export function useQuickFilters(body: ApiSearchBody | null): UseQueryResult<QuickFiltersResponse> {
   const viewer = useViewerScope();
@@ -126,7 +131,6 @@ export function useQuickFilters(body: ApiSearchBody | null): UseQueryResult<Quic
     queryKey: ['hunts', 'quick-filters', viewer.scope, body],
     queryFn: () => unwrap(api.hunts['quick-filters'].search.$post({ json: body ?? { season: [] } })),
     enabled: body !== null && viewer.ready,
-    staleTime: 10 * 60 * 1000,
   });
 }
 

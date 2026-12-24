@@ -250,6 +250,8 @@ Each booklet covers July 1 to June 30.
 
    A seed file is loaded only for a year the database doesn't have. So a _corrected_ seed for a year that already exists does not replace that year in an existing database. To pick it up, delete `API/data/hunts.db*` and restart.
 
+7. **Quota application dates:** compare `quotaDeadlines` in `API/src/config/profiles/georgia.ts` with DNR's [quota page](https://georgiawildlife.com/hunting/quota). Season plans say when to apply from it, and nothing checks it automatically.
+
 **Harvest statistics:** once the state publishes a finished season's check-in results (Georgia DNR "WMA Hunt Summaries"), load them from the admin area's **Data sources** page (WMA hunt summaries → "Fetch and preview"), or from `API/`:
 
 ```sh
@@ -298,6 +300,8 @@ API-only commands (`extract`, `import-geometries`, `db:migrate`, …) are listed
 
 ## Data and privacy
 
+- **Visitors:** the live site can count page visits and which search features are used, with GoatCounter on its own server: no
+  cookies, nobody else's tracker, never a location. It is off unless `STATS_URL` is set.
 - Hunt data comes from Georgia DNR's published regulations. The app is a search aid; the official booklet is authoritative.
 - `API/data/ga-locations-2026.csv` (public land names, positions, deer zones and counties) was compiled by the author from
   Georgia DNR's public pages and the booklet.

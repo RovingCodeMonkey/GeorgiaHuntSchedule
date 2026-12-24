@@ -1121,9 +1121,20 @@ function relinkLandsTx(tx: SqliteTx, changes: readonly HuntLandRelink[]): HuntLa
       target === null ? isNotNull(hunts.publicLandId) : or(isNull(hunts.publicLandId), ne(hunts.publicLandId, target)),
     );
     const before = tx.selectDistinct({ id: hunts.publicLandId }).from(hunts).where(where).all();
-    const changed = tx.update(hunts).set({ publicLandId: target }).where(where).run().changes;
-    if (changed === 0) continue;
-    rows += changed;
+    const moved = tx.update(hunts).set({ publicLandId: target }).where(where).returning({ id: hunts.id }).all();
+    if (moved.length === 0) continue;
+    rows += moved.length;
+    // The hunts take over the land's counties, as an import gives them.
+    const countyIds = [...lookupIds(tx, counties, change.counties).values()];
+    for (const part of chunks(moved, IN_CHUNK)) {
+      const ids = part.map((h) => h.id);
+      tx.delete(huntCounties).where(inArray(huntCounties.huntId, ids)).run();
+      for (const countyId of countyIds) {
+        tx.insert(huntCounties)
+          .values(ids.map((huntId) => ({ huntId, countyId })))
+          .run();
+      }
+    }
     seasonsChanged.add(change.seasonStartYear);
     for (const b of before) if (b.id !== null) touched.add(b.id);
     if (target !== null) touched.add(target);

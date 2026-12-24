@@ -2,6 +2,7 @@ import { expect, test, type APIRequestContext, type Browser, type Page, type Tes
 import dayjs from 'dayjs';
 import { ADMIN_E2E_URL } from './support/admin-env';
 import { acceptInviteAndSignIn, invite, inviteAll } from './support/accounts';
+import { answerLink, nextStepNow } from './support/late';
 
 /**
  * Trips, against the sign-in e2e server (its own database): two Going hunts become a trip on New
@@ -147,6 +148,7 @@ async function twoFriends(
   readonly stamp: string;
   readonly kayla: Page;
   readonly kaylaId: string;
+  readonly samId: string;
   readonly close: () => Promise<void>;
 }> {
   const project = testInfo.project.name;
@@ -172,7 +174,7 @@ async function twoFriends(
     headers: { ...FRESH.headers, origin: new URL(ADMIN_E2E_URL).origin },
   });
   expect(accepted.ok(), String(accepted.status())).toBe(true);
-  return { stamp, kayla, kaylaId, close: () => kaylaContext.close() };
+  return { stamp, kayla, kaylaId, samId, close: () => kaylaContext.close() };
 }
 
 test('invites a friend, who joins without one hunt and stays longer', async ({ page, browser }, testInfo) => {
@@ -347,5 +349,125 @@ test('checks in from the strip and the page, and the other sees it', async ({ pa
   await page.goto('/trips');
   await expect(page.getByRole('link', { name: 'New trip' })).toBeVisible();
   await expect(strip).toBeHidden();
+  await close();
+});
+
+test('someone misses their time: asked, overdue, the other told, and answered from the email', async ({
+  page,
+  browser,
+}, testInfo) => {
+  test.setTimeout(300_000);
+  const project = testInfo.project.name;
+  const { kayla, kaylaId, samId, close } = await twoFriends(page, browser, testInfo);
+  const today = dayjs(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date()));
+  const iso = (d: dayjs.Dayjs): string => d.format('YYYY-MM-DD');
+  const sent = async <T>(res: Promise<{ ok(): boolean; status(): number; json(): Promise<unknown> }>): Promise<T> => {
+    const answer = await res;
+    expect(answer.ok(), String(answer.status())).toBe(true);
+    return (await answer.json()) as T;
+  };
+  const { trip } = await sent<{ trip: { id: number } }>(
+    page.request.post('/api/trips', {
+      ...FRESH,
+      data: { name: 'Lake weekend', from: iso(today), to: iso(today.add(2, 'day')), hunts: [] },
+    }),
+  );
+  const tripPath = `/api/trips/${String(trip.id)}`;
+  const made = await sent<{ trip: { plans: { id: number; name: string }[] } }>(
+    page.request.post(`${tripPath}/items`, {
+      ...FRESH,
+      data: { kind: 'spot', name: 'Food plot stand', spot: { lat: 30.7612, lon: -84.8701 }, audience: 'everyone' },
+    }),
+  );
+  await sent(page.request.post(`${tripPath}/invites`, { ...FRESH, data: { user_ids: [kaylaId] } }));
+  await sent(kayla.request.put(`${tripPath}/me`, { ...FRESH, data: { status: 'going' } }));
+  const contact = { status: 'going', phone: '(404) 555-0142', vehicle: 'White Ford F-150', tag: 'ABC 1234' };
+  await sent(page.request.put(`${tripPath}/me`, { ...FRESH, data: contact }));
+
+  // A check-in tapped four hours ago without a signal, whose time to be back has passed: the timer asks at once.
+  const ago = (hours: number): string => new Date(Date.now() - hours * 3_600_000).toISOString();
+  const { check_in } = await sent<{ check_in: { id: number } }>(
+    page.request.post(`${tripPath}/check-ins`, {
+      ...FRESH,
+      data: {
+        client_id: `late-${project}-${String(Date.now())}`,
+        what: 'arrived',
+        where: { item_id: made.trip.plans.find((p) => p.name === 'Food plot stand')?.id },
+        at: ago(4),
+        sent_at: new Date().toISOString(),
+        back_by: ago(3),
+        vehicle: { here: true },
+      },
+    }),
+  );
+  // Somewhere no pin is, so it can be looked for in every answer.
+  await sent(
+    page.request.put(`${tripPath}/check-ins/${String(check_in.id)}/place`, {
+      ...FRESH,
+      data: { lat: 30.7634, lon: -84.8729, accuracy_m: 9 },
+    }),
+  );
+  const phoneIn = async (from: Page): Promise<boolean> => {
+    const answers = await Promise.all(
+      [tripPath, `${tripPath}/changes?after=0`, '/api/me'].map(async (path) => (await from.request.get(path)).text()),
+    );
+    return answers.some((a) => a.includes('30.7634'));
+  };
+  /** The timer looks every 30 seconds. */
+  const soon = async (on: Page, shows: () => Promise<void>): Promise<void> => {
+    await expect(async () => {
+      await on.goto(`/trips/${String(trip.id)}`);
+      await shows();
+    }).toPass({ timeout: 60_000 });
+  };
+
+  await soon(page, () => expect(page.getByRole('region', { name: 'Are you back?' })).toBeVisible({ timeout: 4_000 }));
+  await expect(page.getByRole('button', { name: '1 more hour' })).toBeVisible();
+  await page.screenshot({ path: `test-results/trip-asked-${project}.png` });
+  expect(await phoneIn(kayla)).toBe(false);
+
+  // An hour later: overdue for everyone, and where the phone was stays unsaid.
+  nextStepNow(trip.id, samId);
+  const line = kayla.getByRole('region', { name: 'Right now' }).getByRole('listitem').last();
+  await soon(kayla, () => expect(line).toContainText('Overdue · due back by', { timeout: 4_000 }));
+  await expect(line).toContainText('Last at Food plot stand');
+  expect(await phoneIn(kayla)).toBe(false);
+
+  // Two more: Kayla gets what it takes to find Sam. Sam's own page doesn't repeat the phone's place.
+  nextStepNow(trip.id, samId);
+  const missing = kayla.getByRole('region', { name: /is 3 hours overdue$/ });
+  await soon(kayla, () => expect(missing).toBeVisible({ timeout: 4_000 }));
+  await expect(missing).toContainText('White Ford F-150, tag ABC 1234');
+  await expect(missing).toContainText(/say it’s for .+ County, Georgia\. Don’t wait for morning\./);
+  await expect(missing.getByRole('link', { name: /^Call / })).toHaveAttribute('href', 'tel:+14045550142');
+  const map = kayla.locator('[data-map-idle]').first();
+  await expect(map).toHaveAttribute('data-trip-phones', '1');
+  await expect(map).toHaveAttribute('data-map-idle', 'true', { timeout: 30_000 });
+  await kayla.screenshot({ path: `test-results/trip-missing-${project}.png` });
+  await missing.scrollIntoViewIfNeeded();
+  await kayla.screenshot({ path: `test-results/trip-missing-panel-${project}.png` });
+  expect([await phoneIn(kayla), await phoneIn(page)]).toEqual([true, false]);
+
+  // Sam answers from the email, in a browser that isn't signed in. The key stays out of every address sent.
+  const link = answerLink(trip.id, samId);
+  const mail = await browser.newContext({ ...testInfo.project.use, baseURL: ADMIN_E2E_URL });
+  const opened = await mail.newPage();
+  const addresses: string[] = [];
+  opened.on('request', (r) => addresses.push(r.url()));
+  await opened.goto(link);
+  await expect(opened.getByRole('heading', { name: 'You’re overdue. Are you OK?' })).toBeVisible();
+  await opened.screenshot({ path: `test-results/trip-answer-${project}.png` });
+  await opened.getByRole('button', { name: 'I’m back' }).click();
+  await expect(opened.getByRole('heading', { name: 'Thanks for answering' })).toBeVisible();
+  const key = link.split('#')[1] ?? '';
+  expect(addresses.filter((a) => a.split('#')[0]?.includes(key))).toEqual([]);
+
+  // Kayla's open page takes the notice away by itself, and the phone's place is gone from the answers.
+  await expect(missing).toBeHidden({ timeout: 45_000 });
+  expect(await phoneIn(kayla)).toBe(false);
+  await opened.goto('/login');
+  await opened.goto(link);
+  await expect(opened.getByRole('heading', { name: 'This link has stopped working' })).toBeVisible();
+  await mail.close();
   await close();
 });

@@ -3,6 +3,7 @@ import { writeFile } from 'node:fs/promises';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { ADMIN_E2E_URL } from './support/admin-env';
 import { acceptInviteAndSignIn, inviteAll, staffSignIn } from './support/accounts';
+import { answerLink, putAtStep } from './support/late';
 
 /**
  * Accessibility checks with axe on the main pages, phone and desktop, light and dark. Unit tests run in jsdom,
@@ -111,6 +112,12 @@ for (const colorScheme of ['light', 'dark'] as const) {
     test('search results', async ({ page }) => {
       await page.goto('/hunt/georgia?view=list&when=any&animal=%5B%22Deer%22%5D');
       await expect(page.getByText(/hunts? in 2026–2027$/)).toBeVisible();
+      await expectNoSeriousProblems(page);
+      // Over 500 hunts: the panel with its "narrow the search" note.
+      await page.goto('/hunt/georgia?view=list&when=any&animal=%5B%22Deer%22%2C%22Bear%22%2C%22Turkey%22%5D');
+      await page.getByRole('button', { name: 'Export or ask AI' }).click();
+      await page.getByRole('menuitem', { name: 'Ask an AI about these hunts' }).click();
+      await expect(page.getByRole('dialog').getByText(/Narrow the search first/)).toBeVisible();
       await expectNoSeriousProblems(page);
     });
 
@@ -292,7 +299,6 @@ for (const colorScheme of ['light', 'dark'] as const) {
         await bob.goto(`/trips/${String(trip.id)}`);
         await expect(bob.getByRole('button', { name: 'Join the trip' })).toBeVisible();
         found['Trip invite'] = await seriousProblems(bob);
-        await bobContext.close();
         await page.goto('/trips');
         await expect(page.getByRole('heading', { name: 'Coming up' }).or(page.getByText('Past trips'))).toBeVisible();
         found.Trips = await seriousProblems(page);
@@ -320,6 +326,32 @@ for (const colorScheme of ['light', 'dark'] as const) {
         await page.goto('/trips');
         await expect(page.getByRole('region', { name: 'Your trip now' })).toContainText('at The boat ramp');
         found['Trip strip'] = await seriousProblems(page);
+
+        // Ann misses the time: the question, the page its email opens, and what Bob gets once the others are told.
+        const nowPath = `/api/trips/${String(now.id)}`;
+        expect((await page.request.post(`${nowPath}/invites`, { data: { user_ids: [bobId] } })).ok()).toBe(true);
+        expect((await bob.request.put(`${nowPath}/me`, { data: { status: 'going' } })).ok()).toBe(true);
+        const contact = { status: 'going', phone: '404 555 0142', vehicle: 'White Ford F-150', tag: 'ABC 1234' };
+        expect((await page.request.put(`${nowPath}/me`, { data: contact })).ok()).toBe(true);
+        putAtStep(now.id, annId, 1);
+        await page.goto(`/trips/${String(now.id)}`);
+        await expect(page.getByRole('region', { name: 'Are you back?' })).toBeVisible();
+        found['Are you back?'] = await seriousProblems(page);
+        await page.getByRole('tab', { name: 'People' }).click();
+        await page.getByRole('button', { name: /^Change what the others see/ }).click();
+        await expect(page.getByRole('dialog', { name: 'If you’re overdue' })).toBeVisible();
+        found['If you’re overdue'] = await seriousProblems(page);
+        await page.goto(answerLink(now.id, annId));
+        await expect(page.getByRole('button', { name: '1 more hour' })).toBeVisible();
+        found['Answer page'] = await seriousProblems(page);
+        putAtStep(now.id, annId, 3);
+        await bob.goto(`/trips/${String(now.id)}`);
+        await expect(bob.getByRole('region', { name: /is 3 hours overdue$/ })).toBeVisible();
+        found['3 hours overdue'] = await seriousProblems(bob);
+        await bob.getByRole('button', { name: /^I’ve heard from/ }).click();
+        await expect(bob.getByRole('dialog', { name: /^You’ve heard from/ })).toBeVisible();
+        found['You’ve heard from'] = await seriousProblems(bob);
+        await bobContext.close();
 
         await expectNone(found);
       });

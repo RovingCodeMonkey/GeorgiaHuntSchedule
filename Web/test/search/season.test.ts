@@ -16,6 +16,7 @@ const options2024: FilterOptions = {
   recommendAnimals: ['Deer', 'Bear', 'Turkey'],
   trophyAnimals: ['Deer'],
   landChanges: [],
+  statsUrl: null,
   quickFilters: [],
   publicLands: [{ id: 7, name: 'Allatoona WMA' }],
   animalGroups: animalGroupsOf(['Deer', 'Bear']),

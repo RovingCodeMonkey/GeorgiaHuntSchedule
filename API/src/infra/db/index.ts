@@ -15,6 +15,7 @@ import { openSqlite } from './sqlite/client.js';
 import { SqliteFriendStore } from './sqlite/friend-store.js';
 import { SqliteLimitStore } from './sqlite/limit-store.js';
 import { SqliteHuntInviteStore } from './sqlite/hunt-invite-store.js';
+import { SqliteOutboxStore, SqliteTripDueStore } from './sqlite/outbox-store.js';
 import { SqliteTripStore } from './sqlite/trip-store.js';
 import { SqliteHuntMarkStore } from './sqlite/hunt-mark-store.js';
 import { SqliteFreeDayStore } from './sqlite/free-days-store.js';
@@ -105,6 +106,8 @@ export function openDatabase(
       friends: new SqliteFriendStore(connection.db),
       invites: new SqliteHuntInviteStore(connection.db),
       trips: new SqliteTripStore(connection.db),
+      tripDue: new SqliteTripDueStore(connection.db),
+      outbox: new SqliteOutboxStore(connection.db),
       zoneMaps: new SqliteZoneMapStore(connection.db),
       rut: new SqliteRutStore(connection.db),
       antlers: new SqliteAntlerStore(connection.db),
@@ -119,6 +122,10 @@ export function openDatabase(
       clearExpiredSignIns: (now) => settle(() => clearExpiredSignIns(connection.db, now)),
       backup: (reason) => backupSqlite(connection.sqlite, { databasePath, ...backup }, reason),
       dataVersion: () => settle(() => dataVersion.read()),
+      renewDataVersion: () =>
+        settle(() => {
+          dataVersion.renew();
+        }),
       health: () => settle(() => databaseHealth(connection.sqlite)),
       markAlive: (at) =>
         settle(() => {

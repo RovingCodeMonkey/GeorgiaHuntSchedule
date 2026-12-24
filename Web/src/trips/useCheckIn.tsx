@@ -1,9 +1,9 @@
 /**
- * Sending check-ins: one's own, and "Dale is home safe" about someone else, each with Undo for ten seconds. Where the
- * phone is goes in a second request, in its body, once the phone knows: the check-in never waits for it.
+ * Sending check-ins: one's own, the answer to "Are you back?", and what someone heard from another ("Dale is home safe"),
+ * each with Undo for ten seconds. Where the phone is goes in a second request, in its body, once the phone knows: the check-in never waits for it.
  */
 import type { CheckInBody, TripDto, TripPersonDto } from '@ga-hunts/api/rpc';
-import { CHECK_IN_UNDO_MS, firstName } from '@ga-hunts/api/trip-events';
+import { CHECK_IN_UNDO_MS, firstName, type DueAnswer } from '@ga-hunts/api/trip-events';
 import { Button, Group, Text } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { useCallback, useRef } from 'react';
@@ -12,7 +12,7 @@ import { listNames } from './core/plan';
 import { useTripChange } from './useTrips';
 
 /** An id of this phone's own for a check-in, so sending it twice is harmless. */
-function newClientId(): string {
+export function newClientId(): string {
   return [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
@@ -144,6 +144,99 @@ export function useCheckIn(trip: TripDto): (draft: CheckInDraft, phone: Promise<
       return true;
     },
     [change, trip],
+  );
+}
+
+/**
+ * Answers "Are you back?"; resolves to whether it went (it has said why not). Tapping again after a failure sends the same
+ * answer, so "1 more hour" is an hour from the first tap.
+ */
+export function useAnswerDue(trip: TripDto): (answer: DueAnswer) => Promise<boolean> {
+  const change = useTripChange(trip.id);
+  const tried = useRef<{ key: string; client_id: string; at: string } | null>(null);
+  return useCallback(
+    async (answer) => {
+      const key = `${answer} ${trip.question?.at ?? ''}`;
+      if (tried.current?.key !== key) {
+        tried.current = { key, client_id: newClientId(), at: new Date().toISOString() };
+      }
+      const { client_id, at } = tried.current;
+      const tripId = String(trip.id);
+      const home = trip.question?.what === 'home';
+      const sent: number[] = [];
+      const done = await change(
+        async () => {
+          const reply = await unwrap(
+            api.trips[':tripId'].due.$post({
+              param: { tripId },
+              json: { client_id, answer, at, sent_at: new Date().toISOString() },
+            }),
+          );
+          sent.push(reply.check_in.id);
+          return reply;
+        },
+        { me: true },
+      );
+      const [eventId] = sent;
+      if (done === undefined || eventId === undefined) return false;
+      tried.current = null;
+      const said = {
+        back: home ? 'You’re home safe.' : 'Checked in.',
+        later: 'We’ll ask you again in an hour.',
+        not_going: 'You didn’t go.',
+      }[answer];
+      showSaid(`${said}${seenBy(trip)}`, () => {
+        const param = { tripId, eventId: String(eventId) };
+        void change(() => unwrap(api.trips[':tripId']['check-ins'][':eventId'].$delete({ param })), { me: true });
+      });
+      return true;
+    },
+    [change, trip],
+  );
+}
+
+/** What someone heard: they are OK and still out, back by a time or not saying when, or home safe. */
+export type Heard = { readonly how: 'out'; readonly back_by: string | null } | { readonly how: 'home' };
+
+/** "I've heard from Sam": tells everyone; resolves to whether it went (it has said why not). */
+export function useHeard(trip: TripDto, person: TripPersonDto): (heard: Heard) => Promise<boolean> {
+  const change = useTripChange(trip.id);
+  const tried = useRef<{ key: string; client_id: string } | null>(null);
+  return useCallback(
+    async (heard) => {
+      const key = JSON.stringify(heard);
+      if (tried.current?.key !== key) tried.current = { key, client_id: newClientId() };
+      const { client_id } = tried.current;
+      const tripId = String(trip.id);
+      const sent: number[] = [];
+      await change(async () => {
+        const reply = await unwrap(
+          api.trips[':tripId'].people[':userId'].heard.$post({
+            param: { tripId, userId: person.user.id },
+            json: {
+              client_id,
+              how: heard.how,
+              ...(heard.how === 'out' && heard.back_by !== null ? { back_by: heard.back_by } : {}),
+            },
+          }),
+        );
+        sent.push(reply.check_in.id);
+        return reply;
+      });
+      const [eventId] = sent;
+      if (eventId === undefined) return false;
+      tried.current = null;
+      const name = firstName(person.user.name);
+      showSaid(
+        heard.how === 'home' ? `${name} is marked home safe.` : `Everyone on the trip sees that ${name} is OK.`,
+        () => {
+          const param = { tripId, eventId: String(eventId) };
+          void change(() => unwrap(api.trips[':tripId']['check-ins'][':eventId'].$delete({ param })));
+        },
+      );
+      return true;
+    },
+    [change, trip.id, person],
   );
 }
 

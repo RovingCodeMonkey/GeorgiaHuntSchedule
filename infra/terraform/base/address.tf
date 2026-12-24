@@ -28,6 +28,25 @@ resource "aws_route53_record" "site" {
   records = [aws_lightsail_static_ip.site.ip_address]
 }
 
+# The visit counter, on the same server.
+resource "aws_route53_record" "stats" {
+  zone_id = aws_route53_zone.site.zone_id
+  name    = "stats.${var.domain_name}"
+  type    = "A"
+  ttl     = 300
+  records = [aws_lightsail_static_ip.site.ip_address]
+}
+
+# Shows Google Search Console that the site is ours.
+resource "aws_route53_record" "google" {
+  count   = var.google_site_verification == "" ? 0 : 1
+  zone_id = aws_route53_zone.site.zone_id
+  name    = var.domain_name
+  type    = "TXT"
+  ttl     = 3600
+  records = [var.google_site_verification]
+}
+
 resource "aws_sesv2_email_identity" "site" {
   email_identity = var.domain_name
 }

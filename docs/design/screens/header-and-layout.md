@@ -47,6 +47,8 @@ scrolling row (48 px, scrolls sideways with a subtle right-edge fade) at the top
   this search" on the search page and "Share this page" on the harvest results and area pages. Account, friends,
   sign-in and admin pages leave it out, and the button is named "Settings" there: their links help no one else, and
   invitation and reset links carry one-time tokens.
+  - **Staff** also get a switch at its end, "Don’t count this device", under the label "Visit counts": their own visits then
+    stay out of the numbers. It is kept in the browser.
 - **Phones (below 36em):** "GA Hunts" in a 16px title, a 96px year picker ("2026–27"), the view switch's icons with
   tight padding, and 4px gaps. Everything fits a 390px screen signed in or out, and the year picker never covers the
   title (`e2e/header.spec.ts`).

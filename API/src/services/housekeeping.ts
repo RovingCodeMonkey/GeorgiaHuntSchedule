@@ -4,6 +4,7 @@
  */
 import { nextTimeInWindow } from '../domain/data-checks.js';
 import type { Stores } from '../domain/stores.js';
+import { georgiaToday } from '../lib/georgia-today.js';
 import type { Logger } from '../lib/logger.js';
 
 export interface HousekeepingTask {
@@ -20,11 +21,20 @@ export interface HousekeepingTask {
 export const HOUSEKEEPING_WINDOW = { fromHour: 1, toHour: 2 } as const;
 
 /** Every task of the daily run, in order. */
-export function housekeepingTasks(stores: Pick<Stores, 'clearExpiredSignIns'>): HousekeepingTask[] {
+export function housekeepingTasks(stores: Pick<Stores, 'clearExpiredSignIns' | 'outbox'>): HousekeepingTask[] {
   return [
     {
       name: 'expired-sign-ins',
       run: async ({ now }) => ({ ...(await stores.clearExpiredSignIns(now)) }),
+    },
+    {
+      name: 'finished-trips',
+      run: async ({ now }) => ({ ...(await stores.outbox.clearOldTrips(now)) }),
+    },
+    {
+      // Written now, sent at 9 AM (`reminderAt`).
+      name: 'not-home-reminders',
+      run: async ({ now }) => ({ reminders: await stores.outbox.remindNotHome(georgiaToday(now)) }),
     },
   ];
 }

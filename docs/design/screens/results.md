@@ -36,7 +36,15 @@ Part of the [design brief](../../../DESIGN.md), which holds the product, the des
   with Turkey, **Harvest nearby** with both), then the harvest history: **Hunters**, **Harvest**, **Success** (last season) and **Avg success**. Headers explain them in a tooltip (hover, keyboard focus or a tap); "—" means no history. When the latest figures are older than last season, that season shows dimmed under Success. Avg success has a tooltip naming the seasons it covers.
   - Columns that tell no hunt on the page apart are left out: Animal when every hunt is the same animal, and Rut and each harvest column when no hunt on the page has a value (a small-game page is not a wall of dashes). The column the table is sorted by always stays.
   - The header row sticks under the app header as the page scrolls. The table fits a 1280px screen with the filters sidebar open: cells wrap and a header's sort arrow drops under its label when space is short. Only a table still too wide for its space scrolls sideways, and then its header scrolls with it.
-- **Export** menu: CSV and Excel.
+- **Export or ask AI** (words on phones too; the sort control beside it shrinks): CSV, Excel and **Ask an AI about these
+  hunts**. The last opens a dialog (the whole screen on a phone) with three steps for any assistant that reads files:
+  **Download spreadsheet**, attach it to a new chat, and paste the prompt, with **Copy prompt** under it.
+  - The prompt says in words which hunts the file holds (the search's filters, by the chips' names, with "This weekend" as
+    dates), and tells the assistant to use only those and to ask where the hunter is driving from. A location is never in
+    it; with one set, the dialog says that the file has each hunt's distance.
+  - The dialog says that a plan can't come back this way, so hunters mark hunts themselves. Over 500 hunts it suggests
+    narrowing the search first. If copying fails, the prompt is selected.
+  - Screenshots: `ask-ai-phone.png`, `ask-ai-desktop.png`.
 - **Active filter chips**, each removable, plus "Clear all".
 - **Best buck in the table:** a **Best buck** column (sortable) when a hunt on the page has a score: "162 4/8″ NT"
   with "County-wide: Pulaski 189″" under it; an estimate reads "~123″" with "Estimate". **Buck success** shows only
@@ -165,7 +173,7 @@ Screenshots:
 
 | Area                                   | Files                                                                                                                                                                                |
 | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Cards, table, results                  | `Web/src/components/results/` (harvest labels: `harvest.ts`)                                                                                                                         |
+| Cards, table, results                  | `Web/src/components/results/` (harvest labels: `harvest.ts`; the AI prompt: `Web/src/assistant/prompts.ts`)                                                                          |
 | CWD notice                             | `Web/src/notices/notices.ts` (wording), `Web/src/components/notices/` (badge, area banner), `Web/src/map/notices.ts` (county map outline)                                            |
 | Bear and turkey harvest around an area | `Web/src/nearby/nearby.ts` (wording, table column), `Web/src/components/nearby/` (card line, detail, area panel)                                                                     |
 | Corps of Engineers lakes               | `Web/src/corps/corps.ts` (wording), `Web/src/components/corps/CorpsProject.tsx` (card line, Details, area panel), `Web/src/admin/corps.ts`, `Web/src/pages/admin/data/CorpsForm.tsx` |

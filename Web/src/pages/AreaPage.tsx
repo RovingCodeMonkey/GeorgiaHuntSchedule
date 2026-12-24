@@ -77,6 +77,8 @@ import { markedOnlySentence, markVisible, toggleShowMark } from '../marks/marks'
 import { useMarkLookup, useMarksParam, useShowMarks } from '../marks/useMarks';
 import { countiesLabel, countLabel, seasonLabel } from '../search/format';
 import { todayIso } from '../search/when';
+import { countUse } from '../stats/count';
+import { useCountPage } from '../stats/useCountPage';
 import classes from './AreaPage.module.css';
 
 // MapLibre is large: load it only here, and only once the land is known.
@@ -118,6 +120,7 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
       resetScroll: false,
     });
   }, [area, current, navigate, router]);
+  useCountPage(land.data ? areaPath(STATE, current) : null);
   const seasons = useSeasons();
   const huntYears = seasons.data ?? [];
   const latest = huntYears.at(-1) ?? null;
@@ -507,6 +510,9 @@ function Summary({
             href={directionsUrl(directionsTo)}
             target="_blank"
             rel="noreferrer"
+            onClick={() => {
+              countUse((names) => names.ACTIONS.directions);
+            }}
             leftSection={<IconDirections size={18} />}
           >
             Directions

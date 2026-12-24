@@ -10,7 +10,7 @@ import {
   type MantineThemeOverride,
   type VariantColorsResolver,
 } from '@mantine/core';
-import { contrastRatio, darkenToContrast, LABEL_CONTRAST } from '../map/labels';
+import { contrastRatio, darkenToContrast, LABEL_CONTRAST } from '../map/contrast';
 import { typeBadgeVariables } from '../map/typeBadge';
 
 /**

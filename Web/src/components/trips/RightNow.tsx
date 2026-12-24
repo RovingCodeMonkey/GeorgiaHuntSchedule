@@ -1,5 +1,5 @@
 import type { TripPersonDto } from '@ga-hunts/api/rpc';
-import { firstName, tripClock } from '@ga-hunts/api/trip-events';
+import { firstName, isBack, tripClock } from '@ga-hunts/api/trip-events';
 import { Button, Group, Modal, Paper, Stack, Text } from '@mantine/core';
 import { IconCar, IconShieldCheck } from '@tabler/icons-react';
 import { useState, type JSX } from 'react';
@@ -13,7 +13,8 @@ import { UserAvatar } from '../UserAvatar';
 /**
  * "Right now", first on a trip's page while it is on: where each person is, since when, when they expect to be back, and
  * where their vehicle is. From the evening of someone's last day it asks whether they are home: Mark home safe on each,
- * and one button for all but those past the time they gave, who are asked about one by one.
+ * and one button for all but those past the time they gave, who are asked about one by one. Someone overdue has "I've
+ * heard from Sam" instead.
  */
 export function RightNow({
   trip,
@@ -21,6 +22,7 @@ export function RightNow({
   now,
   onCheckIn,
   onHome,
+  onHeard,
 }: {
   readonly trip: TripDto;
   readonly me: string;
@@ -28,6 +30,8 @@ export function RightNow({
   readonly onCheckIn: () => void;
   /** "I’m home safe": the sheet, on that step. */
   readonly onHome: () => void;
+  /** "I’ve heard from Sam", who is overdue: OK and still out, or home safe. */
+  readonly onHeard: (person: TripPersonDto) => void;
 }): JSX.Element {
   const { touch } = useTouch();
   const [asking, setAsking] = useState<readonly TripPersonDto[] | null>(null);
@@ -38,13 +42,13 @@ export function RightNow({
   const mine = statusFor(trip, me);
   return (
     <>
-      {mine?.state === 'home' && (
+      {mine && isBack(mine.state) && (
         <Paper p="md" radius="md" bg="var(--mantine-primary-color-light)">
           <Group wrap="nowrap" gap="sm" align="flex-start">
             <IconShieldCheck size={22} aria-hidden style={{ flexShrink: 0 }} />
             <Stack gap={4} align="flex-start">
               <Text size="sm" fw={600}>
-                You’re home safe
+                {mine.state === 'home' ? 'You’re home safe' : 'You didn’t go'}
               </Text>
               {mine.heard && (
                 <Text size="sm">
@@ -52,7 +56,7 @@ export function RightNow({
                 </Text>
               )}
               <Button variant="default" size="compact-sm" style={touch} onClick={onCheckIn}>
-                Not home? Check in
+                {mine.state === 'home' ? 'Not home? Check in' : 'Going after all? Check in'}
               </Button>
             </Stack>
           </Group>
@@ -62,7 +66,11 @@ export function RightNow({
         <Stack gap="sm" component="ul" m={0} p={0} style={{ listStyle: 'none' }}>
           {people.map((person) => {
             const { user } = person;
-            const line = personLine(statusFor(trip, user.id), now);
+            const status = statusFor(trip, user.id);
+            const line = personLine(status, now);
+            const late = status?.late ?? null;
+            const lateFor =
+              late === null ? {} : { c: late.told_at === null ? 'var(--mantine-color-text)' : 'red', fw: 600 };
             return (
               <Group
                 key={user.id}
@@ -82,7 +90,7 @@ export function RightNow({
                       {` · ${line.where}`}
                     </Text>
                     {line.when && (
-                      <Text size="xs" c="dimmed">
+                      <Text size="xs" c="dimmed" {...lateFor}>
                         {line.when}
                       </Text>
                     )}
@@ -101,7 +109,20 @@ export function RightNow({
                     I’m home safe
                   </Button>
                 )}
-                {missing.includes(person) && (
+                {/* Once the others are told, the panel above has it. */}
+                {late?.told_at === null && user.id !== me && (
+                  <Button
+                    variant="default"
+                    size="xs"
+                    style={touch}
+                    onClick={() => {
+                      onHeard(person);
+                    }}
+                  >
+                    I’ve heard from {firstName(user.name)}
+                  </Button>
+                )}
+                {late === null && missing.includes(person) && (
                   <Button
                     variant="default"
                     size="xs"

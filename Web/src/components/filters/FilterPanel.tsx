@@ -8,6 +8,7 @@ import type { LocationSource } from '../../state/ui';
 import type { DateWindow } from '../../search/when';
 import { locationPickerNames } from '../../search/options';
 import { useMe } from '../../auth/session';
+import { countUse } from '../../stats/count';
 import { ShowMarksControl } from '../marks/ShowMarks';
 import { QueryErrorAlert } from '../QueryErrorAlert';
 import { AnimalPicker } from './AnimalPicker';
@@ -96,6 +97,7 @@ export function FilterPanel(props: FilterPanelProps): JSX.Element {
           min={options?.dateRange.min ?? null}
           max={options?.dateRange.max ?? null}
           onWhenChange={(when) => {
+            countUse((names) => names.whenName(when));
             // Quick choices are relative to today, so picked dates are dropped.
             update({
               when,
