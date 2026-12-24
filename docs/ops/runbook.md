@@ -112,7 +112,7 @@ minute or two) are usually too short to cause one.
    [Lightsail console](https://lightsail.aws.amazon.com), and reboot it there. If that doesn't help within five minutes,
    [rebuild](#rebuild-the-server) with "The old server is broken" ticked.
 4. `docker compose ps -a`, then:
-   - **Something is stopped:** `docker compose up -d --no-deps litestream app caddy`.
+   - **Something is stopped** (and no restore was cut off, see [below](#back-to-an-earlier-moment)): `docker compose up -d --no-deps litestream app caddy`.
    - **The app keeps restarting:** `docker compose logs --tail 100 app` says why. If a release caused it, go
      [back to the one before](#back-to-an-earlier-release).
    - **The app is healthy, and the site still doesn't answer:** `docker compose logs --tail 50 caddy`. Usually the certificate or DNS.
@@ -168,8 +168,8 @@ Good to know:
 - The moments before going back can still be reached afterwards. The last half minute before it may only be in `undo`, which holds
   the replaced database until the next restore or rebuild.
 - An account that was deleted since that moment is back. Delete it again.
-- **It stopped in the middle** (a lost connection, for example): `docker compose up -d --no-deps litestream app`, then look at the site.
-  If the app says that the database is missing, run the same `restore.sh` again: it finishes the job. What it did is in `restore.log`.
+- A lost connection doesn't stop it once it is "changing over"; `cat restore.log` shows how it went. **If the server itself stopped
+  meanwhile,** `./restore.sh continue` finishes the job and starts the site. Don't start the app by hand before that.
 - **Older than 7 days:** only the copies from before a migration are left, for 90 days:
   `aws s3 ls s3://ga-hunts-db/snapshots/` on your own computer lists them, and `./restore.sh pre-<…>.db` puts one back.
 

@@ -218,16 +218,21 @@ expect 'the rows from before and after going back' '[{"n":42},{"n":43}]' "$(rows
 
 step 'a migration that damages the database stops this deploy and the next'
 orphans() { query get 'SELECT COUNT(*) AS n FROM pragma_foreign_key_check'; }
+damaged() { # damaged <when>: a query that fails doesn't count
+  local n
+  n=$(orphans)
+  [[ $n =~ ^\{\"n\":[1-9] ]] || { echo "no broken references $1: '$n'" >&2; exit 1; }
+}
 must_fail ./deploy.sh r5
 must_fail ./deploy.sh r5
 expect 'running release' r2 "$(running)"
-[[ $(orphans) != '{"n":0}' ]] || { echo 'the practice migration damaged nothing' >&2; exit 1; }
+damaged 'after the practice migration'
 
 step 'the copy from before that migration repairs it'
 ./restore.sh "$(docker compose exec -T s3 ls /s3/practice/snapshots | grep '^pre-r5-')"
 expect 'broken references' '{"n":0}' "$(orphans)"
 ./restore.sh undo # even that one, when its owner wants it
-[[ $(orphans) != '{"n":0}' ]] || { echo 'undo did not bring the damaged database back' >&2; exit 1; }
+damaged 'after undo'
 ./restore.sh undo
 expect 'broken references' '{"n":0}' "$(orphans)"
 
@@ -243,14 +248,36 @@ expect "Litestream's settings" '# practice' "$(docker compose exec -T litestream
 expect 'running release' r2 "$(running)"
 expect 'the rows' '[{"n":42},{"n":43}]' "$(rows)"
 
-step 'a restore that was cut off between its two moves is finished by the next one'
+step 'a key that S3 refuses is noticed'
+cp .env env.good
+sed -i 's/^LITESTREAM_SECRET_ACCESS_KEY=.*/LITESTREAM_SECRET_ACCESS_KEY=wrong/' .env
+must_fail ./deploy.sh r2
+expect 'running release' r2 "$(running)"
+mv env.good .env
+./deploy.sh r2
+
+step 'a restore that was cut off is finished, and can be undone'
 in_volume() { docker compose run --rm --no-deps -T app "$@"; }
 docker compose stop app litestream
-in_volume sh -c 'mv /data/before-restore /data/older && mkdir /data/before-restore /data/restore-checked &&
-  cp /data/hunts.db* /data/restore-checked/ && mv /data/.hunts.db-litestream /data/hunts.db* /data/before-restore/'
-./restore.sh undo
+in_volume sh -ec '
+  mkdir /data/restore-checked /data/before-restore.new
+  cp /data/hunts.db* /data/restore-checked/
+  node -e "
+    const db = new (require(\"better-sqlite3\"))(\"/data/restore-checked/hunts.db\");
+    db.exec(\"INSERT INTO practice VALUES (99)\");
+    db.close();"
+  for file in hunts.db-shm hunts.db-wal; do
+    if test -e "/data/$file"; then mv "/data/$file" /data/before-restore.new/; fi
+  done'
+must_fail ./restore.sh undo
+./restore.sh continue
 expect 'running release' r2 "$(running)"
-expect 'the rows' '[{"n":42},{"n":43}]' "$(rows)"
+expect 'the checked database' '[{"n":42},{"n":43},{"n":99}]' "$(rows)"
+./restore.sh undo
+expect 'the replaced one' '[{"n":42},{"n":43}]' "$(rows)"
+docker compose stop app
+./restore.sh continue
+expect 'nothing left to finish, but the site runs' '[{"n":42},{"n":43}]' "$(rows)"
 
 step 'without its database the app refuses to start'
 docker compose stop app litestream

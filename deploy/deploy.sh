@@ -130,6 +130,10 @@ again=()
 docker compose exec -T litestream cat /etc/litestream.yml | cmp --silent - litestream.yml || again=(--force-recreate)
 docker compose up -d --no-deps "${again[@]}" litestream ||
   die "$TAG is running, but Litestream isn't: changes are not copied to S3"
+# Lists the copy in S3, so it needs a running Litestream and a key that works.
+sleep 3
+docker compose exec -T litestream litestream ltx /data/hunts.db >/dev/null ||
+  die "$TAG is running, but Litestream can't reach S3: changes are not copied (docker compose logs litestream)"
 
 # Caddy's own changes: its image or settings (compose.yaml, SITE_HOST), then its Caddyfile. A new address needs a certificate.
 docker compose up -d --no-deps caddy
