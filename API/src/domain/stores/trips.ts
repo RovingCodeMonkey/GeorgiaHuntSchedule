@@ -2,6 +2,7 @@
  * Storage ports for trips (personal data: not audited; domain/trips.ts decides who sees and changes what).
  */
 import type { DayRange } from '../mark-days.js';
+import type { CheckInWhat, TripEventState } from '../trip-events.js';
 import type { TripAudience, TripPinKind, TripRole, TripSeenBy, TripStay, TripState } from '../trips.js';
 import type { FriendUser } from './social.js';
 
@@ -95,6 +96,65 @@ export interface TripMeChange {
   /** Hunt plans (item ids) they are in for; undefined keeps their answers (on joining: all of them). */
   readonly hunts?: readonly number[] | undefined;
   readonly note?: string | undefined;
+  /** When they expect to be home from the trip; null takes it back. */
+  readonly homeBy?: string | null | undefined;
+}
+
+/** One check-in (`CheckInBodySchema`). Times are ISO timestamps. */
+export interface CheckInInput {
+  readonly clientId: string;
+  readonly what: CheckInWhat;
+  readonly where: { readonly itemId: number } | { readonly home: true } | { readonly words: string } | null;
+  /** When it was tapped. */
+  readonly at: string;
+  readonly backBy: string | null;
+  readonly vehicle: { readonly itemId: number } | { readonly here: true } | { readonly elsewhere: string } | null;
+  readonly note: string;
+}
+
+/** Someone else on the trip heard from a person: they are OK and still out, or home. */
+export interface HeardInput {
+  readonly clientId: string;
+  readonly how: 'out' | 'home';
+  readonly backBy: string | null;
+}
+
+/** Where a phone was. It goes in, and comes out in no answer. */
+export interface PhonePlace {
+  readonly lat: number;
+  readonly lon: number;
+  readonly accuracyM: number | null;
+  readonly at: string | null;
+}
+
+export interface TripVehicleInput {
+  readonly spot: { readonly lat: number; readonly lon: number };
+  /** The area it is in, for those who may not see the spot. */
+  readonly area: string | null;
+  readonly seenBy: TripSeenBy;
+  readonly note: string;
+}
+
+/** The trip that is on for a user (`tripIsOn`), and where they said they are. */
+export interface TripNow {
+  readonly id: number;
+  readonly name: string;
+  /** Their own dates on it. */
+  readonly from: string;
+  readonly to: string;
+  /** Null before their first check-in. */
+  readonly state: 'leaving' | 'arrived' | 'out' | null;
+  /** Where they are or are heading (`placeWords`), when they said. */
+  readonly place: string | null;
+  readonly backBy: string | null;
+}
+
+/** What changed on a trip after a `rev`; `trip` and `events` (its whole log) go through `visibleLog`. */
+export interface TripChanges {
+  readonly rev: number;
+  readonly planChanged: boolean;
+  /** Null when nothing changed. */
+  readonly log: { readonly trip: TripState; readonly events: readonly TripEventState[] } | null;
 }
 
 /**
@@ -108,15 +168,15 @@ export interface TripStore {
   create(userId: string, trip: NewTrip, today: string): Promise<{ readonly id: number; readonly invited: string[] }>;
   /** Everything of a trip, for `visibleTrip`; null unless the user is going or invited. */
   get(tripId: number, userId: string): Promise<TripState | null>;
-  /** The trip's `rev` and whether its plan changed after `after`; null unless the user is going or invited. */
-  changes(tripId: number, userId: string, after: number): Promise<{ rev: number; planChanged: boolean } | null>;
+  /** What changed after `after`; null unless the user is going or invited. */
+  changes(tripId: number, userId: string, after: number): Promise<TripChanges | null>;
   /** Name and dates (editors). */
   update(
     tripId: number,
     userId: string,
     change: { readonly rev: number; readonly name?: string; readonly from?: string; readonly to?: string },
   ): Promise<void>;
-  /** Deletes the trip (the maker). */
+  /** Deletes the trip (the maker): once someone has checked in, only when everyone is home safe. */
   remove(tripId: number, userId: string): Promise<void>;
   addItem(tripId: number, userId: string, item: TripItemInput): Promise<number>;
   updateItem(tripId: number, itemId: number, userId: string, change: TripItemChange): Promise<void>;
@@ -138,4 +198,16 @@ export interface TripStore {
   removePerson(tripId: number, userId: string, otherId: string): Promise<void>;
   /** Before an account is deleted: leaves every trip, handing each over (`handOver`). */
   leaveAll(userId: string): Promise<void>;
+  /** Checks this user in and returns the line's id; the same `clientId` again changes nothing and returns the same id. */
+  checkIn(tripId: number, userId: string, input: CheckInInput): Promise<number>;
+  /** This user heard from someone else on the trip. */
+  heard(tripId: number, userId: string, aboutId: string, input: HeardInput): Promise<number>;
+  /** Takes back a line this user sent, within the undo time. */
+  undoCheckIn(tripId: number, eventId: number, userId: string): Promise<void>;
+  /** Where this user's phone was at a check-in of theirs: once, soon after it. */
+  savePhonePlace(tripId: number, eventId: number, userId: string, place: PhonePlace): Promise<void>;
+  /** Puts this user's vehicle on the map. */
+  setVehicle(tripId: number, userId: string, input: TripVehicleInput): Promise<void>;
+  /** Deletes the phone places of trips that ended an hour or more ago; returns how many. */
+  clearPhonePlaces(now: Date): Promise<number>;
 }

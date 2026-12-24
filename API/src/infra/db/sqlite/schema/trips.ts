@@ -60,6 +60,8 @@ export const tripMembers = sqliteTable(
     /** ISO timestamps. */
     invitedAt: text('invited_at').notNull(),
     joinedAt: text('joined_at'),
+    /** When they expect to be home from the trip (ISO timestamp); null = not said. */
+    homeBy: text('home_by'),
   },
   (t) => [primaryKey({ columns: [t.tripId, t.userId] }), index('trip_members_user_idx').on(t.userId, t.status)],
 );
@@ -104,9 +106,14 @@ export const tripItems = sqliteTable(
   },
   (t) => [
     index('trip_items_trip_idx').on(t.tripId),
-    uniqueIndex('trip_items_hunt_idx')
+    // A hunt is on a trip once for everyone, and once per person for some or one of them: a hunt someone keeps to
+    // themselves never gets in another's way (a refusal would tell them it is there).
+    uniqueIndex('trip_items_shared_hunt_idx')
       .on(t.tripId, t.huntId)
-      .where(sql`${t.huntId} IS NOT NULL`),
+      .where(sql`${t.huntId} IS NOT NULL AND ${t.audience} = 'everyone'`),
+    uniqueIndex('trip_items_own_hunt_idx')
+      .on(t.tripId, t.huntId, t.addedBy)
+      .where(sql`${t.huntId} IS NOT NULL AND ${t.audience} <> 'everyone'`),
     index('trip_items_hunt_id_idx').on(t.huntId),
     check(
       'trip_items_hunt_or_spot',
@@ -146,4 +153,113 @@ export const tripItemDays = sqliteTable(
     toDate: text('to_date').notNull(),
   },
   (t) => [primaryKey({ columns: [t.itemId, t.fromDate] })],
+);
+
+// ----- check-ins (domain/trip-events.ts) ---------------------------------------
+
+/**
+ * A place as it was when someone named it: a plan of the trip, home, or words. The name, area and who may see it are
+ * copies, so renaming or removing a pin doesn't rewrite the past.
+ */
+const placeColumns = {
+  placeKind: text('place_kind', { enum: ['plan', 'home', 'words', 'spot'] }),
+  itemId: integer('item_id').references(() => tripItems.id, { onDelete: 'set null' }),
+  placeName: text('place_name'),
+  /** The area it is in: all that someone who may not see the place is told. */
+  placeArea: text('place_area'),
+  placeSeenBy: text('place_seen_by', { enum: ['trip', 'followers', 'me'] })
+    .notNull()
+    .default('trip'),
+  /** The user ids a plan for some or one was for; null when it was for everyone. */
+  placePeople: text('place_people', { mode: 'json' }).$type<readonly string[]>(),
+};
+
+/**
+ * The trip's log, one row per line: check-ins now, overdue steps and messages later. Someone's status is their latest
+ * line by `at`, the time it was tapped, whenever it arrived. One taken back within the undo time keeps its row without
+ * its content (`removed_at`), so open pages hear of it and sending it again can't bring it back.
+ */
+export const tripEvents = sqliteTable(
+  'trip_events',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    tripId: integer('trip_id')
+      .notNull()
+      .references(() => trips.id, { onDelete: 'cascade' }),
+    /** Who it is about. */
+    aboutId: text('about_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    /** Who said it: usually the same person; null for the site, or once their account is gone. */
+    byId: text('by_id').references(() => user.id, { onDelete: 'set null' }),
+    /** `TRIP_EVENT_KINDS`: leaving, arrived, home, or out ("Dale says Sam is OK"). */
+    kind: text('kind').notNull(),
+    ...placeColumns,
+    note: text('note').notNull().default(''),
+    /** When they expect to be back (ISO timestamp); null = not said. */
+    backBy: text('back_by'),
+    /** When it was tapped, and when it arrived (ISO timestamps). */
+    at: text('at').notNull(),
+    createdAt: text('created_at').notNull(),
+    /** The page's own id for it, so sending it twice adds nothing. */
+    clientId: text('client_id'),
+    /** The trip's `rev` when this row last changed. */
+    rev: integer('rev').notNull(),
+    removedAt: text('removed_at'),
+  },
+  (t) => [
+    index('trip_events_trip_idx').on(t.tripId, t.rev),
+    index('trip_events_about_idx').on(t.tripId, t.aboutId, t.at),
+    // Removing a plan clears `item_id` here: found by this, not by reading the whole log.
+    index('trip_events_item_idx').on(t.itemId),
+    uniqueIndex('trip_events_client_idx')
+      .on(t.byId, t.clientId)
+      .where(sql`${t.clientId} IS NOT NULL`),
+  ],
+);
+
+/**
+ * Where a phone was at a check-in, saved for a search. A table of its own, so no query for the log can pick it up by
+ * mistake; nothing reads it yet. Deleted an hour after everyone is home safe (`services/trips/clean-up.ts`).
+ */
+export const tripPhonePlaces = sqliteTable('trip_phone_places', {
+  eventId: integer('event_id')
+    .primaryKey()
+    .references(() => tripEvents.id, { onDelete: 'cascade' }),
+  lat: real('lat').notNull(),
+  lon: real('lon').notNull(),
+  accuracyM: integer('accuracy_m'),
+  /** When the phone had it (ISO timestamp). */
+  at: text('at').notNull(),
+});
+
+/**
+ * Where each member's vehicle is: their latest row. The one before it is kept, so that taking a check-in back (which
+ * deletes its row) puts the vehicle back where it was.
+ */
+export const tripVehicles = sqliteTable(
+  'trip_vehicles',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    tripId: integer('trip_id')
+      .notNull()
+      .references(() => trips.id, { onDelete: 'cascade' }),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    /** The check-in that said so; null for a vehicle put on the map. */
+    eventId: integer('event_id').references(() => tripEvents.id, { onDelete: 'cascade' }),
+    ...placeColumns,
+    /** Its exact spot, when there is one (never for a general area). */
+    lat: real('lat'),
+    lon: real('lon'),
+    note: text('note').notNull().default(''),
+    /** ISO timestamp. */
+    since: text('since').notNull(),
+  },
+  (t) => [
+    index('trip_vehicles_user_idx').on(t.tripId, t.userId, t.since),
+    index('trip_vehicles_event_idx').on(t.eventId),
+    index('trip_vehicles_item_idx').on(t.itemId),
+  ],
 );

@@ -24,6 +24,7 @@ import { createShutdown } from './lib/shutdown.js';
 import { startCheckTimer } from './services/data-sources/check-timer.js';
 import { startHeartbeat } from './services/heartbeat.js';
 import { housekeepingTasks, startHousekeeping } from './services/housekeeping.js';
+import { startPhonePlaceTimer } from './services/trips/clean-up.js';
 
 async function main(): Promise<void> {
   let config;
@@ -91,6 +92,7 @@ async function main(): Promise<void> {
 
   const heartbeat = config.nodeEnv === 'production' ? startHeartbeat(stores, logger) : null;
   const housekeeping = startHousekeeping(housekeepingTasks(stores), logger);
+  const phonePlaces = startPhonePlaceTimer(stores, logger);
 
   const server = serve({ fetch: app.fetch, port: config.port }, (info) => {
     logger.info('server listening', { port: info.port, llm: config.llm.provider });
@@ -102,6 +104,9 @@ async function main(): Promise<void> {
     stop: [
       () => checkTimer?.stop(),
       () => housekeeping.stop(),
+      () => {
+        phonePlaces.stop();
+      },
       () => heartbeat?.stop(),
       // Downloads still being built would hold up their requests.
       () => huntExporter.close(),

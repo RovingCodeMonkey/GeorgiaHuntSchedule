@@ -1,11 +1,25 @@
 /**
- * Trips (stage 1): a trip's people, its plans (hunts and pins), who sees them and who may change them.
+ * Trips: a trip's people, its plans (hunts and pins), where everyone is, who sees them and who may change them.
  * Pure: the store loads a `TripState` and these functions decide. Every route answers through
- * `visibleTrip`, so a thing a viewer may not see is left out of the answer, never sent with a flag.
+ * `visibleTrip` (and `visibleLog` for the log), so a thing a viewer may not see is left out of the answer, never sent
+ * with a flag. What a check-in is and says: `trip-events.ts`.
  * Personal data: never audited. Shared design: docs/plans/2026-12-trips/README.md.
  */
 import { z } from 'zod';
 import { DayRangesSchema, fitDays, huntDays, intersectDays, normalizeDays, type DayRange } from './mark-days.js';
+import {
+  byTapped,
+  canSeePlace,
+  isOut,
+  statusOf,
+  visiblePlace,
+  type PlaceState,
+  type TripEventKind,
+  type TripEventState,
+  type TripStatus,
+  type TripVehicleState,
+  type VisiblePlace,
+} from './trip-events.js';
 
 export const TRIP_ROLES = ['maker', 'editor', 'member'] as const;
 export type TripRole = (typeof TRIP_ROLES)[number];
@@ -180,6 +194,12 @@ export const TripMeBodySchema = z
     /** Hunt plans (item ids) they are in for; the trip's other hunt plans for everyone count as unticked. */
     hunts: z.array(z.number().int().positive()).max(MAX_TRIP_ITEMS).optional(),
     note: Note.optional(),
+    /** When they expect to be home from the trip; null takes it back. */
+    home_by: z.iso
+      .datetime({ offset: true })
+      .transform((v) => new Date(v).toISOString())
+      .nullable()
+      .optional(),
   })
   .refine((b) => b.from === undefined || b.to === undefined || b.from <= b.to, {
     error: '"from" must not be after "to"',
@@ -195,7 +215,15 @@ export const TripInviteBodySchema = z.object({
 /** PATCH /api/trips/:id/people/:userId (the maker): let someone edit the trip, or not. */
 export const TripPersonBodySchema = z.object({ can_edit: z.boolean() });
 
+/** PUT /api/trips/:id/me/vehicle: where one's vehicle is now, put on the map. A check-in can say it too. */
+export const TripVehicleBodySchema = z.object({
+  spot: z.object({ lat: z.number().min(-90).max(90), lon: z.number().min(-180).max(180) }),
+  seen_by: z.enum(TRIP_SEEN_BY).optional(),
+  note: Note.optional(),
+});
+
 export const TripIdParamSchema = z.object({ tripId: z.coerce.number().int().positive() });
+export const TripEventParamSchema = TripIdParamSchema.extend({ eventId: z.coerce.number().int().positive() });
 export const TripItemParamSchema = TripIdParamSchema.extend({ itemId: z.coerce.number().int().positive() });
 export const TripPersonParamSchema = TripIdParamSchema.extend({ userId: UserId });
 export const TripChangesQuerySchema = z.object({ after: z.coerce.number().int().nonnegative() });
@@ -225,6 +253,8 @@ export interface TripMemberState {
   readonly stay: TripStay;
   /** ISO timestamp; null while invited. */
   readonly joinedAt: string | null;
+  /** When they expect to be home from the trip (ISO timestamp), when they said. */
+  readonly homeBy: string | null;
 }
 
 export interface TripHuntState {
@@ -278,6 +308,10 @@ export interface TripState {
   readonly items: readonly TripItemState[];
   /** Members' marks on the trip's hunts: `${userId}\u0000${huntId}` → status and days (null = the whole hunt). */
   readonly marks: ReadonlyMap<string, { readonly status: string; readonly days: readonly DayRange[] | null }>;
+  /** The lines of the log that say where each person is (`statusOf`), not the whole log. */
+  readonly latest: readonly TripEventState[];
+  /** Where each person's vehicle is: one row each. */
+  readonly vehicles: readonly TripVehicleState[];
 }
 
 export const tripMarkKey = (userId: string, huntId: number): string => `${userId}\u0000${String(huntId)}`;
@@ -361,6 +395,30 @@ export function ownDatesFit(trip: Pick<TripState, 'from' | 'to'>, dates: DayRang
   );
 }
 
+/** Words that many places share: they give none away by themselves. */
+const COMMON_PLACE_WORDS = new Set(
+  (
+    'and area areas bay big branch camp center city corps county creek dam east farm fork forest game georgia great ' +
+    'hill hills hunt hunting island lake land lands little management mountain national new north old opportunity park ' +
+    'plantation point pond preserve public recreation refuge ridge river rock south spot spring springs stand state ' +
+    'swamp the tract trip upper lower usace vpa west wildlife wma wrd zone'
+  ).split(' '),
+);
+const wordsOf = (text: string): string[] => text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+
+/**
+ * Whether a trip's name says where it is: it has a word of one of its places ("Seminole" of Lake Seminole WMA), or all
+ * of a place made of common words ("Big Creek"). An invite email leaves such a name out, because emails get forwarded.
+ */
+export function nameTellsPlace(name: string, places: readonly string[]): boolean {
+  const said = new Set(wordsOf(name));
+  return places.some((place) => {
+    const words = wordsOf(place).filter((w) => w !== 'wma' && w !== 'vpa');
+    const telling = words.filter((w) => w.length > 2 && !COMMON_PLACE_WORDS.has(w));
+    return telling.length > 0 ? telling.some((w) => said.has(w)) : words.length > 0 && words.every((w) => said.has(w));
+  });
+}
+
 /** "Seminole and Silver Lake", "Seminole, Silver Lake and 2 more": a new trip's name from its places. */
 export function tripName(places: readonly string[]): string {
   const unique = [...new Set(places.map((p) => p.trim()).filter((p) => p.length > 0))];
@@ -380,9 +438,24 @@ export function tripName(places: readonly string[]): string {
 // ---------------------------------------------------------------------------
 
 /**
+ * Whether someone has this hunt on the trip where not everyone sees it. When it is added for everyone too, being on it
+ * would tell the others, so they count as not having answered.
+ */
+function keepsHunt(trip: TripState, huntId: number, userId: string): boolean {
+  return trip.items.some(
+    (i) =>
+      i.hunt?.id === huntId &&
+      i.audience !== 'everyone' &&
+      i.seenBy !== 'trip' &&
+      i.people.some((p) => p.on && p.userId === userId),
+  );
+}
+
+/**
  * The members in for a plan:
  * - for everyone: every member going, except those who took themselves off; for a hunt, only those whose own
- *   mark on it is Going; for a place to stay, those staying elsewhere only when they said they are in for it;
+ *   mark on it is Going (and not someone who keeps that hunt to themselves on this trip, until they answer); for a
+ *   place to stay, those staying elsewhere only when they said they are in for it;
  * - for some or one: the people named on it who are going.
  */
 export function peopleOn(trip: TripState, item: TripItemState): string[] {
@@ -395,7 +468,10 @@ export function peopleOn(trip: TripState, item: TripItemState): string[] {
   const elsewhere = new Set(trip.members.filter((m) => m.stay !== 'camp').map((m) => m.user.id));
   return going.filter((id) => {
     if (answers.get(id) === false) return false;
-    if (item.hunt !== null) return trip.marks.get(tripMarkKey(id, item.hunt.id))?.status === 'going';
+    if (item.hunt !== null) {
+      if (!answers.has(id) && keepsHunt(trip, item.hunt.id, id)) return false;
+      return trip.marks.get(tripMarkKey(id, item.hunt.id))?.status === 'going';
+    }
     return !isStayKind(item.kind) || !elsewhere.has(id) || answers.get(id) === true;
   });
 }
@@ -421,7 +497,11 @@ export function unanswered(trip: TripState, item: TripItemState): string[] {
   return trip.members
     .filter((m) => m.status === 'going')
     .map((m) => m.user.id)
-    .filter((id) => !answered.has(id) && trip.marks.get(tripMarkKey(id, hunt.id))?.status !== 'going');
+    .filter(
+      (id) =>
+        !answered.has(id) &&
+        (trip.marks.get(tripMarkKey(id, hunt.id))?.status !== 'going' || keepsHunt(trip, hunt.id, id)),
+    );
 }
 
 // ---------------------------------------------------------------------------
@@ -470,6 +550,27 @@ export interface VisiblePlan {
   readonly huntDays: readonly { readonly userId: string; readonly days: readonly DayRange[] }[];
 }
 
+export interface VisibleVehicle {
+  readonly place: VisiblePlace;
+  readonly spot: { readonly lat: number; readonly lon: number } | null;
+  readonly note: string;
+  readonly since: string;
+}
+
+/** Where someone is, as this viewer may see it. */
+export interface VisibleStatus {
+  readonly userId: string;
+  /** Null when they haven't checked in (only their vehicle is known). */
+  readonly state: TripEventKind | null;
+  readonly place: VisiblePlace | null;
+  readonly since: string | null;
+  readonly backBy: string | null;
+  /** Whether the latest word came from someone else, who that was (null once their account is gone), and when. */
+  readonly heard: { readonly by: TripPerson | null; readonly at: string } | null;
+  /** Not shown once they are home. */
+  readonly vehicle: VisibleVehicle | null;
+}
+
 export interface VisibleTrip {
   readonly id: number;
   readonly name: string;
@@ -485,6 +586,10 @@ export interface VisibleTrip {
    * nothing in them repeats elsewhere. Null when the place is in no area.
    */
   readonly privateSpots: readonly { readonly area: string | null }[];
+  /** Where each member who has checked in is, in the order of `people`; empty for someone invited. */
+  readonly now: readonly VisibleStatus[];
+  /** When this viewer expects to be home from the trip; nobody else's is in the answer. */
+  readonly homeBy: string | null;
 }
 
 function visiblePerson(trip: TripState, m: TripMemberState, viewer: TripViewer): VisiblePerson {
@@ -536,13 +641,130 @@ function visiblePlan(trip: TripState, item: TripItemState): VisiblePlan {
   };
 }
 
+/** Whether a member going may see a plan: for everyone, theirs, one they are on, or one seen by the trip. */
+export function canSeeItem(item: TripItemState, userId: string): boolean {
+  return (
+    item.audience === 'everyone' ||
+    item.seenBy === 'trip' ||
+    item.addedBy === userId ||
+    item.people.some((p) => p.on && p.userId === userId)
+  );
+}
+
+/** Shows a place someone named to a viewer: its name, or only that it is a private spot. */
+function placeFor(trip: TripState, viewer: TripViewer): (place: PlaceState, ownerId: string) => VisiblePlace {
+  const hidden = new Set(trip.items.filter((i) => !canSeeItem(i, viewer.userId)).map((i) => i.id));
+  return (place, ownerId) =>
+    visiblePlace(
+      place,
+      canSeePlace(place, ownerId, viewer.userId, (id) => hidden.has(id)),
+    );
+}
+
+/** Where someone is by the lines loaded with the trip; null before any check-in. */
+export function statusIn(trip: Pick<TripState, 'latest'>, userId: string): TripStatus | null {
+  return statusOf(trip.latest.filter((e) => e.about.id === userId));
+}
+
+/** Checked in, and not home safe yet. */
+export const isOutIn = (trip: TripState, userId: string): boolean => isOut(statusIn(trip, userId));
+
+/** A trip ends when everyone going (user ids) is home safe; one who never checked in keeps it open. */
+export function everyoneHome(trip: Pick<TripState, 'latest'>, going: readonly string[]): boolean {
+  return going.length > 0 && going.every((id) => statusIn(trip, id)?.state === 'home');
+}
+
+function visibleNow(trip: TripState, viewer: TripViewer): VisibleStatus[] {
+  const show = placeFor(trip, viewer);
+  return trip.members
+    .filter((m) => m.status === 'going')
+    .flatMap((m): VisibleStatus[] => {
+      const id = m.user.id;
+      const status = statusIn(trip, id);
+      const at = status?.state === 'home' ? undefined : trip.vehicles.find((v) => v.userId === id);
+      if (!status && !at) return [];
+      let vehicle: VisibleVehicle | null = null;
+      if (at) {
+        const place = show(at.place, id);
+        const spot =
+          place.kind !== 'private' && at.lat !== null && at.lon !== null ? { lat: at.lat, lon: at.lon } : null;
+        vehicle = { place, spot, note: place.kind === 'private' ? '' : at.note, since: at.since };
+      }
+      return [
+        {
+          userId: id,
+          state: status?.state ?? null,
+          place: status?.place ? show(status.place, id) : null,
+          since: status?.since ?? null,
+          backBy: status?.backBy ?? null,
+          heard: status?.heard ? { by: status.heard.by, at: status.heard.at } : null,
+          vehicle,
+        },
+      ];
+    });
+}
+
+/** One line of the trip's log, as this viewer may see it. */
+export interface VisibleEvent {
+  readonly id: number;
+  readonly kind: string;
+  readonly about: TripPerson;
+  readonly by: TripPerson | null;
+  readonly place: VisiblePlace | null;
+  /** For leaving: where they had said they were. */
+  readonly from: VisiblePlace | null;
+  readonly note: string;
+  readonly backBy: string | null;
+  readonly at: string;
+}
+
+/**
+ * The lines of the log changed after `after`, oldest first by when they were tapped, and the ids of those taken back
+ * since. `events` is the whole log: "leaving Food plot stand" comes from the line before it. Only members going see it.
+ */
+export function visibleLog(
+  trip: TripState,
+  events: readonly TripEventState[],
+  viewer: TripViewer,
+  after: number,
+): { readonly events: VisibleEvent[]; readonly removed: number[] } {
+  if (!goingMember(trip, viewer.userId)) return { events: [], removed: [] };
+  const show = placeFor(trip, viewer);
+  const sorted = events.filter((e) => !e.removed).sort(byTapped);
+  /** The last place someone said they had arrived at, while they are still there. */
+  const at = new Map<string, PlaceState | null>();
+  const lines: VisibleEvent[] = [];
+  for (const e of sorted) {
+    const before = at.get(e.about.id) ?? null;
+    if (e.kind === 'arrived') at.set(e.about.id, e.place);
+    else if (e.kind === 'leaving' || e.kind === 'home') at.set(e.about.id, null);
+    lines.push({
+      id: e.id,
+      kind: e.kind,
+      about: e.about,
+      by: e.by,
+      place: e.place && show(e.place, e.about.id),
+      from: e.kind === 'leaving' && before ? show(before, e.about.id) : null,
+      note: e.note,
+      backBy: e.backBy,
+      at: e.at,
+    });
+  }
+  const changed = new Set(events.filter((e) => e.rev > after).map((e) => e.id));
+  return {
+    events: lines.filter((l) => changed.has(l.id)),
+    removed: events.filter((e) => e.removed && e.rev > after).map((e) => e.id),
+  };
+}
+
 /**
  * The trip as this viewer may see it, or null when they aren't on it (not invited, declined or left): the
  * routes answer 404 then, the same as for a trip that doesn't exist.
  * - **Someone invited** sees the name, dates, people and the plans for everyone; members' own plans show once
  *   they join.
  * - **A member** sees plans for everyone, plans they are on or added, and others' plans seen by the trip.
- *   Others' plans seen only by followers or only by their people come as their area's name (`privateSpots`).
+ *   Others' plans seen only by followers or only by their people come as their area's name (`privateSpots`). They also
+ *   see where everyone is and where their vehicles are (`now`), with such a place as "a private spot".
  */
 export function visibleTrip(trip: TripState, viewer: TripViewer): VisibleTrip | null {
   const own = trip.members.find((m) => m.user.id === viewer.userId);
@@ -556,8 +778,7 @@ export function visibleTrip(trip: TripState, viewer: TripViewer): VisibleTrip | 
       continue;
     }
     if (own.status === 'invited') continue;
-    const mine = item.addedBy === viewer.userId || item.people.some((p) => p.on && p.userId === viewer.userId);
-    if (mine || item.seenBy === 'trip') plans.push(visiblePlan(trip, item));
+    if (canSeeItem(item, viewer.userId)) plans.push(visiblePlan(trip, item));
     else privateSpots.push({ area: item.landName });
   }
   return {
@@ -571,6 +792,8 @@ export function visibleTrip(trip: TripState, viewer: TripViewer): VisibleTrip | 
     people: shown.map((m) => visiblePerson(trip, m, viewer)),
     plans,
     privateSpots,
+    now: own.status === 'going' ? visibleNow(trip, viewer) : [],
+    homeBy: own.homeBy,
   };
 }
 

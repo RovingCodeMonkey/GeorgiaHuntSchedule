@@ -78,8 +78,11 @@ export interface Stores {
   readonly publicLands: PublicLandStore;
   readonly lookups: LookupStore;
   readonly audit: AuditStore;
-  /** Everything a page load asks about the signed-in user, in one call that reads their settings once. */
-  userBootstrap(userId: string, today: string): Promise<UserBootstrap>;
+  /**
+   * Everything a page load asks about the signed-in user, in one call that reads their settings once. A trip that starts
+   * by `startsBy` (absent = today) is on already.
+   */
+  userBootstrap(userId: string, today: string, startsBy?: string): Promise<UserBootstrap>;
   /**
    * Copies the whole database (consistently, while in use) into the backup folder and prunes old
    * copies. Returns the file written, or null when there is nothing to keep (an in-memory database).

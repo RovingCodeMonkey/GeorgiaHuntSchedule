@@ -142,6 +142,7 @@ export type { HuntInviteDto, HuntInvitesResponse, InviteHuntDto } from './routes
 export type { HuntInviteStatus } from '../domain/invites.js';
 export type {
   TripChangesResponse,
+  TripCheckInResponse,
   TripDto,
   TripHuntDto,
   TripPersonDto,
@@ -151,6 +152,8 @@ export type {
   TripSummaryDto,
   TripsResponse,
 } from './routes/trips.js';
+export type { TripEventDto, TripPlaceDto, TripStatusDto, TripVehicleDto } from './routes/trip-now-dto.js';
+export type { CheckInBody, CheckInWhat, HeardBody, TripEventKind } from '../domain/trip-events.js';
 export type {
   TripAudience,
   TripItemKind,
