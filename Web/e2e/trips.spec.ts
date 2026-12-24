@@ -1,4 +1,4 @@
-import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+import { expect, test, type APIRequestContext, type Browser, type Page, type TestInfo } from '@playwright/test';
 import dayjs from 'dayjs';
 import { ADMIN_E2E_URL } from './support/admin-env';
 import { acceptInviteAndSignIn, invite, inviteAll } from './support/accounts';
@@ -6,7 +6,7 @@ import { acceptInviteAndSignIn, invite, inviteAll } from './support/accounts';
 /**
  * Trips, against the sign-in e2e server (its own database): two Going hunts become a trip on New
  * trip, then a camp for everyone and a stand for one go on its page; and a friend invited joins with one of its hunts
- * unticked, and stays longer. The hunts are found for days just ahead of
+ * unticked, and stays longer; and two people check in on a trip that is on, from the strip and from its page. The hunts are found for days just ahead of
  * the real date (the calendar's marks drop nothing, but New trip offers only hunts not yet over).
  */
 test.use({ baseURL: ADMIN_E2E_URL });
@@ -138,8 +138,17 @@ async function goingOn(page: Page): Promise<number[]> {
     .sort((x, y) => x - y);
 }
 
-test('invites a friend, who joins without one hunt and stays longer', async ({ page, browser }, testInfo) => {
-  test.setTimeout(240_000);
+/** Two friends signed in, each in a browser of their own. */
+async function twoFriends(
+  page: Page,
+  browser: Browser,
+  testInfo: TestInfo,
+): Promise<{
+  readonly stamp: string;
+  readonly kayla: Page;
+  readonly kaylaId: string;
+  readonly close: () => Promise<void>;
+}> {
   const project = testInfo.project.name;
   const stamp = `${project}-${String(Date.now())}`;
   const [samEmail, kaylaEmail] = [`sam-${stamp}@example.org`, `kayla-${stamp}@example.org`] as const;
@@ -163,6 +172,13 @@ test('invites a friend, who joins without one hunt and stays longer', async ({ p
     headers: { ...FRESH.headers, origin: new URL(ADMIN_E2E_URL).origin },
   });
   expect(accepted.ok(), String(accepted.status())).toBe(true);
+  return { stamp, kayla, kaylaId, close: () => kaylaContext.close() };
+}
+
+test('invites a friend, who joins without one hunt and stays longer', async ({ page, browser }, testInfo) => {
+  test.setTimeout(240_000);
+  const project = testInfo.project.name;
+  const { stamp, kayla, close } = await twoFriends(page, browser, testInfo);
 
   // Sam's trip with two hunts, three days.
   const first = dayjs().add(3, 'day');
@@ -237,5 +253,99 @@ test('invites a friend, who joins without one hunt and stays longer', async ({ p
   await expect(page.getByRole('button', { name: /, only you$/ })).toHaveCount(0);
   await page.getByRole('tab', { name: 'People' }).click();
   await expect(people.getByRole('listitem', { name: `kayla-${stamp}` })).toContainText('staying longer');
-  await kaylaContext.close();
+  await close();
+});
+
+test('checks in from the strip and the page, and the other sees it', async ({ page, browser, context }, testInfo) => {
+  test.setTimeout(240_000);
+  const project = testInfo.project.name;
+  const { kayla, kaylaId, close } = await twoFriends(page, browser, testInfo);
+  await context.grantPermissions(['geolocation']);
+  await context.setGeolocation({ latitude: 30.7612, longitude: -84.8701 });
+
+  // A trip that is on: Georgia's today to the day after tomorrow, with a camp, a gate and a stand.
+  const today = dayjs(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date()));
+  const iso = (d: dayjs.Dayjs): string => d.format('YYYY-MM-DD');
+  const post = async (from: Page, path: string, data: object): Promise<{ trip: { id: number } }> => {
+    const res = await from.request.post(path, { ...FRESH, data });
+    expect(res.ok(), `${path}: ${String(res.status())}`).toBe(true);
+    return (await res.json()) as { trip: { id: number } };
+  };
+  const { trip } = await post(page, '/api/trips', {
+    name: 'Lake weekend',
+    from: iso(today),
+    to: iso(today.add(2, 'day')),
+    hunts: [],
+  });
+  const tripPath = `/api/trips/${String(trip.id)}`;
+  for (const pin of [
+    { kind: 'tent', name: 'Camp, site 14', spot: { lat: 30.77, lon: -84.86 }, audience: 'everyone' },
+    { kind: 'parking', name: 'Gate 4', spot: { lat: 30.765, lon: -84.875 }, audience: 'everyone' },
+    { kind: 'spot', name: 'Food plot stand', spot: { lat: 30.7612, lon: -84.8701 }, audience: 'one' },
+  ]) {
+    await post(page, `${tripPath}/items`, pin);
+  }
+  await post(page, `${tripPath}/invites`, { user_ids: [kaylaId] });
+  const joined = await kayla.request.put(`${tripPath}/me`, { ...FRESH, data: { status: 'going' } });
+  expect(joined.ok(), String(joined.status())).toBe(true);
+  await kayla.goto(`/trips/${String(trip.id)}`);
+  await expect(kayla.getByRole('region', { name: 'Right now' })).toContainText('Hasn’t checked in yet');
+
+  // Two taps from any page: the strip, then the sheet with the likely place picked.
+  await page.goto('/hunt/georgia');
+  const strip = page.getByRole('region', { name: 'Your trip now' });
+  await expect(strip).toContainText('Day 1 of 3');
+  await page.screenshot({ path: `test-results/trip-strip-${project}.png` });
+  await strip.getByRole('button', { name: 'Check in' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Check in' });
+  await expect(sheet.getByRole('radio', { name: /^Food plot stand/ })).toBeChecked();
+  await expect(sheet.getByRole('region', { name: 'What the others will see' })).toContainText(
+    'is heading to Food plot stand.',
+  );
+  await page.screenshot({ path: `test-results/trip-check-in-${project}.png` });
+  const saved = page.waitForRequest((r) => r.method() === 'PUT' && r.url().endsWith('/place'));
+  await sheet.getByRole('button', { name: 'Check in' }).click();
+  await expect(sheet).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Undo' })).toBeVisible();
+  // Where the phone is goes in a body, and never in an address.
+  expect((await saved).url()).not.toContain('30.76');
+  await expect(strip).toContainText('heading to Food plot stand');
+
+  // On the trip's page: arrived, with the vehicle at the gate.
+  await page.goto(`/trips/${String(trip.id)}`);
+  await page.getByRole('button', { name: 'Check in' }).click();
+  await expect(sheet.getByRole('radio', { name: 'Arrived' })).toBeChecked();
+  await sheet.getByText('Gate 4', { exact: true }).click();
+  await page.screenshot({ path: `test-results/trip-arrived-${project}.png` });
+  await sheet.getByRole('button', { name: 'Check in' }).click();
+  await expect(sheet).toBeHidden();
+  const mine = page.getByRole('region', { name: 'Right now' }).getByRole('listitem').first();
+  await expect(mine).toContainText('At Food plot stand');
+  await expect(mine).toContainText('Vehicle at Gate 4');
+  const map = page.locator('[data-map-idle]').first();
+  await expect(map).toHaveAttribute('data-trip-vehicles', '1');
+  await expect(map).toHaveAttribute('data-map-idle', 'true', { timeout: 30_000 });
+  await page.screenshot({ path: `test-results/trip-now-${project}.png`, fullPage: true });
+
+  // Kayla's open page asks for changes by itself, and no answer Kayla gets says where the phone was.
+  await expect(kayla.getByRole('region', { name: 'Right now' })).toContainText('At Food plot stand', {
+    timeout: 45_000,
+  });
+  for (const path of [tripPath, `${tripPath}/changes?after=0`]) {
+    expect(await (await kayla.request.get(path)).text()).not.toContain('accuracy');
+  }
+  await kayla.getByRole('tab', { name: 'Check-ins' }).click();
+  await expect(kayla.getByRole('listitem').filter({ hasText: 'has arrived at Food plot stand' })).toBeVisible();
+  await kayla.screenshot({ path: `test-results/trip-log-${project}.png` });
+
+  // Home safe: the strip goes, and the page says so.
+  await page.getByRole('button', { name: 'Check in' }).click();
+  await sheet.getByText('Home safe', { exact: true }).click();
+  await sheet.getByRole('button', { name: 'I’m home safe' }).click();
+  await expect(page.getByText('You’re home safe', { exact: true })).toBeVisible();
+  await page.screenshot({ path: `test-results/trip-home-${project}.png` });
+  await page.goto('/trips');
+  await expect(page.getByRole('link', { name: 'New trip' })).toBeVisible();
+  await expect(strip).toBeHidden();
+  await close();
 });

@@ -71,7 +71,7 @@ Personal data: never audited, never in a search or an export, `no-store` on ever
 
 | Table              | Holds                                                                                                                                                                                                                   |
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `trips`            | `owner_id` (the maker), `name`, `from_date`, `to_date`, `ended_at` (stage 2), `rev`, `plan_rev`, `info_rev`                                                                                                             |
+| `trips`            | `owner_id` (the maker), `name`, `from_date`, `to_date`, `ended_at` (everyone is home safe), `rev`, `plan_rev`, `info_rev`                                                                                               |
 | `trip_members`     | Primary key `(trip_id, user_id)`: `role`, `status`, `invited_by`, `note`, own `from_date`/`to_date` (null = the trip's), `stay` (`camp`, `own`, `none`), `invited_at`, `joined_at`                                      |
 | `trip_items`       | `added_by`, `audience`, `kind` (`hunt` or a pin kind), `hunt_id` or `lat`/`lon`/`radius_m` (a `CHECK` keeps one or the other), `name`, `note`, `public_land_id`, `county`, `seen_by`, `rev`; one plan per hunt per trip |
 | `trip_item_people` | `(item_id, user_id, on)`: for some or one, who is on it; for everyone, a member's answer (`on` false took themselves off)                                                                                               |
