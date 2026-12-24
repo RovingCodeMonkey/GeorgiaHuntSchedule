@@ -111,6 +111,7 @@
     "./land-changes": "./src/domain/land-changes.ts",
     "./marks": "./src/domain/marks.ts",
     "./permissions": "./src/domain/permissions.ts",
+    "./plan-link": "./src/domain/plan-link.ts",
     "./state": "./src/config/profiles/georgia-web-name.ts",
     "./rut": "./src/domain/rut.ts",
     "./trip-events": "./src/domain/trip-events.ts",

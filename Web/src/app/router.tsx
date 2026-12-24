@@ -169,6 +169,16 @@ const answerRoute = createRoute({
   component: lazyRouteComponent(() => import('../pages/trips/AnswerPage'), 'AnswerPage'),
 });
 
+/** Stateless hunt plan review page (`/plan?p=<code>`): public to read, sign-in required to save. */
+const planRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/plan',
+  validateSearch: z.object({
+    p: z.string().max(5000).optional().catch(undefined),
+  }),
+  component: lazyRouteComponent(() => import('../pages/PlanPage'), 'PlanPage'),
+});
+
 // ----- Signed-in pages -------------------------------------------------------------------------
 
 /** Pathless layout: everything under it needs a session (else → /login?redirect=…). */
@@ -383,6 +393,7 @@ const routeTree = rootRoute.addChildren([
   acceptInviteRoute,
   registerRoute,
   answerRoute,
+  planRoute,
   signedInRoute.addChildren([
     accountRoute,
     tripsRoute,

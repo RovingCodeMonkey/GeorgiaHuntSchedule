@@ -54,3 +54,31 @@ export const MySettingsBodySchema = z
   .refine((b) => (Object.values(b) as unknown[]).some((v) => v !== undefined), { error: 'Nothing to change' });
 
 export const HuntIdParamSchema = z.object({ huntId: z.coerce.number().int().positive() });
+
+/** Max marks saved or undone in one atomic `PUT /api/me/marks` request. */
+export const MAX_BULK_MARKS = 60;
+
+export const BULK_MARK_MODES = ['replace', 'skip', 'add_days'] as const;
+export type BulkMarkMode = (typeof BULK_MARK_MODES)[number];
+
+export const BulkMarkItemSchema = z
+  .object({
+    hunt_id: z.number().int().positive(),
+    /** `null` removes the mark (used by atomic Undo when a hunt was previously unmarked). */
+    status: z.enum(HUNT_MARKS).nullable(),
+    days: DayRangesSchema.nullable().optional(),
+    mode: z.enum(BULK_MARK_MODES).default('replace'),
+  })
+  .refine((b) => b.status !== 'ignored' || b.days == null, { error: 'An ignored hunt takes no days' })
+  .refine((b) => b.status !== null || b.days == null, { error: 'Clearing a mark takes no days' });
+export type BulkMarkItemInput = z.infer<typeof BulkMarkItemSchema>;
+
+/** `PUT /api/me/marks`: up to 60 distinct hunts saved atomically (all or none). */
+export const BulkMarksBodySchema = z.object({
+  marks: z
+    .array(BulkMarkItemSchema)
+    .min(1, { error: 'Provide at least one hunt' })
+    .max(MAX_BULK_MARKS, { error: `Save at most ${String(MAX_BULK_MARKS)} hunts at once` })
+    .refine((list) => new Set(list.map((i) => i.hunt_id)).size === list.length, { error: 'Each hunt once' }),
+});
+export type BulkMarksBody = z.infer<typeof BulkMarksBodySchema>;
