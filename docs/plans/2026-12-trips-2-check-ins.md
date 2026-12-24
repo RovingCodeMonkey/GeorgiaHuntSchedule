@@ -328,7 +328,7 @@ Until these are in, the check-in sheet says "The others see it. This site doesn'
 For `feat/trip-overdue`:
 
 - **Tell someone who was marked home safe** ("Not home? Check in"), by email too. It needs the outbox. Send it only after the time
-  to undo is over: `deliver_after` at least `UNDO_SECONDS` plus its grace (`API/src/domain/trip-events.ts`).
+  to undo is over: `deliver_after` at least `CHECK_IN_UNDO_MS + CHECK_IN_UNDO_GRACE_MS` later (`API/src/domain/trip-events.ts`).
 - **The sheet's words:** "We ask you then, and tell the others 3 hours later" in place of the line above, and "We won't check on
   you" when the time is cleared.
 - **"If you're overdue" on the People tab.** The API already takes `home_by` on `PUT /:id/me`, and the sheet starts from it. Nothing in the Web
