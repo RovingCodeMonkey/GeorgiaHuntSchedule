@@ -173,6 +173,21 @@ describe('serving the built Web app', () => {
     );
   });
 
+  it('names the visit counter only when STATS_URL is set', async () => {
+    const answers = async (env: Record<string, string>) => {
+      const { app } = appWith({ WEB_DIST: fakeDist(), ...env });
+      const csp = (await app.request('/hunt/georgia')).headers.get('content-security-policy') ?? '';
+      const filters = (await (await app.request('/api/hunts/filters')).json()) as { statsUrl: string | null };
+      return { connect: /connect-src [^;]*/.exec(csp)?.[0], statsUrl: filters.statsUrl };
+    };
+    const maps = "connect-src 'self' https://tiles.openfreemap.org https://basemap.nationalmap.gov";
+    expect(await answers({})).toEqual({ connect: maps, statsUrl: null });
+    expect(await answers({ STATS_URL: 'https://stats.example.org/' })).toEqual({
+      connect: `${maps} https://stats.example.org`,
+      statsUrl: 'https://stats.example.org',
+    });
+  });
+
   describe('addresses', () => {
     const where = (res: Response) => [res.status, res.headers.get('location')];
 

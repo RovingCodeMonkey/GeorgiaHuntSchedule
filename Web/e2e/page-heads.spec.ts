@@ -1,5 +1,5 @@
 import { expect, test, type APIRequestContext } from '@playwright/test';
-import { PUBLIC_E2E_SITE } from './support/public-env';
+import { E2E_STATS_URL, PUBLIC_E2E_SITE } from './support/public-env';
 
 const LAND = 'Allatoona WMA';
 
@@ -33,6 +33,7 @@ test('the app takes the text’s place, with no complaint in the console', async
     if (message.type() === 'error') problems.push(message.text());
   });
   page.on('pageerror', (error) => problems.push(error.message));
+  await page.route(`${E2E_STATS_URL}/**`, (route) => route.fulfill({ status: 200 }));
   const path = await areaAddress(request);
   await page.goto(path);
   await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(1);

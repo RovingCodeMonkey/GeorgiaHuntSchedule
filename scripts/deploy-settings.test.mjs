@@ -28,7 +28,7 @@ test('the app knows every setting compose.yaml gives it', () => {
 
 test('every service that keeps running has a memory limit, and together they leave the 2 GB server some', () => {
   const limits = Object.fromEntries(
-    ['app', 'litestream', 'caddy'].map((name) => {
+    ['app', 'litestream', 'caddy', 'stats'].map((name) => {
       const service = new RegExp(`\\n  ${name}:\\n([\\s\\S]*?)(?=\\n  \\w[\\w-]*:\\n|\\n\\w)`).exec(compose)?.[1] ?? '';
       return [name, Number(/^ {4}mem_limit: (\d+)m$/m.exec(service)?.[1])];
     }),

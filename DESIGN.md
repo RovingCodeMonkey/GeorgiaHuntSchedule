@@ -124,6 +124,8 @@ new file there and a row here.
      number. Finding someone needs their exact email or phone, or their consent to be found by name.
    - Free days (the calendar's Availability) are the user's alone: never in the URL, offline storage or a friend's
      view.
+   - Visit counts go to our own counter only, without cookies: which public pages are opened and which search features are
+     picked, never where someone is, a place they looked for, or who they are.
 2. **Location-type colours carry meaning.** Don't tie them to the accent, and keep a legend wherever they appear.
    So do the calendar's **weapon colours**: Archery teal `#0c8599`, Primitive Weapons violet `#6741d9`, Firearms
    hunter orange `#e8590c`, every other weapon dark grey `#495057` (by position in the API's `weaponOrder`, so the

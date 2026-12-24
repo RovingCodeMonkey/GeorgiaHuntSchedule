@@ -15,6 +15,9 @@ export const PUBLIC_E2E_DIR = join(tmpdir(), `ga-hunts-e2e-public${E2E_SLOT_SUFF
 /** The address the server believes it has; nothing answers there. */
 export const PUBLIC_E2E_SITE = 'https://hunts.example.org';
 
+/** The visit counter's address; nothing answers there but what a test's `page.route` gives. */
+export const E2E_STATS_URL = 'https://stats.hunts.example.org';
+
 /** As ADMIN_E2E_ENV: every outward-facing setting given, blank where it must be off. */
 export const PUBLIC_E2E_ENV: Readonly<Record<string, string>> = {
   NODE_ENV: 'development',
@@ -25,6 +28,7 @@ export const PUBLIC_E2E_ENV: Readonly<Record<string, string>> = {
   WEB_DIST: resolve(API_DIR, '..', 'Web', 'dist'),
   // As a public site, so pages carry what search engines read (e2e/page-heads.spec.ts).
   APP_URL: PUBLIC_E2E_SITE,
+  STATS_URL: E2E_STATS_URL,
   BETTER_AUTH_SECRET: '', // sign-in off
   SMTP_URL: '',
   GOOGLE_CLIENT_ID: '',
