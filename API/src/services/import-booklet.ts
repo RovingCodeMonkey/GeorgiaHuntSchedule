@@ -78,8 +78,16 @@ export async function persistExtraction(
     warnings: result.warnings,
     records: result.records.map((r) => withPublicLand(r, locations)),
   });
-  // The booklet's listings and tables, from the same file as the hunts.
-  await storeBooklet(stores, result.seasonStartYear, result.booklet, { file: file.name, sha256: fileSha256 });
+  // The booklet's listings and tables, from the same file as the hunts. The seed file's hash stays recorded (as
+  // the hunts' does), so the next start-up doesn't put the file's older excerpts back over these.
+  const held = await stores.booklet.source(result.seasonStartYear);
+  await storeBooklet(
+    stores,
+    result.seasonStartYear,
+    result.booklet,
+    { file: file.name, sha256: fileSha256 },
+    held?.seedSha256 ?? null,
+  );
   await relinkHarvestStats(stores, result.seasonStartYear);
   await rebuildHogHunts(stores, rules.feralHogs, result.seasonStartYear);
   await rebuildCorpsHunts(stores, rules.corps, result.seasonStartYear);

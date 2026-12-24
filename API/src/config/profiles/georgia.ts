@@ -472,6 +472,13 @@ export const georgiaProfile: BookletProfile = {
       'Okefenokee - Pocket Unit': 'Okefenokee NWR',
       'Okefenokee NWR - Suwannee Canal Unit': 'Okefenokee NWR',
     },
+    unitCounties: {
+      // The unit maps in FWS's "Okefenokee National Wildlife Refuge Hunting Regulations 2026–2027", laid over the
+      // Census county lines. The refuge also reaches into Clinch County, but none of its hunt units do.
+      'Okefenokee - Cowhouse Unit': ['Ware'],
+      'Okefenokee - Pocket Unit': ['Charlton', 'Ware'],
+      'Okefenokee NWR - Suwannee Canal Unit': ['Charlton'],
+    },
     unions: {
       'Chattahoochee Fall Line WMA—Almo, Ft. Perry, Hilliard': [
         'Chattahoochee Fall Line WMA—Almo',

@@ -127,12 +127,12 @@ export const huntHogSources = sqliteTable(
 
 // ----- booklet excerpts (domain/booklet.ts) ----------------------------------
 
-/** The booklet a hunt year's excerpts were read from, and the seed file's hash when loaded from one. */
+/** The booklet a hunt year's excerpts were read from, and the hash of the last seed file loaded. */
 export const bookletSources = sqliteTable('booklet_sources', {
   seasonStartYear: integer('season_start_year').primaryKey(),
   file: text('file').notNull(),
   sha256: text('sha256').notNull(),
-  /** `seed/booklet-YYYY.json`'s hash when the excerpts came from it; null after an import. */
+  /** The hash of the last `seed/booklet-YYYY.json` loaded, kept through later imports; null when none was. */
   seedSha256: text('seed_sha256'),
   /** ISO timestamp. */
   loadedAt: text('loaded_at').notNull(),

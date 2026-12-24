@@ -6,7 +6,7 @@
  */
 import type { BookletProfile } from '../config/profile.js';
 import type { LocationType } from '../domain/hunt.js';
-import type { LocationIndex } from '../domain/location.js';
+import type { LocationIndex, LocationInfo } from '../domain/location.js';
 import type { HuntLandRelink, HuntLandRelinkSummary, Stores } from '../domain/stores.js';
 import type { Logger } from '../lib/logger.js';
 import { relinkHarvestStats } from './harvest-stats.js';
@@ -21,9 +21,14 @@ export const LAND_LINK_VERSION = '2026-12-15.2';
 /** Location types that can match a public land. */
 const PUBLIC_LAND_TYPES: ReadonlySet<LocationType> = new Set(['WMA', 'PFA', 'VPA', 'State Park', 'Federal Land']);
 
-/** The land key a booklet listing links to, or null (statewide and zone listings never link). */
+/** The land a booklet listing links to, or null (statewide and zone listings never link). */
+function landOf(index: LocationIndex, locationType: LocationType, locationName: string): LocationInfo | null {
+  return PUBLIC_LAND_TYPES.has(locationType) ? index.find(locationName, locationType) : null;
+}
+
+/** The key of the land a booklet listing links to, or null. */
 export function landKeyOf(index: LocationIndex, locationType: LocationType, locationName: string): string | null {
-  return PUBLIC_LAND_TYPES.has(locationType) ? (index.find(locationName, locationType)?.key ?? null) : null;
+  return landOf(index, locationType, locationName)?.key ?? null;
 }
 
 /** One listing whose land changes. */
@@ -35,39 +40,52 @@ export interface LandLinkChange {
   readonly after: string | null;
 }
 
+/** One listing whose counties change. */
+export interface LandCountiesChange {
+  readonly seasonStartYear: number;
+  readonly locationType: LocationType;
+  readonly locationName: string;
+  readonly before: readonly string[];
+  readonly after: readonly string[];
+}
+
 interface LinkedRecord {
   readonly location_type: LocationType;
   readonly location_name: string;
+  readonly counties: readonly string[];
   readonly publicLandKey: string | null;
 }
 
 /**
- * A hunt year's records with their land keys worked out again (`relink-lands` rewrites the seeds
- * with them), and the listings that changed. Staff rows keep theirs: staff may set a land by hand.
+ * A hunt year's records with their lands, and those lands' counties, worked out again (`relink-lands`
+ * rewrites the seeds with them), and the listings that changed. The booklet prints no counties for a
+ * place, so an import gives its hunts the land's (`resolveStateSeasons`); a relink must too, or the
+ * seeds differ from a re-import. Staff rows keep theirs: staff may set a land by hand.
  */
 export function relinkRecords<R extends LinkedRecord & { readonly origin?: string }>(
   seasonStartYear: number,
   records: readonly R[],
   index: LocationIndex,
-): { readonly records: R[]; readonly changes: LandLinkChange[] } {
+): { readonly records: R[]; readonly changes: LandLinkChange[]; readonly countyChanges: LandCountiesChange[] } {
   const changes = new Map<string, LandLinkChange>();
+  const countyChanges = new Map<string, LandCountiesChange>();
   const out = records.map((r) => {
-    if (r.origin === 'manual') return r;
-    const after = landKeyOf(index, r.location_type, r.location_name);
-    if (after === r.publicLandKey) return r;
-    const id = `${r.location_type}\u0000${r.location_name}\u0000${String(r.publicLandKey)}`;
-    if (!changes.has(id)) {
-      changes.set(id, {
-        seasonStartYear,
-        locationType: r.location_type,
-        locationName: r.location_name,
-        before: r.publicLandKey,
-        after,
-      });
+    if (r.origin === 'manual' || !PUBLIC_LAND_TYPES.has(r.location_type)) return r;
+    const land = index.find(r.location_name, r.location_type);
+    const after = land?.key ?? null;
+    const counties = [...(land?.counties ?? [])].sort(); // in the order the database exports them
+    const moved = after !== r.publicLandKey;
+    const recounted = counties.join() !== r.counties.join();
+    if (!moved && !recounted) return r;
+    const listing = { seasonStartYear, locationType: r.location_type, locationName: r.location_name };
+    const id = `${r.location_type}\u0000${r.location_name}`;
+    if (moved) changes.set(`${id}\u0000${String(r.publicLandKey)}`, { ...listing, before: r.publicLandKey, after });
+    if (recounted) {
+      countyChanges.set(`${id}\u0000${r.counties.join()}`, { ...listing, before: r.counties, after: counties });
     }
-    return { ...r, publicLandKey: after };
+    return { ...r, counties, publicLandKey: after };
   });
-  return { records: out, changes: [...changes.values()] };
+  return { records: out, changes: [...changes.values()], countyChanges: [...countyChanges.values()] };
 }
 
 /** Relinks every stored booklet row from its location name and the stored lands. */
@@ -77,17 +95,20 @@ export async function relinkStoredHunts(
 ): Promise<{ readonly changes: LandLinkChange[]; readonly summary: HuntLandRelinkSummary }> {
   const index = buildLocationIndex(await stores.publicLands.list(), profile.landLinks);
   const changes: LandLinkChange[] = [];
+  const relinks: HuntLandRelink[] = [];
   for (const link of await stores.hunts.landLinks()) {
-    const after = landKeyOf(index, link.locationType, link.locationName);
+    const land = landOf(index, link.locationType, link.locationName);
+    const after = land?.key ?? null;
     if (after === link.publicLandKey) continue;
     changes.push({ ...link, before: link.publicLandKey, after });
+    relinks.push({
+      seasonStartYear: link.seasonStartYear,
+      locationType: link.locationType,
+      locationName: link.locationName,
+      publicLandKey: after,
+      counties: land?.counties ?? [],
+    });
   }
-  const relinks: HuntLandRelink[] = changes.map((c) => ({
-    seasonStartYear: c.seasonStartYear,
-    locationType: c.locationType,
-    locationName: c.locationName,
-    publicLandKey: c.after,
-  }));
   const summary =
     relinks.length === 0 ? { rows: 0, landIds: [], seasons: [] } : await stores.hunts.relinkLands(relinks);
   // Harvest statistics are linked to hunts by place: a hunt that moved land may now match others.
