@@ -77,3 +77,13 @@ Trips, their people and plans (tables `trips`, `trip_members`, `trip_items`, `tr
 - `POST /:inviteId/accept`: sets invitee's mark to Going for the invite's days (`writeMark`, clamping stale ranges or falling back to whole hunt); `…/decline`; `DELETE /:inviteId` (withdraw).
 - Leaving Going or clearing a mark deletes pending invites (`writeMark`, `clear`); narrowing Going days intersects (`intersectDays`) and withdraws empty invites (`fitInvites`); widening changes nothing; `moveInvites` follows merged hunts.
 - `huntInviteEmail` notifies new recipients with `email_notices` on, at most once/day per sender+hunt+recipient (`Promise.all` across recipients). Personal data: **not audited**.
+
+## Assistants (MCP)
+
+Stateless Model Context Protocol endpoint at `/mcp` (`src/http/mcp/route.ts`, `server.ts`, `links.ts`), mounted in `src/app.ts` before `mountWeb` only when `ASSISTANTS=on` (default `off`; returns 404 when off).
+
+- **SDK and protocols:** uses `@modelcontextprotocol/server` v2 (`createMcpHandler`) with its default stateless legacy fallback, serving both `2026-07-28` and `2025-11-25` clients without rejecting older ones.
+- **Security and limits (outside `/api/*`):** applies `apiSecurityHeaders()`, `publicBodyAndTimeout()` (64 KB body cap, 30 s timeout), `Cache-Control: no-store` on every response (errors included), and an `Origin` check (absent `Origin` passes for non-browser MCP clients; untrusted origins get `403`). Gets its own per-address rate limit (`MCP_REQUESTS_PER_MINUTE` = 600/min via `byAddress`) and in-flight concurrency cap (`MCP_MAX_CONCURRENT` = 10 → `429` with `Retry-After`).
+- **Five public read-only tools** (all call `services/` and `Stores`, never SQL; all have titles and `readOnlyHint: true`): `list_options`, `search_hunts` (25 compact rows per page), `get_area`, `plan_season`, and `make_plan_link`. Tool names are state-neutral (`state` defaults to `'ga'`).
+- **Validation and links:** `make_plan_link` requires each `hunt_id` paired with its exact `location_name` (plus matching `season` and in-range `days`). All links come from `src/http/mcp/links.ts` using `siteUrl` / `auth.appUrl` (relative fallback) and never include coordinates.
+- **Log privacy:** `runTool` logs only `{ tool, durationMs, outcome, errorCode? }` — never tool arguments, locations, or raw error messages.

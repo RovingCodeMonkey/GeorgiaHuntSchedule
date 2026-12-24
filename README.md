@@ -44,6 +44,9 @@ Copy `API/.env.example` to `API/.env` to change settings. Every value has a defa
 
 - `GEMINI_API_KEY` is needed only to _import_ booklets with LLM gap filling. Search never needs it.
 - `BETTER_AUTH_SECRET` (32+ characters) turns on sign-in and the admin area. Without it, every admin endpoint returns 404.
+- `ASSISTANTS=on` mounts the public read-only `/mcp` endpoint for AI assistants (off by default). To test it from Claude
+  or ChatGPT locally, start `npm run dev` with `ASSISTANTS=on` in `API/.env` and expose the API port through a temporary
+  HTTPS tunnel pointing at `/mcp`.
 
 ### Sign-in and the admin area
 

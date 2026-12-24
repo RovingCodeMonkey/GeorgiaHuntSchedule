@@ -2,15 +2,15 @@
 
 <!-- plan
 index: Plan hunts with an AI assistant
-status: Todo
-next: Build as four stacked PRs, `feat/season-planner` first (the last needs a migration)
+status: In progress
+next: PRs 1–3 open (`feat/season-planner`, `feat/plan-review`, `feat/assistant-connection`); test throwaway MCP App card in Claude/ChatGPT before building PR 4 (`feat/assistant-linking`)
 mockups: yes
 build: Opus, medium
 gemini: Orchestrator (Neon)
 -->
 
-Status: **Todo** (Dec 22, 2026). The owner has chosen how it works and approved the screens. Only the last
-PR needs a migration (the next free number when built).
+Status: **In progress** (PRs 1–3 open; paused before PR 4's live MCP App card test). The owner has chosen how it works
+and approved the screens. Only the last PR needs a migration (the next free number when built).
 
 Updated later that day, as the owner asked, to plan around the free and booked days on the Calendar's
 [Availability tab](../../history/2026-12-calendar-availability/README.md). Screens 4 and 6 changed for that, and 7 and 8 are new;
