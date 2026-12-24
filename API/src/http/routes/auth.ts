@@ -3,6 +3,7 @@ import type { AuthPublicConfig } from '../../domain/auth.js';
 import type { MarkView } from '../../domain/marks.js';
 import type { SavedSearch } from '../../domain/saved-search.js';
 import { ADMIN_AREA, hasPermission } from '../../domain/permissions.js';
+import { startsBy } from '../../domain/trip-events.js';
 import { STAFF_SESSION_MAX_AGE_MS } from '../../infra/auth/auth.js';
 import type { AppEnv } from '../types.js';
 import { georgiaToday } from '../../lib/georgia-today.js';
@@ -41,8 +42,23 @@ export interface MeUser {
   readonly image: string | null;
   /** What is waiting for the user (the dot on their avatar). */
   readonly notices: MeNotices;
-  /** A trip the user is going on that is on today, so no page asks twice. */
-  readonly trip_now: { readonly id: number; readonly name: string } | null;
+  /** The trip that is on for the user, for the strip under the header, so no page asks twice. */
+  readonly trip_now: TripNowDto | null;
+}
+
+/** A trip that is on: from noon the day before the user's first day, or their first check-in, until they are home safe. */
+export interface TripNowDto {
+  readonly id: number;
+  readonly name: string;
+  /** Their own dates on it. */
+  readonly from: string;
+  readonly to: string;
+  /** Null before their first check-in. */
+  readonly state: 'leaving' | 'arrived' | 'out' | null;
+  /** Where they are or are heading, in words. */
+  readonly place: string | null;
+  /** ISO timestamp. */
+  readonly back_by: string | null;
 }
 
 export interface MeNotices {
@@ -80,7 +96,8 @@ export const meRoutes = new Hono<AppEnv>().get('/', async (c) => {
   if (!session) return c.json<MeResponse>({ config: auth.publicConfig(), user: null });
   const { user } = session;
   const staff = hasPermission(user.role, ADMIN_AREA);
-  const own = await c.var.deps.stores.userBootstrap(user.id, georgiaToday());
+  const now = new Date();
+  const own = await c.var.deps.stores.userBootstrap(user.id, georgiaToday(now), startsBy(now));
   return c.json<MeResponse>({
     config: auth.publicConfig(),
     user: {
@@ -97,7 +114,15 @@ export const meRoutes = new Hono<AppEnv>().get('/', async (c) => {
         hunt_invites: own.waiting.huntInvites,
         trip_invites: own.waiting.tripInvites,
       },
-      trip_now: own.tripNow,
+      trip_now: own.tripNow && {
+        id: own.tripNow.id,
+        name: own.tripNow.name,
+        from: own.tripNow.from,
+        to: own.tripNow.to,
+        state: own.tripNow.state,
+        place: own.tripNow.place,
+        back_by: own.tripNow.backBy,
+      },
     },
   });
 });

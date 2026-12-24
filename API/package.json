@@ -113,6 +113,7 @@
     "./permissions": "./src/domain/permissions.ts",
     "./state": "./src/config/profiles/georgia-web-name.ts",
     "./rut": "./src/domain/rut.ts",
+    "./trip-events": "./src/domain/trip-events.ts",
     "./trips": "./src/domain/trips.ts",
     "./vocabulary": "./src/domain/vocabulary.ts"
   }

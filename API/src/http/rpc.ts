@@ -116,7 +116,7 @@ export type { CountyFeature, CountyProperties, MapLayer, MapLayerKind, ZoneMapRe
 export type { ErrorBody } from './middleware/error-handler.js';
 export type { AuthPublicConfig, ManagedSession, ManagedUser, SignInProvider, UserStatus } from '../domain/auth.js';
 export type { UserListResponse, UserSessionsResponse } from './routes/admin/users.js';
-export type { MeNotices, MeResponse, MeUser } from './routes/auth.js';
+export type { MeNotices, MeResponse, MeUser, TripNowDto } from './routes/auth.js';
 export type {
   FreeDaysResponse,
   HuntMarkDto,
@@ -142,6 +142,7 @@ export type { HuntInviteDto, HuntInvitesResponse, InviteHuntDto } from './routes
 export type { HuntInviteStatus } from '../domain/invites.js';
 export type {
   TripChangesResponse,
+  TripCheckInResponse,
   TripDto,
   TripHuntDto,
   TripPersonDto,
@@ -151,6 +152,8 @@ export type {
   TripSummaryDto,
   TripsResponse,
 } from './routes/trips.js';
+export type { TripEventDto, TripPlaceDto, TripStatusDto, TripVehicleDto } from './routes/trip-now-dto.js';
+export type { CheckInBody, CheckInWhat, HeardBody, TripEventKind } from '../domain/trip-events.js';
 export type {
   TripAudience,
   TripItemKind,

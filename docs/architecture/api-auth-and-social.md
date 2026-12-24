@@ -66,7 +66,7 @@ Better Auth (`src/infra/auth`), mounted at `/api/auth/*`:
 
 ## Trips
 
-Trips, their people and plans (tables `trips`, `trip_members`, `trip_items`, `trip_item_people`, `trip_item_days`; port `TripStore` = `stores.trips`; routes at `/api/trips`) have their own page: [Trips](trips.md). `GET /api/me` carries `notices.trip_invites` and `trip_now`; account deletion leaves every trip first (`beforeDelete` → `leaveAll`).
+Trips, their people and plans (tables `trips`, `trip_members`, `trip_items`, `trip_item_people`, `trip_item_days`; port `TripStore` = `stores.trips`; routes at `/api/trips`) have their own page: [Trips](trips.md). `GET /api/me` carries `notices.trip_invites` and `trip_now` (the trip that is on for the user, and where they said they are); account deletion leaves every trip first (`beforeDelete` → `leaveAll`).
 
 ## Hunt invites
 

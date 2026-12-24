@@ -48,7 +48,7 @@ new file there and a row here.
 | [Harvest results](docs/design/screens/harvest.md)                        | `/hunt/georgia/harvest`                                                       |
 | [Area page](docs/design/screens/area-page.md)                            | `/hunt/georgia/area/<number>-<name>`                                          |
 | [Hunt marks and friends](docs/design/screens/marks-and-friends.md)       | Marks, the plan sheet, My marks, friends and invites                          |
-| [Trips](docs/design/screens/trips.md)                                    | The trips list, New trip, the trip page and its pins                          |
+| [Trips](docs/design/screens/trips.md)                                    | The trips list, New trip, the trip page and its pins, checking in, the strip  |
 | [Accounts and the admin area](docs/design/screens/accounts-and-admin.md) | Sign-in, account page, staff screens                                          |
 
 ## Design system

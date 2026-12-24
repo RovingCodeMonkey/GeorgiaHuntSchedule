@@ -114,7 +114,8 @@ export function openDatabase(
       publicLands,
       lookups: new SqliteLookupStore(connection.db),
       audit: new SqliteAuditStore(connection.db),
-      userBootstrap: (userId, today) => settle(() => userBootstrap(connection.db, userId, today)),
+      userBootstrap: (userId, today, startsBy) =>
+        settle(() => userBootstrap(connection.db, userId, today, startsBy ?? today)),
       clearExpiredSignIns: (now) => settle(() => clearExpiredSignIns(connection.db, now)),
       backup: (reason) => backupSqlite(connection.sqlite, { databasePath, ...backup }, reason),
       dataVersion: () => settle(() => dataVersion.read()),

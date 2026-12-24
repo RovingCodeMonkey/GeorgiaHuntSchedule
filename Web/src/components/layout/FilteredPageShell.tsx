@@ -6,6 +6,7 @@ import classes from './layout.module.css';
 import { OfflineBanner } from './OfflineBanner';
 import { HEADER_HEIGHT, NAVBAR_WIDTH, QUICK_BAR_HEIGHT, SCOPE_BAR_HEIGHT } from './sizes';
 import { MAIN_CONTENT_ID, SkipLink } from './SkipLink';
+import { TripStripSlot } from './TripStripSlot';
 import { useBreakpoints } from './useBreakpoints';
 import type { FiltersControl } from './useFilterPanel';
 
@@ -94,6 +95,7 @@ export function FilteredPageShell({
       )}
 
       <AppShell.Main id={MAIN_CONTENT_ID} tabIndex={-1} className={fillViewport ? classes.mainFill : undefined}>
+        <TripStripSlot />
         <OfflineBanner />
         {(rowButton || quickFilters) && (
           <Box className={classes.quickRow}>

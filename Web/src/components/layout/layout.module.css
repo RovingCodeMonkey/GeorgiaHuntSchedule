@@ -28,6 +28,18 @@
   min-width: 0;
 }
 
+/* The trip that is on: edge to edge under the header, in a page with padding too. */
+.stripSlot {
+  flex-shrink: 0;
+  margin: calc(var(--app-shell-padding, 0px) * -1) calc(var(--app-shell-padding, 0px) * -1)
+    var(--app-shell-padding, 0px);
+}
+
+/* Its room while it loads, so the page doesn't move. */
+.stripRoom {
+  height: 57px;
+}
+
 /* The desktop sidebar's heading stays put while the filters under it scroll. */
 .panelHeading {
   flex-shrink: 0;

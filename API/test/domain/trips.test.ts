@@ -31,6 +31,7 @@ const person = (id: string, over: Partial<TripMemberState> = {}): TripMemberStat
   to: null,
   stay: 'camp',
   joinedAt: `2026-10-0${String(id.length)}T00:00:00Z`,
+  homeBy: null,
   ...over,
 });
 
@@ -122,6 +123,8 @@ function example(): TripState {
       [tripMarkKey('marcus', 7), { status: 'going', days: null }],
       [tripMarkKey('sam', 7), { status: 'going', days: null }],
     ]),
+    latest: [],
+    vehicles: [],
   };
 }
 

@@ -117,8 +117,28 @@ describe('SqliteTripStore', () => {
     const lists = await stores.trips.list(bob, TODAY);
     expect(lists.invites).toMatchObject([{ id, status: 'invited', invitedBy: { id: ann }, areas: ['Near WMA'] }]);
     expect((await stores.trips.list(ann, TODAY)).coming.map((t) => t.id)).toEqual([id]);
-    expect((await stores.userBootstrap(ann, '2026-10-09')).tripNow).toEqual({ id, name: 'Near and back' });
+    expect((await stores.userBootstrap(ann, '2026-10-09')).tripNow).toEqual({
+      id,
+      name: 'Near and back',
+      from: '2026-10-08',
+      to: '2026-10-20',
+      state: null,
+      place: null,
+      backBy: null,
+    });
     expect((await stores.userBootstrap(bob, '2026-10-09')).tripNow).toBeNull();
+  });
+
+  it('says which trip is on by one’s own dates, from noon the day before', async () => {
+    const id = await annTrip();
+    await stores.trips.setMe(id, bob, { status: 'going', from: '2026-10-12', to: '2026-10-22' });
+    const on = async (who: string, today: string, startsBy?: string) =>
+      (await stores.userBootstrap(who, today, startsBy)).tripNow?.id ?? null;
+    expect(await on(bob, '2026-10-11')).toBeNull();
+    expect(await on(bob, '2026-10-11', '2026-10-12')).toBe(id);
+    expect(await on(bob, '2026-10-22')).toBe(id);
+    expect(await on(bob, '2026-10-23')).toBeNull();
+    expect(await on(ann, '2026-10-21')).toBeNull();
   });
 
   it('answers a stranger as for a trip that doesn’t exist', async () => {
@@ -266,17 +286,55 @@ describe('SqliteTripStore', () => {
     );
   });
 
-  it('joining a hunt someone keeps to themselves is refused, and tells nobody more', async () => {
+  it('adding a hunt someone keeps to themselves goes through, and tells nobody that they do', async () => {
     const id = await annTrip();
     await stores.trips.setMe(id, bob, { status: 'going', hunts: [] });
-    const own = { kind: 'hunt', huntId: labels.get('farBearArchery') ?? 0, people: [], note: '' } as const;
-    await stores.trips.addItem(id, bob, { ...own, audience: 'one', seenBy: 'me' });
-    await expect(stores.trips.addItem(id, ann, { ...own, audience: 'everyone', seenBy: 'trip' })).rejects.toMatchObject(
-      {
-        code: 'CONFLICT',
-      },
+    const far = labels.get('statewideSquirrel') ?? 0;
+    const own = { kind: 'hunt', huntId: far, people: [], note: '' } as const;
+    const bobs = await stores.trips.addItem(id, bob, { ...own, audience: 'one', seenBy: 'me' });
+    const shared = await stores.trips.addItem(id, ann, { ...own, audience: 'everyone', seenBy: 'trip' });
+    expect(shared).not.toBe(bobs);
+    // Bob is marked Going on it, but the others see him as someone who hasn't answered.
+    const plan = async (who: string) => (await view(id, who))?.plans.find((p) => p.id === shared);
+    expect(await plan(ann)).toMatchObject({ people: [ann], unanswered: [bob], huntDays: [{ userId: ann }] });
+    expect((await view(id, bob))?.plans.map((p) => p.id)).toContain(bobs);
+    expect((await stores.trips.list(bob, TODAY)).coming[0]?.huntIds.filter((h) => h === far)).toEqual([far]);
+    await stores.trips.setItemMe(id, shared, bob, true);
+    expect((await plan(ann))?.people).toEqual([ann, bob]);
+  });
+
+  it('keeps one’s hidden hunt apart from another’s visible one, and never opens someone else’s to everyone', async () => {
+    const id = await annTrip();
+    await stores.trips.setMe(id, bob, { status: 'going', hunts: [] });
+    await stores.trips.setMe(id, cal, { status: 'going', hunts: [] });
+    await stores.trips.setPerson(id, ann, cal, true);
+    const own = { kind: 'hunt', huntId: labels.get('farBearArchery') ?? 0, note: '' } as const;
+    const seen = await stores.trips.addItem(id, ann, { ...own, audience: 'one', people: [], seenBy: 'trip' });
+    // Bob and Cal keep it to themselves: it doesn't join Ann's, which everyone sees.
+    const hidden = await stores.trips.addItem(id, bob, { ...own, audience: 'some', people: [cal], seenBy: 'me' });
+    expect(hidden).not.toBe(seen);
+    expect((await view(id, ann))?.plans.find((p) => p.id === seen)?.people).toEqual([ann]);
+    // Cal, only on Bob's, adds it for everyone: Ann's becomes the trip's and Bob's stays hidden.
+    expect(await stores.trips.addItem(id, cal, { ...own, audience: 'everyone', people: [], seenBy: 'trip' })).toBe(
+      seen,
     );
-    expect((await view(id, ann))?.plans.map((p) => p.hunt?.id)).toEqual([archery(), firearms()]);
+    const annSees = await view(id, ann);
+    expect(annSees?.plans.map((p) => p.id)).not.toContain(hidden);
+    expect(annSees?.plans.find((p) => p.id === seen)?.people).not.toContain(bob);
+  });
+
+  it('gives a plan to the next person who hasn’t the same hunt themselves', async () => {
+    const id = await annTrip();
+    await stores.trips.setMe(id, bob, { status: 'going', hunts: [] });
+    await stores.trips.setMe(id, cal, { status: 'going', hunts: [] });
+    const own = { kind: 'hunt', huntId: labels.get('farBearArchery') ?? 0, note: '' } as const;
+    const bobs = await stores.trips.addItem(id, bob, { ...own, audience: 'one', people: [], seenBy: 'me' });
+    const anns = await stores.trips.addItem(id, ann, { ...own, audience: 'some', people: [bob, cal], seenBy: 'me' });
+    await stores.trips.setItemMe(id, anns, ann, false);
+    expect((await view(id, cal))?.plans.find((p) => p.id === anns)?.addedBy).toBe(cal);
+    await stores.trips.setItemMe(id, anns, cal, false);
+    // Only Bob is left, who has his own.
+    expect((await view(id, bob))?.plans.filter((p) => p.hunt?.id === own.huntId).map((p) => p.id)).toEqual([bobs]);
   });
 
   it('“I’m in” with none of the others’ days in one’s dates gives the hunt’s own days there; outside them it is refused', async () => {

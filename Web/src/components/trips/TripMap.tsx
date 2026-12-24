@@ -1,7 +1,7 @@
 import '../../map/setup';
 import { ActionIcon, Box, Group, useComputedColorScheme } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
-import { IconMaximize, IconMinimize } from '@tabler/icons-react';
+import { IconCar, IconMaximize, IconMinimize } from '@tabler/icons-react';
 import turfCircle from '@turf/circle';
 import type { Feature, FeatureCollection, Polygon } from 'geojson';
 import { useEffect, useMemo, useRef, useState, type JSX, type MouseEventHandler } from 'react';
@@ -11,8 +11,19 @@ import { mapStyleFor } from '../../map/basemaps';
 import { colorFor } from '../../map/layers';
 import { useBasemapFallback } from '../../map/useBasemapFallback';
 import { tripBounds } from '../../trips/bounds';
-import { forEveryone, isStay, namesOf, pinName, planOn, type TripDto, type TripPlanDto } from '../../trips/core/plan';
+import { isPastTime, parkedVehicles, statusFor } from '../../trips/core/checkIn';
+import {
+  forEveryone,
+  isStay,
+  namesOf,
+  pinName,
+  planOn,
+  type TripDto,
+  type TripPersonDto,
+  type TripPlanDto,
+} from '../../trips/core/plan';
 import { BasemapSwitch } from '../map/BasemapSwitch';
+import { UserAvatar } from '../UserAvatar';
 import { PinIcon } from './pinIcons';
 import classes from './TripMap.module.css';
 
@@ -28,7 +39,8 @@ function shownPins(trip: TripDto, day: string | null): TripPlanDto[] {
  * A trip on a map: the outline of each area a hunt or pin of it is in (drawn in its type's colour, as on the search
  * map), and its pins in ink, since colours already mean area types. A filled pin is where someone sleeps, an
  * outlined one where they'll be; someone's own pin is smaller with their name under it. A general area is a dashed
- * circle with its badge on the rim, never in the middle. The base-map switch and full screen are the area map's.
+ * circle with its badge on the rim, never in the middle. While the trip is on, the faces of the people who said they are
+ * at a pin sit on it, and vehicles are square badges, so none is taken for a pin. The base-map switch and full screen are the area map's.
  * Lazy-loaded: MapLibre is large.
  */
 export default function TripMap({
@@ -36,6 +48,7 @@ export default function TripMap({
   lands,
   me,
   day,
+  now = null,
   onPin,
   expanded = false,
   onToggleExpand,
@@ -44,6 +57,8 @@ export default function TripMap({
   readonly lands: readonly PublicLandDto[];
   readonly me: string;
   readonly day: string | null;
+  /** The time while the trip is on, to show who and which vehicles are where; null leaves them out. */
+  readonly now?: Date | null;
   readonly onPin: (plan: TripPlanDto) => void;
   readonly expanded?: boolean;
   readonly onToggleExpand?: MouseEventHandler<HTMLButtonElement>;
@@ -89,6 +104,20 @@ export default function TripMap({
     [pins],
   );
 
+  // Who said they are at a pin, but nobody whose time has passed: they may not be there any more.
+  const facesAt = (planId: number): TripPersonDto['user'][] =>
+    now === null
+      ? []
+      : trip.people
+          .filter((p) => {
+            const s = statusFor(trip, p.user.id);
+            return s?.state === 'arrived' && s.place?.item_id === planId && !isPastTime(s, now);
+          })
+          .map((p) => p.user);
+  const vehicles = now === null ? [] : parkedVehicles(trip, me);
+  const vehiclesAt = (planId: number): string | null => vehicles.find((v) => v.planId === planId)?.label ?? null;
+  const pinned = new Set(pins.map((p) => p.id));
+
   // An area with no outline still shows where it is.
   const bare = lands.filter((l) => l.outline.length === 0 && l.point);
 
@@ -98,6 +127,7 @@ export default function TripMap({
       data-map-idle={idle ? 'true' : 'false'}
       data-trip-pins={pins.length}
       data-trip-areas={lands.length}
+      data-trip-vehicles={vehicles.length}
     >
       <MapGL
         ref={mapRef}
@@ -165,18 +195,34 @@ export default function TripMap({
           const far = zoom < SPOT_ZOOM && !isStay(plan);
           const name = pinName(plan);
           const people = own ? namesOf(plan.people, trip.people, me) : '';
+          const here = facesAt(plan.id);
+          const parked = plan.kind === 'parking' ? vehiclesAt(plan.id) : null;
+          const label = [
+            own && people ? `${name}, ${people}` : name,
+            ...(here.length > 0 ? [`here now: ${here.map((p) => p.name).join(', ')}`] : []),
+            ...(parked ? [parked] : []),
+          ].join(', ');
           return (
-            <Marker key={plan.id} longitude={spot.lon} latitude={lat} anchor={far ? 'center' : 'top'}>
+            <Marker
+              key={plan.id}
+              longitude={spot.lon}
+              latitude={lat}
+              anchor={far && !parked && here.length === 0 ? 'center' : 'top'}
+            >
               <button
                 type="button"
                 className={classes.pinButton}
-                aria-label={own && people ? `${name}, ${people}` : name}
+                aria-label={label}
                 onClick={(e) => {
                   e.stopPropagation();
                   onPin(plan);
                 }}
               >
-                {far ? (
+                {parked ? (
+                  <span className={classes.vehicle} aria-hidden>
+                    <IconCar size={18} />
+                  </span>
+                ) : far && here.length === 0 ? (
                   <span className={classes.dot} aria-hidden />
                 ) : (
                   <>
@@ -193,10 +239,28 @@ export default function TripMap({
                     )}
                   </>
                 )}
+                {here.length > 0 && (
+                  <span className={classes.faces} aria-hidden>
+                    {here.slice(0, 3).map((p) => (
+                      <UserAvatar key={p.id} name={p.name} image={p.image} size={20} />
+                    ))}
+                    {here.length > 3 && <span className={classes.more}>+{here.length - 3}</span>}
+                  </span>
+                )}
               </button>
             </Marker>
           );
         })}
+        {vehicles
+          // At a parking pin on show, the pin itself is the badge.
+          .filter((v) => v.planId === null || !v.parking || !pinned.has(v.planId))
+          .map((v) => (
+            <Marker key={v.key} longitude={v.lon} latitude={v.lat} anchor="bottom">
+              <span className={classes.vehicle} role="img" aria-label={v.label}>
+                <IconCar size={18} aria-hidden />
+              </span>
+            </Marker>
+          ))}
       </MapGL>
       <Group className={classes.topLeft} gap={6} align="center">
         <BasemapSwitch value={basemap} onSelect={resetFallback} />

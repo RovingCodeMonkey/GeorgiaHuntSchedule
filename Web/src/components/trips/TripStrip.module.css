@@ -1,0 +1,11 @@
+/* The trip that is on, under the header of every page: edge to edge, whatever the page's own padding. */
+.strip {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--mantine-spacing-sm);
+  min-height: 56px;
+  padding: 6px var(--mantine-spacing-sm);
+  border-bottom: 1px solid var(--mantine-color-default-border);
+  background: var(--mantine-primary-color-light);
+}

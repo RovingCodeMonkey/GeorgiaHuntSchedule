@@ -5,7 +5,10 @@ import { and, eq, inArray } from 'drizzle-orm';
 import { ConflictError, ValidationError } from '../../../domain/errors.js';
 import { daysWithin, huntDays, normalizeDays, type DayRange } from '../../../domain/mark-days.js';
 import type { TripMeChange } from '../../../domain/stores.js';
+import { easternTime, MAX_BACK_BY_DAYS } from '../../../domain/trip-events.js';
 import {
+  addDays,
+  canSeeItem,
   daysOnHunt,
   goingMember,
   handOver,
@@ -19,12 +22,14 @@ import {
   type TripHuntState,
   type TripItemState,
   type TripMemberState,
+  type TripSeenBy,
   type TripState,
 } from '../../../domain/trips.js';
 import { friendsNow, usable } from './friend-store.js';
 import { writeMark } from './hunt-mark-store.js';
 import type { SqliteTx } from './lookups.js';
 import { huntInvites, huntMarks, tripItemDays, tripItemPeople, tripItems, tripMembers, trips, user } from './schema.js';
+import { forgetPerson, settleEnd } from './trip-check-ins.js';
 import { bumpTripRev, itemOf, missing, nowIso } from './trip-state.js';
 
 /**
@@ -67,9 +72,30 @@ export function markIn(tx: SqliteTx, state: TripState, item: TripItemState, user
 }
 
 /**
- * A hunt stands on a trip once, so adding one that some or one of them already have there joins it: for everyone it
- * becomes the trip's, else this user (and anyone they named) is on it too. One the user is already on, or that is kept from
- * them, is refused as before.
+ * The plan that adding this hunt joins, or null for a new one. Only plans this user may see count: a refusal, or joining,
+ * would tell them that someone keeps the hunt to themselves. In turn, one they keep to themselves joins nobody else's, and
+ * a plan others keep to themselves isn't opened to everyone by someone who is only on it.
+ */
+export function huntPlanFor(
+  state: TripState,
+  huntId: number,
+  userId: string,
+  audience: TripAudience,
+  seenBy: TripSeenBy,
+): TripItemState | null {
+  const there = state.items.filter((i) => i.hunt?.id === huntId && canSeeItem(i, userId));
+  const own = (i: TripItemState): boolean => i.addedBy === userId || i.people.some((p) => p.on && p.userId === userId);
+  return (
+    there.find((i) => i.audience === 'everyone') ??
+    there.find((i) => own(i) && (audience !== 'everyone' || i.addedBy === userId || i.seenBy === 'trip')) ??
+    there.find((i) => i.seenBy === 'trip' && (audience === 'everyone' || seenBy === 'trip')) ??
+    null
+  );
+}
+
+/**
+ * Adding a hunt that some or one of them already have on the trip (`huntPlanFor`) joins it: for everyone it becomes the
+ * trip's, else this user (and anyone they named) is on it too. One the user is already on is refused.
  */
 export function joinHuntItem(
   tx: SqliteTx,
@@ -81,8 +107,7 @@ export function joinHuntItem(
   rev: number,
 ): void {
   const on = there.people.some((p) => p.on && p.userId === userId);
-  const kept = there.seenBy !== 'trip' && there.addedBy !== userId && !on;
-  if (there.audience === 'everyone' || kept || (on && audience !== 'everyone')) {
+  if (there.audience === 'everyone' || (on && audience !== 'everyone')) {
     throw new ConflictError('This hunt is on the trip');
   }
   tx.update(tripItems)
@@ -119,7 +144,31 @@ export function insertHuntItem(
   return id;
 }
 
-/** Who a plan of this audience is for: for some, the person adding it and the members going they named. */
+/** The people who have this hunt on the trip themselves, on another plan than `item`: each can have it once. */
+export function haveHunt(state: TripState, item: TripItemState): Set<string> {
+  const hunt = item.hunt;
+  if (hunt === null) return new Set();
+  return new Set(
+    state.items
+      .filter((i) => i.id !== item.id && i.audience !== 'everyone' && i.hunt?.id === hunt.id)
+      .map((i) => i.addedBy),
+  );
+}
+
+/**
+ * A plan for some passes to the next person on it who doesn't have the same hunt there themselves. When nobody is left
+ * who doesn't, it goes: each of them has their own.
+ */
+export function passItemOn(tx: SqliteTx, state: TripState, item: TripItemState, leaving: string, rev: number): void {
+  const taken = haveHunt(state, item);
+  const next = item.people.find(
+    (p) => p.on && p.userId !== leaving && goingMember(state, p.userId) !== null && !taken.has(p.userId),
+  );
+  if (next) tx.update(tripItems).set({ addedBy: next.userId, rev }).where(eq(tripItems.id, item.id)).run();
+  else tx.delete(tripItems).where(eq(tripItems.id, item.id)).run();
+}
+
+/** Who a plan of this audience is for: for some,the person adding it and the members going they named. */
 export function audiencePeople(
   state: TripState,
   adder: string,
@@ -222,6 +271,7 @@ export function inviteTx(
           fromDate: null,
           toDate: null,
           stay: 'camp',
+          homeBy: null,
           note,
         },
       })
@@ -245,6 +295,12 @@ export function joinTx(tx: SqliteTx, state: TripState, me: TripMemberState, chan
   if (!ownDatesFit(state, { from, to })) {
     throw new ValidationError('Your dates can start or end at most 30 days away from the trip’s');
   }
+  if (change.homeBy) {
+    const { day } = easternTime(new Date(change.homeBy));
+    if (day < from || day > addDays(to, MAX_BACK_BY_DAYS)) {
+      throw new ValidationError(`Pick a time on the trip, or within ${String(MAX_BACK_BY_DAYS)} days after it`);
+    }
+  }
   const userId = me.user.id;
   const at = nowIso();
   tx.update(tripMembers)
@@ -256,6 +312,7 @@ export function joinTx(tx: SqliteTx, state: TripState, me: TripMemberState, chan
       // The note that came with the invite was for them; from here on it is their own.
       note: change.note ?? (joining ? '' : me.note),
       joinedAt: me.joinedAt ?? at,
+      homeBy: change.homeBy === undefined ? me.homeBy : change.homeBy,
     })
     .where(and(eq(tripMembers.tripId, state.id), eq(tripMembers.userId, userId)))
     .run();
@@ -289,6 +346,8 @@ export function joinTx(tx: SqliteTx, state: TripState, me: TripMemberState, chan
     }
   }
   bumpTripRev(tx, state.id, state.rev + 1);
+  // Someone who joins a trip that is over isn't home from it yet.
+  settleEnd(tx, state.id, at);
 }
 
 /** One person leaves (or is removed, or their account goes): `handOver` says what happens to the trip. */
@@ -311,7 +370,10 @@ export function leaveTx(tx: SqliteTx, state: TripState, userId: string): void {
       .where(inArray(tripItems.id, [...plan.deleteItems]))
       .run();
   for (const r of plan.reassign) {
-    tx.update(tripItems).set({ addedBy: r.to, rev }).where(eq(tripItems.id, r.itemId)).run();
+    const item = itemOf(state, r.itemId);
+    if (item.audience === 'everyone') {
+      tx.update(tripItems).set({ addedBy: r.to, rev }).where(eq(tripItems.id, r.itemId)).run();
+    } else passItemOn(tx, state, item, userId, rev);
   }
   const itemIds = state.items.map((i) => i.id);
   if (itemIds.length > 0) {
@@ -326,8 +388,10 @@ export function leaveTx(tx: SqliteTx, state: TripState, userId: string): void {
     }
   }
   tx.update(tripMembers)
-    .set({ status: 'left', role: 'member' })
+    .set({ status: 'left', role: 'member', homeBy: null })
     .where(and(eq(tripMembers.tripId, state.id), eq(tripMembers.userId, userId)))
     .run();
+  forgetPerson(tx, state.id, userId);
   bumpTripRev(tx, state.id, rev);
+  settleEnd(tx, state.id, nowIso());
 }

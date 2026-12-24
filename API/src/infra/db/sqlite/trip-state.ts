@@ -30,6 +30,7 @@ import {
   user,
   weaponTypes,
 } from './schema.js';
+import { loadLatestEvents, loadVehicles } from './trip-check-ins.js';
 
 export type TripDb = SqliteDb | SqliteTx;
 
@@ -115,6 +116,7 @@ export function loadTripState(db: TripDb, tripId: number): TripState | null {
       to: m.toDate,
       stay: m.stay,
       joinedAt: m.joinedAt,
+      homeBy: m.homeBy,
     }));
   const rows = db.select().from(tripItems).where(eq(tripItems.tripId, tripId)).orderBy(asc(tripItems.id)).all();
   const huntMap = huntsById(
@@ -213,5 +215,7 @@ export function loadTripState(db: TripDb, tripId: number): TripState | null {
     members,
     items,
     marks,
+    latest: loadLatestEvents(db, tripId),
+    vehicles: loadVehicles(db, tripId),
   };
 }

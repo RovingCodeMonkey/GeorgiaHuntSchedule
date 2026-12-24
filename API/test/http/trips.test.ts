@@ -2,7 +2,14 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../../src/app.js';
 import { loadConfig } from '../../src/config/env.js';
 import { georgiaProfile } from '../../src/config/profiles/georgia.js';
-import type { MeResponse, TripResponse, TripStaleBody, TripsResponse } from '../../src/http/rpc.js';
+import type {
+  MeResponse,
+  TripChangesResponse,
+  TripCheckInResponse,
+  TripResponse,
+  TripStaleBody,
+  TripsResponse,
+} from '../../src/http/rpc.js';
 import { createLogger } from '../../src/lib/logger.js';
 import { authApp, PASSWORD, signedInUser, type AuthApp } from '../helpers/auth.js';
 import { seedHunts } from '../helpers/hunt-fixture.js';
@@ -177,11 +184,104 @@ describe('/api/trips', () => {
     expect(await changes.json()).toMatchObject({ plan_changed: true });
   });
 
+  it('checks in, adds the phone’s place, and shows that place in no answer to anyone', async () => {
+    const path = `/api/trips/${String(tripId)}`;
+    const camp = (await trip(bob))?.plans.find((p) => p.name === 'Upper camp');
+    const ridge = (await trip(bob))?.plans.find((p) => p.name === 'Ridge stand');
+    const before = (await trip(bob))?.rev ?? 0;
+    const checkIn = (json: object) => as(bob, `${path}/check-ins`, { json: { at: '2026-09-01T12:00:00Z', ...json } });
+    // The place doesn't go in with the check-in, and nothing but a plan, home or words is a place.
+    expect((await checkIn({ client_id: 'client-00', what: 'arrived', where: { lat: 33, lon: -84 } })).status).toBe(400);
+    const res = await checkIn({
+      client_id: 'client-01',
+      what: 'arrived',
+      where: { item_id: ridge?.id },
+      back_by: '2026-09-01T18:30:00-04:00',
+      vehicle: { item_id: camp?.id },
+    });
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as TripCheckInResponse;
+    const eventId = body.check_in.id;
+    expect(body.trip?.now).toMatchObject([
+      { user_id: bob.userId, state: 'arrived', place: { name: 'Ridge stand' }, back_by: '2026-09-01T22:30:00.000Z' },
+    ]);
+    const place = { lat: 31.4159, lon: -85.2718, accuracy_m: 8.4 };
+    const placePath = `${path}/check-ins/${String(eventId)}/place`;
+    expect((await as(ann, placePath, { method: 'PUT', json: place })).status).toBe(404);
+    const saved = await as(bob, placePath, { method: 'PUT', json: place });
+    expect(await saved.json()).toEqual({ saved: true });
+    expect((await as(bob, placePath, { method: 'PUT', json: place })).status).toBe(409);
+    for (const who of [ann, bob]) {
+      for (const url of [path, `${path}/changes?after=0`, '/api/trips', '/api/me']) {
+        const text = await (await as(who, url)).text();
+        expect(text, url).not.toContain('31.4159');
+        expect(text, url).not.toContain('85.2718');
+      }
+    }
+    // Ann may not see the stand: she reads that Bob is at a private spot, and sees his vehicle at the camp.
+    const changes = (await (await as(ann, `${path}/changes?after=${String(before)}`)).json()) as TripChangesResponse;
+    expect(changes).toMatchObject({ plan_changed: false, removed: [], events: [{ id: eventId, kind: 'arrived' }] });
+    expect(changes.events[0]?.text).toContain('has arrived at a private spot');
+    expect((await trip(ann))?.now[0]).toMatchObject({
+      place: { kind: 'private', name: null, item_id: null },
+      vehicle: { place: { name: 'Upper camp' } },
+    });
+    expect((await me(bob))?.trip_now).toMatchObject({ id: tripId, state: 'arrived', place: 'Ridge stand' });
+    expect((await as(bob, `${path}/check-ins/${String(eventId)}`, { method: 'DELETE' })).status).toBe(200);
+    expect((await trip(ann))?.now).toEqual([]);
+  });
+
+  it('marks someone home, holds them to the trip while out, and puts a vehicle on the map', async () => {
+    const path = `/api/trips/${String(tripId)}`;
+    const out = { client_id: 'client-02', what: 'leaving', at: '2026-09-01T12:00:00Z' };
+    expect((await as(bob, `${path}/check-ins`, { json: out })).status).toBe(200);
+    expect((await as(bob, `${path}/me`, { method: 'PUT', json: { status: 'left' } })).status).toBe(409);
+    const vehicle = await as(bob, `${path}/me/vehicle`, {
+      method: 'PUT',
+      json: { spot: { lat: 33.0, lon: -84.0 }, note: 'By the gate' },
+    });
+    expect(vehicle.status).toBe(200);
+    expect((await trip(ann))?.now[0]?.vehicle).toMatchObject({ spot: { lat: 33, lon: -84 }, note: 'By the gate' });
+    const heard = (who: Person, json: object) => as(who, `${path}/people/${bob.userId}/heard`, { json });
+    expect((await heard(dan, { client_id: 'client-03', how: 'home' })).status).toBe(404);
+    expect((await heard(bob, { client_id: 'client-03', how: 'home' })).status).toBe(400);
+    expect((await heard(ann, { client_id: 'client-03', how: 'home' })).status).toBe(200);
+    expect((await trip(bob))?.now[0]).toMatchObject({
+      state: 'home',
+      heard: { by: { id: ann.userId } },
+      vehicle: null,
+    });
+    const log = (await (await as(bob, `${path}/changes?after=0`)).json()) as TripChangesResponse;
+    expect(log.events.at(-1)?.text).toMatch(/ says .* is home safe\.$/);
+  });
+
+  it('leaves a name that says where the trip is out of the invite email', async () => {
+    const mailFor = async (name: string) => {
+      vi.setSystemTime(Date.now() + 1_000);
+      const sent = tripMails().length;
+      const json = { name, from: '2026-10-08', to: '2026-10-20', hunts: [{ hunt_id: archery }], invite: [bob.userId] };
+      expect((await as(ann, '/api/trips', { json })).status).toBe(200);
+      return tripMails()[sent]?.text ?? '';
+    };
+    const told = await mailFor('Near WMA with Dad');
+    expect(told).toContain('invited you on a trip, from Oct 8, 2026');
+    expect(told).not.toContain('with Dad');
+    expect(await mailFor('Opening week')).toContain('invited you on “Opening week”');
+  });
+
   it('says on /api/me which trip is on today', async () => {
     expect((await me(ann))?.trip_now).toBeNull();
     const today = await as(dan, '/api/trips', { json: { name: 'Today', from: '2026-09-01', to: '2026-09-02' } });
     const id = ((await today.json()) as TripResponse).trip?.id ?? 0;
-    expect((await me(dan))?.trip_now).toEqual({ id, name: 'Today' });
+    expect((await me(dan))?.trip_now).toEqual({
+      id,
+      name: 'Today',
+      from: '2026-09-01',
+      to: '2026-09-02',
+      state: null,
+      place: null,
+      back_by: null,
+    });
     expect((await as(dan, `/api/trips/${String(id)}`, { method: 'DELETE' })).status).toBe(200);
     expect((await me(dan))?.trip_now).toBeNull();
   });

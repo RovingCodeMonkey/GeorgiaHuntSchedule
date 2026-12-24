@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, exists, gte, inArray, isNotNull, lte, ne, or, sql } from 'drizzle-orm';
+import { and, asc, count, eq, exists, gte, inArray, isNotNull, ne, or, sql } from 'drizzle-orm';
 import {
   ConflictError,
   ForbiddenError,
@@ -8,13 +8,18 @@ import {
 } from '../../../domain/errors.js';
 import { daysWithin, huntDays, intersectDays } from '../../../domain/mark-days.js';
 import type {
+  CheckInInput,
+  HeardInput,
   NewTrip,
+  PhonePlace,
+  TripChanges,
   TripItemChange,
   TripItemInput,
   TripLists,
   TripMeChange,
   TripStore,
   TripSummary,
+  TripVehicleInput,
 } from '../../../domain/stores.js';
 import {
   canAddItem,
@@ -24,6 +29,7 @@ import {
   dayCount,
   goingMember,
   isMaker,
+  isOutIn,
   MAX_LISTED_PAST_TRIPS,
   MAX_OPEN_TRIPS,
   MAX_TRIP_DAYS,
@@ -35,8 +41,20 @@ import type { SqliteDb } from './client.js';
 import { settle, type SqliteTx } from './lookups.js';
 import { hunts, publicLands, tripItemPeople, tripItems, tripMembers, trips, user } from './schema.js';
 import {
+  checkInTx,
+  clearPhonePlaces,
+  hasBegun,
+  heardTx,
+  loadTripEvents,
+  savePhonePlaceTx,
+  setVehicleTx,
+  undoTx,
+} from './trip-check-ins.js';
+import {
   audiencePeople,
   checkPinDays,
+  haveHunt,
+  huntPlanFor,
   insertHuntItem,
   inviteTx,
   joinHuntItem,
@@ -44,6 +62,7 @@ import {
   leaveTx,
   markGoing,
   markIn,
+  passItemOn,
   peopleIds,
   writeItemDays,
   writePeople,
@@ -85,7 +104,7 @@ export class SqliteTripStore implements TripStore {
       const inviters = new Map<string, { id: string; name: string; image: string | null }>();
       const waiting = new Map<number, { id: string; name: string; image: string | null }[]>();
       const areas = new Map<number, Set<string>>();
-      const huntIds = new Map<number, number[]>();
+      const huntIds = new Map<number, Set<number>>();
       if (ids.length > 0) {
         for (const p of this.db
           .select({
@@ -131,7 +150,8 @@ export class SqliteTripStore implements TripStore {
           )
           .orderBy(asc(tripItems.id))
           .all()) {
-          if (h.huntId !== null) huntIds.set(h.tripId, [...(huntIds.get(h.tripId) ?? []), h.huntId]);
+          // Once, also when it is there for everyone and for this user.
+          if (h.huntId !== null) huntIds.set(h.tripId, (huntIds.get(h.tripId) ?? new Set()).add(h.huntId));
         }
         const inviterIds = [...new Set(rows.flatMap((r) => (r.invitedBy ? [r.invitedBy] : [])))];
         if (inviterIds.length > 0) {
@@ -172,7 +192,7 @@ export class SqliteTripStore implements TripStore {
         areas: [...(areas.get(r.id) ?? [])],
         people: people.get(r.id) ?? [],
         waiting: waiting.get(r.id) ?? [],
-        huntIds: huntIds.get(r.id) ?? [],
+        huntIds: [...(huntIds.get(r.id) ?? [])],
       });
       const going = rows.filter((r) => r.status === 'going');
       return {
@@ -235,7 +255,7 @@ export class SqliteTripStore implements TripStore {
     });
   }
 
-  changes(tripId: number, userId: string, after: number): Promise<{ rev: number; planChanged: boolean } | null> {
+  changes(tripId: number, userId: string, after: number): Promise<TripChanges | null> {
     return settle(() => {
       const row = this.db
         .select({ rev: trips.rev, planRev: trips.planRev, infoRev: trips.infoRev })
@@ -243,7 +263,12 @@ export class SqliteTripStore implements TripStore {
         .innerJoin(tripMembers, and(eq(tripMembers.tripId, trips.id), eq(tripMembers.userId, userId)))
         .where(and(eq(trips.id, tripId), inArray(tripMembers.status, ['invited', 'going'])))
         .get();
-      return row ? { rev: row.rev, planChanged: Math.max(row.planRev, row.infoRev) > after } : null;
+      if (!row) return null;
+      const changed = { rev: row.rev, planChanged: Math.max(row.planRev, row.infoRev) > after };
+      // Nearly every ask: a page looks every 30 seconds, and nothing happened.
+      if (row.rev <= after) return { ...changed, log: null };
+      const trip = loadTripState(this.db, tripId);
+      return { ...changed, log: trip && { trip, events: loadTripEvents(this.db, tripId) } };
     });
   }
 
@@ -278,6 +303,9 @@ export class SqliteTripStore implements TripStore {
         const state = onTrip(tx, tripId, userId);
         if (!isMaker(goingMember(state, userId)))
           throw new ForbiddenError('Only the person who made it deletes a trip');
+        if (state.endedAt === null && hasBegun(tx, tripId)) {
+          throw new ConflictError('Everyone has to be home safe before you delete a trip');
+        }
         tx.delete(trips).where(eq(trips.id, tripId)).run();
       });
     });
@@ -298,7 +326,7 @@ export class SqliteTripStore implements TripStore {
         let id: number;
         if (item.kind === 'hunt') {
           const hunt = huntRow(tx, item.huntId);
-          const there = state.items.find((i) => i.hunt?.id === item.huntId);
+          const there = huntPlanFor(state, item.huntId, userId, item.audience, seenBy);
           if (there) {
             joinHuntItem(tx, there, userId, item.audience, people, item.note, rev);
             id = there.id;
@@ -354,11 +382,19 @@ export class SqliteTripStore implements TripStore {
         if (isHunt && (change.kind !== undefined || change.spot !== undefined || change.days !== undefined)) {
           throw new ValidationError('A hunt keeps its own place and days');
         }
+        // A plan for everyone that an editor makes their own becomes theirs, whoever added it.
+        const addedBy = audience !== 'everyone' && item.audience === 'everyone' ? userId : item.addedBy;
+        const twice =
+          audience === 'everyone'
+            ? state.items.some((i) => i.id !== itemId && i.audience === 'everyone' && i.hunt?.id === item.hunt?.id)
+            : haveHunt(state, item).has(addedBy);
+        if (isHunt && twice) throw new ConflictError('This hunt is on the trip');
         const rev = state.rev + 1;
         const spot = change.spot;
         tx.update(tripItems)
           .set({
             audience,
+            addedBy,
             seenBy: audience === 'everyone' ? 'trip' : (change.seenBy ?? item.seenBy),
             note: change.note ?? item.note,
             ...(isHunt
@@ -383,7 +419,7 @@ export class SqliteTripStore implements TripStore {
         if (change.audience !== undefined || change.people !== undefined) {
           const people = audiencePeople(
             state,
-            item.addedBy,
+            addedBy,
             audience,
             change.people ?? item.people.filter((p) => p.on).map((p) => p.userId),
           );
@@ -444,9 +480,7 @@ export class SqliteTripStore implements TripStore {
             const left = item.people.filter((p) => p.on && p.userId !== userId);
             const next = left.find((p) => goingMember(state, p.userId));
             if (!next) tx.delete(tripItems).where(eq(tripItems.id, itemId)).run();
-            else if (item.addedBy === userId) {
-              tx.update(tripItems).set({ addedBy: next.userId }).where(eq(tripItems.id, itemId)).run();
-            }
+            else if (item.addedBy === userId) passItemOn(tx, state, item, userId, rev);
           }
         }
         tx.update(tripItems).set({ rev }).where(eq(tripItems.id, itemId)).run();
@@ -470,6 +504,7 @@ export class SqliteTripStore implements TripStore {
           return;
         }
         if (change.status === 'left') {
+          if (isOutIn(state, userId)) throw new ConflictError('Check in as home safe first');
           leaveTx(tx, state, userId);
           return;
         }
@@ -523,9 +558,61 @@ export class SqliteTripStore implements TripStore {
           bumpTripRev(tx, tripId, state.rev + 1);
           return;
         }
+        if (isOutIn(state, otherId)) throw new ConflictError('They have to be home safe first');
         leaveTx(tx, state, otherId);
       });
     });
+  }
+
+  checkIn(tripId: number, userId: string, input: CheckInInput): Promise<number> {
+    return settle(() =>
+      this.db.transaction((tx) => {
+        const state = onTrip(tx, tripId, userId);
+        goingOrForbidden(state, userId);
+        return checkInTx(tx, state, userId, input);
+      }),
+    );
+  }
+
+  heard(tripId: number, userId: string, aboutId: string, input: HeardInput): Promise<number> {
+    return settle(() =>
+      this.db.transaction((tx) => {
+        const state = onTrip(tx, tripId, userId);
+        goingOrForbidden(state, userId);
+        return heardTx(tx, state, userId, aboutId, input);
+      }),
+    );
+  }
+
+  undoCheckIn(tripId: number, eventId: number, userId: string): Promise<void> {
+    return settle(() => {
+      this.db.transaction((tx) => {
+        undoTx(tx, onTrip(tx, tripId, userId), eventId, userId);
+      });
+    });
+  }
+
+  savePhonePlace(tripId: number, eventId: number, userId: string, place: PhonePlace): Promise<void> {
+    return settle(() => {
+      this.db.transaction((tx) => {
+        goingOrForbidden(onTrip(tx, tripId, userId), userId);
+        savePhonePlaceTx(tx, tripId, eventId, userId, place);
+      });
+    });
+  }
+
+  setVehicle(tripId: number, userId: string, input: TripVehicleInput): Promise<void> {
+    return settle(() => {
+      this.db.transaction((tx) => {
+        const state = onTrip(tx, tripId, userId);
+        goingOrForbidden(state, userId);
+        setVehicleTx(tx, state, userId, input);
+      });
+    });
+  }
+
+  clearPhonePlaces(now: Date): Promise<number> {
+    return settle(() => clearPhonePlaces(this.db, now));
   }
 
   leaveAll(userId: string): Promise<void> {
@@ -564,29 +651,14 @@ export function countTripInvites(db: SqliteDb, userId: string, today: string): n
   );
 }
 
-/** A trip the user is going on that is on today. */
-export function tripOn(db: SqliteDb, userId: string, today: string): { id: number; name: string } | null {
-  return (
-    db
-      .select({ id: trips.id, name: trips.name })
-      .from(tripMembers)
-      .innerJoin(trips, eq(trips.id, tripMembers.tripId))
-      .where(
-        and(
-          eq(tripMembers.userId, userId),
-          eq(tripMembers.status, 'going'),
-          lte(trips.fromDate, today),
-          gte(trips.toDate, today),
-        ),
-      )
-      .orderBy(desc(trips.fromDate), asc(trips.id))
-      .get() ?? null
-  );
-}
+/** Of two plans that become one, who may see it is the more private of the two. */
+const PRIVACY = ['trip', 'followers', 'me'] as const;
 
 /**
- * Moves every trip plan on the dropped hunts to the kept one (a re-import merged them). A trip that already
- * has the kept hunt keeps that plan, and the people of the other join it.
+ * Moves every trip plan on the dropped hunts to the kept one (a re-import merged them). A trip that already has the kept
+ * hunt keeps that plan, and the people of the other join it. That is only for plans of the same kind of audience, or one
+ * the whole trip sees joining the one for everyone: one kept from some of the trip stays its own plan, unless the same
+ * person keeps both.
  */
 export function moveTripItems(tx: SqliteTx, keepId: number, dropIds: readonly number[]): void {
   if (dropIds.length === 0) return;
@@ -596,12 +668,23 @@ export function moveTripItems(tx: SqliteTx, keepId: number, dropIds: readonly nu
     .where(inArray(tripItems.huntId, [...dropIds]))
     .all();
   for (const item of moving) {
-    const kept = tx
-      .select({ id: tripItems.id })
+    const there = tx
+      .select()
       .from(tripItems)
       .where(and(eq(tripItems.tripId, item.tripId), eq(tripItems.huntId, keepId), ne(tripItems.id, item.id)))
-      .get();
+      .all();
+    const forAll = there.find((k) => k.audience === 'everyone');
+    const kept =
+      item.audience === 'everyone'
+        ? forAll
+        : (there.find((k) => k.audience !== 'everyone' && k.addedBy === item.addedBy) ??
+          (item.seenBy === 'trip' ? forAll : undefined));
     if (kept) {
+      if (kept.audience !== 'everyone') {
+        const seenBy = PRIVACY[Math.max(PRIVACY.indexOf(kept.seenBy), PRIVACY.indexOf(item.seenBy))] ?? 'me';
+        const audience = kept.audience === 'one' && item.audience === 'one' ? 'one' : 'some';
+        tx.update(tripItems).set({ seenBy, audience }).where(eq(tripItems.id, kept.id)).run();
+      }
       const have = new Set(
         tx
           .select({ userId: tripItemPeople.userId })

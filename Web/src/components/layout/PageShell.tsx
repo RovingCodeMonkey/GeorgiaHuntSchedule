@@ -7,6 +7,7 @@ import { OfflineBanner } from './OfflineBanner';
 import { SettingsMenu } from './SettingsMenu';
 import { HEADER_HEIGHT } from './sizes';
 import { MAIN_CONTENT_ID, SkipLink } from './SkipLink';
+import { TripStripSlot } from './TripStripSlot';
 
 /** Header (title back to search, account and settings menus) around a signed-in page. */
 export function PageShell({
@@ -52,6 +53,7 @@ export function PageShell({
       </AppShell.Header>
       {navbar !== undefined && <AppShell.Navbar p="sm">{navbar}</AppShell.Navbar>}
       <AppShell.Main id={MAIN_CONTENT_ID} tabIndex={-1}>
+        <TripStripSlot />
         <OfflineBanner />
         {children}
       </AppShell.Main>

@@ -7,6 +7,7 @@ import { useState, type JSX } from 'react';
 import { api, unwrap } from '../../api/client';
 import { useFriends } from '../../friends/useFriends';
 import { todayIso } from '../../search/when';
+import { isOut } from '../../trips/core/checkIn';
 import {
   myPart,
   nextMaker,
@@ -137,6 +138,7 @@ function PersonMenu({ trip, person }: { readonly trip: TripDto; readonly person:
   const [busy, setBusy] = useState(false);
   const name = person.user.name;
   const param = { tripId: String(trip.id), userId: person.user.id };
+  const out = isOut(trip, person.user.id);
   const remove = async (): Promise<void> => {
     setBusy(true);
     const done = await change(() => unwrap(api.trips[':tripId'].people[':userId'].$delete({ param })));
@@ -195,8 +197,9 @@ function PersonMenu({ trip, person }: { readonly trip: TripDto; readonly person:
       >
         <Stack gap="sm">
           <Text size="sm">
-            Their own pins go, and they no longer see the trip. What they added for everyone stays, and their hunts stay
-            Going on their own calendar.
+            {out
+              ? `${name} has checked in and isn’t home yet. Once they are home safe, you can remove them.`
+              : 'Their own pins go, and they no longer see the trip. What they added for everyone stays, and their hunts stay Going on their own calendar.'}
           </Text>
           <Group justify="flex-end" gap="xs">
             <Button
@@ -205,11 +208,13 @@ function PersonMenu({ trip, person }: { readonly trip: TripDto; readonly person:
                 setRemoving(false);
               }}
             >
-              Cancel
+              {out ? 'OK' : 'Cancel'}
             </Button>
-            <Button color="red" loading={busy} onClick={() => void remove()}>
-              Remove
-            </Button>
+            {!out && (
+              <Button color="red" loading={busy} onClick={() => void remove()}>
+                Remove
+              </Button>
+            )}
           </Group>
         </Stack>
       </Modal>
@@ -399,13 +404,19 @@ export function FriendTicks({
   );
 }
 
-/** Leave the trip, after saying what goes, what stays, and who has the trip next when its maker leaves. */
+/**
+ * Leave the trip, after saying what goes, what stays, and who has the trip next when its maker leaves. Someone who has
+ * checked in says they are home safe first, so nobody is left looking for them.
+ */
 export function LeaveTripModal({
   trip,
   onClose,
+  onHome,
 }: {
   readonly trip: TripDto;
   readonly onClose: () => void;
+  /** Someone who is out checks in as home safe first. */
+  readonly onHome: () => void;
 }): JSX.Element {
   const navigate = useNavigate();
   const change = useTripChange(trip.id);
@@ -421,6 +432,21 @@ export function LeaveTripModal({
     onClose();
     await navigate({ to: '/trips' });
   };
+  if (isOut(trip, trip.me.user.id)) {
+    return (
+      <Modal opened onClose={onClose} title="Leave this trip?" centered closeButtonProps={{ 'aria-label': 'Close' }}>
+        <Stack gap="sm">
+          <Text size="sm">Check in as home safe first, so the others don’t look for you. Then you can leave.</Text>
+          <Group justify="flex-end" gap="xs">
+            <Button variant="default" onClick={onClose}>
+              Cancel
+            </Button>
+            <Button onClick={onHome}>I’m home safe</Button>
+          </Group>
+        </Stack>
+      </Modal>
+    );
+  }
   return (
     <Modal opened onClose={onClose} title="Leave this trip?" centered closeButtonProps={{ 'aria-label': 'Close' }}>
       <Stack gap="sm">

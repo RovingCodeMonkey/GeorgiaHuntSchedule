@@ -2,14 +2,14 @@
 
 <!-- plan
 index: Trips, stage 2: check-ins, home safe, following from home, overdue notices, phone notifications, no signal
-status: Todo
-next: Build as five PRs, `feat/trip-checkins` first (next free migration)
+status: In progress
+next: PR 1 (check-ins) is built; next is PR 2 `feat/trip-overdue` (next free migration)
 mockups: yes
 build: Opus, high
 gemini: Neon, extra
 -->
 
-Status: **Todo** (Dec 22, 2026). Read the [shared design](2026-12-trips/README.md) first, above all "Who sees what" and
+Status: **In progress** (Dec 23, 2026): the first of the five PRs is built. Read the [shared design](2026-12-trips/README.md) first, above all "Who sees what" and
 "The overdue steps". Needs [stage 1](../history/2026-12-trips-1-plan.md) (done).
 
 ## What the user gets
@@ -43,7 +43,8 @@ In [mockups](2026-12-trips/mockups/). Pages 3 to 6 of the canvas.
 
 Five PRs in this order. Each is safe to merge alone.
 
-1. `feat/trip-checkins` (Opus, high / Neon, extra): sections 1 to 3 (migration).
+1. **Built:** `feat/trip-checkins` (Opus, high / Neon, extra): sections 1 to 3 (migration `0045_trip_check_ins`), and what was
+   left from stage 1. How it works: [Trips](../architecture/trips.md). What it left: "Left from the first PR" below.
 2. `feat/trip-overdue` (Opus, high / Neon, extra): sections 4, 5, and **9 (`clean-up.ts` on the shared daily
    housekeeping runner)** (migration).
 3. `feat/trip-followers` (Opus, high / Neon, extra): section 6 (migration).
@@ -320,7 +321,26 @@ time.
   already exceeds T+3h.
 - **COPPA / age gate:** Resolve Terms + age attestation before shipping Stage 2.
 
-## Left from stage 1
+## Left from the first PR
+
+Until these are in, the check-in sheet says "The others see it. This site doesn't check on you yet."
+
+For `feat/trip-overdue`:
+
+- **Tell someone who was marked home safe** ("Not home? Check in"), by email too. It needs the outbox. Send it only after the time
+  to undo is over: `deliver_after` at least `CHECK_IN_UNDO_MS + CHECK_IN_UNDO_GRACE_MS` later (`API/src/domain/trip-events.ts`).
+- **The sheet's words:** "We ask you then, and tell the others 3 hours later" in place of the line above, and "We won't check on
+  you" when the time is cleared.
+- **"If you're overdue" on the People tab.** The API already takes `home_by` on `PUT /:id/me`, and the sheet starts from it. Nothing in the Web
+  sets it yet, nor the phone number, the vehicle and its tag.
+- **"You've heard from Sam"** with "OK, still out" and a new time ([OnHeard](2026-12-trips/mockups/OnHeard.html)). The API takes
+  `how: 'out'`; the Web only marks people home safe.
+- **One timer:** `startPhonePlaceTimer` (`API/src/services/trips/clean-up.ts`) becomes a step of the due timer.
+- **Deleting after 90 days** and the reminders before it (section 9).
+- **The privacy and terms pages** don't exist yet. Whichever lands second writes the part about check-ins and phone places
+  ([launch readiness](2026-12-launch-readiness.md)).
+
+## Left from stage 1 (done in the first PR)
 
 From the same review, for `feat/trip-checkins`:
 
