@@ -130,7 +130,7 @@ expect 'the app sees no database-copy key' '' "$(in_app printenv | grep -i lites
 step 'the visit counter counts, and shows its numbers to nobody'
 expect 'its set-up made one site' 1 "$(counted 'select count(*) from sites')"
 expect 'what a visit leaves' 150 "$(counted "select json_extract(cast(settings as text), '$.collect') from sites")"
-expect 'the site may call it' 1 "$(curl --silent --head https://localhost/ | grep -i '^content-security-policy' | grep -c 'https://stats.localhost')"
+expect 'the site may call it' 1 "$(curl --silent --output /dev/null --dump-header - https://localhost/hunt/georgia | grep -i '^content-security-policy' | grep -c 'https://stats.localhost')"
 [[ $(curl --silent https://localhost/api/hunts/filters) == *'"statsUrl":"https://stats.localhost"'* ]] ||
   { echo 'the pages are not told about the counter' >&2; exit 1; }
 [[ $(curl --silent --location https://stats.localhost/) == */user/requestlogin* ]] ||
