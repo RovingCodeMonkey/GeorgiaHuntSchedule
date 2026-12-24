@@ -1,3 +1,7 @@
+import { execFile } from 'node:child_process';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { promisify } from 'node:util';
 import { Worker } from 'node:worker_threads';
 import ExcelJS from 'exceljs';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -236,5 +240,30 @@ describe('POST /api/hunts/export through the pool', () => {
     // Built in the request, this same file holds the thread for most of a second (measured Dec 2026).
     expect(waits.length).toBeGreaterThan(5);
     expect(Math.max(...waits)).toBeLessThan(200);
+  });
+});
+
+describe('an export thread’s memory', () => {
+  it('has its own limit, also when the server is started with a bigger one', async () => {
+    const pool = pathToFileURL(join(import.meta.dirname, '../../../src/infra/workers/export-pool.ts')).href;
+    const script = `
+      import { getHeapStatistics } from 'node:v8';
+      import { startExportWorker } from '${pool}';
+      const before = getHeapStatistics().heap_size_limit;
+      const worker = startExportWorker();
+      await new Promise((resolve) => worker.once('online', resolve));
+      const { heap_size_limit: thread } = await worker.getHeapStatistics();
+      console.log(JSON.stringify({ thread, before, after: getHeapStatistics().heap_size_limit }));
+      await worker.terminate();`;
+    const { stdout } = await promisify(execFile)(
+      process.execPath,
+      ['--import', 'tsx', '--input-type=module', '--eval', script],
+      { env: { ...process.env, NODE_OPTIONS: '--max-old-space-size=1024' } },
+    );
+    const { thread, before, after } = JSON.parse(stdout) as Record<'thread' | 'before' | 'after', number>;
+    expect(before).toBeGreaterThan(1024 * 2 ** 20);
+    expect(after).toBe(before);
+    // 384 MB, and what V8 adds for young objects.
+    expect(thread).toBeLessThan(700 * 2 ** 20);
   });
 });

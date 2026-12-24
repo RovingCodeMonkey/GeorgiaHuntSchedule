@@ -1,24 +1,27 @@
 /**
  * Stops the server in order, and always closes the database: open requests get a while to finish, then their connections
- * are cut, and closing (which writes the WAL into the database file) comes last, before Litestream copies the last writes.
+ * are cut, and closing the database comes last. Litestream stops after the app, and copies the last writes from the WAL.
  */
 import type { Server } from 'node:http';
+import { Server as NetServer, type Socket } from 'node:net';
 import type { Logger } from './logger.js';
 
 /** Open requests and running jobs may take this long. */
 export const DRAIN_MS = 7_500;
 /** What cut connections and jobs get to end by themselves, before the database closes under them. */
 const SETTLE_MS = 500;
-/** The process ends by now whatever happens. Docker waits 15 s before it kills (`deploy/compose.yaml`). */
+/**
+ * The process ends by now whatever is still waited for. Only closing the database can take longer, up to its 5 s wait
+ * for a lock; Docker kills after 15 s (`deploy/compose.yaml`).
+ */
 const DEADLINE_MS = 10_000;
-/** A connection kept alive becomes idle only once its last answer is sent, so idle ones are closed again and again. */
-const IDLE_SWEEP_MS = 250;
 
 export interface ShutdownOptions {
-  readonly server: Pick<Server, 'close' | 'closeIdleConnections' | 'closeAllConnections'>;
+  /** Handed over before its first connection. */
+  readonly server: Server;
   /**
    * Called at once: stops timers and tells running work to end. A returned promise is waited for, no longer than open
-   * requests are. Connections that Node hands over (WebSockets) must be ended here: `closeAllConnections` misses them.
+   * requests are. A WebSocket has no open request, so its connection ends right after this: say goodbye on it here.
    */
   readonly stop: readonly (() => unknown)[];
   readonly closeDatabase: () => Promise<void>;
@@ -29,25 +32,62 @@ export interface ShutdownOptions {
 
 const messageOf = (err: unknown): string => (err instanceof Error ? err.message : String(err));
 
+/**
+ * Ends each connection once its answers are sent, and waits for the other side to end it too: only then has a slow reader
+ * everything, and a container that stops takes unsent bytes with it. Node's own `closeIdleConnections`, which `http.Server.close` calls too,
+ * takes an answer for sent when the handler is done with it, and would cut off a slow reader in the middle of a download.
+ */
+function trackConnections(server: Server): { readonly close: () => Promise<void>; readonly cut: () => void } {
+  /** Every open connection, with how many answers it still waits for. */
+  const open = new Map<Socket, number>();
+  let closing = false;
+  const endIfDone = (socket: Socket): void => {
+    if (closing && open.get(socket) === 0) socket.end();
+  };
+
+  server.on('connection', (socket: Socket) => {
+    open.set(socket, 0);
+    socket.once('close', () => open.delete(socket));
+  });
+  server.prependListener('request', (req, res) => {
+    const { socket } = req;
+    open.set(socket, (open.get(socket) ?? 0) + 1);
+    // After the last byte went out, or the connection broke.
+    res.once('close', () => {
+      const left = open.get(socket);
+      if (left === undefined) return;
+      open.set(socket, left - 1);
+      endIfDone(socket);
+    });
+  });
+
+  return {
+    close: () =>
+      new Promise((resolve) => {
+        closing = true;
+        // Stops listening, and calls back once every connection has ended; without the HTTP part described above.
+        NetServer.prototype.close.call(server, () => {
+          resolve();
+        });
+        for (const socket of [...open.keys()]) endIfDone(socket);
+      }),
+    cut: () => {
+      for (const socket of [...open.keys()]) socket.destroy();
+    },
+  };
+}
+
 /** The function that shuts down; calling it again changes nothing. */
 export function createShutdown(options: ShutdownOptions): (reason: string) => Promise<void> {
-  const { server, logger } = options;
+  const { logger } = options;
+  const connections = trackConnections(options.server);
   const exit = options.exit ?? ((code: number) => process.exit(code));
   let running: Promise<void> | null = null;
 
   const drain = async (): Promise<void> => {
-    const sweep = setInterval(() => {
-      server.closeIdleConnections();
-    }, IDLE_SWEEP_MS);
     let cut: NodeJS.Timeout | undefined;
     let giveUp: NodeJS.Timeout | undefined;
     try {
-      const requests = new Promise<void>((resolve) => {
-        server.close(() => {
-          resolve();
-        });
-        server.closeIdleConnections();
-      });
       // Each in a promise of its own, so one that throws stops neither the others nor the shutdown.
       const jobs = options.stop.map(async (stop) => {
         try {
@@ -56,16 +96,16 @@ export function createShutdown(options: ShutdownOptions): (reason: string) => Pr
           logger.warn('could not stop a job cleanly', { error: messageOf(err) });
         }
       });
+      const requests = connections.close();
       const outOfTime = new Promise<void>((resolve) => {
         cut = setTimeout(() => {
           logger.warn('shutdown: cutting off what is still open');
-          server.closeAllConnections();
+          connections.cut();
           giveUp = setTimeout(resolve, SETTLE_MS);
         }, options.drainMs ?? DRAIN_MS);
       });
       await Promise.race([Promise.all([requests, ...jobs]), outOfTime]);
     } finally {
-      clearInterval(sweep);
       clearTimeout(cut);
       clearTimeout(giveUp);
     }

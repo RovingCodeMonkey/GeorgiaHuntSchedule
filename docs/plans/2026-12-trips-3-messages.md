@@ -137,7 +137,8 @@ or where a check-in was, differs by person, and `visibleTrip` stays the only pla
 - Messages share one count of 30 a minute with section 1. More than 120 other things a minute closes the connection.
 - A page that doesn't take what it is sent (256 KB waiting) is closed, and catches up when it is back.
 - **At shutdown, close them first,** with code 1012, in the `stop` list of
-  `API/src/index.ts` (`lib/shutdown.ts`). Measured: 19 ms. Left open, every deploy waits its full 8 seconds.
+  `API/src/index.ts` (`lib/shutdown.ts`). Measured: 19 ms. Otherwise the app ends
+  them without the code, and one whose other side doesn't answer holds every deploy for 8 seconds.
 
 **Content-Security-Policy:** `documentCsp` gains the site's own `wss://` address. `'self'` is enough for today's
 browsers, but Safari up to at least 15.3 doesn't count a socket as `'self'`

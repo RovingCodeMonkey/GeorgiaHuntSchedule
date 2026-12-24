@@ -62,13 +62,13 @@ services:
     image: *app-image
     restart: unless-stopped
     mem_limit: 1200m
-    # The app gives open requests 7.5 seconds and always ends within 10 (API/src/lib/shutdown.ts).
+    # The app gives open requests 7.5 seconds and ends within about 10 (API/src/lib/shutdown.ts).
     stop_grace_period: 15s
     # Named one by one, not env_file: the app must not hold the key to the database copies. A new setting that production
     # changes is added here too. Blank means unset.
     environment:
       # Node sizes its heap by the container's limit, and half of 1200 MB is too little for importing a booklet.
-      # It counts for each thread, so export threads have a smaller limit of their own (export-pool.ts).
+      # It would count for every thread, so export threads get a smaller limit of their own (export-pool.ts).
       NODE_OPTIONS: --max-old-space-size=1024
       DATABASE_URL: sqlite:/data/hunts.db
       REQUIRE_EXISTING_DB: ${REQUIRE_EXISTING_DB:-true}

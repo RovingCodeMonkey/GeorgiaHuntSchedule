@@ -178,6 +178,9 @@ MAX_AGE_MINUTES=-1 must_fail restore_test
 step 'the server is lost, and a new one restores the database'
 docker compose stop app
 expect 'the app closed its database and ended well' 0 "$(docker inspect --format '{{.State.ExitCode}}' "$(docker compose ps -aq app)")"
+# Caddy keeps connections open: they must not hold up a deploy until they are cut.
+logs=$(docker compose logs --no-log-prefix app)
+[[ $logs == *'database closed'* && $logs != *'cutting off'* ]] || { echo 'the app waited for idle connections' >&2; exit 1; }
 docker compose stop litestream
 # server.sh deletes a server only after this.
 expect 'Litestream ended well' 0 "$(docker inspect --format '{{.State.ExitCode}}' "$(docker compose ps -aq litestream)")"

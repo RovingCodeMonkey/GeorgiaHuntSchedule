@@ -1,5 +1,6 @@
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
+import { setFlagsFromString } from 'node:v8';
 import { Worker } from 'node:worker_threads';
 import { ExportStoppedError, RateLimitedError } from '../../domain/errors.js';
 import type { ExportPlace, ExportVisitor, HuntExporter, HuntExportJob } from '../../domain/hunt-export.js';
@@ -213,9 +214,15 @@ const asError = (error: unknown): Error => (error instanceof Error ? error : new
  * it is `export-worker.ts`, loaded through tsx, a dev dependency the built server never needs.
  */
 export function startExportWorker(): Worker {
+  // `--max-old-space-size` (production sets it in NODE_OPTIONS) would win over WORKER_HEAP. A thread reads it only when it
+  // starts, so clearing it here leaves this thread's own heap as it is.
+  setFlagsFromString('--max-old-space-size=0');
   if (!import.meta.url.endsWith('.ts')) {
     return new Worker(new URL('./export-worker.js', import.meta.url), { resourceLimits: WORKER_HEAP });
   }
   const tsx = pathToFileURL(createRequire(import.meta.url).resolve('tsx')).href;
-  return new Worker(new URL('./export-worker.ts', import.meta.url), { execArgv: ['--import', tsx], resourceLimits: WORKER_HEAP });
+  return new Worker(new URL('./export-worker.ts', import.meta.url), {
+    execArgv: ['--import', tsx],
+    resourceLimits: WORKER_HEAP,
+  });
 }

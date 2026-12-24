@@ -12,15 +12,17 @@ Status: **Done** (Dec 23, 2026), in one PR (migration `0044`). Phase 0 #2.
 - **Shutdown lives in `API/src/lib/shutdown.ts`**, so it can be tested with a real HTTP server. Open requests get 7.5
   seconds, then their connections are cut and the database closes half a second later. Such a shutdown now exits with 0:
   the database is closed properly, which is what the code should say.
-- **Idle connections are closed again every quarter second** while it waits. Caddy keeps its connections open, and one
-  becomes idle only after its last answer.
+- **The app ends each connection itself, once its answers are sent.** `closeIdleConnections`, which the plan asked for,
+  counts an answer as sent as soon as the handler is done with it. The first version called it every quarter second, and a
+  review showed that it cut off a slow reader halfway through a download.
 - **A stopped data check counts as nothing**: no failure, no back-off, and the source stays due. "Check now" isn't
   stopped, only cut off with the other requests.
 - **Sign-in limit counts are kept for a day.** The [security plan](../plans/2026-12-security-hygiene.md) said 15 minutes, but the
   sign-up limit counts back an hour, so deleting sooner would have reset it.
 - **`NODE_OPTIONS=--max-old-space-size=1024`** came with the app's memory limit. Node sizes its heap by the container's
   limit, so 1200 MB alone would have halved the memory a booklet import can use. The number counts for each thread, so export
-  threads got a limit of their own (384 MB).
+  threads got a limit of their own (384 MB). The flag wins over a thread's `resourceLimits`, so the pool clears it before it
+  starts one.
 - **The housekeeping runs between 1 and 2 AM** Georgia time, before the data check (2 to 5 AM), on every server.
 
 ## Why
