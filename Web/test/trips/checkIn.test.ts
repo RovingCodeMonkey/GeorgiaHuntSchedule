@@ -23,7 +23,7 @@ import {
   vehicleChoices,
   youAre,
 } from '../../src/trips/core/checkIn';
-import { DALE, HOME_PLACE, MARCUS, person, pinPlan, place, SAM, samTrip, status } from '../msw/trips';
+import { DALE, follower, HOME_PLACE, MARCUS, person, pinPlan, place, SAM, samTrip, status } from '../msw/trips';
 
 /** Georgia is five hours behind UTC in December. */
 const SUNDAY_2_PM = new Date('2026-12-27T19:00:00Z');
@@ -229,6 +229,23 @@ describe('the sentence', () => {
     ]);
   });
 
+  it('names those following from home, who see a pin unless this user keeps it to themself', () => {
+    const own = pinPlan(12, { kind: 'spot', name: 'Food plot stand', audience: 'one', seen_by: 'followers' });
+    const said = (over: Partial<typeof own>) => {
+      const t = trip({ plans: [camp, { ...own, ...over }], followers: [follower()] });
+      return readings(t, 'arrived', placeChoices(t, 'arrived', SUNDAY_2_PM)[0] ?? null, null, SUNDAY_2_PM);
+    };
+    const hidden = 'Sam has arrived at a private spot in Lake Seminole WMA.';
+    expect(said({})).toEqual([
+      { who: 'Dale', text: hidden },
+      { who: 'Mom', text: 'Sam has arrived at Food plot stand.' },
+    ]);
+    expect(said({ seen_by: 'me' })).toEqual([{ who: 'Dale and Mom', text: hidden }]);
+    expect(readings(samTrip({ followers: [follower()] }), 'home', null, null, LAST_EVENING)).toEqual([
+      { who: 'Mom', text: 'Sam is home safe.' },
+    ]);
+  });
+
   it('on a trip alone, only they see it', () => {
     expect(readings(samTrip(), 'home', null, null, LAST_EVENING)).toEqual([
       { who: 'Only you', text: 'Sam is home safe.' },
@@ -262,7 +279,7 @@ describe('Right now', () => {
   });
 
   it('says who marked them home, and who heard from them', () => {
-    const heard = { by: DALE, at: '2026-12-27T21:10:00.000Z' };
+    const heard = { by: DALE, name: 'Dale', at: '2026-12-27T21:10:00.000Z' };
     const now = new Date('2026-12-27T22:00:00Z');
     expect(personLine(status(SAM, { state: 'home', since: heard.at, heard }), now)).toMatchObject({
       where: 'Home safe',
@@ -270,6 +287,11 @@ describe('Right now', () => {
     });
     expect(personLine(status(SAM, { place: place('Creek side', 14), heard }), now).when).toBe(
       'Since 2:48 PM · Dale says they’re OK, 4:10 PM',
+    );
+    // Someone following from home has no account to name them by.
+    const mom = { by: null, name: 'Mom', at: heard.at };
+    expect(personLine(status(SAM, { state: 'home', since: heard.at, heard: mom }), now).when).toBe(
+      '4:10 PM · marked by Mom',
     );
     expect(personLine(null, now).where).toBe('Hasn’t checked in yet');
   });

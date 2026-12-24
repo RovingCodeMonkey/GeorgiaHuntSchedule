@@ -84,6 +84,10 @@ function countiesOf(db: TripDb, item: TripItemState | undefined): string[] {
     .map((c) => c.name);
 }
 
+/** The counties of each plan of a trip, by its id, for the followers' page and emails. */
+export const loadItemCounties = (db: TripDb, items: readonly TripItemState[]): Map<number, string[]> =>
+  new Map(items.map((item) => [item.id, countiesOf(db, item)]));
+
 /**
  * The only place that reads where phones were. For those the others have been told about, and nobody else: before that, and
  * after the all-clear, a trip's state has no phone's place in it at all, so no answer can hold one.

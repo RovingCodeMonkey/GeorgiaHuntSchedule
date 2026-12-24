@@ -217,6 +217,20 @@ describe('the public pages', () => {
     }
     expect((await app.request('/hunt/georgia')).headers.get('x-robots-tag')).toBeNull();
   });
+
+  it('a private link to follow a trip says only that when a phone shows it, whoever’s trip it is', async () => {
+    const { app } = await site({ APP_URL: `${SITE}/` });
+    const res = await app.request('/t');
+    expect([res.status, res.headers.get('x-robots-tag'), res.headers.get('cache-control')]).toEqual([
+      200,
+      'noindex',
+      'no-cache',
+    ]);
+    const html = await res.text();
+    expect(html).toContain('<title>Follow a trip · Georgia Hunts</title>');
+    expect(html).not.toContain('og:image');
+    expect(html).toContain('<div id="root">');
+  });
 });
 
 describe('robots.txt and sitemap.xml', () => {

@@ -4,6 +4,7 @@ import { Anchor, Button, Group, Paper, Stack, Text, Title, VisuallyHidden } from
 import { IconCar, IconMapPin, IconPhone, IconPhoneCall, IconUrgent } from '@tabler/icons-react';
 import { useId, useState, type JSX, type ReactNode } from 'react';
 import { overdueFor, statusFor } from '../../trips/core/checkIn';
+import { followersTold } from '../../trips/core/follow';
 import { questionWords, searchWords, type Clue } from '../../trips/core/late';
 import type { TripDto } from '../../trips/core/plan';
 import { useAnswerDue } from '../../trips/useCheckIn';
@@ -74,9 +75,12 @@ export function QuestionPanel({
   const answer = useAnswerDue(trip);
   const [busy, setBusy] = useState<DueAnswer | null>(null);
   const title = useId();
-  const others = trip.people
-    .filter((p) => p.status === 'going' && p.user.id !== trip.me.user.id)
-    .map((p) => firstName(p.user.name));
+  const others = [
+    ...trip.people
+      .filter((p) => p.status === 'going' && p.user.id !== trip.me.user.id)
+      .map((p) => firstName(p.user.name)),
+    ...followersTold(trip),
+  ];
   const words = questionWords(question, trip.plans, others, now);
   return (
     <Paper

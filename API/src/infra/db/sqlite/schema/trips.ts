@@ -159,6 +159,47 @@ export const tripItemDays = sqliteTable(
   (t) => [primaryKey({ columns: [t.itemId, t.fromDate] })],
 );
 
+// ----- following from home (domain/trip-followers.ts) ---------------------------
+
+/**
+ * One row per person following one member of a trip from home: by a private link (`label`, and maybe an `email`), or as a
+ * friend on the site (`friend_id`). The link itself is never here: it is signed from the id and the nonce
+ * (`domain/link-keys.ts`). Turning one off deletes its row, so the name and the address go at once; the rest go a week
+ * after the trip ends (`clearOldTrips`).
+ */
+export const tripFollowers = sqliteTable(
+  'trip_followers',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    tripId: integer('trip_id')
+      .notNull()
+      .references(() => trips.id, { onDelete: 'cascade' }),
+    /** The member they follow. */
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    friendId: text('friend_id').references(() => user.id, { onDelete: 'cascade' }),
+    /** What the member calls them ("Mom"); '' for a friend, who has a name. */
+    label: text('label').notNull().default(''),
+    /** Random: their link and their "stop these emails" hold only for this value. */
+    nonce: text('nonce').notNull(),
+    email: text('email'),
+    /** ISO timestamps. */
+    emailsStoppedAt: text('emails_stopped_at'),
+    createdAt: text('created_at').notNull(),
+    /** Null until they open the page: a mistyped address shows. */
+    lastOpenedAt: text('last_opened_at'),
+  },
+  (t) => [
+    index('trip_followers_user_idx').on(t.tripId, t.userId),
+    index('trip_followers_member_idx').on(t.userId),
+    index('trip_followers_friend_idx').on(t.friendId),
+    uniqueIndex('trip_followers_friend_once_idx')
+      .on(t.tripId, t.userId, t.friendId)
+      .where(sql`${t.friendId} IS NOT NULL`),
+  ],
+);
+
 // ----- check-ins (domain/trip-events.ts) ---------------------------------------
 
 /**
@@ -197,6 +238,9 @@ export const tripEvents = sqliteTable(
       .references(() => user.id, { onDelete: 'cascade' }),
     /** Who said it: usually the same person; null for the site, or once their account is gone. */
     byId: text('by_id').references(() => user.id, { onDelete: 'set null' }),
+    /** Someone following from home said it (`by_id` is null then); `follower_id` is null once their link is off. */
+    fromFollower: integer('from_follower', { mode: 'boolean' }).notNull().default(false),
+    followerId: integer('follower_id').references(() => tripFollowers.id, { onDelete: 'set null' }),
     /** `TRIP_EVENT_KINDS`: leaving, arrived, home, out ("Sam is OK"), not_going; and the site's asked, overdue and told. */
     kind: text('kind').notNull(),
     ...placeColumns,
@@ -220,6 +264,9 @@ export const tripEvents = sqliteTable(
     uniqueIndex('trip_events_client_idx')
       .on(t.byId, t.clientId)
       .where(sql`${t.clientId} IS NOT NULL`),
+    uniqueIndex('trip_events_follower_idx')
+      .on(t.followerId, t.clientId)
+      .where(sql`${t.followerId} IS NOT NULL`),
   ],
 );
 
@@ -342,9 +389,11 @@ export const outbox = sqliteTable(
       .notNull()
       .references(() => trips.id, { onDelete: 'cascade' }),
     aboutId: text('about_id').references(() => user.id, { onDelete: 'cascade' }),
+    /** The member it goes to, or the one whose follower (`follower_id`) it goes to. */
     toId: text('to_id')
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
+    followerId: integer('follower_id').references(() => tripFollowers.id, { onDelete: 'cascade' }),
     eventId: integer('event_id').references(() => tripEvents.id, { onDelete: 'cascade' }),
     nonce: text('nonce'),
     /** ISO timestamps. */
@@ -363,6 +412,7 @@ export const outbox = sqliteTable(
     index('outbox_trip_idx').on(t.tripId, t.nonce),
     index('outbox_about_idx').on(t.aboutId),
     index('outbox_to_idx').on(t.toId),
+    index('outbox_follower_idx').on(t.followerId),
     index('outbox_event_idx').on(t.eventId),
   ],
 );

@@ -1,6 +1,7 @@
 import { zValidator } from '@hono/zod-validator';
 import { Hono, type Context, type TypedResponse } from 'hono';
 import { NotFoundError, StaleChangeError } from '../../domain/errors.js';
+import { linkKeys } from '../../domain/link-keys.js';
 import type { DayRange } from '../../domain/mark-days.js';
 import type { TripSpot, TripSummary } from '../../domain/stores.js';
 import {
@@ -29,6 +30,7 @@ import {
   visibleLog,
   visibleTrip,
   type TripAudience,
+  type TripFollowerState,
   type TripItemKind,
   type TripRole,
   type TripSeenBy,
@@ -48,14 +50,17 @@ import type { AppEnv } from '../types.js';
 import { rejectInvalid } from '../validation.js';
 import type { FriendDto } from './friends.js';
 import { dueAnswerInput } from './answers.js';
+import { heardInput } from './follow-dto.js';
 import { MARK_WRITE_LIMIT } from './me.js';
 import {
   contactDto,
   eventDto,
+  huntDto,
   questionDto,
   statusDto,
   type TripContactDto,
   type TripEventDto,
+  type TripHuntDto,
   type TripQuestionDto,
   type TripStatusDto,
 } from './trip-now-dto.js';
@@ -74,18 +79,6 @@ export interface TripPersonDto {
   readonly invited_by: FriendDto | null;
   readonly invited_at: string | null;
   readonly joined_at: string | null;
-}
-
-export interface TripHuntDto {
-  readonly id: number;
-  readonly season_start_year: number;
-  readonly public_land_id: number | null;
-  readonly location_type: string;
-  readonly location_name: string;
-  readonly animal: string;
-  readonly weapon_type: string;
-  readonly start_date: string | null;
-  readonly end_date: string | null;
 }
 
 /** One plan of a trip: a hunt from the site, or a pin. */
@@ -137,6 +130,33 @@ export interface TripDto {
   /** This user's own, for the others if they are 3 hours overdue. */
   readonly contact: TripContactDto;
   readonly question: TripQuestionDto | null;
+  /** Those who follow this user from home, and nobody else's. */
+  readonly followers: readonly TripFollowerDto[];
+}
+
+/** Someone who follows the signed-in user on a trip (`routes/trip-followers.ts`). */
+export interface TripFollowerDto {
+  readonly id: number;
+  readonly name: string;
+  /** A friend on the site; null for someone with a link. */
+  readonly friend: FriendDto | null;
+  readonly email: string | null;
+  /** They stopped the emails. */
+  readonly emails_stopped: boolean;
+  /** When they last opened the page (to the hour); null: not yet. */
+  readonly opened_at: string | null;
+  /** For their link, `/t#<key>`; null for a friend. */
+  readonly key: string | null;
+}
+
+/** Someone the signed-in user follows from home. */
+export interface TripFollowingDto {
+  readonly trip_id: number;
+  readonly person: FriendDto;
+  readonly from: string;
+  readonly to: string;
+  readonly home: boolean;
+  readonly overdue: boolean;
 }
 
 /** A check-in's answer: the trip as it is now, and the line's id, to take it back or add the phone's place. */
@@ -175,6 +195,8 @@ export interface TripsResponse {
   readonly invites: readonly TripSummaryDto[];
   readonly coming: readonly TripSummaryDto[];
   readonly past: readonly TripSummaryDto[];
+  /** People this user follows from home, on trips they aren't on. */
+  readonly following: readonly TripFollowingDto[];
 }
 
 export interface TripChangesResponse {
@@ -190,8 +212,14 @@ export interface TripChangesResponse {
 /** Trip invites send email, so they are fewer than other writes (as hunt invites). */
 export const TRIP_INVITE_LIMIT = { name: 'trip-invite-send', max: 30, windowMs: 60 * 60_000 } as const;
 
-const sendLimit = rateLimit({ ...TRIP_INVITE_LIMIT, message: 'You have sent many invites lately. Try again later.' });
-const writeLimit = rateLimit({ ...MARK_WRITE_LIMIT, message: 'Too many changes in a short time. Wait a moment.' });
+export const sendLimit = rateLimit({
+  ...TRIP_INVITE_LIMIT,
+  message: 'You have sent many invites lately. Try again later.',
+});
+export const writeLimit = rateLimit({
+  ...MARK_WRITE_LIMIT,
+  message: 'Too many changes in a short time. Wait a moment.',
+});
 
 const personDto = (p: VisiblePerson): TripPersonDto => ({
   user: { id: p.user.id, name: p.user.name, image: p.user.image },
@@ -213,17 +241,7 @@ const planDto = (p: VisiblePlan): TripPlanDto => ({
   audience: p.audience,
   seen_by: p.seenBy,
   added_by: p.addedBy,
-  hunt: p.hunt && {
-    id: p.hunt.id,
-    season_start_year: p.hunt.seasonStartYear,
-    public_land_id: p.hunt.publicLandId,
-    location_type: p.hunt.locationType,
-    location_name: p.hunt.locationName,
-    animal: p.hunt.animal,
-    weapon_type: p.hunt.weaponType,
-    start_date: p.hunt.startDate,
-    end_date: p.hunt.endDate,
-  },
+  hunt: p.hunt && huntDto(p.hunt),
   spot: p.spot && { lat: p.spot.lat, lon: p.spot.lon, radius_m: p.spot.radiusM },
   name: p.name,
   note: p.note,
@@ -235,7 +253,8 @@ const planDto = (p: VisiblePlan): TripPlanDto => ({
   hunt_days: p.huntDays.map((d) => ({ user_id: d.userId, days: d.days })),
 });
 
-const tripDto = (t: VisibleTrip): TripDto => ({
+/** `sign` makes the key in a follower's link. */
+const tripDto = (t: VisibleTrip, sign: (f: TripFollowerState) => string | null): TripDto => ({
   id: t.id,
   name: t.name,
   from: t.from,
@@ -250,6 +269,15 @@ const tripDto = (t: VisibleTrip): TripDto => ({
   home_by: t.homeBy,
   contact: contactDto(t.contact),
   question: t.question && questionDto(t.question),
+  followers: t.followers.map((f) => ({
+    id: f.id,
+    name: f.name,
+    friend: f.friend && { id: f.friend.id, name: f.friend.name, image: f.friend.image },
+    email: f.email,
+    emails_stopped: f.emailsStopped,
+    opened_at: f.lastOpenedAt,
+    key: f.friend === null ? sign(f) : null,
+  })),
 });
 
 const summaryDto = (s: TripSummary): TripSummaryDto => ({
@@ -267,11 +295,14 @@ const summaryDto = (s: TripSummary): TripSummaryDto => ({
 });
 
 /** The trip as the signed-in user sees it now; null once they aren't on it. */
-async function viewOf(c: Context<AppEnv>, tripId: number): Promise<TripDto | null> {
+export async function viewOf(c: Context<AppEnv>, tripId: number): Promise<TripDto | null> {
   const userId = c.var.session.user.id;
-  const state = await c.var.deps.stores.trips.get(tripId, userId);
+  const { config, stores } = c.var.deps;
+  const state = await stores.trips.get(tripId, userId);
   const view = state && visibleTrip(state, { userId });
-  return view ? tripDto(view) : null;
+  if (!view) return null;
+  const keys = config.auth && linkKeys(config.auth);
+  return tripDto(view, (f) => keys?.sign('follow', f.id, f.nonce) ?? null);
 }
 
 /** A change's answer, typed for the RPC client: the trip, or 409 with the current trip. */
@@ -349,7 +380,9 @@ async function emailInvites(c: Context<AppEnv>, tripId: number, invited: readonl
  * never audited. Someone not on a trip gets a 404 for it, never a 403, so an id says nothing. A pin's place
  * travels only in a request body. Every answer goes through `visibleTrip`.
  *
- * GET    /                         { now, invites, coming, past }
+ * Followers from home have their own file (`trip-followers.ts`).
+ *
+ * GET    /                         { now, invites, coming, past, following }
  * POST   /                         { name, from, to, hunts: [{ hunt_id, days? }], invite?, note? } → { trip }
  * GET    /:tripId                  { trip }
  * GET    /:tripId/changes?after=n  { rev, plan_changed, events, removed }: the log's lines since that `rev`
@@ -378,8 +411,19 @@ export const tripRoutes = new Hono<AppEnv>()
     await next();
   })
   .get('/', async (c) => {
-    const lists = await c.var.deps.stores.trips.list(c.var.session.user.id, georgiaToday());
+    const { trips, followers } = c.var.deps.stores;
+    const userId = c.var.session.user.id;
+    const lists = await trips.list(userId, georgiaToday());
+    const following = await followers.following(userId, new Date());
     return c.json<TripsResponse>({
+      following: following.map((f) => ({
+        trip_id: f.tripId,
+        person: { id: f.person.id, name: f.person.name, image: f.person.image },
+        from: f.from,
+        to: f.to,
+        home: f.home,
+        overdue: f.overdue,
+      })),
       now: lists.now.map(summaryDto),
       invites: lists.invites.map(summaryDto),
       coming: lists.coming.map(summaryDto),
@@ -501,11 +545,7 @@ export const tripRoutes = new Hono<AppEnv>()
     async (c) => {
       const { tripId, userId } = c.req.valid('param');
       const body = c.req.valid('json');
-      const id = await c.var.deps.stores.trips.heard(tripId, c.var.session.user.id, userId, {
-        clientId: body.client_id,
-        how: body.how,
-        backBy: body.back_by ?? null,
-      });
+      const id = await c.var.deps.stores.trips.heard(tripId, c.var.session.user.id, userId, heardInput(body));
       return c.json<TripCheckInResponse>({ trip: await viewOf(c, tripId), check_in: { id } });
     },
   )

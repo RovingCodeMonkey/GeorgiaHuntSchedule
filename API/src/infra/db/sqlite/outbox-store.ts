@@ -11,11 +11,23 @@ import {
   type NoticeKind,
   type NoticeState,
 } from '../../../domain/trip-notices.js';
-import { statusIn } from '../../../domain/trips.js';
+import { followersOver } from '../../../domain/trip-followers.js';
+import { statusIn, type TripFollowerState } from '../../../domain/trips.js';
 import type { SqliteDb } from './client.js';
 import { usable } from './friend-store.js';
 import { settle } from './lookups.js';
-import { outbox, tripDue, tripEvents, tripMembers, trips, tripVehicles, user, userSettings } from './schema.js';
+import {
+  outbox,
+  tripDue,
+  tripEvents,
+  tripFollowers,
+  tripMembers,
+  trips,
+  tripVehicles,
+  user,
+  userSettings,
+} from './schema.js';
+import { loadItemCounties } from './trip-due-state.js';
 import { dueNow, enqueue, putOff, takeStep } from './trip-due.js';
 import { loadTripEvents } from './trip-log.js';
 import { loadTripState } from './trip-state.js';
@@ -29,6 +41,7 @@ const toNotice = (row: OutboxRow): NoticeState => ({
   tripId: row.tripId,
   aboutId: row.aboutId,
   toId: row.toId,
+  followerId: row.followerId,
   eventId: row.eventId,
   nonce: row.nonce,
   createdAt: row.createdAt,
@@ -84,18 +97,11 @@ export class SqliteOutboxStore implements OutboxStore {
     return settle(() => {
       const row = this.db.select().from(outbox).where(eq(outbox.id, id)).get();
       if (typeof row?.deliverAfter !== 'string') return null;
-      const to = this.db
-        .select({
-          email: user.email,
-          usable: sql<number>`${usable()}`,
-          wantsEmails: userSettings.emailNotices,
-        })
-        .from(user)
-        .leftJoin(userSettings, eq(userSettings.userId, user.id))
-        .where(eq(user.id, row.toId))
-        .get();
       const trip = loadTripState(this.db, row.tripId);
-      if (!to || !trip) return null;
+      if (!trip) return null;
+      const follower = trip.followers.find((f) => f.id === row.followerId) ?? null;
+      const to = this.addressOf(row, follower);
+      if (!to) return null;
       const event = row.eventId === null ? undefined : loadTripEvents(this.db, row.tripId, [row.eventId])[0];
       const told =
         row.nonce === null
@@ -108,6 +114,7 @@ export class SqliteOutboxStore implements OutboxStore {
                   eq(outbox.tripId, row.tripId),
                   eq(outbox.nonce, row.nonce),
                   eq(outbox.toId, row.toId),
+                  row.followerId === null ? isNull(outbox.followerId) : eq(outbox.followerId, row.followerId),
                   inArray(outbox.kind, ['told', 'outage']),
                   eq(outbox.outcome, 'sent'),
                 ),
@@ -115,12 +122,30 @@ export class SqliteOutboxStore implements OutboxStore {
               .get();
       return {
         notice: toNotice(row),
-        to: { email: to.email, usable: Boolean(to.usable), wantsEmails: to.wantsEmails ?? true },
+        to,
+        follower,
+        counties: follower ? loadItemCounties(this.db, trip.items) : new Map(),
         trip,
         event: event && !event.removed ? event : null,
         wasTold: told !== undefined,
       };
     });
+  }
+
+  /** Where a notice goes: a member's or a friend's account, or the address a member gave for someone at home. */
+  private addressOf(row: OutboxRow, follower: TripFollowerState | null): NoticeFacts['to'] | null {
+    if (follower && !follower.friend) {
+      return follower.email === null ? null : { email: follower.email, usable: true, wantsEmails: true };
+    }
+    const account = this.db
+      .select({ email: user.email, usable: sql<number>`${usable()}`, wantsEmails: userSettings.emailNotices })
+      .from(user)
+      .leftJoin(userSettings, eq(userSettings.userId, user.id))
+      .where(eq(user.id, follower?.friend?.id ?? row.toId))
+      .get();
+    return account
+      ? { email: account.email, usable: Boolean(account.usable), wantsEmails: account.wantsEmails ?? true }
+      : null;
   }
 
   close(id: number, outcome: 'sent' | 'dropped' | 'failed'): Promise<void> {
@@ -167,7 +192,7 @@ export class SqliteOutboxStore implements OutboxStore {
                 kind: 'not_home' as const,
                 tripId: id,
                 aboutId: null,
-                toId: m.user.id,
+                to: { toId: m.user.id, followerId: null },
                 of: `${String(id)}:${today}`,
                 createdAt,
                 deliverAfter: reminderAt(today),
@@ -179,14 +204,24 @@ export class SqliteOutboxStore implements OutboxStore {
     });
   }
 
-  clearOldTrips(now: Date): Promise<{ readonly events: number; readonly people: number }> {
+  clearOldTrips(now: Date): Promise<{ readonly events: number; readonly people: number; readonly followers: number }> {
     return settle(() => {
+      const followed = this.db
+        .selectDistinct({ id: tripFollowers.tripId })
+        .from(tripFollowers)
+        .all()
+        .flatMap(({ id }) => {
+          const trip = loadTripState(this.db, id);
+          return trip && followersOver(trip, now) ? [id] : [];
+        });
       const before = new Date(now.getTime() - TRIP_LOG_KEPT_DAYS * 24 * 60 * 60_000).toISOString();
       const over = this.db
         .select({ id: trips.id })
         .from(trips)
         .where(and(isNotNull(trips.endedAt), lte(trips.endedAt, before)));
       return this.db.transaction((tx) => {
+        // Their notices go with them, and what they said stays without a name.
+        const followers = tx.delete(tripFollowers).where(inArray(tripFollowers.tripId, followed)).run().changes;
         tx.delete(outbox).where(inArray(outbox.tripId, over)).run();
         tx.delete(tripDue).where(inArray(tripDue.tripId, over)).run();
         tx.delete(tripVehicles).where(inArray(tripVehicles.tripId, over)).run();
@@ -207,7 +242,7 @@ export class SqliteOutboxStore implements OutboxStore {
             ),
           )
           .run().changes;
-        return { events, people };
+        return { events, people, followers };
       });
     });
   }

@@ -94,6 +94,29 @@ export const HeardBodySchema = z
   .refine((b) => b.how === 'out' || !b.back_by, { error: 'Home safe has no time' });
 export type HeardBody = z.infer<typeof HeardBodySchema>;
 
+/** Followers a member can have on one trip. */
+export const MAX_FOLLOWERS = 10;
+/** Emails to follow a trip one user can have sent in a day. */
+export const FOLLOWER_EMAILS_A_DAY = 5;
+export const MAX_FOLLOWER_NAME = 40;
+/** A follower's link works this many days after everyone is home safe, and then their name and address go. */
+export const FOLLOWERS_KEPT_DAYS = 7;
+
+/** POST /api/trips/:id/followers: someone at home by a private link (emailed too, with an address), or a friend. */
+export const FollowerBodySchema = z.union([
+  z.strictObject({
+    name: z.string().trim().min(1, { error: 'Say who it is for' }).max(MAX_FOLLOWER_NAME),
+    email: z
+      .string()
+      .trim()
+      .toLowerCase()
+      .pipe(z.email({ error: 'That isn’t an email address' }).max(254))
+      .optional(),
+  }),
+  z.strictObject({ user_id: z.string().trim().min(1).max(100) }),
+]);
+export type FollowerBody = z.infer<typeof FollowerBodySchema>;
+
 /** What someone the site asks "Are you back?" can answer: back (or home), an hour more, or they never left. */
 export const DUE_ANSWERS = ['back', 'later', 'not_going'] as const;
 export type DueAnswer = (typeof DUE_ANSWERS)[number];
@@ -108,6 +131,9 @@ const LinkKey = z.string().min(1).max(200);
 /** POST /api/answers/look and /api/answers: the same question from its email, without signing in. */
 export const LinkKeyBodySchema = z.object({ key: LinkKey });
 export const LinkAnswerBodySchema = z.object({ key: LinkKey, ...DueAnswerFields });
+/** POST /api/follow/heard and /api/follow/undo: a follower by their link heard from the person, or takes that back. */
+export const LinkHeardBodySchema = LinkKeyBodySchema.and(HeardBodySchema);
+export const LinkUndoBodySchema = LinkKeyBodySchema.extend({ check_in_id: ItemId });
 
 /** PUT /api/trips/:id/check-ins/:eventId/place: only ever in a body, and in no answer before its person is overdue. */
 export const PhonePlaceBodySchema = z.object({
@@ -142,8 +168,10 @@ export interface PlaceState {
 export interface TripEventState {
   readonly id: number;
   readonly about: Person;
-  /** Null for the site, or once the account of whoever said it is gone. */
+  /** Null for the site, a follower, or once the account of whoever said it is gone. */
   readonly by: Person | null;
+  /** Someone following from home said it: which one, and their name, both null once their link is off. */
+  readonly follower: { readonly id: number | null; readonly name: string | null } | null;
   readonly kind: string;
   readonly place: PlaceState | null;
   readonly note: string;
@@ -413,11 +441,19 @@ export interface TripLine {
   readonly kind: string;
   readonly about: { readonly id: string; readonly name: string };
   readonly by: { readonly id: string; readonly name: string } | null;
+  /** Said by someone following from home. */
+  readonly follower?: { readonly name: string | null } | null;
   readonly place: PlaceLike | null;
   /** For leaving: where they were, when they had said so. */
   readonly from: PlaceLike | null;
   readonly backBy: string | null;
 }
+
+/** Who said a line, as its sentence names them: "Dale", "Mom" (what the person called their follower), "Someone on the trip". */
+export const sayerName = (line: Pick<TripLine, 'by' | 'follower'>): string => {
+  if (line.follower) return line.follower.name ?? 'Someone following from home';
+  return line.by ? firstName(line.by.name) : 'Someone on the trip';
+};
 
 /**
  * The sentence others read: "Sam is leaving Food plot stand, heading to Camp, site 14. Back by 6:30 PM.", "Dale says
@@ -425,8 +461,7 @@ export interface TripLine {
  */
 export function tripSentence(line: TripLine, time: (iso: string) => string): string | null {
   const name = firstName(line.about.name);
-  const says =
-    line.by?.id === line.about.id ? '' : `${line.by ? firstName(line.by.name) : 'Someone on the trip'} says `;
+  const says = line.by?.id === line.about.id ? '' : `${sayerName(line)} says `;
   const toHome = line.place?.kind === 'home';
   const back = line.backBy === null ? '' : ` ${toHome ? 'Home' : 'Back'} by ${time(line.backBy)}.`;
   switch (line.kind) {
