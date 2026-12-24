@@ -36,7 +36,10 @@ email addresses, phone numbers, hunting plans and friendships from strangers. To
    - **Terms:** the official booklet decides; no promise that a date is right; what gets an account closed.
    - **Trips** are being built now (the owner asked Dec 22), and change both pages in their own PRs
      ([plan](2026-12-trips/README.md)): what a trip stores, who sees it and for how long, and that the site isn't an
-     emergency service. Whichever lands second writes that part. Check-ins and late notices are built, so these pages say:
+     emergency service. Whichever lands second writes that part. Check-ins, late notices and following from home are built, so these pages say:
+     - someone at home follows one person by a private link or as a friend: they see that person's own plans, check-ins, phone number, vehicle and tag, and
+       once the person is 3 hours overdue, where the phone was. Whoever has the link can open it. It stops when the user turns it off, or a week after everyone is home;
+     - a follower's name and email address, given by the user, are kept until then. Each email to them has a way to stop them all;
      - where a phone was at a check-in is saved only when the user leaves "Save where my phone is" ticked, shown to nobody, and shown to
        the others on the trip only while the user is 3 hours overdue. It is deleted an hour after everyone is home safe;
      - the phone number, vehicle and tag under "If you're overdue" are shown the same way, and the last ones are kept on the account to fill in the next trip;

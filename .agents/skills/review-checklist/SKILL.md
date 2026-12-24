@@ -10,7 +10,7 @@ change touches. Report only what you confirmed in the code, with the file, the l
 
 ## Who sees what
 
-- A trip leaves the API only through `visibleTrip` (`API/src/domain/trips.ts`). A plan the viewer may not see is left out, not flagged.
+- A trip leaves the API only through `visibleTrip` (`API/src/domain/trips.ts`), and for someone at home through `followedTrip`. A plan the viewer may not see is left out, not flagged.
 - No location, user or mark in a URL, a server log or a cache key. The rounded `near` a user chose to share is the one exception, and
   searches send the location rounded (`roundPoint`).
 - Free days never reach the URL, offline storage or a friend's view.

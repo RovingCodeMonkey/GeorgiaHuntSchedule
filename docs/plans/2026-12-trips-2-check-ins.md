@@ -3,13 +3,13 @@
 <!-- plan
 index: Trips, stage 2: check-ins, home safe, following from home, overdue notices, phone notifications, no signal
 status: In progress
-next: PRs 1 (check-ins) and 2 (late notices) are built; next is PR 3 `feat/trip-followers` (next free migration)
+next: PRs 1 (check-ins), 2 (late notices) and 3 (following from home) are built; next is PR 4 `feat/push-notifications` (next free migration)
 mockups: yes
 build: Opus, high
 gemini: Neon, extra
 -->
 
-Status: **In progress** (Dec 24, 2026): the first two of the five PRs are built. Read the [shared design](2026-12-trips/README.md) first, above all "Who sees what" and
+Status: **In progress** (Dec 24, 2026): the first three of the five PRs are built. Read the [shared design](2026-12-trips/README.md) first, above all "Who sees what" and
 "The overdue steps". Needs [stage 1](../history/2026-12-trips-1-plan.md) (done).
 
 ## What the user gets
@@ -48,7 +48,8 @@ Five PRs in this order. Each is safe to merge alone.
 2. **Built:** `feat/trip-overdue` (Opus, high / Neon, extra): sections 4, 5 and 9 (migration `0046_trip_overdue`), by email and on the
    page. How it works: [Someone misses their time](../architecture/trips.md#someone-misses-their-time-apisrcdomaintrip-duets-and-trip-noticests-pure).
    What it left: "Left from the second PR" below.
-3. `feat/trip-followers` (Opus, high / Neon, extra): section 6 (migration).
+3. **Built:** `feat/trip-followers` (Opus, high / Neon, extra): section 6 (migration `0047_trip_followers`). How it works:
+   [Following from home](../architecture/trips.md#following-from-home-apisrcdomaintrip-followersts-pure). What it left: "Left from the third PR" below.
 4. `feat/push-notifications` (Opus, high / Neon, high): section 7 (migration).
 5. `feat/trip-offline` (Opus, high / Neon, extra): section 8.
 
@@ -322,9 +323,16 @@ time.
   already exceeds T+3h.
 - **COPPA / age gate:** Resolve Terms + age attestation before shipping Stage 2.
 
+## Left from the third PR
+
+- **For `feat/push-notifications`:** a friend who follows gets emails only, for the same events as someone with a link. Section 5 gives them
+  notifications too, every check-in included. An outbox row for a follower has `follower_id`, and its `to_id` is the member who is
+  followed: `push` must look up the friend's devices, never the member's.
+- **For [stage 4](2026-12-trips-4-other-groups.md):** followers may ask other groups from 3 hours overdue on. `FollowView`'s steps are the place for it.
+
 ## Left from the second PR
 
-- **For `feat/trip-followers`:**
+- **For `feat/trip-followers`** (done in it):
   - Followers get the notices of section 5, the all-clear too, and can say "I've heard from Sam". `domain/link-keys.ts` has one purpose
     (`answer`): add following and stopping emails to `LINK_PURPOSES`. `trip-notices.ts` sends only to members (`toId` is a user).
   - The link's page (`/t`) and `/t/answer` are neighbours: both read what is after the `#`, and both are private in `PAGE_ROUTES`.

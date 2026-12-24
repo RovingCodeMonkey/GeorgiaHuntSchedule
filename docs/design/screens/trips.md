@@ -7,8 +7,8 @@ are personal (they say when a home is empty), so they never enter the URL beyond
 Friends join it for the days, hunts and place to sleep that suit them, and each sees what the others share.
 
 - **Trips list** (`/trips`, from **Trips** in the account menu, with a red number while an invite waits): **Trip
-  invites** first (who invited you; the card opens the page that answers it), then **Coming up** (on now first) and
-  **Past trips**. A card shows the name, "Sat, Dec 26 – Wed, Dec 30 · 5 days", the areas, "Starts in 4 days" or "On now
+  invites** first (who invited you; the card opens the page that answers it), then **Coming up** (on now first), **Following** (friends who let
+  the user follow them) and **Past trips**. A card shows the name, "Sat, Dec 26 – Wed, Dec 30 · 5 days", the areas, "Starts in 4 days" or "On now
   · day 2 of 5", who is going, and "Kayla hasn't answered"; the whole card opens the trip. Empty: "No trips yet" with
   **New trip**.
 - **New trip** (`/trips/new`, `?hunt=` ticks the hunt it was opened from):
@@ -66,6 +66,18 @@ Friends join it for the days, hunts and place to sleep that suit them, and each 
   - **You've heard from Sam** (sheet): **Home safe**, or **OK, still out** with a new time. It says what the others will read, and that Sam is told.
   - **The email's page** (`/t/answer`, no signing in): the question with the same buttons, then "Thanks for answering". An old link: "This link
     has stopped working".
+- **Following from home:** someone who isn't going sees one person's part of a trip.
+  - **Share** (a button in the trip's header until everyone is home, also **Let someone follow you** on the People tab) opens a sheet: **Private link** (who it's for, their
+    email if the user wants us to write to them) or **Friend on this site**. A link then shows with **Send it** (the phone's own way), **Copy** and
+    **See what Mom sees**.
+  - **Following you from home** (People, only the user's own): each follower with "Private link · not opened yet", and ⋯ to copy the link, see the
+    page, or turn it off (asked first).
+  - **The page** (`/t`, no signing in; a friend gets the same at the trip's own address, from **Following** in Trips, with **Stop following Sam**): how Sam is now, the map,
+    where Sam plans to be with **Directions**, the check-ins newest first, and **If you can't reach Sam**: call or text, then 911 with the
+    county in bold, then what to tell them (where Sam was last, with coordinates, and the vehicle). It says that others may be along who aren't listed.
+  - **Sam is late:** the card at the top turns yellow ("If there's still no answer at 9:30 PM, we'll tell you"), then red once the others are told, and
+    **What to do** moves up right under it, with **I've heard from Sam**. **Home:** a green card, and the steps go.
+  - **A link that is wrong, over or turned off:** "This link has stopped working". **Stop these emails** (`/t/stop`) asks first.
 - **Check-ins** (the tab): the log by day, newest at the bottom, a line each with a small picture, the sentence, a note in quotes and the time.
   Stage 3 puts the messages into it.
 - **The strip** (under the header of the search, harvest and signed-in pages while a trip is on): a light green row with the trip's name (a
@@ -82,7 +94,7 @@ Friends join it for the days, hunts and place to sleep that suit them, and each 
   - **Save where my phone is**, ticked, "Nobody sees it unless you're 3 hours overdue." When the browser refuses the location the box is off
     and says how to allow it.
   - **Add a note** (everyone on the trip reads it), then a grey box with the note and the sentence the others will read, by who reads it when some may not see the place, and "Only people on
-    the trip see this." On the first check-in of a trip: "This site can't call for help. In an emergency call 911."
+    the trip see this.", or who follows from home and reads it too. On the first check-in of a trip: "This site can't call for help. In an emergency call 911."
   - **Home safe** has only "This ends the trip for you", the note and **I'm home safe**.
   - Afterwards a green message with **Undo** for ten seconds.
   - Times are always Georgia's. A phone on another time is told so.
@@ -93,7 +105,8 @@ Friends join it for the days, hunts and place to sleep that suit them, and each 
     you staying?**: the trip's camp by name, **My own place** (the placer opens next, to pin it) or **Not staying the
     night**. It changes only their part.
   - **If you're overdue** (the user's own card): when they'll be home (8 PM on their last day to start with), phone, vehicle and tag, filled in from the last trip.
-    The others see the phone, vehicle and tag only once the user is 3 hours overdue.
+    The others see the phone, vehicle and tag only once the user is 3 hours overdue; those who follow from home see them until the user is home, and
+    the card names them.
   - The maker's ⋯ on the others: **Let them edit the trip**, **Take back the invite**, or **Remove from this trip**
     (asked first, saying what goes and what stays).
   - **Invite friends** (the maker and those who can edit): the friends not on it yet, to tick, and a note. At most 20
