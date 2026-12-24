@@ -3,13 +3,13 @@
 <!-- plan
 index: Analytics and SEO
 status: In progress
-next: Part 1 is built; `feat/server-page-heads` is next (first-load #195 is merged; no migration), and `feat/visit-counts` can go into any gap
+next: Parts 1 and 2 are built; `feat/visit-counts` can go into any gap (no migration), and `feat/season-pages` waits for the between-seasons wording
 mockups: yes
 build: Opus, medium
 gemini: Orchestrator (Neon)
 -->
 
-Status: **In progress** (Dec 23, 2026): part 1 is built, parts 2 to 4 are to do. The owner approved the mockups. Claims no migration.
+Status: **In progress** (Dec 23, 2026): parts 1 and 2 are built, parts 3 and 4 are to do. The owner approved the mockups. Claims no migration.
 
 Mockups: [season page, phone](mockups/AnimalPagePhone.html), [season page, desktop](mockups/AnimalPageDesktop.html),
 [Google and shared links](mockups/SearchAndShare.html). Open them in a browser; they need no network.
@@ -18,7 +18,7 @@ Mockups: [season page, phone](mockups/AnimalPagePhone.html), [season page, deskt
 
 The owner wants hunters to find the site, and a way to see whether they do. The site can't do either yet.
 
-Checked against the production build on Dec 22, 2026 (`npm run build`, `npm start`):
+Checked against the production build on Dec 22, 2026 (`npm run build`, `npm start`), before parts 1 and 2:
 
 | Address                     | Answer today                                                      |
 | --------------------------- | ----------------------------------------------------------------- |
@@ -109,6 +109,20 @@ name repeats it: a move then changes only the host, and every page has an exact 
 
 ## Part 2: pages a search engine can read (`feat/server-page-heads`)
 
+**Built** (Dec 23, 2026). How it works now is in
+[Pages for search engines](../../architecture/api-search-and-ranking.md#pages-for-search-engines). How it differs from the text below:
+
+- **Pictures** are drawn with `@napi-rs/canvas` and the font that comes with `pdfjs-dist`, both already on the server, so
+  there is no new package and no font to bundle.
+- **`/og/site.png`** was added, for the search page and harvest results.
+- **Left to part 3,** with the pages they belong to: links to the season pages, `/og/season/:animal.png`, and an A to Z
+  list of areas. Until then only the sitemap leads to every area page.
+- **Only addresses that exist are listed.** `/link-assistant`, `/about`, `/privacy`, `/terms` and `/help` answer 404 until
+  their own plans build them; a test fails until a new page is listed.
+- **The app uses the server's titles** on these pages, because Google reads the title again after the app has run.
+- **The canonical address is taken out at the first tap or key.** A phone browser's Share button sends it instead of the
+  address bar's, which would lose the filters.
+
 Build with: Opus, medium (Antigravity: Orchestrator (Neon)).
 
 The server fills in `index.html` for each public page before sending it. React still takes over in the browser; there
@@ -188,6 +202,8 @@ Build as in the approved mockups.
 - **`/hunt/georgia/seasons`:** a plain list of the animals, then every area A to Z. This is the page that links to all the area pages.
 - The list of animals and their web names goes in the state profile (`API/src/config/profiles/georgia.ts`). An animal
   joins it only when it has statewide dates and enough areas to make a useful page.
+- **Left over from part 2:** list both addresses in `PAGE_ROUTES` as public, give them their text and sitemap lines, add
+  `/og/season/:animal.png`, and link to them from the server's text of the search and area pages.
 - One new route, `GET /api/seasons/:animal`, feeds both the React page and the server's HTML. Lazy-load the page, so the
   search page doesn't grow.
 - **Never merge rules away.** Where dates look the same but the rules differ, such as either-sex days or quota weeks, say

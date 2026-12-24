@@ -11,7 +11,7 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 
 | Plan                                                                                                                                                            | Status      | Next step                                                                                                                                                         | Mockups | Claude         | Antigravity (Gemini) |
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | -------------- | -------------------- |
-| [Analytics and SEO](2026-12-analytics-and-seo/README.md)                                                                                                        | In progress | Part 1 is built; `feat/server-page-heads` is next (first-load #195 is merged; no migration), and `feat/visit-counts` can go into any gap                          | Yes     | Opus, medium   | Orchestrator (Neon)  |
+| [Analytics and SEO](2026-12-analytics-and-seo/README.md)                                                                                                        | In progress | Parts 1 and 2 are built; `feat/visit-counts` can go into any gap (no migration), and `feat/season-pages` waits for the between-seasons wording                    | Yes     | Opus, medium   | Orchestrator (Neon)  |
 | [AWS deployment](2026-12-aws-deployment.md)                                                                                                                     | In progress | The owner's first deploy, by the runbook (docs/ops/runbook.md), which has the uptime check too; the site's address will likely be huntgeorgia.rovingcodemonkey.io | No      | —              | —                    |
 | [Caching on the server and in the browser](2026-12-caching.md)                                                                                                  | In progress | PR 1 `feat/server-cache` (#192) and PR 2 `feat/near-lists` (#196) are merged; next is PR 3 `feat/browser-cache` (no migration); all before the July launch        | No      | Opus, high     | Neon, high           |
 | [Trips: the shared design (who sees what, the overdue steps, data, messaging)](2026-12-trips/README.md)                                                         | In progress | Stage 1 is built (#177, #183, #198); stage 2 is next, `feat/trip-checkins` first                                                                                  | Yes     | —              | —                    |
@@ -128,8 +128,8 @@ the season.
    deploy, by the [runbook](../ops/runbook.md), with the uptime check. Aim to have it running privately by early May, so restore, rebuild and rollback are
    each practised before strangers arrive.
 4. **Done (#195):** [Faster first load on phones](../history/2026-12-web-first-load.md).
-5. The rest of [analytics and SEO](2026-12-analytics-and-seo/README.md). `feat/server-page-heads` is unblocked (step 4
-   is done). `feat/visit-counts` can be built any time, switched off; its counter service goes in with step 3.
+5. The rest of [analytics and SEO](2026-12-analytics-and-seo/README.md). `feat/server-page-heads` is **done**.
+   `feat/visit-counts` can be built any time, switched off; its counter service goes in with step 3.
    `feat/season-pages` needs the plain-link fix in [review fixes](../history/2026-12-review-fixes.md) (done) and the
    wording from step 7, and can follow the launch if time is short.
 6. [Public launch readiness](2026-12-launch-readiness.md): privacy, terms, contact, email health.
