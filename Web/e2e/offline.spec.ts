@@ -1,4 +1,4 @@
-import { expect, test, type APIRequestContext } from '@playwright/test';
+import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 
 async function landId(request: APIRequestContext, name = 'Allatoona WMA'): Promise<number> {
   const res = await request.get('/api/hunts/filters?season=2026');
@@ -9,6 +9,62 @@ async function landId(request: APIRequestContext, name = 'Allatoona WMA'): Promi
 }
 
 test.use({ serviceWorkers: 'allow' });
+
+test('a return visit shows the map and its outlines from the saved copy, and asks only who is signed in', async ({
+  page,
+  context,
+}) => {
+  const url = '/hunt/georgia?view=map&when=any';
+  const expectDrawn = async (tab: Page): Promise<void> => {
+    const map = tab.locator('[data-rendered-points]');
+    await expect(map).not.toHaveAttribute('data-rendered-points', '0', { timeout: 30_000 });
+    await expect(map).not.toHaveAttribute('data-rendered-outlines', '0', { timeout: 30_000 });
+  };
+  await page.goto(url);
+  await expectDrawn(page);
+  // Saved a second after the last answer: the outlines in a record of their own, the rest in the other.
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          new Promise<boolean>((resolve) => {
+            const open = indexedDB.open('keyval-store');
+            open.onerror = () => {
+              resolve(false);
+            };
+            open.onsuccess = () => {
+              if (!open.result.objectStoreNames.contains('keyval')) {
+                open.result.close();
+                resolve(false);
+                return;
+              }
+              const store = open.result.transaction('keyval', 'readonly').objectStore('keyval');
+              const copy = store.get('ga-hunts-query-cache');
+              const shapes = store.get('ga-hunts-outlines');
+              shapes.onsuccess = () => {
+                const text = JSON.stringify(copy.result ?? '');
+                open.result.close();
+                resolve(
+                  shapes.result !== undefined && text.includes('"quick-filters"') && text.includes('"locations"'),
+                );
+              };
+            };
+          }),
+      ),
+    )
+    .toBe(true);
+  await page.close();
+
+  const again = await context.newPage();
+  const asked: string[] = [];
+  again.on('request', (request) => {
+    const { pathname } = new URL(request.url());
+    if (pathname.startsWith('/api/')) asked.push(pathname);
+  });
+  await again.goto(url);
+  await expectDrawn(again);
+  expect(asked).toEqual(['/api/me']);
+});
 
 test('works offline after visiting Search and an Area booklet excerpt', async ({ page, context, request }) => {
   const id = await landId(request);

@@ -25,7 +25,7 @@ jobs:
       image: ${{ steps.scopes.outputs.image }}
       infra: ${{ steps.scopes.outputs.infra }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 2 # the PR's test merge and its base
       - id: scopes
@@ -41,8 +41,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -72,8 +72,8 @@ jobs:
       matrix:
         project: [phone, desktop] # every project in Web/playwright.config.ts
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         if: needs.changes.outputs.app != 'false'
         with:
           node-version-file: .nvmrc
@@ -89,7 +89,7 @@ jobs:
       - name: Cache Playwright browsers
         id: browsers
         if: needs.changes.outputs.app != 'false'
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.versions.outputs.playwright }}
@@ -102,7 +102,7 @@ jobs:
       - name: Cache the system packages
         id: packages
         if: needs.changes.outputs.app != 'false'
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/system-packages
           key: packages-${{ steps.versions.outputs.machine }}-playwright-${{ steps.versions.outputs.playwright }}
@@ -141,7 +141,7 @@ jobs:
         if: needs.changes.outputs.app != 'false'
       - name: Upload the report and traces
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-report-${{ matrix.project }}
           path: |
@@ -169,7 +169,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Check the shell scripts
         if: needs.changes.outputs.image != 'false'
         run: shellcheck --severity=warning deploy/*.sh deploy/test/*.sh
@@ -194,7 +194,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: hashicorp/setup-terraform@v4
         if: needs.changes.outputs.infra != 'false'
         with:

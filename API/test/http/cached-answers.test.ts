@@ -342,4 +342,14 @@ describe('public answers through the cache', () => {
     }
     expect((await ctx.request('/health')).headers.get('X-Data-Version')).toBeNull();
   });
+
+  it('gives a "not changed" answer the version of now, not of the copy the browser holds', async () => {
+    const path = '/api/hunts/filters';
+    const first = await ctx.request(path);
+    await ctx.stores.renewDataVersion();
+    const res = await ctx.request(path, { headers: { 'If-None-Match': first.headers.get('ETag') ?? '' } });
+    expect(res.status).toBe(304);
+    expect(res.headers.get('X-Data-Version')).toBe(await ctx.stores.dataVersion());
+    expect(res.headers.get('X-Data-Version')).not.toBe(first.headers.get('X-Data-Version'));
+  });
 });

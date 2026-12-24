@@ -84,6 +84,13 @@ describe('the public data token', () => {
     await stores.close();
   });
 
+  it('changes when a server starts, though the data is the same', async () => {
+    const stores = createStores('sqlite::memory:');
+    expect(await changes(stores, () => stores.renewDataVersion())).toBe(true);
+    expect(await stores.dataVersion()).toMatch(HEX_TOKEN);
+    await stores.close();
+  });
+
   it('stays the same for a sign-in, marks, settings, a rate-limit hit and an audit entry', async () => {
     const ctx = authApp();
     const labels = await seedHunts(ctx.stores);
