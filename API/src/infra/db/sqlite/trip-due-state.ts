@@ -35,8 +35,14 @@ export function loadDues(db: TripDb, tripId: number): TripDueState[] {
     .flatMap((row) => toDue(row) ?? []);
 }
 
-/** The latest place saved for someone's phone since they last were home. */
-function lastPhonePlace(db: TripDb, tripId: number, userId: string) {
+type PhonePlaceRow = Pick<typeof tripPhonePlaces.$inferSelect, 'lat' | 'lon' | 'accuracyM' | 'at' | 'county'>;
+
+/** The latest place saved for someone's phone since they last were home; `saidAt` is when that check-in was tapped. */
+function lastPhonePlace(
+  db: TripDb,
+  tripId: number,
+  userId: string,
+): (PhonePlaceRow & { readonly saidAt: string }) | undefined {
   const lastHome = sql`(select max(h.at) from trip_events h where h.trip_id = ${tripId} and h.about_id = ${userId} and h.kind in ('home', 'not_going') and h.removed_at is null)`;
   return db
     .select({

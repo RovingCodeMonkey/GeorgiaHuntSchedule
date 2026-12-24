@@ -54,7 +54,7 @@ export function enqueue(tx: SqliteTx, notices: readonly NewNotice[]): number {
 
 const held = (now: Date): string => new Date(now.getTime() + NOTICE_HOLD_MS).toISOString();
 
-const dueRow = (tx: SqliteTx, tripId: number, userId: string) =>
+const dueRow = (tx: SqliteTx, tripId: number, userId: string): typeof tripDue.$inferSelect | undefined =>
   tx
     .select()
     .from(tripDue)

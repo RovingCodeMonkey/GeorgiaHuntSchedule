@@ -83,7 +83,7 @@ export class SqliteOutboxStore implements OutboxStore {
   facts(id: number): Promise<NoticeFacts | null> {
     return settle(() => {
       const row = this.db.select().from(outbox).where(eq(outbox.id, id)).get();
-      if (!row || row.deliverAfter === null) return null;
+      if (typeof row?.deliverAfter !== 'string') return null;
       const to = this.db
         .select({
           email: user.email,

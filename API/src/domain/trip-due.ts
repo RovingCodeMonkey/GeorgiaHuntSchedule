@@ -84,7 +84,7 @@ export function keepsDue(
 ): boolean {
   if (wanted === null) return false;
   if (wanted.at === due.at && wanted.what === due.what) return true;
-  return isAlarm(due as TripDueState) && saidAt !== null && saidAt <= due.at && wanted.at <= now;
+  return isAlarm(due) && saidAt !== null && saidAt <= due.at && wanted.at <= now;
 }
 
 export interface DueMove {
