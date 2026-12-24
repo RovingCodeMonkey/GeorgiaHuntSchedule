@@ -43,16 +43,11 @@ export const planRoutes = new Hono<AppEnv>()
     return cachedJson(c, null, async (): Promise<PlanResolveResponse> => {
       const resolve = async (): Promise<PlanItemDto[]> => {
         const hunts = (await resolvePlanItems(stores, season, items)).flatMap((h) => (h ? [h] : []));
-        const byId = new Map(hunts.map((h) => [h.id, h]));
+        // Cards are shared, so their hunts are read again: the ones above may be from before a change.
         const cards = await huntCards(
           responseCache,
           hunts.map((h) => ({ id: h.id, miles: null })),
-          (ids) =>
-            huntDtos(
-              stores,
-              ids.flatMap((id) => byId.get(id) ?? []),
-              profile.trophy,
-            ),
+          async (ids) => huntDtos(stores, await stores.hunts.getHunts(ids), profile.trophy),
         );
         const cardOf = new Map(cards.map((card) => [card.id, card]));
         return items.map((item) => {

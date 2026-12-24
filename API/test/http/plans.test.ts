@@ -119,6 +119,24 @@ describe('season plans', () => {
     ]);
     expect(plan.trips.flatMap((t) => t.hunts).reduce((sum, h) => sum + h.peakDays, 0)).toBe(8);
     expect(plan.openDays).toEqual([]);
+
+    // Free days that have all passed are no free days.
+    const passed = await buildSeasonPlan(
+      { stores, memory, quotaDeadlines: georgiaProfile.quotaDeadlines, today: '2026-12-24' },
+      PlanBuildSchema.parse({}),
+      { free: [{ from: '2026-10-03', to: '2026-10-04' }], booked: [] },
+    );
+    expect(passed.days.basis).toBe('weekends');
+    expect(passed.trips.length).toBeGreaterThan(0);
+  });
+
+  it('avoids days without an end', async () => {
+    const plan = await build({
+      days: [{ from: '2026-11-07', to: '2026-12-06', weekdays: ['Sat', 'Sun'] }],
+      avoid: [{ from: '2026-11-09', to: '9999-12-31' }],
+    });
+    expect(plan.days.used).toEqual([{ from: '2026-11-07', to: '2026-11-08' }]);
+    expect(plan.trips).toHaveLength(1);
   });
 
   it('takes weekdays inside dates, days to avoid, a distance and a limit', async () => {

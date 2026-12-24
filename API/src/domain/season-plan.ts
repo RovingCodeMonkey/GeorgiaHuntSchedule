@@ -401,10 +401,10 @@ class Planner {
       return;
     }
 
-    const { candidate } = best;
+    const { candidate, stretch } = best;
     this.chosen.add(candidate.hunt.id);
     for (const day of days) this.placeOn.set(day, candidate.hunt.place);
-    if (to - from + 1 <= Math.min(SHORT_RUN_DAYS, maxTripDays)) {
+    if (stretch === null) {
       this.choices.push({ candidate, days, from, to });
       this.leave(from, to, 'one_place');
       return;
@@ -415,9 +415,20 @@ class Planner {
   }
 
   private planRest(from: number, to: number, candidates: readonly Candidate[]): void {
+    if (from > to) return;
+    const { maxTripDays } = this.request;
     // Someone who moves every day doesn't mind moving for one.
-    if (from === to && this.request.maxTripDays > 1) this.leave(from, to, 'single_day');
-    else if (from <= to) this.planRun(from, to, candidates);
+    if (from < to || maxTripDays === 1) {
+      this.planRun(from, to, candidates);
+      return;
+    }
+    // One day isn't worth moving for, but a hunt where the hunter already is needs no move.
+    const beside = candidates.filter((c) => {
+      const stay = isOpen(c, from) ? this.stayBeside(c.hunt.place, from, to) : 0;
+      return stay > 0 && stay < maxTripDays;
+    });
+    if (beside.length > 0) this.planRun(from, to, beside);
+    else this.leave(from, to, 'single_day');
   }
 
   private leave(from: number, to: number, reason: OpenDaysReason): void {

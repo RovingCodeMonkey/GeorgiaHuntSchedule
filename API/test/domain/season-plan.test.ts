@@ -134,6 +134,22 @@ describe('longer runs', () => {
     expect(p.openDays).toEqual([{ ...days('2026-11-06'), reason: 'single_day' }]);
   });
 
+  it('hunts a single day over when it is at the same place', () => {
+    const archery = hunt('2026-11-02', '2026-11-05', { id: 1, place: 'land:9' });
+    const firearms = hunt('2026-11-06', '2026-11-30', { id: 2, place: 'land:9' });
+    const p = plan([archery, firearms], [days('2026-11-02', '2026-11-06')]);
+    expect(short(p)).toEqual(['1: 2026-11-02..2026-11-05 + 2: 2026-11-06..2026-11-06']);
+    expect(p.openDays).toEqual([]);
+  });
+
+  it('plans the rest elsewhere when the longest stay cuts a short run', () => {
+    const first = hunt('2026-11-02', '2026-11-07', { id: 1, place: 'land:9', tags: ['Bonus'] });
+    const next = hunt('2026-11-08', '2026-11-30', { id: 2, place: 'land:9', tags: ['Bonus'] });
+    const elsewhere = hunt('2026-11-08', '2026-11-30', { id: 3 });
+    const p = plan([first, next, elsewhere], [days('2026-11-02', '2026-11-10')]);
+    expect(short(p)).toEqual(['1: 2026-11-02..2026-11-07 + 2: 2026-11-08..2026-11-08', '3: 2026-11-09..2026-11-10']);
+  });
+
   it('moves every day for a hunter who asks for one-day stays', () => {
     const hunts = [1, 2, 3].map((id) => hunt('2026-11-01', '2026-11-30', { id }));
     expect(short(plan(hunts, [days('2026-11-02', '2026-11-04')], { maxTripDays: 1 }))).toEqual([

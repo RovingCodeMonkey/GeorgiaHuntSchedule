@@ -1,6 +1,7 @@
 /** Season plans: reads the hunts and works out the days for the planner (`domain/season-plan.ts`). */
 import { huntYearLabel } from '../domain/addresses.js';
 import { ValidationError } from '../domain/errors.js';
+import { fromToday } from '../domain/free-days.js';
 import { huntDays, intersectDays, normalizeDays, subtractDays, type DayRange } from '../domain/mark-days.js';
 import { quotaApplication, type QuotaApplication, type QuotaDeadlines } from '../domain/quota-deadlines.js';
 import type { RutSource } from '../domain/rut.js';
@@ -165,7 +166,7 @@ async function planDays(
       `days: ${outside.dates.from} to ${outside.dates.to} is not inside the ${huntYearLabel(season)} hunt year (${year.from} to ${year.to})`,
     );
   }
-  const free = intersectDays(personal.free, [year]);
+  const free = intersectDays(fromToday(personal.free, today), [year]);
   const basis = input.days !== null ? 'named' : free.length > 0 ? 'free' : 'weekends';
   const weekends: PlanDaySet = { dates: null, weekdays: ['Sat', 'Sun'] };
   const asked =
@@ -178,7 +179,9 @@ async function planDays(
         );
 
   const upcoming = intersectDays(asked, [{ from: today, to: '9999-12-31' }]);
-  const wanted = subtractDays(upcoming, input.avoid);
+  // Kept inside the year: "until 9999-12-31" has no next day to go on from.
+  const avoid = intersectDays(input.avoid, [year]);
+  const wanted = subtractDays(upcoming, avoid);
   const booked = await bookedHunts(stores, personal, wanted);
   return {
     basis,
@@ -187,7 +190,7 @@ async function planDays(
       booked.flatMap((b) => b.days),
     ),
     past: subtractDays(asked, upcoming),
-    avoided: intersectDays(upcoming, input.avoid),
+    avoided: intersectDays(upcoming, avoid),
     booked,
   };
 }
