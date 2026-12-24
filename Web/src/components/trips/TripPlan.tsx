@@ -1,11 +1,10 @@
-import { ActionIcon, Button, Group, Menu, Paper, Stack, Text, Title, UnstyledButton } from '@mantine/core';
+import { ActionIcon, Badge, Button, Group, Menu, Paper, Stack, Text, Title, UnstyledButton } from '@mantine/core';
 import { IconCar, IconDots } from '@tabler/icons-react';
 import dayjs from 'dayjs';
 import { useId, type JSX } from 'react';
 import { SEARCH_LINK, areaPageLink } from '../../app/addresses';
 import { freeListSearch } from '../../calendar/free';
 import { huntTitle } from '../../search/format';
-import { todayIso } from '../../search/when';
 import {
   canBeIn,
   dayButton,
@@ -56,10 +55,13 @@ export interface TripPlanActions {
 export function DayRow({
   trip,
   day,
+  today,
   onDay,
 }: {
   readonly trip: Pick<TripDto, 'from' | 'to' | 'me'>;
   readonly day: string | null;
+  /** Georgia's day, for the button that says Today. */
+  readonly today: string;
   readonly onDay: (day: string | null) => void;
 }): JSX.Element {
   const labelId = useId();
@@ -80,7 +82,7 @@ export function DayRow({
         {all}
       </UnstyledButton>
       {days.map((d) => {
-        const { text, name } = dayButton(d);
+        const { text, name } = dayButton(d, today);
         const extra = isExtraDay(trip, d);
         return (
           <UnstyledButton
@@ -109,12 +111,14 @@ export function TripPlan({
   trip,
   me,
   day,
+  today,
   sun,
   actions,
 }: {
   readonly trip: TripDto;
   readonly me: string;
   readonly day: string | null;
+  readonly today: string;
   /** Sunrise and sunset for the day picked, when known. */
   readonly sun: string | null;
   readonly actions: TripPlanActions;
@@ -135,6 +139,7 @@ export function TripPlan({
           alone={alone}
           canGoHome={!stays}
           oneDay={day !== null}
+          today={today}
           sun={day !== null ? sun : null}
           actions={actions}
         />
@@ -159,6 +164,7 @@ function StopSection({
   alone,
   canGoHome,
   oneDay,
+  today,
   sun,
   actions,
 }: {
@@ -168,6 +174,7 @@ function StopSection({
   readonly alone: boolean;
   readonly canGoHome: boolean;
   readonly oneDay: boolean;
+  readonly today: string;
   readonly sun: string | null;
   readonly actions: TripPlanActions;
 }): JSX.Element {
@@ -176,15 +183,21 @@ function StopSection({
   const there = trip.people.filter((p) => stop.there.includes(p.user.id)).map((p) => p.user);
   // Everyone going home on the trip's last day needs no line: it is the trip's end.
   const leaving = alone ? [] : stop.leaving.filter(({ day }) => day !== trip.to);
-  const today = todayIso();
   const find = freeListSearch({}, { from: stop.from, to: stop.to }, today);
   return (
     <Paper component="section" aria-label={label} withBorder radius="md" p="sm">
       <Stack gap="sm">
         <Stack gap={0}>
-          <Title order={3} size="h5">
-            {label}
-          </Title>
+          <Group gap="xs">
+            <Title order={3} size="h5">
+              {label}
+            </Title>
+            {stop.from === today && stop.to === today && (
+              <Badge variant="light" size="sm">
+                Today
+              </Badge>
+            )}
+          </Group>
           {sun && (
             <Text size="xs" c="dimmed">
               {sun}

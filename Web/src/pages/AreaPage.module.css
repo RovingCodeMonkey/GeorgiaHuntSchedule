@@ -24,6 +24,17 @@
   border-bottom: 1px solid var(--mantine-color-default-border);
 }
 
+/* Phones: a trip's Check in stays at the bottom of the screen. */
+.bottomBar {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  padding: var(--mantine-spacing-sm) var(--mantine-spacing-sm)
+    calc(var(--mantine-spacing-sm) + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--mantine-color-default-border);
+  background: var(--mantine-color-body);
+}
+
 /* Any screen: the map expanded to fill the window. */
 .expandedMap {
   position: fixed;

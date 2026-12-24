@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CheckInInput, Stores, TripItemInput, TripSpot } from '../../../src/domain/stores.js';
+import type * as TripEvents from '../../../src/domain/trip-events.js';
 import { MAX_CHECK_INS } from '../../../src/domain/trip-events.js';
 import { visibleLog, visibleTrip } from '../../../src/domain/trips.js';
 import { authApp, inviteVia, type AuthApp } from '../../helpers/auth.js';
@@ -7,7 +8,7 @@ import { seedHunts } from '../../helpers/hunt-fixture.js';
 
 // The real limit takes seconds to reach.
 vi.mock('../../../src/domain/trip-events.js', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../../src/domain/trip-events.js')>()),
+  ...(await importOriginal<typeof TripEvents>()),
   MAX_CHECK_INS: 12,
 }));
 

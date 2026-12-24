@@ -1,0 +1,194 @@
+/**
+ * Sending check-ins: one's own, and "Dale is home safe" about someone else, each with Undo for ten seconds. Where the
+ * phone is goes in a second request, in its body, once the phone knows: the check-in never waits for it.
+ */
+import type { CheckInBody, TripDto, TripPersonDto } from '@ga-hunts/api/rpc';
+import { CHECK_IN_UNDO_MS, firstName } from '@ga-hunts/api/trip-events';
+import { Button, Group, Text } from '@mantine/core';
+import { notifications } from '@mantine/notifications';
+import { useCallback, useRef } from 'react';
+import { api, unwrap } from '../api/client';
+import { listNames } from './core/plan';
+import { useTripChange } from './useTrips';
+
+/** An id of this phone's own for a check-in, so sending it twice is harmless. */
+function newClientId(): string {
+  return [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+/** What the sheet says; the id and the time it was tapped are added here. */
+export type CheckInDraft = Omit<CheckInBody, 'client_id' | 'at'>;
+
+/** Where the phone was, or why it can't say. */
+export type PhoneFix =
+  | { readonly lat: number; readonly lon: number; readonly accuracy_m: number; readonly at: string }
+  | 'denied'
+  | 'unavailable';
+
+/** Asks the phone where it is (the browser asks the user the first time). Call it from the tap itself. */
+export function askPhone(): Promise<PhoneFix> {
+  return new Promise((resolve) => {
+    if (!('geolocation' in navigator)) {
+      resolve('unavailable');
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (p) => {
+        resolve({
+          lat: p.coords.latitude,
+          lon: p.coords.longitude,
+          accuracy_m: Math.round(p.coords.accuracy),
+          at: new Date(p.timestamp).toISOString(),
+        });
+      },
+      (error) => {
+        resolve(error.code === error.PERMISSION_DENIED ? 'denied' : 'unavailable');
+      },
+      { enableHighAccuracy: true, timeout: 60_000, maximumAge: 60_000 },
+    );
+  });
+}
+
+/** The green message, with Undo while the server allows it. */
+function showSaid(message: string, onUndo: () => void): void {
+  const id = `check-in-${newClientId()}`;
+  notifications.show({
+    id,
+    color: 'green',
+    autoClose: CHECK_IN_UNDO_MS,
+    withCloseButton: false,
+    message: (
+      <Group justify="space-between" wrap="nowrap" gap="sm">
+        <Text size="sm">{message}</Text>
+        <Button
+          size="compact-sm"
+          variant="light"
+          mih={36}
+          onClick={() => {
+            notifications.hide(id);
+            onUndo();
+          }}
+        >
+          Undo
+        </Button>
+      </Group>
+    ),
+  });
+}
+
+/** "Dale and Marcus can see it." */
+function seenBy(trip: TripDto): string {
+  const others = trip.people.filter((p) => p.status === 'going' && p.user.id !== trip.me.user.id);
+  return others.length === 0 ? '' : ` ${listNames(others.map((p) => firstName(p.user.name)))} can see it.`;
+}
+
+/**
+ * Checks this user in; resolves to whether it went (it has said why not). `phone`: where the phone is, asked at the tap.
+ * Tapping again after a failure sends the same check-in, with the time of the first tap.
+ */
+export function useCheckIn(trip: TripDto): (draft: CheckInDraft, phone: Promise<PhoneFix> | null) => Promise<boolean> {
+  const change = useTripChange(trip.id);
+  const tried = useRef<{ key: string; client_id: string; at: string } | null>(null);
+  return useCallback(
+    async (draft, phone) => {
+      const key = JSON.stringify(draft);
+      if (tried.current?.key !== key) {
+        tried.current = { key, client_id: newClientId(), at: new Date().toISOString() };
+      }
+      const { client_id, at } = tried.current;
+      const tripId = String(trip.id);
+      const sent: number[] = [];
+      const done = await change(
+        async () => {
+          const answer = await unwrap(
+            api.trips[':tripId']['check-ins'].$post({ param: { tripId }, json: { ...draft, client_id, at } }),
+          );
+          sent.push(answer.check_in.id);
+          return answer;
+        },
+        { me: true },
+      );
+      const [eventId] = sent;
+      if (done === undefined || eventId === undefined) return false;
+      tried.current = null;
+      const param = { tripId, eventId: String(eventId) };
+      let undone = false;
+      showSaid(`${draft.what === 'home' ? 'You’re home safe.' : 'Checked in.'}${seenBy(trip)}`, () => {
+        undone = true;
+        void change(() => unwrap(api.trips[':tripId']['check-ins'][':eventId'].$delete({ param })), { me: true });
+      });
+      if (phone) {
+        void phone.then(async (fix) => {
+          if (undone) return;
+          if (typeof fix === 'string') {
+            notifications.show({
+              color: 'gray',
+              message:
+                fix === 'denied'
+                  ? 'Checked in, without where your phone is: this site isn’t allowed to see your location.'
+                  : 'Checked in, without where your phone is: it couldn’t tell.',
+            });
+            return;
+          }
+          // Nothing depends on it now, and the check-in stands without it: a failure isn't worth a message.
+          await unwrap(api.trips[':tripId']['check-ins'][':eventId'].place.$put({ param, json: fix })).catch(
+            () => undefined,
+          );
+        });
+      }
+      return true;
+    },
+    [change, trip],
+  );
+}
+
+/** Says these people are home safe, one by one, with one Undo for all; resolves to whether all of them went. */
+export function useMarkHome(trip: TripDto): (people: readonly TripPersonDto[]) => Promise<boolean> {
+  const change = useTripChange(trip.id);
+  const ids = useRef(new Map<string, string>());
+  return useCallback(
+    async (people) => {
+      const tripId = String(trip.id);
+      const sent: number[] = [];
+      const said: string[] = [];
+      let ok = true;
+      for (const { user } of people) {
+        const client_id = ids.current.get(user.id) ?? newClientId();
+        ids.current.set(user.id, client_id);
+        const done = await change(async () => {
+          const answer = await unwrap(
+            api.trips[':tripId'].people[':userId'].heard.$post({
+              param: { tripId, userId: user.id },
+              json: { client_id, how: 'home' },
+            }),
+          );
+          sent.push(answer.check_in.id);
+          return answer;
+        });
+        if (done === undefined) {
+          ok = false;
+          break;
+        }
+        ids.current.delete(user.id);
+        said.push(firstName(user.name));
+      }
+      if (said.length > 0) {
+        showSaid(`${listNames(said)} ${said.length === 1 ? 'is' : 'are'} marked home safe.`, () => {
+          void (async () => {
+            for (const eventId of sent) {
+              await change(() =>
+                unwrap(
+                  api.trips[':tripId']['check-ins'][':eventId'].$delete({
+                    param: { tripId, eventId: String(eventId) },
+                  }),
+                ),
+              );
+            }
+          })();
+        });
+      }
+      return ok;
+    },
+    [change, trip.id],
+  );
+}

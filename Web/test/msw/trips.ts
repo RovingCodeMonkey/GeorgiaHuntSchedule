@@ -1,5 +1,14 @@
 /** Trips for tests: a trip builder like the API's answer, and handlers that record what the page sent. */
-import type { TripDto, TripPersonDto, TripPlanDto, TripsResponse, TripSummaryDto } from '@ga-hunts/api/rpc';
+import type {
+  TripDto,
+  TripEventDto,
+  TripPersonDto,
+  TripPlaceDto,
+  TripPlanDto,
+  TripsResponse,
+  TripStatusDto,
+  TripSummaryDto,
+} from '@ga-hunts/api/rpc';
 import { http, HttpResponse } from 'msw';
 
 export const SAM = { id: 'u1', name: 'Sam Hunter', image: null };
@@ -89,6 +98,32 @@ export function pinPlan(id: number, over: Partial<TripPlanDto> = {}): TripPlanDt
   };
 }
 
+/** A place someone named: a pin of the trip unless `over` says otherwise. */
+export function place(name: string, itemId: number | null, over: Partial<TripPlaceDto> = {}): TripPlaceDto {
+  return { kind: 'plan', item_id: itemId, name, area: 'Lake Seminole WMA', ...over };
+}
+
+export const HOME_PLACE: TripPlaceDto = { kind: 'home', item_id: null, name: 'Home', area: null };
+
+/** Where someone is. */
+export function status(user: typeof SAM, over: Partial<TripStatusDto> = {}): TripStatusDto {
+  return {
+    user_id: user.id,
+    state: 'arrived',
+    place: null,
+    since: '2026-12-27T19:48:00.000Z',
+    back_by: null,
+    heard: null,
+    vehicle: null,
+    ...over,
+  };
+}
+
+/** A line of the log. */
+export function logLine(id: number, text: string, over: Partial<TripEventDto> = {}): TripEventDto {
+  return { id, kind: 'arrived', about: SAM, by: SAM, text, note: '', at: '2026-12-27T19:48:00.000Z', ...over };
+}
+
 /** Sam's trip, Dec 26–30: Seminole Dec 26–28, Silver Lake Dec 29, then an open day. */
 export function samTrip(over: Partial<TripDto> = {}): TripDto {
   const me = person(SAM, { role: 'maker' });
@@ -106,6 +141,8 @@ export function samTrip(over: Partial<TripDto> = {}): TripDto {
       huntPlan(2, 'Silver Lake WMA', 8, { from: '2026-12-29', to: '2026-12-29' }),
     ],
     private_spots: [],
+    now: [],
+    home_by: null,
     ...over,
   };
 }
@@ -143,11 +180,17 @@ export function tripHandlers(
   options: {
     readonly list?: TripsResponse;
     readonly answer?: (route: string, body: unknown) => Response | undefined;
+    /** The log, as `changes?after=0` gives it. */
+    readonly log?: () => readonly TripEventDto[];
   } = {},
 ) {
   const reply = (route: string, body: unknown): Response => {
     sent.push({ route, body });
     return options.answer?.(route, body) ?? HttpResponse.json({ trip: trip() });
+  };
+  const said = (route: string, body: unknown): Response => {
+    sent.push({ route, body });
+    return options.answer?.(route, body) ?? HttpResponse.json({ trip: trip(), check_in: { id: 31 } });
   };
   return [
     http.get('*/api/trips', () => HttpResponse.json(options.list ?? NO_TRIPS)),
@@ -164,6 +207,26 @@ export function tripHandlers(
     http.patch('*/api/trips/:id/people/:user', async ({ request, params }) =>
       reply(`PATCH ${String(params.user)}`, await request.json()),
     ),
+    http.get('*/api/trips/:id/changes', ({ request }) =>
+      HttpResponse.json({
+        rev: trip().rev,
+        plan_changed: false,
+        events: new URL(request.url).searchParams.get('after') === '0' ? (options.log?.() ?? []) : [],
+        removed: [],
+      }),
+    ),
+    http.post('*/api/trips/:id/check-ins', async ({ request }) => said('POST check-in', await request.json())),
+    http.delete('*/api/trips/:id/check-ins/:event', ({ params }) =>
+      reply(`DELETE check-in ${String(params.event)}`, null),
+    ),
+    http.put('*/api/trips/:id/check-ins/:event/place', async ({ request }) => {
+      sent.push({ route: 'PUT phone place', body: await request.json() });
+      return HttpResponse.json({ saved: true });
+    }),
+    http.post('*/api/trips/:id/people/:user/heard', async ({ request, params }) =>
+      said(`POST heard ${String(params.user)}`, await request.json()),
+    ),
+    http.put('*/api/trips/:id/me/vehicle', async ({ request }) => reply('PUT vehicle', await request.json())),
     http.delete('*/api/trips/:id/people/:user', ({ params }) => reply(`DELETE ${String(params.user)}`, null)),
   ];
 }

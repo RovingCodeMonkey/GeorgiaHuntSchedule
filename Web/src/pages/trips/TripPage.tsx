@@ -1,4 +1,5 @@
 import '@mantine/core/styles/Tabs.layer.css';
+import { easternTime } from '@ga-hunts/api/trip-events';
 import {
   ActionIcon,
   Box,
@@ -16,6 +17,7 @@ import {
 } from '@mantine/core';
 import {
   IconCalendarPlus,
+  IconCircleCheck,
   IconDots,
   IconDoorExit,
   IconMapPinPlus,
@@ -37,17 +39,21 @@ import { BackShell } from '../../components/layout/BackShell';
 import layout from '../../components/layout/layout.module.css';
 import { useBreakpoints } from '../../components/layout/useBreakpoints';
 import { QueryErrorAlert } from '../../components/QueryErrorAlert';
+import CheckInSheet from '../../components/trips/CheckInSheet';
+import { CheckInsTab } from '../../components/trips/CheckInsTab';
 import { Faces } from '../../components/trips/Faces';
 import { InviteFriendsSheet, LeaveTripModal, PeopleTab, YourDatesSheet } from '../../components/trips/PeopleTab';
 import { PinCard } from '../../components/trips/PinCard';
 import type { PlacedSpot } from '../../components/trips/PinPlacer';
 import { PinSheet, type PinStart } from '../../components/trips/PinSheet';
+import { RightNow } from '../../components/trips/RightNow';
 import { DayRow, TripPlan } from '../../components/trips/TripPlan';
 import { AddToTripSheet, DeleteTripModal, TripInfoSheet } from '../../components/trips/TripSheets';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { useFullscreenMapDialog } from '../../hooks/useFullscreenMapDialog';
 import { huntOfMark } from '../../marks/marks';
 import { useMarkLookup } from '../../marks/useMarks';
+import { onFor, showsRightNow } from '../../trips/core/checkIn';
 import { areaAt } from '../../trips/core/geo';
 import { downloadTripCalendar } from '../../trips/ics';
 import {
@@ -63,7 +69,8 @@ import {
   type TripPlanDto,
 } from '../../trips/core/plan';
 import { sunLabel } from '../../trips/core/sun';
-import { TRIP_KEY, useTrip, useTripChange } from '../../trips/useTrips';
+import { useNow } from '../../trips/useNow';
+import { TRIP_KEY, useTrip, useTripChange, useTripLive } from '../../trips/useTrips';
 import classes from '../AreaPage.module.css';
 import { TripInvitePage } from './TripInvitePage';
 
@@ -85,7 +92,7 @@ type Adding =
 /** A place to stay for just this user, on all their nights. */
 const OWN_PLACE: PinStart = { kind: 'tent', audience: 'one', days: null };
 
-type Sheet = 'info' | 'add' | 'delete' | 'leave' | 'dates' | 'invite' | null;
+type Sheet = 'info' | 'add' | 'delete' | 'leave' | 'dates' | 'invite' | 'check-in' | 'home' | null;
 
 /**
  * One trip (`/trips/$tripId`): its map and plan, day by day, and its people; for someone invited, the page where they
@@ -145,7 +152,12 @@ function TripLoaded({ trip, me }: { readonly trip: TripDto; readonly me: string 
   const navigate = useNavigate();
   const { isDesktop } = useBreakpoints();
   const lands = useAreaLands(useMemo(() => tripLandIds(trip), [trip]));
-  const [day, setDay] = useState<string | null>(null);
+  useTripLive(trip);
+  const now = useNow();
+  const today = easternTime(now).day;
+  const on = onFor(trip, trip.me, now);
+  // While the trip is on, the page opens on today.
+  const [day, setDay] = useState<string | null>(() => (on ? today : null));
   const { expanded, toggle, dialogProps } = useFullscreenMapDialog();
   const [tab, setTab] = useState<string | null>('plan');
   const [adding, setAdding] = useState<Adding | null>(null);
@@ -256,6 +268,10 @@ function TripLoaded({ trip, me }: { readonly trip: TripDto; readonly me: string 
     },
   };
 
+  const checkIn = (): void => {
+    setSheet('check-in');
+  };
+
   const header = (
     <Stack gap="xs">
       <Group justify="space-between" wrap="nowrap" align="flex-start">
@@ -282,7 +298,13 @@ function TripLoaded({ trip, me }: { readonly trip: TripDto; readonly me: string 
         </Stack>
       </Group>
       <Group gap="xs">
+        {on && isDesktop && (
+          <Button leftSection={<IconCircleCheck size={18} />} onClick={checkIn}>
+            Check in
+          </Button>
+        )}
         <Button
+          variant={on ? 'default' : 'filled'}
           leftSection={<IconMapPinPlus size={18} />}
           onClick={() => {
             setAdding({ step: 'place', initial: null, plan: null });
@@ -297,6 +319,11 @@ function TripLoaded({ trip, me }: { readonly trip: TripDto; readonly me: string 
             </ActionIcon>
           </Menu.Target>
           <Menu.Dropdown>
+            {!on && (
+              <Menu.Item leftSection={<IconCircleCheck size={16} />} onClick={checkIn}>
+                Check in
+              </Menu.Item>
+            )}
             <Menu.Item
               leftSection={<IconPlus size={16} />}
               onClick={() => {
@@ -356,8 +383,19 @@ function TripLoaded({ trip, me }: { readonly trip: TripDto; readonly me: string 
 
   const planBody = (
     <>
-      <DayRow trip={trip} day={shownDay} onDay={setDay} />
-      <TripPlan trip={trip} me={me} day={shownDay} sun={sun} actions={actions} />
+      {showsRightNow(trip, now) && (
+        <RightNow
+          trip={trip}
+          me={me}
+          now={now}
+          onCheckIn={checkIn}
+          onHome={() => {
+            setSheet('home');
+          }}
+        />
+      )}
+      <DayRow trip={trip} day={shownDay} today={today} onDay={setDay} />
+      <TripPlan trip={trip} me={me} day={shownDay} today={today} sun={sun} actions={actions} />
     </>
   );
   const peopleBody = (
@@ -376,6 +414,9 @@ function TripLoaded({ trip, me }: { readonly trip: TripDto; readonly me: string 
     <>
       <Tabs.Tab value="plan" mih={44}>
         Plan
+      </Tabs.Tab>
+      <Tabs.Tab value="check-ins" mih={44}>
+        Check-ins
       </Tabs.Tab>
       <Tabs.Tab value="people" mih={44}>
         People
@@ -397,6 +438,7 @@ function TripLoaded({ trip, me }: { readonly trip: TripDto; readonly me: string 
         lands={lands}
         me={me}
         day={shownDay}
+        now={showsRightNow(trip, now) && (shownDay === null || shownDay === today) ? now : null}
         onPin={openPin}
         expanded={expanded}
         onToggleExpand={toggle}
@@ -426,6 +468,9 @@ function TripLoaded({ trip, me }: { readonly trip: TripDto; readonly me: string 
                     <Tabs.Panel value="plan">
                       <Stack gap="md">{planBody}</Stack>
                     </Tabs.Panel>
+                    <Tabs.Panel value="check-ins">
+                      <CheckInsTab trip={trip} />
+                    </Tabs.Panel>
                     <Tabs.Panel value="people">{peopleBody}</Tabs.Panel>
                   </Tabs>
                 </Stack>
@@ -443,9 +488,21 @@ function TripLoaded({ trip, me }: { readonly trip: TripDto; readonly me: string 
                   {planBody}
                 </Stack>
               </Tabs.Panel>
+              <Tabs.Panel value="check-ins">
+                <Box {...pad}>
+                  <CheckInsTab trip={trip} />
+                </Box>
+              </Tabs.Panel>
               <Tabs.Panel value="people">
                 <Box {...pad}>{peopleBody}</Box>
               </Tabs.Panel>
+              {on && (
+                <Box className={classes.bottomBar}>
+                  <Button fullWidth size="md" leftSection={<IconCircleCheck size={20} />} onClick={checkIn}>
+                    Check in
+                  </Button>
+                </Box>
+              )}
             </Tabs>
           )
         }
@@ -473,6 +530,7 @@ function TripLoaded({ trip, me }: { readonly trip: TripDto; readonly me: string 
           area={areaAt(lands, adding.spot.lon, adding.spot.lat)}
           plan={adding.plan}
           {...(adding.start ? { start: adding.start } : {})}
+          vehicle={on}
           onChangePlace={() => {
             setAdding({
               step: 'place',
@@ -520,6 +578,15 @@ function TripLoaded({ trip, me }: { readonly trip: TripDto; readonly me: string 
           void queryClient.invalidateQueries({ queryKey: [...TRIP_KEY, trip.id] });
         }}
       />
+      {(sheet === 'check-in' || sheet === 'home') && (
+        <CheckInSheet
+          trip={trip}
+          {...(sheet === 'home' ? { step: 'home' as const } : {})}
+          onClose={() => {
+            setSheet(null);
+          }}
+        />
+      )}
       {sheet === 'info' && (
         <TripInfoSheet
           trip={trip}
@@ -558,6 +625,9 @@ function TripLoaded({ trip, me }: { readonly trip: TripDto; readonly me: string 
       {sheet === 'leave' && (
         <LeaveTripModal
           trip={trip}
+          onHome={() => {
+            setSheet('home');
+          }}
           onClose={() => {
             setSheet(null);
           }}
