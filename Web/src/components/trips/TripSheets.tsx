@@ -19,6 +19,7 @@ import {
   pickedRanges,
   type TripPicks,
 } from '../../trips/core/newTrip';
+import { begun } from '../../trips/core/checkIn';
 import { forEveryone, iAmOn, ownDates, type TripDto } from '../../trips/core/plan';
 import { useTripChange } from '../../trips/useTrips';
 import { TripPicker } from './TripPicker';
@@ -33,6 +34,9 @@ export function TripInfoSheet({
   readonly trip: TripDto;
   readonly onClose: () => void;
 }): JSX.Element {
+  // The trip as this sheet opened on it: an open trip follows others' changes by itself, and saving over one that nobody
+  // saw is what `rev` prevents.
+  const [opened, setOpened] = useState(trip);
   const [name, setName] = useState(trip.name);
   const [dates, setDates] = useState<{ from: string; to: string }>({ from: trip.from, to: trip.to });
   const [saving, setSaving] = useState(false);
@@ -41,23 +45,35 @@ export function TripInfoSheet({
   const problem = datesProblem(dates);
   const save = async (): Promise<void> => {
     setSaving(true);
-    const done = await change(() =>
-      unwrap(
-        api.trips[':tripId'].$patch({
-          param: { tripId: String(trip.id) },
-          json: {
-            rev: trip.rev,
-            ...(name.trim() !== trip.name ? { name: name.trim() } : {}),
-            ...(dates.from !== trip.from ? { from: dates.from } : {}),
-            ...(dates.to !== trip.to ? { to: dates.to } : {}),
-          },
-        }),
-      ),
+    const done = await change(
+      () =>
+        unwrap(
+          api.trips[':tripId'].$patch({
+            param: { tripId: String(trip.id) },
+            json: {
+              rev: opened.rev,
+              ...(name.trim() !== opened.name ? { name: name.trim() } : {}),
+              ...(dates.from !== opened.from ? { from: dates.from } : {}),
+              ...(dates.to !== opened.to ? { to: dates.to } : {}),
+            },
+          }),
+        ),
+      {
+        // What this user left alone takes the other's change.
+        onStale: (current) => {
+          if (name.trim() === opened.name) setName(current.name);
+          setDates({
+            from: dates.from === opened.from ? current.from : dates.from,
+            to: dates.to === opened.to ? current.to : dates.to,
+          });
+          setOpened(current);
+        },
+      },
     );
     setSaving(false);
     if (done !== undefined) onClose();
   };
-  const unchanged = name.trim() === trip.name && dates.from === trip.from && dates.to === trip.to;
+  const unchanged = name.trim() === opened.name && dates.from === opened.from && dates.to === opened.to;
   return (
     <TripSheet
       title="Change name or dates"
@@ -255,6 +271,22 @@ export function DeleteTripModal({
   const change = useTripChange(trip.id);
   const [deleting, setDeleting] = useState(false);
   const others = trip.people.filter((p) => p.user.id !== trip.me.user.id).length;
+  if (begun(trip)) {
+    return (
+      <Modal opened onClose={onClose} title="This trip is on" centered closeButtonProps={{ 'aria-label': 'Close' }}>
+        <Stack gap="sm">
+          <Text size="sm">
+            {others > 0
+              ? 'It can be deleted once everyone is home safe, so nobody loses track of someone who is still out.'
+              : 'Check in as home safe first. Then you can delete it.'}
+          </Text>
+          <Group justify="flex-end">
+            <Button onClick={onClose}>OK</Button>
+          </Group>
+        </Stack>
+      </Modal>
+    );
+  }
   return (
     <Modal opened onClose={onClose} title="Delete this trip?" centered>
       <Stack gap="sm">

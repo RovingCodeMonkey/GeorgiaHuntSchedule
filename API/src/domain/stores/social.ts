@@ -6,6 +6,7 @@ import type { HuntInviteStatus } from '../invites.js';
 import type { DayRange } from '../mark-days.js';
 import type { HuntMark, MarkView, PlanMark } from '../marks.js';
 import type { SavedSearch, SavedSearchPage } from '../saved-search.js';
+import type { TripNow } from './trips.js';
 
 // ---------------------------------------------------------------------------
 // A user's hunt marks (personal data: not audited)
@@ -272,6 +273,6 @@ export interface UserBootstrap {
     /** On trips that haven't ended. */
     readonly tripInvites: number;
   };
-  /** A trip the user is going on that is on today. */
-  readonly tripNow: { readonly id: number; readonly name: string } | null;
+  /** The trip that is on for the user (`tripIsOn`). */
+  readonly tripNow: TripNow | null;
 }

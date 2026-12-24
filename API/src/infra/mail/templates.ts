@@ -99,7 +99,8 @@ export function huntInviteEmail(to: string, url: string, invite: HuntInviteNotic
 /** What a trip invite email says. Never the trip's places: an email can be forwarded. */
 export interface TripInviteNotice {
   readonly sender: string;
-  readonly trip: string;
+  /** Null when the trip's name says where it is (`nameTellsPlace`). */
+  readonly trip: string | null;
   readonly from: string;
   readonly to: string;
 }
@@ -107,7 +108,7 @@ export interface TripInviteNotice {
 /** A friend invited the recipient onto a trip. */
 export function tripInviteEmail(to: string, url: string, invite: TripInviteNotice): MailMessage {
   const from = oneLine(invite.sender);
-  const name = oneLine(invite.trip);
+  const trip = invite.trip === null ? 'a trip' : `“${oneLine(invite.trip)}”`;
   const dates =
     invite.from === invite.to
       ? `on ${dayLabel(invite.from)}`
@@ -116,7 +117,7 @@ export function tripInviteEmail(to: string, url: string, invite: TripInviteNotic
     to,
     `${from} invited you on a trip on ${APP_NAME}`,
     [
-      `${from} invited you on “${name}”, ${dates}.`,
+      `${from} invited you on ${trip}, ${dates}.`,
       'Open the trip to see who is going and the plan, and to join for the days you can make. You can turn these emails off on your account page.',
     ],
     { label: 'See the trip', url },

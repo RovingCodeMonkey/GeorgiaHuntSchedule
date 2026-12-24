@@ -3,9 +3,12 @@ import { Hono, type Context, type TypedResponse } from 'hono';
 import { NotFoundError, StaleChangeError } from '../../domain/errors.js';
 import type { DayRange } from '../../domain/mark-days.js';
 import type { TripSpot, TripSummary } from '../../domain/stores.js';
+import { CheckInBodySchema, HeardBodySchema, PhonePlaceBodySchema } from '../../domain/trip-events.js';
 import {
+  nameTellsPlace,
   TripChangesQuerySchema,
   TripCreateBodySchema,
+  TripEventParamSchema,
   TripIdParamSchema,
   TripInviteBodySchema,
   TripItemBodySchema,
@@ -17,6 +20,8 @@ import {
   TripPatchBodySchema,
   TripPersonBodySchema,
   TripPersonParamSchema,
+  TripVehicleBodySchema,
+  visibleLog,
   visibleTrip,
   type TripAudience,
   type TripItemKind,
@@ -29,7 +34,7 @@ import {
 } from '../../domain/trips.js';
 import { cachedCountyShapes } from '../../infra/data/zone-map-files.js';
 import { georgiaToday } from '../../lib/georgia-today.js';
-import { placeOf } from '../../services/trips/place.js';
+import { placeOf, type PinPlace } from '../../services/trips/place.js';
 import type { ErrorBody } from '../middleware/error-handler.js';
 import { authOrNotFound, requireSession } from '../middleware/auth.js';
 import { rateLimit } from '../middleware/rate-limit.js';
@@ -38,6 +43,7 @@ import type { AppEnv } from '../types.js';
 import { rejectInvalid } from '../validation.js';
 import type { FriendDto } from './friends.js';
 import { MARK_WRITE_LIMIT } from './me.js';
+import { eventDto, statusDto, type TripEventDto, type TripStatusDto } from './trip-now-dto.js';
 
 export interface TripPersonDto {
   readonly user: FriendDto;
@@ -109,6 +115,15 @@ export interface TripDto {
   readonly plans: readonly TripPlanDto[];
   /** Others' plans this user may not see: only their area's name (null when in no area). */
   readonly private_spots: readonly { readonly area: string | null }[];
+  /** Where each member who checked in is; empty for someone invited. */
+  readonly now: readonly TripStatusDto[];
+  /** When this user expects to be home from the trip (ISO timestamp). */
+  readonly home_by: string | null;
+}
+
+/** A check-in's answer: the trip as it is now, and the line's id, to take it back or add the phone's place. */
+export interface TripCheckInResponse extends TripResponse {
+  readonly check_in: { readonly id: number };
 }
 
 /** A change's answer: the trip as it is now, or null once the user is no longer on it. */
@@ -148,6 +163,10 @@ export interface TripChangesResponse {
   readonly rev: number;
   /** The plan, people, name or dates changed: fetch the trip again. */
   readonly plan_changed: boolean;
+  /** Lines of the log added or changed since, oldest first by when they were tapped. */
+  readonly events: readonly TripEventDto[];
+  /** Lines taken back since. */
+  readonly removed: readonly number[];
 }
 
 /** Trip invites send email, so they are fewer than other writes (as hunt invites). */
@@ -209,6 +228,8 @@ const tripDto = (t: VisibleTrip): TripDto => ({
   people: t.people.map(personDto),
   plans: t.plans.map(planDto),
   private_spots: t.privateSpots,
+  now: t.now.map(statusDto),
+  home_by: t.homeBy,
 });
 
 const summaryDto = (s: TripSummary): TripSummaryDto => ({
@@ -255,13 +276,17 @@ async function change(c: Context<AppEnv>, tripId: number, work: () => Promise<un
   return c.json<TripResponse>({ trip: await viewOf(c, tripId) }) as unknown as ChangeResponse;
 }
 
+async function placeAt(c: Context<AppEnv>, spot: { lat: number; lon: number }): Promise<PinPlace> {
+  const counties = await cachedCountyShapes(c.var.deps.config.seedDir);
+  return placeOf(c.var.deps.stores, counties, spot.lat, spot.lon);
+}
+
 /** A pin's spot with the land and county under it, worked out here so the store stays free of map files. */
 async function spotOf(
   c: Context<AppEnv>,
   spot: { lat: number; lon: number; radius_m?: number | undefined },
 ): Promise<TripSpot> {
-  const counties = await cachedCountyShapes(c.var.deps.config.seedDir);
-  const place = await placeOf(c.var.deps.stores, counties, spot.lat, spot.lon);
+  const place = await placeAt(c, spot);
   return {
     lat: spot.lat,
     lon: spot.lon,
@@ -273,20 +298,28 @@ async function spotOf(
 
 /**
  * Emails each friend newly invited (once a day per sender, trip and friend), unless they turned emails off. The
- * email names the trip and its dates, never its places. Failures are logged by the sender, never thrown.
+ * email says the trip's dates, never its places, and its name only when that doesn't say where it is. Failures are
+ * logged by the sender, never thrown.
  */
 async function emailInvites(c: Context<AppEnv>, tripId: number, invited: readonly string[]): Promise<void> {
   if (invited.length === 0) return;
   const me = c.var.session.user;
   const auth = authOrNotFound(c);
-  const trip = await viewOf(c, tripId);
+  const trip = await c.var.deps.stores.trips.get(tripId, me.id);
   if (!trip) return;
+  const places = trip.items.flatMap((i) => [i.landName, i.hunt?.locationName, i.county, i.name]);
+  const name = nameTellsPlace(
+    trip.name,
+    places.filter((p) => p !== null && p !== undefined),
+  )
+    ? null
+    : trip.name;
   await Promise.all(
     invited.map(async (toId) => {
       if (!(await onceADay(c.var.deps.stores, `trip-invite:${me.id}:${String(tripId)}:${toId}`))) return;
       const to = await c.var.deps.stores.friends.noticeEmail(toId);
       if (!to) return;
-      await auth.sendTripInviteNotice(to, tripId, { sender: me.name, trip: trip.name, from: trip.from, to: trip.to });
+      await auth.sendTripInviteNotice(to, tripId, { sender: me.name, trip: name, from: trip.from, to: trip.to });
     }),
   );
 }
@@ -299,15 +332,20 @@ async function emailInvites(c: Context<AppEnv>, tripId: number, invited: readonl
  * GET    /                         { now, invites, coming, past }
  * POST   /                         { name, from, to, hunts: [{ hunt_id, days? }], invite?, note? } → { trip }
  * GET    /:tripId                  { trip }
- * GET    /:tripId/changes?after=n  { rev, plan_changed }
+ * GET    /:tripId/changes?after=n  { rev, plan_changed, events, removed }: the log's lines since that `rev`
+ * POST   /:tripId/check-ins        { client_id, what, where?, at, sent_at?, back_by?, vehicle?, note? } → { trip, check_in }
+ * DELETE /:tripId/check-ins/:id    takes one's own line back, within 10 seconds
+ * PUT    /:tripId/check-ins/:id/place { lat, lon, accuracy_m?, at? }: the phone's place, once; in no answer
+ * POST   /:tripId/people/:userId/heard { client_id, how: out | home, back_by? } → { trip, check_in }
+ * PUT    /:tripId/me/vehicle       { spot, seen_by?, note? }
  * PATCH  /:tripId                  { rev, name?, from?, to? } (editors)
  * DELETE /:tripId                  (the maker)
  * POST   /:tripId/items            a hunt { kind: 'hunt', hunt_id, audience, … } or a pin { kind, spot, … }
  * PATCH  /:tripId/items/:itemId    { rev, … }
  * DELETE /:tripId/items/:itemId    { rev }
  * PUT    /:tripId/items/:itemId/me { on }
- * PUT    /:tripId/me               { status: going | declined | left, from?, to?, stay?, hunts?, note? }
- * POST   /:tripId/invites          { user_ids, note? } (editors; friends only)
+ * PUT    /:tripId/me               { status: going | declined | left, from?, to?, stay?, hunts?, note?, home_by? }
+ * POST  /:tripId/invites          { user_ids, note? } (editors; friends only)
  * PATCH  /:tripId/people/:userId   { can_edit } (the maker)
  * DELETE /:tripId/people/:userId   (the maker)
  */
@@ -359,7 +397,96 @@ export const tripRoutes = new Hono<AppEnv>()
         c.req.valid('query').after,
       );
       if (!found) throw new NotFoundError('No such trip');
-      return c.json<TripChangesResponse>({ rev: found.rev, plan_changed: found.planChanged });
+      const viewer = { userId: c.var.session.user.id };
+      const log = found.log && visibleLog(found.log.trip, found.log.events, viewer, c.req.valid('query').after);
+      return c.json<TripChangesResponse>({
+        rev: found.rev,
+        plan_changed: found.planChanged,
+        events: (log?.events ?? []).map(eventDto),
+        removed: log?.removed ?? [],
+      });
+    },
+  )
+  .post(
+    '/:tripId/check-ins',
+    writeLimit,
+    zValidator('param', TripIdParamSchema, rejectInvalid),
+    zValidator('json', CheckInBodySchema, rejectInvalid),
+    async (c) => {
+      const { tripId } = c.req.valid('param');
+      const { where, vehicle, ...body } = c.req.valid('json');
+      const id = await c.var.deps.stores.trips.checkIn(tripId, c.var.session.user.id, {
+        clientId: body.client_id,
+        what: body.what,
+        where: where && 'item_id' in where ? { itemId: where.item_id } : (where ?? null),
+        at: body.at,
+        sentAt: body.sent_at ?? null,
+        backBy: body.back_by ?? null,
+        vehicle: vehicle && 'item_id' in vehicle ? { itemId: vehicle.item_id } : (vehicle ?? null),
+        note: body.note ?? '',
+      });
+      return c.json<TripCheckInResponse>({ trip: await viewOf(c, tripId), check_in: { id } });
+    },
+  )
+  .delete(
+    '/:tripId/check-ins/:eventId',
+    writeLimit,
+    zValidator('param', TripEventParamSchema, rejectInvalid),
+    async (c) => {
+      const { tripId, eventId } = c.req.valid('param');
+      await c.var.deps.stores.trips.undoCheckIn(tripId, eventId, c.var.session.user.id);
+      return c.json<TripResponse>({ trip: await viewOf(c, tripId) });
+    },
+  )
+  .put(
+    '/:tripId/check-ins/:eventId/place',
+    writeLimit,
+    zValidator('param', TripEventParamSchema, rejectInvalid),
+    zValidator('json', PhonePlaceBodySchema, rejectInvalid),
+    async (c) => {
+      const { tripId, eventId } = c.req.valid('param');
+      const body = c.req.valid('json');
+      await c.var.deps.stores.trips.savePhonePlace(tripId, eventId, c.var.session.user.id, {
+        lat: body.lat,
+        lon: body.lon,
+        accuracyM: body.accuracy_m === undefined ? null : Math.round(body.accuracy_m),
+        at: body.at ?? null,
+      });
+      return c.json({ saved: true as const });
+    },
+  )
+  .post(
+    '/:tripId/people/:userId/heard',
+    writeLimit,
+    zValidator('param', TripPersonParamSchema, rejectInvalid),
+    zValidator('json', HeardBodySchema, rejectInvalid),
+    async (c) => {
+      const { tripId, userId } = c.req.valid('param');
+      const body = c.req.valid('json');
+      const id = await c.var.deps.stores.trips.heard(tripId, c.var.session.user.id, userId, {
+        clientId: body.client_id,
+        how: body.how,
+        backBy: body.back_by ?? null,
+      });
+      return c.json<TripCheckInResponse>({ trip: await viewOf(c, tripId), check_in: { id } });
+    },
+  )
+  .put(
+    '/:tripId/me/vehicle',
+    writeLimit,
+    zValidator('param', TripIdParamSchema, rejectInvalid),
+    zValidator('json', TripVehicleBodySchema, rejectInvalid),
+    async (c) => {
+      const { tripId } = c.req.valid('param');
+      const { spot, seen_by, note } = c.req.valid('json');
+      const place = await placeAt(c, spot);
+      await c.var.deps.stores.trips.setVehicle(tripId, c.var.session.user.id, {
+        spot,
+        area: place.landName ?? (place.county === null ? null : `${place.county} County`),
+        seenBy: seen_by ?? 'trip',
+        note: note ?? '',
+      });
+      return c.json<TripResponse>({ trip: await viewOf(c, tripId) });
     },
   )
   .patch(
@@ -466,7 +593,8 @@ export const tripRoutes = new Hono<AppEnv>()
     zValidator('json', TripMeBodySchema, rejectInvalid),
     async (c) => {
       const { tripId } = c.req.valid('param');
-      await c.var.deps.stores.trips.setMe(tripId, c.var.session.user.id, c.req.valid('json'));
+      const { home_by: homeBy, ...body } = c.req.valid('json');
+      await c.var.deps.stores.trips.setMe(tripId, c.var.session.user.id, { ...body, homeBy });
       return c.json<TripResponse>({ trip: await viewOf(c, tripId) });
     },
   )

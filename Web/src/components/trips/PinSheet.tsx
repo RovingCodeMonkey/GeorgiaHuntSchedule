@@ -15,6 +15,7 @@ import {
   UnstyledButton,
 } from '@mantine/core';
 import { DatePickerInput } from '@mantine/dates';
+import { IconCar } from '@tabler/icons-react';
 import { useId, useState, type JSX } from 'react';
 import { api, unwrap } from '../../api/client';
 import { daysOf, daysSummary, rangesOf } from '../../marks/days';
@@ -37,6 +38,9 @@ import { useTouch } from '../../trips/useTouch';
 import type { PlacedSpot } from './PinPlacer';
 import { PinIcon } from './pinIcons';
 import { TripSheet } from './TripSheet';
+
+/** The chip that isn't a kind of pin: this user's vehicle. */
+const VEHICLE = 'vehicle';
 
 const AUDIENCE_TEXT: Readonly<Record<TripAudience, (stay: boolean) => string>> = {
   everyone: (stay) =>
@@ -74,7 +78,8 @@ export interface PinStart {
  * New pin, or changing one: what it is, its name, its nights (a place to stay) or days (anything else: buttons,
  * since a stand can be used on Saturday and Monday), who it's for, and who can see it (only for some or one). A
  * place to stay starts as everyone's, a spot as just this person's; someone who can't edit the trip has only those
- * two. The place itself was picked on the map (`PinPlacer`); Change goes back there.
+ * two. The place itself was picked on the map (`PinPlacer`); Change goes back there. While the trip is on, a new pin can
+ * be "My vehicle" instead: where it is now, not a plan.
  */
 export function PinSheet({
   trip,
@@ -83,6 +88,7 @@ export function PinSheet({
   area,
   plan,
   start,
+  vehicle: canBeVehicle = false,
   onChangePlace,
   onClose,
 }: {
@@ -94,6 +100,8 @@ export function PinSheet({
   /** The pin being changed; null for a new one. */
   readonly plan: TripPlanDto | null;
   readonly start?: PinStart;
+  /** The trip is on for this user, so the pin can say where their vehicle is. */
+  readonly vehicle?: boolean;
   readonly onChangePlace: () => void;
   readonly onClose: () => void;
 }): JSX.Element {
@@ -109,8 +117,14 @@ export function PinSheet({
   const [audience, setAudience] = useState<TripAudience>(startAudience);
   const [people, setPeople] = useState<readonly string[]>(plan?.people ?? [me]);
   const [seenBy, setSeenBy] = useState<TripSeenBy>(plan?.seen_by ?? 'trip');
+  const [asVehicle, setAsVehicle] = useState(false);
+  // The pin's `rev` this sheet opened on: someone else's change is taken only once this user was told of it.
+  const [rev, setRev] = useState(plan?.rev ?? 0);
   const [saving, setSaving] = useState(false);
   const change = useTripChange(trip.id);
+  const onStale = (current: TripDto): void => {
+    setRev((was) => current.plans.find((p) => p.id === plan?.id)?.rev ?? was);
+  };
   const { touch } = useTouch();
   const kindsLabel = useId();
   const peopleLabel = useId();
@@ -151,20 +165,35 @@ export function PinSheet({
     };
     const place = { lat: spot.lat, lon: spot.lon, ...(spot.radius_m !== null ? { radius_m: spot.radius_m } : {}) };
     const tripId = String(trip.id);
+    if (asVehicle) {
+      const moved = await change(() =>
+        unwrap(
+          api.trips[':tripId'].me.vehicle.$put({
+            param: { tripId },
+            json: { spot: { lat: spot.lat, lon: spot.lon }, seen_by: seenBy, note: note.trim() },
+          }),
+        ),
+      );
+      setSaving(false);
+      if (moved !== undefined) onClose();
+      return;
+    }
     const done = plan
-      ? await change(() =>
-          unwrap(
-            api.trips[':tripId'].items[':itemId'].$patch({
-              param: { tripId, itemId: String(plan.id) },
-              json: {
-                rev: plan.rev,
-                kind,
-                spot: place,
-                days: days === null ? null : [...days],
-                ...shared,
-              },
-            }),
-          ),
+      ? await change(
+          () =>
+            unwrap(
+              api.trips[':tripId'].items[':itemId'].$patch({
+                param: { tripId, itemId: String(plan.id) },
+                json: {
+                  rev,
+                  kind,
+                  spot: place,
+                  days: days === null ? null : [...days],
+                  ...shared,
+                },
+              }),
+            ),
+          { onStale },
         )
       : await change(() =>
           unwrap(
@@ -181,13 +210,15 @@ export function PinSheet({
   const remove = async (): Promise<void> => {
     if (!plan) return;
     setSaving(true);
-    const done = await change(() =>
-      unwrap(
-        api.trips[':tripId'].items[':itemId'].$delete({
-          param: { tripId: String(trip.id), itemId: String(plan.id) },
-          json: { rev: plan.rev },
-        }),
-      ),
+    const done = await change(
+      () =>
+        unwrap(
+          api.trips[':tripId'].items[':itemId'].$delete({
+            param: { tripId: String(trip.id), itemId: String(plan.id) },
+            json: { rev },
+          }),
+        ),
+      { onStale },
     );
     setSaving(false);
     if (done !== undefined) onClose();
@@ -250,9 +281,10 @@ export function PinSheet({
 
         <Chip.Group
           multiple={false}
-          value={kind}
+          value={asVehicle ? VEHICLE : kind}
           onChange={(v) => {
-            pickKind(v);
+            setAsVehicle(v === VEHICLE);
+            if (v !== VEHICLE) pickKind(v);
           }}
         >
           <Stack gap={6} role="radiogroup" aria-labelledby={kindsLabel}>
@@ -267,79 +299,99 @@ export function PinSheet({
               Where you’ll be
             </Text>
             {kindChips(SPOT_KINDS)}
+            {canBeVehicle && !plan && spot.radius_m === null && (
+              <>
+                <Text size="xs" c="dimmed">
+                  Where it is now
+                </Text>
+                <Group gap={6}>
+                  <Chip value={VEHICLE} icon={<IconCar size={14} aria-hidden />} style={touch}>
+                    My vehicle
+                  </Chip>
+                </Group>
+              </>
+            )}
           </Stack>
         </Chip.Group>
 
-        <TextInput
-          label="Name"
-          placeholder={kind === 'spot' ? 'Food plot stand' : kindLabel(kind)}
-          maxLength={MAX_PIN_NAME}
-          value={name}
-          onChange={(e) => {
-            setName(e.currentTarget.value);
-          }}
-        />
-
-        {stay ? (
-          <NightsField dates={spread(audience)} value={days} onChange={setDays} />
+        {asVehicle ? (
+          <Text size="sm" c="dimmed">
+            Shows as here since now, until you move it or check in somewhere else.
+          </Text>
         ) : (
-          <DaysField trip={trip} audience={audience} value={days} onChange={setDays} />
+          <>
+            <TextInput
+              label="Name"
+              placeholder={kind === 'spot' ? 'Food plot stand' : kindLabel(kind)}
+              maxLength={MAX_PIN_NAME}
+              value={name}
+              onChange={(e) => {
+                setName(e.currentTarget.value);
+              }}
+            />
+
+            {stay ? (
+              <NightsField dates={spread(audience)} value={days} onChange={setDays} />
+            ) : (
+              <DaysField trip={trip} audience={audience} value={days} onChange={setDays} />
+            )}
+
+            <Stack gap={6}>
+              <Text size="sm" fw={600} id={`${kindsLabel}-who`}>
+                Who’s it for?
+              </Text>
+              <SegmentedControl
+                aria-labelledby={`${kindsLabel}-who`}
+                fullWidth
+                value={audience}
+                onChange={pickAudience}
+                data={[
+                  { value: 'everyone', label: 'Everyone', disabled: !canEdit },
+                  { value: 'some', label: 'Some of us', disabled: going.length < 2 },
+                  { value: 'one', label: 'Just me' },
+                ]}
+              />
+              <Text size="xs" c="dimmed">
+                {AUDIENCE_TEXT[audience](stay)}
+              </Text>
+              {audience === 'some' && (
+                <Group gap={6} role="group" aria-labelledby={peopleLabel}>
+                  <Text id={peopleLabel} size="sm" w="100%">
+                    Who’s going
+                  </Text>
+                  {going.map((p) => {
+                    const pressed = people.includes(p.user.id);
+                    const self = p.user.id === me;
+                    return (
+                      <UnstyledButton
+                        key={p.user.id}
+                        aria-pressed={pressed}
+                        disabled={self}
+                        onClick={() => {
+                          setPeople(pressed ? people.filter((id) => id !== p.user.id) : [...people, p.user.id]);
+                        }}
+                        style={{
+                          ...touch,
+                          padding: '4px 10px',
+                          borderRadius: 16,
+                          border: '1px solid var(--mantine-color-default-border)',
+                          background: pressed ? 'var(--mantine-primary-color-light)' : undefined,
+                        }}
+                      >
+                        {self ? 'You' : p.user.name}
+                      </UnstyledButton>
+                    );
+                  })}
+                </Group>
+              )}
+            </Stack>
+          </>
         )}
 
-        <Stack gap={6}>
-          <Text size="sm" fw={600} id={`${kindsLabel}-who`}>
-            Who’s it for?
-          </Text>
-          <SegmentedControl
-            aria-labelledby={`${kindsLabel}-who`}
-            fullWidth
-            value={audience}
-            onChange={pickAudience}
-            data={[
-              { value: 'everyone', label: 'Everyone', disabled: !canEdit },
-              { value: 'some', label: 'Some of us', disabled: going.length < 2 },
-              { value: 'one', label: 'Just me' },
-            ]}
-          />
-          <Text size="xs" c="dimmed">
-            {AUDIENCE_TEXT[audience](stay)}
-          </Text>
-          {audience === 'some' && (
-            <Group gap={6} role="group" aria-labelledby={peopleLabel}>
-              <Text id={peopleLabel} size="sm" w="100%">
-                Who’s going
-              </Text>
-              {going.map((p) => {
-                const pressed = people.includes(p.user.id);
-                const self = p.user.id === me;
-                return (
-                  <UnstyledButton
-                    key={p.user.id}
-                    aria-pressed={pressed}
-                    disabled={self}
-                    onClick={() => {
-                      setPeople(pressed ? people.filter((id) => id !== p.user.id) : [...people, p.user.id]);
-                    }}
-                    style={{
-                      ...touch,
-                      padding: '4px 10px',
-                      borderRadius: 16,
-                      border: '1px solid var(--mantine-color-default-border)',
-                      background: pressed ? 'var(--mantine-primary-color-light)' : undefined,
-                    }}
-                  >
-                    {self ? 'You' : p.user.name}
-                  </UnstyledButton>
-                );
-              })}
-            </Group>
-          )}
-        </Stack>
-
-        {audience !== 'everyone' && (
+        {(asVehicle || audience !== 'everyone') && (
           <Select
             label="Who can see it?"
-            data={seenByOptions(audience)}
+            data={seenByOptions(asVehicle ? 'one' : audience)}
             value={seenBy}
             allowDeselect={false}
             onChange={(v) => {
@@ -351,7 +403,7 @@ export function PinSheet({
         {showNote ? (
           <Textarea
             label="Note"
-            placeholder={stay ? 'Water at the post.' : 'Room for two trucks.'}
+            placeholder={asVehicle ? 'White Ford F-150' : stay ? 'Water at the post.' : 'Room for two trucks.'}
             maxLength={MAX_TRIP_NOTE}
             autosize
             minRows={2}

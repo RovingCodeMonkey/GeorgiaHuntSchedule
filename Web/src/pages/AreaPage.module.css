@@ -24,6 +24,24 @@
   border-bottom: 1px solid var(--mantine-color-default-border);
 }
 
+/* Phones: a trip's Check in stays at the bottom of the screen, also under a short tab. */
+.overBottomBar {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - var(--app-shell-header-offset, 0rem));
+}
+
+.bottomBar {
+  position: sticky;
+  bottom: 0;
+  margin-top: auto;
+  z-index: 3;
+  padding: var(--mantine-spacing-sm) var(--mantine-spacing-sm)
+    calc(var(--mantine-spacing-sm) + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--mantine-color-default-border);
+  background: var(--mantine-color-body);
+}
+
 /* Any screen: the map expanded to fill the window. */
 .expandedMap {
   position: fixed;

@@ -297,6 +297,30 @@ for (const colorScheme of ['light', 'dark'] as const) {
         await expect(page.getByRole('heading', { name: 'Coming up' }).or(page.getByText('Past trips'))).toBeVisible();
         found.Trips = await seriousProblems(page);
 
+        // A trip that is on (or starts tomorrow, by Georgia's clock): checking in, Right now, the log, and the strip.
+        const started = await page.request.post('/api/trips', {
+          data: { name: 'On now', from: ahead(Date.now(), 0), to: ahead(Date.now(), 1), hunts: [] },
+        });
+        expect(started.ok(), String(started.status())).toBe(true);
+        const { trip: now } = (await started.json()) as { trip: { id: number } };
+        await page.goto(`/trips/${String(now.id)}`);
+        await page.getByRole('button', { name: 'Check in' }).click();
+        const checkIn = page.getByRole('dialog', { name: 'Check in' });
+        await checkIn.getByText('Arrived', { exact: true }).click();
+        await checkIn.getByRole('textbox', { name: 'Say where' }).fill('The boat ramp');
+        await checkIn.getByText('Right here', { exact: true }).click();
+        found['Check in'] = await seriousProblems(page);
+        await checkIn.getByRole('button', { name: 'Check in' }).click();
+        await expect(page.getByRole('button', { name: 'Undo' })).toBeVisible();
+        await expect(page.getByRole('region', { name: 'Right now' })).toContainText('At The boat ramp');
+        found['Right now'] = await seriousProblems(page);
+        await page.getByRole('tab', { name: 'Check-ins' }).click();
+        await expect(page.getByText('has arrived at The boat ramp')).toBeVisible();
+        found['Check-ins'] = await seriousProblems(page);
+        await page.goto('/trips');
+        await expect(page.getByRole('region', { name: 'Your trip now' })).toContainText('at The boat ramp');
+        found['Trip strip'] = await seriousProblems(page);
+
         await expectNone(found);
       });
 

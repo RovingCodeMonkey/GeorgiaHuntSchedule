@@ -21,11 +21,13 @@ Friends join it for the days, hunts and place to sleep that suit them, and each 
     Creating the trip sends the invites. Not shown without friends on the site.
   - **Name and dates** follow what is ticked ("Lake Seminole WMA and Silver Lake WMA", the first to the last day)
     until the user changes them. A trip is at most 60 days. Nothing ticked: "Tick a hunt, some free days, or a place."
-- **The trip's page** (`/trips/$tripId`): the map (top on phones, left on desktops, as the area page) and two tabs,
-  **Plan** and **People**. On phones the tabs come first and People has no map.
+- **The trip's page** (`/trips/$tripId`): the map (top on phones, left on desktops, as the area page) and three tabs,
+  **Plan**, **Check-ins** and **People**. On phones the tabs come first and only Plan has the map.
   - Header: the name, the dates with the year, faces and names, **Add a pin**, and ⋯ (**Add hunts or free days**, or **Add my own hunts** for someone who can't edit the trip,
     **Change name or dates**, **Add to my phone's calendar** (one all-day `.ics` event with the link, no places),
     **Leave this trip** once others are going, and for its maker **Delete trip**).
+  - **While the trip is on** (from noon the day before the user's first day until they are home safe), **Check in** is the main button (at the bottom of
+    the screen on phones), the page opens on today, whose button and stop say **Today**, and **Right now** comes first.
   - **Day row**: "All 5 days", then a button per day ("Sat 26"). A day filters the plan and the map, and shows that
     day's sunrise and sunset. A person's own days outside the trip (they come early or stay longer) stand in the row
     dashed ("only you"), on their page alone.
@@ -44,7 +46,34 @@ Friends join it for the days, hunts and place to sleep that suit them, and each 
     and **Add a hike or stop**.
   - **The map**: the trip's areas in their type colours, general areas as dashed circles, pins as dark markers (a
     place to sleep filled, others outlined, one's own smaller with a name). Below zoom 12, pins other than places to
-    sleep are dots. A pin opens its card.
+    sleep are dots. A pin opens its card. While the trip is on, the faces of the people there sit on a pin's corner, and a vehicle is a
+    dark **square** with a car, so it can't be taken for a pin; at a parking pin it takes the pin's place.
+- **Right now**: a line per person, the user first: "You · At Food plot stand", "Since 2:48 PM · back by 6:30 PM", "Vehicle at Gate 4". Before a
+  first check-in: "Hasn't checked in yet".
+  - Once someone's time has passed it says only what is known: "Last at Food plot stand", "Last heard from 2:48 PM · was due back by 6:30
+    PM". Never that they are there.
+  - From the evening of a person's last day: **Mark home safe** on each one who isn't home, one button for several, and **I'm home safe** on the
+    user's own line. Marking always asks first ("Only say so if you know"). Someone past their time isn't in the button for several.
+  - Once the user is home: a green card, "You're home safe", who said so when it was someone else, and **Not home? Check in**.
+- **Check-ins** (the tab): the log by day, newest at the bottom, a line each with a small picture, the sentence, a note in quotes and the time.
+  Stage 3 puts the messages into it.
+- **The strip** (under the header of the search, harvest and signed-in pages while a trip is on): a light green row with the trip's name (a
+  link), "Day 2 of 5 · at Food plot stand" and **Check in**. "Starts tomorrow" before (or "Starts Sat 26"); "You said back by 6:30 PM" once that has passed;
+  "Are you home safe?" after the last day.
+- **Check in** (bottom sheet on phones, dialog on desktops): two taps when the first guess is right.
+  - "You're at Food plot stand since 2:48 PM.", then **Leaving / Arrived / Home safe**, open on the likely next step.
+  - **Where to?** or **Where are you?**: cards, the likely one ticked (the day's plan, where they sleep, Home), then **Another pin, or somewhere
+    else** (a pin of the trip, or words).
+  - Arriving: **Where's your vehicle?** (the parking nearby, Right here, Elsewhere). Nothing is picked when it isn't clear.
+  - **Back at camp by** (or Back by, Home by): an hour after sunset to start with. It can be cleared. The hint says that the site doesn't check on
+    anyone yet; that line goes when it does.
+  - **Save where my phone is**, ticked, "Nobody sees it unless you're 3 hours overdue." When the browser refuses the location the box is off
+    and says how to allow it.
+  - **Add a note** (everyone on the trip reads it), then a grey box with the note and the sentence the others will read, by who reads it when some may not see the place, and "Only people on
+    the trip see this." On the first check-in of a trip: "This site can't call for help. In an emergency call 911."
+  - **Home safe** has only "This ends the trip for you", the note and **I'm home safe**.
+  - Afterwards a green message with **Undo** for ten seconds.
+  - Times are always Georgia's. A phone on another time is told so.
 - **People** (the tab): everyone with their face, "Made this trip", their own dates ("Dec 27–28, part of the trip",
   "Dec 26 – Jan 1, staying longer") and "can edit the trip"; someone who hasn't answered shows "Invited today" and **No
   answer yet**.
@@ -60,6 +89,8 @@ Friends join it for the days, hunts and place to sleep that suit them, and each 
   Your dates), **Which hunts are you in for?** (all ticked; a hunt outside their dates can't be, and each says the days
   they'd be on it), who's going, what joining shows to whom, and that someone there isn't a friend of theirs on the
   site. **Join the trip** marks the ticked hunts Going and turns the page into the trip; **Decline** goes to Trips.
+- **While someone is out** (checked in and not home safe) they can't leave the trip, be removed from it or have it deleted; each says why, and
+  Leave offers **I'm home safe**.
 - **Leaving** asks first: one's own pins go, one's hunts stay Going on one's calendar, and when the maker leaves it says who has the
   trip next.
 - **Elsewhere:** My season on the [calendar](calendar.md#my-hunts-calmine) lists the trips, a hunt's plan sheet can put it
@@ -73,7 +104,8 @@ Friends join it for the days, hunts and place to sleep that suit them, and each 
     rows (Where you're staying: Tent, RV, Hotel, Cabin; Where you'll be: Hunt, Hike, Parking, Meet up); Name; **Nights**
     for a place to stay ("From the day you arrive to the morning you leave") or **Days** buttons for anything else (none
     pressed: every day; one's own pin can also be on one's own days outside the trip); **Who's it for?** (Everyone, Some of us, Just me), and for some or one **Who can see it?**;
-    **Add a note**. A place to stay starts as everyone's, anything else as just this person's.
+    **Add a note**. A place to stay starts as everyone's, anything else as just this person's. While the trip is on, a third row, **Where it is
+    now**, has **My vehicle** (exact spots only): just who can see it and a note.
 - **A pin's card**: what it is, its dates or nights, its area and county (else its coordinates), the note, who it's
   for, **Stay elsewhere** / **Not going** for a plan for everyone, who can change it ("You can change it.", "Only Dale
   can change it."), **Directions** and **Change**.
@@ -96,6 +128,6 @@ Screenshots:
 
 ## Where things live
 
-| Area  | Files                                                                                                                                                                                                |
-| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Trips | `Web/src/pages/trips/`, `Web/src/components/trips/` (plan, map, placer, pin sheet and card), `Web/src/trips/` (stops and words `plan.ts`, New trip `newTrip.ts`, queries `useTrips.ts`, sun, `.ics`) |
+| Area  | Files                                                                                                                                                                                                                                                            |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Trips | `Web/src/pages/trips/`, `Web/src/components/trips/` (plan, map, placer, pin sheet and card, check-in sheet, Right now, strip), `Web/src/trips/` (stops and words `plan.ts`, checking in `checkIn.ts`, New trip `newTrip.ts`, queries `useTrips.ts`, sun, `.ics`) |

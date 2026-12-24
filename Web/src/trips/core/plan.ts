@@ -386,10 +386,13 @@ export function huntChoiceLabel(trip: DayRange, plan: TripPlanDto, me: string, d
   return `${days}, for you ${daysSummary(mine)}`;
 }
 
-/** A day button's text ("Sat 26") and its spoken name, which starts with that text ("Sat 26, Saturday, December 26"). */
-export function dayButton(day: string): { readonly text: string; readonly name: string } {
+/**
+ * A day button's text ("Sat 26", or "Today 26") and its spoken name, which starts with that text ("Sat 26, Saturday,
+ * December 26").
+ */
+export function dayButton(day: string, today?: string): { readonly text: string; readonly name: string } {
   const d = dayjs(day);
-  const text = d.format('ddd D');
+  const text = day === today ? d.format('[Today] D') : d.format('ddd D');
   return { text, name: `${text}, ${d.format('dddd, MMMM D')}` };
 }
 
