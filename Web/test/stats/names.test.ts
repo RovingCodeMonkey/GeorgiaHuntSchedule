@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { huntYearName, pickedNames, quickFilterNames, sortName, whenName } from '../../src/stats/names';
+import { huntYearName, quickFilterNames, sortName, whenName } from '../../src/stats/names';
+import { pickedNames } from '../../src/stats/picked';
 import { animalGroupsOf } from '../msw/hunts';
 
 const lists = {

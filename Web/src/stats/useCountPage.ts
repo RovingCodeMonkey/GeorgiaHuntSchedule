@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
 import { useAllFilterOptions } from '../api/queries';
-import { countPage, setCounter } from './track';
+import { countPage, setCounter } from './count';
 
-/** Tells the counter's address to `track.ts`. For a page that counts something but isn't counted itself. */
+/** Tells the counter's address to `count.ts`. For a page that counts something but isn't counted itself. */
 export function useStatsUrl(): void {
   // undefined while loading, and in options an earlier release stored for offline use: counts wait.
   const statsUrl = useAllFilterOptions().data?.statsUrl;

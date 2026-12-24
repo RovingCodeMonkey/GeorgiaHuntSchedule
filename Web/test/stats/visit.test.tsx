@@ -10,6 +10,7 @@ import { createQueryClient } from '../../src/app/providers';
 import { createAppRouter } from '../../src/app/router';
 import { resetSavedSearchVisit } from '../../src/search/useSavedSearch';
 import { useUiStore } from '../../src/state/ui';
+import { forgetCounter } from '../../src/stats/count';
 import { resetCounts } from '../../src/stats/track';
 import { accountHandlers, friendMarksHandler, INVITE_CONFIG, meHandler, meUser } from '../msw/auth';
 import { calendarMonthsHandler } from '../msw/calendar';
@@ -54,6 +55,7 @@ beforeAll(() => {
 });
 beforeEach(() => {
   sent = [];
+  forgetCounter();
   resetCounts();
   resetSavedSearchVisit();
   Object.defineProperty(navigator, 'sendBeacon', {
@@ -64,6 +66,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   server.resetHandlers();
+  forgetCounter();
   resetCounts();
   useUiStore.setState({ notCounted: false });
   localStorage.removeItem('ga-hunts-ui');

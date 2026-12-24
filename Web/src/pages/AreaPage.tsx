@@ -77,8 +77,7 @@ import { markedOnlySentence, markVisible, toggleShowMark } from '../marks/marks'
 import { useMarkLookup, useMarksParam, useShowMarks } from '../marks/useMarks';
 import { countiesLabel, countLabel, seasonLabel } from '../search/format';
 import { todayIso } from '../search/when';
-import { ACTIONS } from '../stats/names';
-import { countUse } from '../stats/track';
+import { countUse } from '../stats/count';
 import { useCountPage } from '../stats/useCountPage';
 import classes from './AreaPage.module.css';
 
@@ -512,7 +511,7 @@ function Summary({
             target="_blank"
             rel="noreferrer"
             onClick={() => {
-              countUse(ACTIONS.directions);
+              countUse((names) => names.ACTIONS.directions);
             }}
             leftSection={<IconDirections size={18} />}
           >

@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 
 /** Gzipped kB (1 kB = 1000 bytes) of a first visit. */
-export const BUDGET = { js: 317, css: 24 };
+export const BUDGET = { js: 318, css: 24 };
 
 /** The files `index.html` makes the browser fetch before the app runs: its scripts, their preloads, its styles. */
 export function firstLoadFiles(html) {

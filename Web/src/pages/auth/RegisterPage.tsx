@@ -11,8 +11,7 @@ import { newPasswordSchema } from '../../auth/password';
 import { NewPasswordFields } from '../../components/auth/NewPasswordFields';
 import { SocialButtons } from '../../components/auth/SocialButtons';
 import { QueryErrorAlert } from '../../components/QueryErrorAlert';
-import { ACTIONS } from '../../stats/names';
-import { countUse } from '../../stats/track';
+import { countUse } from '../../stats/count';
 import { useStatsUrl } from '../../stats/useCountPage';
 import { AuthLayout } from './AuthLayout';
 
@@ -55,7 +54,7 @@ export function RegisterPage(): JSX.Element {
     if (err) setError(authErrorMessage(err));
     else {
       setSentTo(values.email);
-      countUse(ACTIONS.accountCreated);
+      countUse((names) => names.ACTIONS.accountCreated);
     }
   };
 

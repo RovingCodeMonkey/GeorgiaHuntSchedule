@@ -26,6 +26,8 @@ finish() {
   if ((code != 0)); then
     echo "=== FAILED: ${STEP:-set-up}" >&2
     IMAGE_TAG=${IMAGE_TAG:-r1} docker compose logs --tail 60 >&2 || true
+    # "Address already in use": by what?
+    sudo -n ss --listening --tcp --numeric --processes >&2 || true
   fi
   IMAGE_TAG=r1 docker compose --profile tools down --volumes --timeout 5 >/dev/null 2>&1 || true
   docker rm -f ga-hunts-registry >/dev/null 2>&1 || true

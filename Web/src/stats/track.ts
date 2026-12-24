@@ -30,8 +30,8 @@ const counted = new Set<string>();
 /** Where the visit came from, sent with its first page only. */
 let arrival: Readonly<Record<string, string>> = {};
 
-/** Reads where the visit came from. Call once at start-up, before the router tidies the address. */
-export function noteArrival(address: string = window.location.href, referrer: string = document.referrer): void {
+/** Reads where the visit came from: the first address and referrer, as `count.ts` kept them. */
+export function noteArrival(address: string, referrer: string): void {
   const url = new URL(address);
   const source = LINK_SOURCES.find((s) => s === url.searchParams.get('utm_source'));
   const from = otherSite(referrer, url.host);
@@ -49,7 +49,7 @@ function otherSite(referrer: string, ownHost: string): string | null {
   return origin;
 }
 
-/** Sets the counter's address once the filter options bring it (`useStatsUrl`). */
+/** Counts wait until this is known. */
 export function setCounter(url: string | null): void {
   counter = url;
   if (url === null) waiting = [];

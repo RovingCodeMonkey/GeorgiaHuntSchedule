@@ -8,8 +8,7 @@ import { isPausedWithoutData } from '../api/queryState';
 import { useMarksParam } from '../marks/useMarks';
 import { clearCalendarReturn } from '../state/calendarReturn';
 import { useUiStore, type LocationSource } from '../state/ui';
-import { pickedNames } from '../stats/names';
-import { countUse } from '../stats/track';
+import { countUse } from '../stats/count';
 import { toApiBody, type ApiSearchBody, type RequestContext } from './request';
 import type { RecommendOptions } from './sort';
 import { compactSearch, withPatch } from './url';
@@ -45,7 +44,9 @@ export function useSearchController(): SearchController {
       // `replace` is the page's own correction (year reconcile, stale rut), not the user's choice.
       if (!options.replace) {
         noteUserSearchChange();
-        pickedNames(shown.current, patch, cachedAllFilterOptions(queryClient)).forEach(countUse);
+        const before = shown.current;
+        const lists = cachedAllFilterOptions(queryClient);
+        countUse((names) => names.pickedNames(before, patch, lists));
       }
       void navigate({
         // Removing Deer or switching side drops a rut filter and deer-only hunt specifics that no

@@ -8,8 +8,7 @@ import { useCallback, useState } from 'react';
 import { api, unwrap } from '../api/client';
 import { saveBlob } from '../api/download';
 import type { ApiSearchBody } from '../search/request';
-import { ACTIONS } from '../stats/names';
-import { countUse } from '../stats/track';
+import { countUse } from '../stats/count';
 import type { HuntMarkDto } from './marks';
 import { useMyMarks } from './useMarks';
 
@@ -60,7 +59,7 @@ export function useGoingCalendar(): GoingCalendar {
       const { events } = goingEvents(marks, pages);
       const file = buildCalendar(events, GOING_FILE_TITLE, new Date());
       saveBlob(new Blob([file], { type: 'text/calendar;charset=utf-8' }), icsFileName(GOING_FILE_TITLE));
-      countUse(ACTIONS.calendarFile);
+      countUse((names) => names.ACTIONS.calendarFile);
     } catch {
       notifications.show({ color: 'red', message: 'Could not make the calendar file. Try again when online.' });
     } finally {

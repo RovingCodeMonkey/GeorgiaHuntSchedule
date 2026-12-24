@@ -16,8 +16,7 @@ import type { SearchState } from '../../search/schema';
 import { todayIso } from '../../search/when';
 import { clearCalendarReturn } from '../../state/calendarReturn';
 import { noteUserSearchChange } from '../../search/useSavedSearch';
-import { quickFilterNames } from '../../stats/names';
-import { countUse } from '../../stats/track';
+import { countUse } from '../../stats/count';
 import { AnchorLink } from '../AnchorLink';
 import { ANIMAL_ICONS } from '../icons/AnimalIcons';
 import styles from './QuickFilters.module.css';
@@ -95,7 +94,7 @@ export function QuickFilters({ current, placement }: QuickFiltersProps): JSX.Ele
         onClick={() => {
           clearCalendarReturn();
           noteUserSearchChange();
-          if (!pressed) quickFilterNames(entry).forEach(countUse);
+          if (!pressed) countUse((names) => names.quickFilterNames(entry));
           void navigate({
             ...SEARCH_LINK,
             search: pressed ? clearQuickFilterSearch(current ?? {}) : quickFilterSearch(entry, current ?? {}),

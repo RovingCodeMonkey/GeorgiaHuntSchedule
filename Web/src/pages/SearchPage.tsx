@@ -34,8 +34,7 @@ import { useRememberedSearch } from '../search/useSavedSearch';
 import { activeFilterCount, useResolvedSearch, useSearchController } from '../search/useSearchState';
 import { clearCalendarReturn } from '../state/calendarReturn';
 import { useUiStore } from '../state/ui';
-import { huntYearName, scopeName, viewName } from '../stats/names';
-import { countUse } from '../stats/track';
+import { countUse } from '../stats/count';
 import { useCountPage } from '../stats/useCountPage';
 import classes from './SearchPage.module.css';
 
@@ -302,13 +301,13 @@ export function SearchPage(): JSX.Element {
           season={resolved.season}
           onSeasonChange={(season) => {
             setRemoved([]);
-            countUse(huntYearName(season === latest));
+            countUse((names) => names.huntYearName(season === latest));
             update({ season: season === latest ? undefined : season });
           }}
           view={view}
           views={views}
           onViewChange={(next) => {
-            countUse(viewName(next));
+            countUse((names) => names.viewName(next));
             update({ view: next }, { replace: true });
           }}
           showFilterButton={!myHunts}
@@ -329,7 +328,7 @@ export function SearchPage(): JSX.Element {
             }
             // The two sides share animals, weapons, specifications and dates; locations and land flags don't carry over.
             setRemoved([]);
-            countUse(scopeName(next));
+            countUse((names) => names.scopeName(next));
             update({
               scope: next === 'public' ? undefined : next,
               location_type: undefined,

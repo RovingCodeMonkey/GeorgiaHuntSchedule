@@ -3,8 +3,7 @@ import { IconExternalLink, IconLicense } from '@tabler/icons-react';
 import { useId, type JSX } from 'react';
 import type { HuntCorpsDto, LandCorpsDto } from '@ga-hunts/api/rpc';
 import { asOfLabel, CORPS_RULE_NOTE, corpsHuntLabel, corpsLine, permitSentence } from '../../corps/corps';
-import { ACTIONS } from '../../stats/names';
-import { countUse } from '../../stats/track';
+import { countUse } from '../../stats/count';
 
 /** A link off the site (new tab), marked as leaving it. */
 function OutLink({
@@ -31,7 +30,7 @@ function PermitLink({ href }: { readonly href: string }): JSX.Element {
     <OutLink
       href={href}
       onClick={() => {
-        countUse(ACTIONS.corpsPermit);
+        countUse((names) => names.ACTIONS.corpsPermit);
       }}
     >
       Get the permit
