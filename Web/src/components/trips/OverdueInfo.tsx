@@ -68,8 +68,11 @@ export function OverdueInfoSheet({
 }): JSX.Element {
   const change = useTripChange(trip.id);
   const { touch } = useTouch();
+  /** The time can't change while the site asks about one, but how to be reached can: that is when the others need it. */
+  const asking = trip.question !== null;
   const [homeBy, setHomeBy] = useState(() => {
     if (trip.home_by) return toMomentField(new Date(trip.home_by));
+    if (asking) return '';
     const usual = usualHomeBy(trip);
     return usual > new Date() ? toMomentField(usual) : '';
   });
@@ -89,8 +92,7 @@ export function OverdueInfoSheet({
             param: { tripId: String(trip.id) },
             json: {
               status: 'going',
-              // Left alone unless it changed: it can't change while the site is asking about it.
-              ...(home_by === (trip.home_by && new Date(trip.home_by).toISOString()) ? {} : { home_by }),
+              ...(asking || home_by === (trip.home_by && new Date(trip.home_by).toISOString()) ? {} : { home_by }),
               phone: phone.trim(),
               vehicle: vehicle.trim(),
               tag: tag.trim(),
@@ -122,17 +124,20 @@ export function OverdueInfoSheet({
         <TextInput
           type="datetime-local"
           label="Home by"
+          disabled={asking}
           description={
-            at
-              ? 'Georgia (Eastern) time. We ask you then, and tell the others 3 hours later.'
-              : 'No time: we won’t ask if you got home.'
+            asking
+              ? 'Say whether you’re back first. Then you can change this.'
+              : at
+                ? 'Georgia (Eastern) time. We ask you then, and tell the others 3 hours later.'
+                : 'No time: we won’t ask if you got home.'
           }
           value={homeBy}
           onChange={(e) => {
             setHomeBy(e.currentTarget.value);
           }}
           rightSection={
-            homeBy ? (
+            homeBy && !asking ? (
               <CloseButton
                 aria-label="Clear the time"
                 onClick={() => {

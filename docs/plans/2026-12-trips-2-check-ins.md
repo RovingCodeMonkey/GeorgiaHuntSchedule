@@ -331,7 +331,7 @@ time.
   - Outside links and followers' addresses go a week after the trip ends: a step of `finished-trips` (`clearOldTrips`).
 - **For `feat/push-notifications`:** `push` is a second word in `NOTICE_CHANNELS`, and part of the outbox's key already. The table in section 5 says
   who gets which. Until then "Are you back?" goes only by email and on the site's pages.
-- **For `feat/trip-offline`:** a check-in that arrives late already ends an alarm when it was tapped after the time or gives a later one. The words
+- **For `feat/trip-offline`:** a check-in that arrives late already ends an alarm when it was tapped after the time, says that they were safe or gives a later one. The words
   "Sam's phone had no signal until now" aren't there yet, nor the warning about a short time at a camp without signal (Dec 23 review).
 - **For [stage 4](2026-12-trips-4-other-groups.md):** the step 24 hours after the time. `nextStep` stops once the others are told.
 - **For [stage 3](2026-12-trips-3-messages.md):** the email a week before the 90 days are over, which offers the photos. There are none before it.

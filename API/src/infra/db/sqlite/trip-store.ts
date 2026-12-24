@@ -51,7 +51,7 @@ import {
   setVehicleTx,
   undoTx,
 } from './trip-check-ins.js';
-import { hasAlarm } from './trip-due.js';
+import { hasAlarm, moveHomeBys } from './trip-due.js';
 import { loadTripEvents } from './trip-log.js';
 import {
   audiencePeople,
@@ -305,6 +305,7 @@ export class SqliteTripStore implements TripStore {
           .set({ name: change.name ?? state.name, fromDate: from, toDate: to, rev, infoRev: rev })
           .where(eq(trips.id, tripId))
           .run();
+        moveHomeBys(tx, state, { from, to }, new Date());
       });
     });
   }

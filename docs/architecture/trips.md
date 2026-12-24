@@ -76,8 +76,11 @@ the latest one in `now[].late.search` while its person is 3 hours overdue (`load
 - **The steps (`nextStep`):** asked at the time; an hour later overdue and asked again; two hours after that the others are told.
   The next step counts from **now**, so after an outage the person is still asked first. When the others should have known by then, they
   hear at once that the site was down (`outage`).
-- **Nothing automatic ends an alarm.** A check-in tapped before the time that arrives after it, and gives no later time, leaves it as
-  it is (`keepsDue`); any other new word or time starts from the top. Undoing the tap that ended one puts it back where it was (`before`).
+- **Nothing automatic ends an alarm.** A check-in tapped before the time that arrives after it leaves it as it is (`keepsDue`), unless it says that
+  they were safe (home, or arrived where they stay) or gives a time still to come. Any other new word or time starts from the top. Undoing the tap that ended one puts it back where it was (`before`).
+- **Where they were due (`duePlace`)** is home, or where they stay: "back by" on the way to a stand is back from it.
+- **When the trip or someone's own part moves**, a home-by time moves with its last day (`movedHomeBy`), for people who haven't checked in, and only to days still to
+  come. On a trip under way nothing puts a time off but a tap about it.
 - **While someone is asked or overdue** they aren't in "home safe" for several: they answer, or someone says they heard from them.
 - **Who sees what (`visibleTrip`):** `question` is only the person's own. The others see `late` from an hour on, and `late.search` (the
   phone's place, the counties for 911, the phone number, vehicle and tag) only once they are told and until it ends. The line "asked" in the log is only the person's.
@@ -93,7 +96,7 @@ the latest one in `now[].late.search` while its person is 3 hours overdue (`load
 - A failure is tried again after 1, 5 and 15 minutes, then hourly for a day, then logged without the address. A try is put down before
   it is made: a crash can send an email twice, never lose it.
 - To the person: asked, asked again, "the others were told", and "Dale says you're home safe". To the others: 3 hours overdue, the all-clear (only
-  to whoever was told), and reaching or leaving where someone stays and home safe. Those last ones and the reminders follow the account's email switch; the rest always come.
+  to whoever was told, also when the person has left the trip since or is being asked about a new time), and reaching or leaving where someone stays and home safe. Those last ones and the reminders follow the account's email switch; the rest always come.
 - **No email holds coordinates or the tag:** emails get forwarded. They hold the place's name as its reader may see it, the phone number, the
   vehicle, the county and the link.
 

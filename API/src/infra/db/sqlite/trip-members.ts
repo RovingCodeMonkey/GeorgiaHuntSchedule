@@ -16,8 +16,10 @@ import {
   joiningDays,
   MAX_TRIP_PEOPLE,
   memberDates,
+  movedHomeBy,
   othersDaysOnHunt,
   ownDatesFit,
+  statusIn,
   type TripAudience,
   type TripContact,
   type TripHuntState,
@@ -310,8 +312,13 @@ export function joinTx(tx: SqliteTx, state: TripState, me: TripMemberState, chan
   const userId = me.user.id;
   const now = new Date();
   const at = now.toISOString();
-  const homeBy = change.homeBy === undefined ? me.homeBy : change.homeBy;
-  if (homeBy !== me.homeBy) {
+  let homeBy = change.homeBy === undefined ? me.homeBy : change.homeBy;
+  if (change.homeBy === undefined) {
+    // It goes with their last day, as when the whole trip moves (`moveHomeBys`).
+    if (homeBy !== null && statusIn(state, userId) === null && !hasAlarm(tx, state.id, userId)) {
+      homeBy = movedHomeBy(homeBy, me.to ?? state.to, { from, to }, now);
+    }
+  } else if (homeBy !== me.homeBy) {
     // A new time must not end an alarm by the way: they say how they are first.
     if (hasAlarm(tx, state.id, userId)) throw new ConflictError('Say whether you’re back first');
     if (homeBy !== null) {

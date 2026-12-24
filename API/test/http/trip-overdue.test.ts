@@ -127,8 +127,8 @@ describe('someone on a trip is overdue', () => {
   beforeEach(async () => {
     start = Date.parse('2026-12-27T19:48:00Z') + day++ * DAY;
     go(0);
-    // Eve is on no trip: a request a day keeps her signed in.
-    await as(eve, '/api/me');
+    // A request a day keeps them signed in.
+    for (const who of [sam, dale, marcus, eve]) await as(who, '/api/me');
     await marcusWantsEmails(true);
     const today = at(0).slice(0, 10);
     const { trips } = ctx.stores;
@@ -156,9 +156,14 @@ describe('someone on a trip is overdue', () => {
   afterEach(async () => {
     failing = null;
     logged.length = 0;
-    // Everyone home, and the trip gone, so that nothing of it is due in the next test.
+    // Everyone home, and the trip gone, so that nothing of it is due in the next test. Not by request: the limit on
+    // changes counts in real time, for all of these tests together.
     vi.setSystemTime(Date.now() + MINUTE);
-    for (const who of [sam, dale, marcus]) await checkIn(who, { what: 'home' });
+    const home = { what: 'home', where: null, sentAt: null, backBy: null, vehicle: null, note: '' } as const;
+    for (const who of [sam, dale, marcus]) {
+      const clientId = `client-${String(++sent)}`;
+      await ctx.stores.trips.checkIn(tripId, who.userId, { ...home, clientId, at: new Date().toISOString() });
+    }
     await ctx.stores.trips.remove(tripId, dale.userId);
     ctx.mailer.sent.length = 0;
   });
@@ -331,12 +336,19 @@ describe('someone on a trip is overdue', () => {
       heard(marcus, sam, { how: 'out', back_by: at(9 * HOUR) }),
     ]);
     expect(both.map((r) => r.status)).toEqual([200, 200]);
-    expect((await log(sam)).map((e) => e.text).slice(-2)).toEqual([
-      'dale says sam is OK. Back by 11:48 PM.',
-      'marcus says sam is OK. Back by 11:48 PM.',
+    const lines = (await log(sam)).slice(-2);
+    // Either request can be handled first.
+    const [first, second] = lines.map((e) => e.by?.name);
+    expect([first, second].sort()).toEqual(['dale', 'marcus']);
+    expect(lines.map((e) => e.text)).toEqual([
+      `${String(first)} says sam is OK. Back by 11:48 PM.`,
+      `${String(second)} says sam is OK. Back by 11:48 PM.`,
     ]);
-    // Dale said it first, so only Marcus needs to hear; Sam hears once that someone answered for them.
-    expect(to(await passAt(7 * HOUR + 17_000))).toEqual(['marcus: sam is OK', 'sam: marcus says you’re OK']);
+    // Whoever said it first knows, so only the other needs to hear; Sam hears once that someone answered for them.
+    expect(to(await passAt(7 * HOUR + 17_000))).toEqual([
+      `${String(second)}: sam is OK`,
+      `sam: ${String(second)} says you’re OK`,
+    ]);
     expect(to(await passAt(9 * HOUR))).toEqual(['sam: Are you back?']);
   });
 
@@ -358,6 +370,86 @@ describe('someone on a trip is overdue', () => {
     // Home safe always ends it.
     await checkIn(sam, { what: 'home' });
     expect((await trip(sam)).question).toBeNull();
+  });
+
+  it('keeps the alarm when that check-in gave no time at all, and ends it when it says they were back at camp', async () => {
+    await told();
+    go(7 * HOUR);
+    await checkIn(sam, { what: 'leaving', where: { item_id: campId }, at: at(3 * HOUR) });
+    expect((await trip(sam)).question?.step).toBe(3);
+    expect(await passAt(7 * HOUR + MINUTE)).toEqual([]);
+    await checkIn(sam, { what: 'arrived', where: { item_id: campId }, at: at(3 * HOUR + 20 * MINUTE) });
+    expect((await trip(sam)).question).toBeNull();
+    expect(to(await passAt(7 * HOUR + 2 * MINUTE))).toEqual(['dale: sam is OK', 'marcus: sam is OK']);
+  });
+
+  it('asks whether someone who left for a stand is back at camp, not at the stand', async () => {
+    await checkIn(sam, { what: 'leaving', where: { item_id: standId }, back_by: due() });
+    const [mail] = await passAt(3 * HOUR + 42 * MINUTE);
+    expect(mail?.text).toContain('You said you’d be back at Camp, site 14 by 6:30 PM');
+    expect((await answer(sam, 'back')).status).toBe(200);
+    expect(await seen(dale, sam)).toMatchObject({ state: 'arrived', place: { name: 'Camp, site 14' } });
+  });
+
+  it('still tells those who were told when “1 more hour” arrives after that hour, or the person leaves', async () => {
+    await told();
+    go(9 * HOUR);
+    expect((await answer(sam, 'later', { at: at(7 * HOUR + 50 * MINUTE) })).status).toBe(200);
+    // Asked again before the all-clear may go out.
+    expect(to(await passAt(9 * HOUR + 5_000))).toEqual(['sam: Are you back?']);
+    expect(to(await passAt(9 * HOUR + 20_000))).toEqual(['dale: sam is OK', 'marcus: sam is OK']);
+
+    await passAt(10 * HOUR + MINUTE);
+    await passAt(12 * HOUR + 2 * MINUTE);
+    go(13 * HOUR);
+    await checkIn(sam, { what: 'home' });
+    expect((await as(sam, `${path()}/me`, { method: 'PUT', json: { status: 'left' } })).status).toBe(200);
+    const clear = await passAt(13 * HOUR + MINUTE);
+    expect(to(clear)).toEqual(['dale: sam is home safe', 'marcus: sam is home safe']);
+    // Back on the trip, for the clean-up after each test.
+    await ctx.stores.trips.invite(tripId, dale.userId, [sam.userId]);
+    await ctx.stores.trips.setMe(tripId, sam.userId, { status: 'going' });
+  });
+
+  it('sends a notice that was dropped meanwhile, when the tap that ended the alarm is taken back', async () => {
+    await asked();
+    await passAt(4 * HOUR + 42 * MINUTE);
+    failing = new Error('down');
+    await passAt(6 * HOUR + 42 * MINUTE);
+    failing = null;
+    go(6 * HOUR + 43 * MINUTE - 4_000);
+    const res = (await (await heard(dale, sam, { how: 'home' })).json()) as TripCheckInResponse;
+    expect(await passAt(6 * HOUR + 43 * MINUTE)).toEqual([]);
+    const undone = await as(dale, `${path()}/check-ins/${String(res.check_in.id)}`, { method: 'DELETE' });
+    expect(undone.status).toBe(200);
+    expect(to(await pass())).toEqual([
+      'dale: sam is 3 hours overdue',
+      'marcus: sam is 3 hours overdue',
+      'sam: You’re 3 hours overdue. Are you OK?',
+    ]);
+  });
+
+  it('moves the time to be home with the trip, so nobody is reported overdue on the old day', async () => {
+    const home = await as(sam, `${path()}/me`, { method: 'PUT', json: { status: 'going', home_by: due() } });
+    expect(home.status).toBe(200);
+    const week = (ms: number) => at(7 * DAY + ms).slice(0, 10);
+    const rev = (await trip(dale)).rev;
+    const moved = await as(dale, path(), { method: 'PATCH', json: { rev, from: week(0), to: week(DAY) } });
+    expect(moved.status).toBe(200);
+    expect((await trip(sam)).home_by).toBe(at(7 * DAY + 3 * HOUR + 42 * MINUTE));
+    expect(await passAt(3 * HOUR + 42 * MINUTE)).toEqual([]);
+    // One's own last day takes it along too.
+    const own = { status: 'going', from: week(0), to: week(2 * DAY) };
+    expect((await as(sam, `${path()}/me`, { method: 'PUT', json: own })).status).toBe(200);
+    expect((await trip(sam)).home_by).toBe(at(8 * DAY + 3 * HOUR + 42 * MINUTE));
+  });
+
+  it('says that someone was asked and didn’t answer, when the site went down after the question', async () => {
+    await asked();
+    const late = await passAt(8 * HOUR);
+    const mail = late.find((m) => m.to.startsWith('dale'));
+    expect(mail?.text).toContain('We asked sam at 6:30 PM and got no answer, and asked again at 10:48 PM.');
+    expect(mail?.text).not.toContain('only just been asked');
   });
 
   it('after an outage asks first and also tells the others right away', async () => {

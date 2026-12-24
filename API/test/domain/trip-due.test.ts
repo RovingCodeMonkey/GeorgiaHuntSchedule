@@ -13,6 +13,7 @@ import {
   type TripEventState,
 } from '../../src/domain/trip-events.js';
 import { remindsToday, retryNoticeAt } from '../../src/domain/trip-notices.js';
+import { movedHomeBy } from '../../src/domain/trips.js';
 
 const HOUR = 60 * 60_000;
 const sam = { id: 'sam', name: 'Sam Carter', image: null };
@@ -61,11 +62,44 @@ describe('what a new word does to an alarm', () => {
   const asked = { what: 'back', at: SIX, step: DUE_STEP.asked } as const;
   const now = new Date(Date.parse(SIX) + 30 * 60_000).toISOString();
 
+  const sooner = new Date(Date.parse(SIX) - HOUR).toISOString();
+  const word = (at: string, backBy: string | null = null, safe = false) => ({ at, backBy, safe });
+
   it('goes on when a check-in from before the time arrives late, and gives no later time', () => {
-    const sooner = new Date(Date.parse(SIX) - HOUR).toISOString();
-    expect(keepsDue(asked, { what: 'back', at: sooner }, sooner, now)).toBe(true);
-    expect(keepsDue(asked, { what: 'back', at: NINE }, sooner, now)).toBe(false);
-    expect(keepsDue(asked, null, now, now)).toBe(false);
+    expect(keepsDue(asked, { what: 'back', at: sooner }, word(sooner, sooner), now)).toBe(true);
+    expect(keepsDue(asked, { what: 'back', at: NINE }, word(sooner, NINE), now)).toBe(false);
+    // With no time at all, or only the one to be home that was there before.
+    expect(keepsDue(asked, null, word(sooner), now)).toBe(true);
+    expect(keepsDue(asked, { what: 'home', at: NINE }, word(sooner), now)).toBe(true);
+  });
+
+  it('is over with a word from after the time, or one that says they were safe', () => {
+    expect(keepsDue(asked, null, word(now), now)).toBe(false);
+    expect(keepsDue(asked, null, word(sooner, null, true), now)).toBe(false);
+  });
+
+  it('is none before they are asked: a new word simply counts', () => {
+    expect(keepsDue({ ...asked, step: DUE_STEP.waiting }, null, word(sooner), sooner)).toBe(false);
+  });
+});
+
+describe('a trip that moves', () => {
+  // 8 PM on Sunday, Dec 27.
+  const home = '2026-12-28T01:00:00.000Z';
+  const friday = new Date('2026-12-25T17:00:00Z');
+
+  it('takes a time to be home along, at the same hour', () => {
+    const next = { from: '2027-01-02', to: '2027-01-03' };
+    expect(movedHomeBy(home, '2026-12-27', next, friday)).toBe('2027-01-04T01:00:00.000Z');
+    const sooner = { from: '2026-12-26', to: '2026-12-26' };
+    expect(movedHomeBy(home, '2026-12-27', sooner, friday)).toBe('2026-12-27T01:00:00.000Z');
+    // Over the night the clock changes (Mar 14, 2027) it is still 8 PM.
+    const march = { from: '2027-03-13', to: '2027-03-14' };
+    expect(movedHomeBy(home, '2026-12-27', march, friday)).toBe('2027-03-15T00:00:00.000Z');
+  });
+
+  it('leaves it alone once the trip is under way: nothing puts off a time by the way', () => {
+    expect(movedHomeBy(home, '2026-12-27', { from: '2026-12-25', to: '2026-12-29' }, friday)).toBe(home);
   });
 });
 

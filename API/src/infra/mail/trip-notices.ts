@@ -96,13 +96,15 @@ export function tripNoticeEmail(facts: NoticeFacts, links: NoticeLinks, now: Dat
     );
   }
 
-  const about = notice.aboutId === null ? null : goingMember(trip, notice.aboutId);
+  const member = notice.aboutId === null ? null : goingMember(trip, notice.aboutId);
   const due = notice.aboutId === null ? null : dueIn(trip, notice.aboutId);
+  // Someone who left the trip since is still named in the all-clear.
+  const about = member?.user ?? (notice.kind === 'clear' ? facts.event?.about : undefined);
   if (!about) return null;
-  const full = oneLine(about.user.name);
+  const full = oneLine(about.name);
   const first = firstName(full);
   const others = trip.members
-    .filter((m) => m.status === 'going' && m.user.id !== about.user.id)
+    .filter((m) => m.status === 'going' && m.user.id !== about.id)
     .map((m) => oneLine(firstName(m.user.name)));
 
   switch (notice.kind) {
@@ -120,7 +122,7 @@ export function tripNoticeEmail(facts: NoticeFacts, links: NoticeLinks, now: Dat
       );
     }
     case 'told': {
-      const status = view.now.find((s) => s.userId === about.user.id);
+      const status = view.now.find((s) => s.userId === about.id);
       if (!status?.late) return null;
       return email(
         `${full} is 3 hours overdue`,
@@ -131,11 +133,15 @@ export function tripNoticeEmail(facts: NoticeFacts, links: NoticeLinks, now: Dat
     }
     case 'outage': {
       if (!due) return null;
-      const phone = about.contact.phone === '' ? '' : `: ${phoneWords(about.contact.phone)}`;
+      const phone = member?.contact.phone ? `: ${phoneWords(member.contact.phone)}` : '';
+      const why =
+        due.askedAt !== null && due.overdueAt !== null
+          ? `We asked ${first} at ${tripClock(due.askedAt, now)} and got no answer, and asked again at ${tripClock(due.overdueAt, now)}. This site was down for part of that time, so you hear this later than you should.`
+          : `This site was down and couldn’t check until now, so ${first} has only just been asked.`;
       return email(
         `${full} is overdue, and this site was down`,
         [
-          `${first} expected to be ${due.what} by ${tripMoment(due.at, now)}. This site was down and couldn’t check until now, so ${first} has only just been asked.`,
+          `${first} expected to be ${due.what} by ${tripMoment(due.at, now)}. ${why}`,
           `Call or text ${first}${phone}. If you can’t get through or think something is wrong, call 911.`,
           `We’ll email you again when ${first} checks in, or if we still get no answer.`,
         ],

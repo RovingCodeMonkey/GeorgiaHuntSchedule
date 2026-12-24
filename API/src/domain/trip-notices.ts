@@ -4,7 +4,7 @@
  * (`services/notices/outbox.ts`): one that is no longer true then (`noticeStands`) is dropped, so nobody reads "overdue"
  * after "home safe". Plan: docs/plans/2026-12-trips-2-check-ins.md, section 5.
  */
-import { DUE_STEP, isAlarm, type DueMove } from './trip-due.js';
+import { DUE_STEP, type DueMove } from './trip-due.js';
 import {
   CHECK_IN_UNDO_GRACE_MS,
   CHECK_IN_UNDO_MS,
@@ -127,8 +127,14 @@ export function noticeStands(facts: NoticeFacts): boolean {
   if (!facts.to.usable || !goingMember(trip, notice.toId)) return false;
   if (OPTIONAL.has(notice.kind) && !facts.to.wantsEmails) return false;
   if (notice.kind === 'not_home') return trip.endedAt === null && notHome(trip).length > 0;
-  if (notice.aboutId === null || !goingMember(trip, notice.aboutId)) return false;
+  if (notice.aboutId === null) return false;
   const due = dueIn(trip, notice.aboutId);
+  // Whoever was told hears that it is over, also when the person then left the trip or is being asked about a new time.
+  // Not once the others are told of that one too: "is OK" after it would be wrong.
+  if (notice.kind === 'clear') {
+    return facts.wasTold && event !== null && due?.nonce !== notice.nonce && due?.step !== DUE_STEP.told;
+  }
+  if (!goingMember(trip, notice.aboutId)) return false;
   const asking = due !== null && due.nonce === notice.nonce ? due.step : DUE_STEP.waiting;
   const status = statusIn(trip, notice.aboutId);
   switch (notice.kind) {
@@ -141,8 +147,6 @@ export function noticeStands(facts: NoticeFacts): boolean {
       return asking === DUE_STEP.told;
     case 'outage':
       return asking === DUE_STEP.asked || asking === DUE_STEP.overdue;
-    case 'clear':
-      return facts.wasTold && event !== null && !isAlarm(due);
     case 'marked':
       return event !== null && status?.heard?.id === event.id;
     case 'check_in':

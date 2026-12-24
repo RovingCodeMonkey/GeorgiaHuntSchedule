@@ -71,20 +71,30 @@ export function dueOf(status: TripStatus | null, homeBy: string | null): DueTime
 export const isAlarm = (due: Pick<TripDueState, 'step'> | null | undefined): due is TripDueState =>
   due !== null && due !== undefined && due.step !== DUE_STEP.waiting;
 
+/** Someone's latest word, as it counts for an alarm. */
+export interface LatestWord {
+  /** When it was tapped. */
+  readonly at: string;
+  readonly backBy: string | null;
+  /** It says that they were safe: home, never left, or arrived where they stay. */
+  readonly safe: boolean;
+}
+
 /**
- * Whether a change leaves the row as it is. A check-in tapped before their time that arrives after it (no signal) and gives
- * no later time answers nothing: the alarm goes on. Any other new time starts from the top.
+ * Whether a change leaves the row as it is. A check-in tapped before their time that arrives after it (no signal) answers
+ * nothing, unless it says that they were safe or gives a time still to come: the alarm goes on. Any other new word or time
+ * starts from the top.
  */
 export function keepsDue(
   due: Pick<TripDueState, 'what' | 'at' | 'step'>,
   wanted: DueTime | null,
-  /** When the latest word was tapped. */
-  saidAt: string | null,
+  word: LatestWord | null,
   now: string,
 ): boolean {
-  if (wanted === null) return false;
-  if (wanted.at === due.at && wanted.what === due.what) return true;
-  return isAlarm(due) && saidAt !== null && saidAt <= due.at && wanted.at <= now;
+  if (wanted?.at === due.at && wanted.what === due.what) return true;
+  if (!isAlarm(due) || word === null || word.at > due.at) return false;
+  if (wanted !== null && wanted.at <= now) return true;
+  return !word.safe && (word.backBy === null || word.backBy <= now);
 }
 
 export interface DueMove {

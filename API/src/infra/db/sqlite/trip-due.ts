@@ -5,12 +5,22 @@
 import { and, asc, eq, inArray, isNotNull, lte } from 'drizzle-orm';
 import { newNonce } from '../../../domain/link-keys.js';
 import { dueOf, DUE_STEP, isAlarm, keepsDue, nextStep, retryAt } from '../../../domain/trip-due.js';
-import { statusOf } from '../../../domain/trip-events.js';
+import { isBack, statusOf } from '../../../domain/trip-events.js';
 import { NOTICE_HOLD_MS, stepNotices, worthAnEmail, type NoticeKind } from '../../../domain/trip-notices.js';
-import { duePlace, goingMember, lastPlace, statusIn, type TripState } from '../../../domain/trips.js';
+import type { DayRange } from '../../../domain/mark-days.js';
+import {
+  dueIn,
+  duePlace,
+  goingMember,
+  isStayKind,
+  lastPlace,
+  movedHomeBy,
+  statusIn,
+  type TripState,
+} from '../../../domain/trips.js';
 import type { SqliteDb } from './client.js';
 import type { SqliteTx } from './lookups.js';
-import { outbox, tripDue, tripEvents, tripMembers, trips, type DueBefore } from './schema.js';
+import { outbox, tripDue, tripEvents, tripItems, tripMembers, trips, type DueBefore } from './schema.js';
 import { toDue } from './trip-due-state.js';
 import { loadLatestEvents, loadTripEvents, toColumns } from './trip-log.js';
 import { loadTripState } from './trip-state.js';
@@ -61,6 +71,12 @@ const dueRow = (tx: SqliteTx, tripId: number, userId: string): typeof tripDue.$i
     .where(and(eq(tripDue.tripId, tripId), eq(tripDue.userId, userId)))
     .get();
 
+function isStay(tx: SqliteTx, itemId: number | null): boolean {
+  if (itemId === null) return false;
+  const item = tx.select({ kind: tripItems.kind }).from(tripItems).where(eq(tripItems.id, itemId)).get();
+  return item !== undefined && isStayKind(item.kind);
+}
+
 /**
  * Sets what is watched for someone from their latest word and home-by time (`dueOf`): call it after any change to either.
  * An alarm that this ends sends the all-clear to whoever was told, except the one who said so. Returns who was.
@@ -93,9 +109,19 @@ export function settleDue(
       .set({ ...alarm, dueAt, failures: 0, before: null })
       .where(eq(tripDue.id, row.id))
       .run();
+    // A notice still waiting to go was dropped if it came up meanwhile. One that is no longer true is dropped again.
+    tx.update(outbox)
+      .set({ outcome: null, deliverAfter: at })
+      .where(and(eq(outbox.tripId, tripId), eq(outbox.nonce, before.nonce), eq(outbox.outcome, 'dropped')))
+      .run();
     return none;
   }
-  if (due ? keepsDue(due, wanted, status?.latest.at ?? null, at) : wanted === null) return none;
+  const word = status && {
+    at: status.latest.at,
+    backBy: status.backBy,
+    safe: isBack(status.state) || (status.state === 'arrived' && isStay(tx, status.place?.itemId ?? null)),
+  };
+  if (due ? keepsDue(due, wanted, word, at) : wanted === null) return none;
 
   const ended: DueBefore | null =
     due && due.step !== DUE_STEP.waiting
@@ -199,6 +225,24 @@ export function hasAlarm(tx: SqliteTx, tripId: number, userId?: string): boolean
     .where(and(eq(tripDue.tripId, tripId), userId === undefined ? undefined : eq(tripDue.userId, userId)))
     .all()
     .some((row) => isAlarm(toDue(row)));
+}
+
+/**
+ * A trip was moved to other dates: so is the time to be home of everyone who goes by them and hasn't checked in, or they
+ * would be asked, and reported overdue, on the old day.
+ */
+export function moveHomeBys(tx: SqliteTx, state: TripState, dates: DayRange, now: Date): void {
+  for (const m of state.members) {
+    if (m.status !== 'going' || m.homeBy === null || m.to !== null) continue;
+    if (statusIn(state, m.user.id) !== null || isAlarm(dueIn(state, m.user.id))) continue;
+    const homeBy = movedHomeBy(m.homeBy, state.to, dates, now);
+    if (homeBy === m.homeBy) continue;
+    tx.update(tripMembers)
+      .set({ homeBy })
+      .where(and(eq(tripMembers.tripId, state.id), eq(tripMembers.userId, m.user.id)))
+      .run();
+    settleDue(tx, state.id, m.user.id, now, null);
+  }
 }
 
 export function forgetDue(tx: SqliteTx, tripId: number, userId: string): void {

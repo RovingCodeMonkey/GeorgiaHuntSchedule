@@ -20,6 +20,7 @@ import {
 import {
   byTapped,
   canSeePlace,
+  easternMoment,
   easternTime,
   isBack,
   isOut,
@@ -779,11 +780,29 @@ export function stayOn(trip: TripState, userId: string, day: string): TripItemSt
   return [...stays].sort((a, b) => rank(a) - rank(b) || a.id - b.id)[0] ?? null;
 }
 
-/** Where someone was due: home, the place they were heading to, or where they stay. Null when nobody said. */
+/** Whether a place someone named is a plan of the trip to sleep at. */
+export const isStayPlace = (trip: Pick<TripState, 'items'>, place: PlaceState): boolean =>
+  trip.items.some((i) => i.id === place.itemId && isStayKind(i.kind));
+
+/**
+ * Someone's time to be home after the last day of a trip, or of their part of it, moved from `was`: the same hour, as many
+ * days on. Only while the new days are still to come: on a trip under way nothing puts off a time but a tap about it.
+ */
+export function movedHomeBy(homeBy: string, was: string, dates: DayRange, now: Date): string {
+  if (was === dates.to || dates.from <= easternTime(now).day) return homeBy;
+  const { day, minutes } = easternTime(new Date(homeBy));
+  const moved = addDays(day, was < dates.to ? dayCount(was, dates.to) - 1 : 1 - dayCount(dates.to, was));
+  return easternMoment(moved < dates.from ? dates.from : moved, minutes).toISOString();
+}
+
+/**
+ * Where someone was due: home, or where they stay. "Back by" on the way to a stand is back from it, so a place they were
+ * heading to counts only when it is one to stay at. Null when nobody said.
+ */
 export function duePlace(trip: TripState, userId: string, due: DueTime): PlaceState | null {
   if (due.what === 'home') return HOME_PLACE;
   const status = statusIn(trip, userId);
-  if (status?.state === 'leaving' && status.place) return status.place;
+  if (status?.state === 'leaving' && status.place && isStayPlace(trip, status.place)) return status.place;
   const stay = stayOn(trip, userId, easternTime(new Date(due.at)).day);
   return stay && placeOfItem(stay);
 }

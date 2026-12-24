@@ -282,6 +282,22 @@ describe('“If you’re overdue” on the People tab', () => {
     });
     expect(sent[0]?.body).not.toHaveProperty('home_by');
   });
+
+  it('still saves how to be reached while the site asks, with no time that would be refused', async () => {
+    open(SAM, () => tripOf(SAM, { home_by: null, question: question() }));
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('tab', { name: 'People' }));
+    await user.click(await screen.findByRole('button', { name: /^Change what the others see/ }));
+    const sheet = await screen.findByRole('dialog', { name: 'If you’re overdue' });
+    expect(within(sheet).getByLabelText('Home by')).toBeDisabled();
+    expect(within(sheet).getByText(/^Say whether you’re back first/)).toBeVisible();
+    await user.click(within(sheet).getByRole('button', { name: 'Save' }));
+    await waitFor(() => {
+      expect(sent).toHaveLength(1);
+    });
+    expect(sent[0]?.body).toHaveProperty('phone');
+    expect(sent[0]?.body).not.toHaveProperty('home_by');
+  });
 });
 
 describe('the page an email’s button opens', () => {
