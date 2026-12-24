@@ -16,7 +16,7 @@
  */
 import { existsSync, readdirSync, readFileSync, unlinkSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { checkoutOf, portsFor, readSlots, stateDir, updateRegistry } from './ports.mjs';
+import { checkoutOf, portsFor, readSlots, stateDir, updateRegistry, worktreeFolders, worktreesOf } from './ports.mjs';
 import {
   allCommandLines,
   commandInCheckout,
@@ -100,7 +100,7 @@ function stopLauncher(run) {
 }
 
 /**
- * Stops what a scope has running. A scope is a folder (`dir`; `main` leaves its worktrees out),
+ * Stops what a scope has running. A scope is a folder (`dir`; `main` leaves its `worktrees` out),
  * its run files and its ports.
  */
 function stopScope(scope) {
@@ -149,7 +149,7 @@ export function orphanServers(lines, scope, selfPid, platform = process.platform
       ([pid, line]) =>
         pid !== selfPid &&
         isServerCommand(line, platform) &&
-        commandInCheckout(line, scope.dir, { main: scope.main, platform }),
+        commandInCheckout(line, scope.dir, { main: scope.main, worktrees: scope.worktrees, platform }),
     )
     .map(([pid, line]) => ({ pid, line }));
 }
@@ -166,7 +166,8 @@ export function portHolders(listening, lines, scope, platform = process.platform
     if (!scope.ports.has(port)) continue;
     const line = lines.get(pid);
     const ours =
-      commandInCheckout(line, scope.dir, { main: scope.main, platform }) || isRelativeServerCommand(line, platform);
+      commandInCheckout(line, scope.dir, { main: scope.main, worktrees: scope.worktrees, platform }) ||
+      isRelativeServerCommand(line, platform);
     (ours ? stop : leave).push({ port, pid, line });
   }
   return { stop, leave };
@@ -178,7 +179,7 @@ function list(state, here) {
   const mainDir = dirname(here.commonDir);
   const runs = runFiles(state);
   const checkouts = [
-    { dir: mainDir, main: true, slot: 0 },
+    { dir: mainDir, main: true, slot: 0, worktrees: worktreesOf(here).map(({ dir }) => dir) },
     ...Object.entries(readSlots(here)).map(([dir, slot]) => ({
       dir,
       main: false,
@@ -200,6 +201,7 @@ function list(state, here) {
       const line = snap.lines.get(pid);
       const owner = commandInCheckout(line, checkout.dir, {
         main: checkout.main,
+        worktrees: checkout.worktrees,
       })
         ? 'this checkout'
         : commandInCheckout(line, mainDir)
@@ -211,7 +213,7 @@ function list(state, here) {
 }
 
 /** The hook's JSON on stdin names the session's folder; without it, the current folder. */
-function sessionFolder() {
+export function sessionFolder() {
   if (process.stdin.isTTY) return process.cwd();
   try {
     const input = JSON.parse(readFileSync(0, 'utf8'));
@@ -258,6 +260,7 @@ function main() {
   stopScope({
     dir: here.dir,
     main: here.main,
+    worktrees: worktreeFolders(here),
     whose: 'this checkout',
     runs: own,
     ports: portsOf([slot], own),

@@ -136,6 +136,38 @@ export function checkoutOf(cwd = process.cwd()) {
   }
 }
 
+/** The worktrees in `git worktree list --porcelain` output. `locked` is the lock's reason ('' without one), or null. */
+export function parseWorktrees(text) {
+  return text
+    .split(/\r?\n\r?\n/)
+    .map((block) => block.split(/\r?\n/))
+    .filter(([first]) => first?.startsWith('worktree '))
+    .map((lines) => {
+      const field = (name) =>
+        lines.find((line) => line === name || line.startsWith(`${name} `))?.slice(name.length + 1);
+      return {
+        dir: resolve(field('worktree')),
+        branch: field('branch')?.replace(/^refs\/heads\//, '') ?? null,
+        locked: field('locked') ?? null,
+      };
+    });
+}
+
+/** Every checkout of this repository, the main one first. Empty when git can't say. */
+export function worktreesOf(checkout) {
+  try {
+    const options = { cwd: checkout.dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true };
+    return parseWorktrees(execFileSync('git', ['worktree', 'list', '--porcelain'], options));
+  } catch {
+    return [];
+  }
+}
+
+/** The folders `commandInCheckout` needs to tell the main checkout's programs from its worktrees'. */
+export function worktreeFolders(checkout) {
+  return checkout.main ? worktreesOf(checkout).map(({ dir }) => dir) : [];
+}
+
 /** Where this repository keeps slots and run files: <shared .git>/ga-hunts. */
 export function stateDir(checkout) {
   return join(checkout.commonDir, 'ga-hunts');
@@ -234,6 +266,7 @@ const LABELS = {
 export function describePorts(checkout, ports, { main }) {
   const holders = listenersOn(Object.values(ports));
   const lines = commandLines([...holders.values()].flat());
+  const worktrees = main ? worktreeFolders(checkout) : [];
   return PORT_NAMES.map((name) => {
     const port = ports[name];
     const host = name.startsWith('e2e') ? '127.0.0.1' : 'localhost';
@@ -245,6 +278,7 @@ export function describePorts(checkout, ports, { main }) {
             .map((pid) => {
               const owner = commandInCheckout(lines.get(pid), checkout.dir, {
                 main,
+                worktrees,
               })
                 ? 'this checkout'
                 : 'not this checkout';

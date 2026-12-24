@@ -15,7 +15,7 @@ import { spawn } from 'node:child_process';
 import { mkdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { join } from 'node:path';
-import { checkoutOf, PORT_NAMES, portEnv, resolvedPorts, slotFor, stateDir } from './ports.mjs';
+import { checkoutOf, PORT_NAMES, portEnv, resolvedPorts, slotFor, stateDir, worktreeFolders } from './ports.mjs';
 import { commandInCheckout, commandLines, isAlive, isMain, killTree, listenersOn } from './proc.mjs';
 
 const WINDOWS = process.platform === 'win32';
@@ -100,6 +100,7 @@ async function portProblems(names, ports, checkout) {
       const ours = pids.some((pid) =>
         commandInCheckout(lines.get(pid), checkout?.dir ?? '', {
           main: checkout?.main,
+          worktrees: checkout ? worktreeFolders(checkout) : [],
         }),
       );
       problems.push(

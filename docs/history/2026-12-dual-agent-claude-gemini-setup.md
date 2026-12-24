@@ -1,15 +1,9 @@
 # Plan: Optimize repo for Claude Code and Antigravity (Gemini)
 
-<!-- plan
-index: Optimize repo for Claude Code and Antigravity (Gemini)
-status: In progress
-next: PR 1 (shared instructions) is built; next is PR 2 `chore/agent-guardrails-and-fast-checks` (no migration)
-mockups: no
-build: Opus, medium
-gemini: Orchestrator (Neon)
--->
+Status: **Done** (Dec 23, 2026), as PRs #204 and #PRNUM (no migration).
 
-Status: **In progress** (Dec 23, 2026). Phase 0 #1 (do first). Two PRs, no database migration. PR 1 is built; PR 2 is next.
+> Historical record, kept for the reasoning. The current rules are in [AGENTS.md](../../AGENTS.md) and
+> [Local development](../architecture/local-development.md).
 
 ## Why
 
@@ -106,6 +100,20 @@ Claude: `Opus, medium`. Antigravity: `Orchestrator (Neon)`. No migration.
   - Parallelize `API` and `Web` inside `npm run check` using `concurrently` (already a root devDependency).
   - Add `npm run check:ci` (`check` + `build` + `node scripts/bundle-budget.mjs`).
   - Add `test:e2e:run` in `Web/package.json` skipping redundant builds during local Playwright iteration.
+
+#### How PR 2 differs from the list above
+
+- **`npm run check` doesn't run the API and Web at the same time.** Tried on the owner's computer (8 cores, another build running), both test
+  suites together took 10 minutes and five tests timed out. Only the document checks, typechecks and lints run together, STATICTIMES.
+  The two test suites follow, one at a time, as before.
+- **Worktrees can also be listed and removed** (`--list`, `--remove`), without ever forcing: clean-ups by hand kept stopping on npm's links
+  and on Remote Control's locks.
+- **The guard also reads pushes, merges and Terraform commands,** because `deny` rules match only the usual spelling:
+  `terraform -chdir=… apply`, how this repository runs Terraform, got past `terraform apply*`.
+- **`git status`, `diff` and `log` aren't in `allow`.** Claude Code runs them without asking already, and a rule would also let
+  `git diff --output=<file>` write.
+- **`proc.mjs` still names the two worktree folders** beside git's own list, for a worktree git has forgotten with a server still running.
+- **The git hooks are off until the owner turns them on:** `git config core.hooksPath .githooks`.
 
 ## Compatibility & constraints
 

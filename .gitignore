@@ -13,6 +13,9 @@ node_modules/
 **/.gemini/*
 !/.gemini/settings.json
 
+# Worktrees made by `npm run worktree`.
+/.worktrees/
+
 # Terraform (infra/terraform): its downloads, and state and values that can hold keys. The lock files are committed.
 .terraform/
 *.tfstate

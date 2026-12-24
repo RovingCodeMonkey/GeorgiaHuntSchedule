@@ -44,14 +44,21 @@ export function normalizePath(text, platform = process.platform) {
 
 /**
  * Whether a command line belongs to this checkout: it names a file inside it (its node_modules,
- * a script). For the main checkout, a file inside one of its worktrees doesn't count.
+ * a script). For the main checkout, a file inside one of its worktrees doesn't count: any of `worktrees`
+ * (their folders, from `worktreesOf`), or one git has forgotten in the two folders worktrees are made in.
  */
-export function commandInCheckout(commandLine, checkout, { main = false, platform = process.platform } = {}) {
+export function commandInCheckout(
+  commandLine,
+  checkout,
+  { main = false, worktrees = [], platform = process.platform } = {},
+) {
   if (!commandLine) return false;
   const line = normalizePath(commandLine, platform);
   const dir = `${normalizePath(checkout, platform)}/`;
   if (!line.includes(dir)) return false;
-  return !main || !line.includes(`${dir}.claude/worktrees/`);
+  if (!main) return true;
+  const others = worktrees.map((other) => `${normalizePath(other, platform)}/`).filter((other) => other !== dir);
+  return ![`${dir}.claude/worktrees/`, `${dir}.worktrees/`, ...others].some((other) => line.includes(other));
 }
 
 /** The listening TCP sockets in `netstat -ano` output (Windows), as { port, pid }. */
