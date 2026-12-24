@@ -44,6 +44,8 @@ async function main(): Promise<void> {
     logger.warn('GEMINI_API_KEY is not set: search works, but booklet imports run without LLM gap filling');
   }
   const { stores, auth } = await openServices(config, georgiaProfile, logger);
+  // This start may bring another release or setting: browsers check the answers they keep once more.
+  await stores.renewDataVersion();
   // One ArcGIS client, so harvest fetches and the daily check keep to one pace.
   const arcgis = createArcgisClient(config, logger);
   const harvestSource = createHarvestSource(config, logger, arcgis);
