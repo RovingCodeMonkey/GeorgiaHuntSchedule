@@ -1,17 +1,15 @@
 # Plan: caching on the server and in the browser
 
-<!-- plan
-index: Caching on the server and in the browser
-status: In progress
-next: PR 1 `feat/server-cache` (#192) and PR 2 `feat/near-lists` (#196) are merged; next is PR 3 `feat/browser-cache` (no migration); all before the July launch
-mockups: no
-build: Opus, high
-gemini: Neon, high
--->
+Status: **Done** (Dec 24, 2026), in three PRs: `feat/server-cache` (#192, sections 2 and 3), `feat/near-lists` (#196,
+section 4) and `feat/browser-cache` (section 5). What differs is in section 6. The load test on the real server has
+[a plan of its own](../plans/2026-12-load-test.md).
 
-Status: **In progress** (Dec 23, 2026). The first two PRs are built: `feat/server-cache` (#192, sections 2 and 3) and
-`feat/near-lists` (#196, section 4). What differs is in section 6. Asked for by the owner on Dec 22 after a load test the same day. It replaces the plan "Staff changes
-reach open pages and the offline copy" from the [architecture review](../history/2026-12-architecture-review.md): the
+> Historical record, kept for the reasoning. How it works now is in
+> [Server cache](../architecture/api-search-and-ranking.md#server-cache) and
+> [Offline Field Mode](../architecture/web-features.md#offline-field-mode--pwa).
+
+Asked for by the owner on Dec 22 after a load test the same day. It replaces the plan "Staff changes
+reach open pages and the offline copy" from the [architecture review](2026-12-architecture-review.md): the
 signal that clears the server's cache is the same one that tells browsers their copy is old, so they are built together.
 
 What the owner asked for:
@@ -63,7 +61,7 @@ Everything below depends on knowing, cheaply and without fail, that public data 
   data (`relinkHarvestStats`, `rebuildHogHunts`, `rebuildCorpsHunts`). A search in between would be
   stored under the new version with the old history, and stay until the next edit.
 - Season imports, land relinking and the rebuilt hog and Corps hunts write no audit row of their own.
-- Triggers also catch a CLI run against the live database, the future [import worker](2026-12-staff-background-jobs.md),
+- Triggers also catch a CLI run against the live database, the future [import worker](../plans/2026-12-staff-background-jobs.md),
   and a second app process.
 
 A random token rather than a counter, because restoring an older database must also count as a change. A counter could
@@ -124,7 +122,7 @@ be rare; the limit is there to protect the server's 2 GB.
   that doesn't depend on where someone is.
 - **Anything worked out for a signed-in person:** a search that hides their Ignored hunts, or a Recommended order raised by
   their marks. Also `/api/me`, friends, invites, `/api/admin` and `/api/auth`.
-- **Exports**, which are large and rarely repeated. They are built in a worker thread [since Dec 2026](../history/2026-12-export-off-main-thread.md).
+- **Exports**, which are large and rarely repeated. They are built in a worker thread [since Dec 2026](2026-12-export-off-main-thread.md).
 - Any answer other than a `200`.
 
 ### Signed-in people can use the public copies when nothing differs
@@ -172,7 +170,7 @@ Compress them once, when the app is built. Today Caddy compresses them again for
 - **Redis** adds something to run and pay for, and helps only with several servers. Two app processes on one server can each
   keep their own copy, because the version is in the database.
 - **CloudFront** can't cache the searches, which are POSTs so that places and positions stay out of addresses and logs. It
-  can still go in front later for files and outlines ([AWS deployment](2026-12-aws-deployment.md), section 3.2).
+  can still go in front later for files and outlines ([AWS deployment](../plans/2026-12-aws-deployment.md), section 3.2).
 
 ## 4. "Near me" searches
 
@@ -320,17 +318,35 @@ the same, so the 346 kB is downloaded again only when a shape really changed.
    - Map points are counted from the facts, so nothing of a finished map is kept twice.
    - If the data changes while a search runs, the SQL search answers it.
 3. **`feat/browser-cache`** (Opus, medium; section 5; no migration). Needs the header from the first PR.
+   **Built Dec 24, 2026** ([how it works](../architecture/web-features.md#offline-field-mode--pwa)). What differs from
+   section 5, or was decided on the way:
+   - The version is saved in the same record as the answers, not in `localStorage`: the two can't disagree, and a private
+     window without storage can't ask in a loop.
+   - The header is read after an answer has arrived (`unwrap`), not in a `fetch` wrapper, so asking again never races the
+     answer that brought the news.
+   - At most one round of asking again every 10 seconds: an import changes the version for minutes.
+   - Every server start gives the data a new version, so a changed setting or a release also reaches browsers that keep
+     answers for months.
+   - Asking again without a connection, or with the server down, keeps the old answer, also in the saved copy. TanStack
+     Query would mark it as failed and drop it from there.
+   - Signed-in searches are asked again on a new version too, and keep their 10 minutes besides.
+   - A page left open moves to the new day by itself (`useToday`), but not while offline: the new day's lists aren't on the
+     phone, yesterday's are.
+   - Ages count from when an answer was last on screen, not from when it was fetched.
+   - A save waits a second for others, and is committed at once when the page is hidden: a browser test showed that the
+     last search was lost when the site was closed right after it.
+   - The code that saves and restores is a file of its own, so the first download shrank by 0.8 kB.
 
 With other plans:
 
-- The privacy page in [launch readiness](2026-12-launch-readiness.md) says what a search sends: a location rounded to about
+- The privacy page in [launch readiness](../plans/2026-12-launch-readiness.md) says what a search sends: a location rounded to about
   0.6 miles, used for that search and not stored.
-- [Faster first load](../history/2026-12-web-first-load.md) added `season: "latest"`. It becomes the real year before the key is
+- [Faster first load](2026-12-web-first-load.md) added `season: "latest"`. It becomes the real year before the key is
   made, so both share one entry.
-- [Trophy sorts](../history/2026-12-trophy-sort/README.md) and other new filters need nothing here: a new field in the search becomes
+- [Trophy sorts](2026-12-trophy-sort/README.md) and other new filters need nothing here: a new field in the search becomes
   part of the key. A new **sort** needs a value in the hunt facts, or it stays on SQL.
   A new **table** has to be put in one of the two lists, and the test says so.
-- The [AI assistant](2026-12-ai-hunt-planning/README.md) calls the search services directly, so it doesn't use this cache.
+- The [AI assistant](../plans/2026-12-ai-hunt-planning/README.md) calls the search services directly, so it doesn't use this cache.
   Add it only if its traffic turns out to matter.
 
 **Measured with the first PR** (Dec 23, the owner's PC, server held to one core, half of the searches near a random place):
@@ -343,7 +359,8 @@ running on the PC.
 
 **Test on the real server.** `scripts/load-test.mjs` sends a similar mix of page loads, searches, map and
 calendar views as on Dec 22. Run it once against the Lightsail server before launch, with `PUBLIC_REQUESTS_PER_MINUTE`
-raised for the test, and write the numbers here. Expect at least twice today's capacity.
+raised for the test, and write the numbers here. Expect at least twice today's capacity. Not done yet:
+[its plan](../plans/2026-12-load-test.md).
 
 ## 7. Compatibility
 

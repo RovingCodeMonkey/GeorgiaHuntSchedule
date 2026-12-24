@@ -1,6 +1,6 @@
 /**
  * How many requests a running server can answer: people opening the site, searching, moving the map and paging the
- * calendar, half of the searches "near me" (the mix of the test in docs/plans/2026-12-caching.md). Reads only; it
+ * calendar, half of the searches "near me" (the mix of the test in docs/history/2026-12-caching.md). Reads only; it
  * makes no accounts and changes nothing.
  *
  *   node scripts/load-test.mjs --url http://localhost:3000 [--warm-up 10] [--seconds 12]

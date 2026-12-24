@@ -30,7 +30,7 @@ email addresses, phone numbers, hunting plans and friendships from strangers. To
    - **About:** who runs it, that it is **not a Georgia DNR site**, where each kind of data comes from and how old it is.
    - **Privacy:** what an account stores (marks, free days on the calendar's Availability, settings), what friends see
      (never free days), that a search sends the location rounded to about 0.6 miles
-     and never stores it ([caching plan](2026-12-caching.md), section 4), which outside servers a page contacts (map
+     and never stores it ([caching plan](../history/2026-12-caching.md), section 4), which outside servers a page contacts (map
      tiles, sign-in photos, the breached-password check), what the visit counter records and what it never does, how to
      delete an account, and how long traces remain.
    - **Terms:** the official booklet decides; no promise that a date is right; what gets an account closed.
