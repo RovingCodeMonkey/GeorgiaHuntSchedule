@@ -325,7 +325,7 @@ test('checks in from the strip and the page, and the other sees it', async ({ pa
   const map = page.locator('[data-map-idle]').first();
   await expect(map).toHaveAttribute('data-trip-vehicles', '1');
   await expect(map).toHaveAttribute('data-map-idle', 'true', { timeout: 30_000 });
-  await page.screenshot({ path: `test-results/trip-now-${project}.png`, fullPage: true });
+  await page.screenshot({ path: `test-results/trip-now-${project}.png` });
 
   // Kayla's open page asks for changes by itself, and no answer Kayla gets says where the phone was.
   await expect(kayla.getByRole('region', { name: 'Right now' })).toContainText('At Food plot stand', {

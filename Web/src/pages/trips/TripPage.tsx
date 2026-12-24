@@ -477,7 +477,7 @@ function TripLoaded({ trip, me }: { readonly trip: TripDto; readonly me: string 
               </ScrollArea>
             </Box>
           ) : (
-            <Tabs value={tab} onChange={setTab} keepMounted={false}>
+            <Tabs value={tab} onChange={setTab} keepMounted={false} {...(on && { className: classes.overBottomBar })}>
               <Tabs.List grow>{tabs}</Tabs.List>
               <Tabs.Panel value="plan">
                 <Box className={expanded ? classes.expandedMap : classes.stackedMap} {...expandedProps}>

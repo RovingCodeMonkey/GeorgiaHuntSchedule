@@ -64,6 +64,7 @@ function showSaid(message: string, onUndo: () => void): void {
           size="compact-sm"
           variant="light"
           mih={36}
+          style={{ flexShrink: 0 }}
           onClick={() => {
             notifications.hide(id);
             onUndo();
