@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # A practice run of the real deploy files on this machine: deploy/test/stack.sh <image>
 #
-# First start, a release that migrates, one whose migration fails, one that doesn't start, a server lost and restored
-# from S3, and a migration that damages the database. Needs Docker and ports 80, 443 and 5000. It deletes the ga-hunts volumes, so never run it on a
+# First start, a release that migrates, going back to an earlier moment, a release whose migration fails, one that doesn't
+# start, a server lost and restored from S3, and a migration that damages the database. Needs Docker and ports 80, 443 and 5000. It deletes the ga-hunts volumes, so never run it on a
 # server; it stops if there are any. CI runs it on every pull request that changes the app or these files (.github/workflows/check.yml).
 set -euo pipefail
 
@@ -17,7 +17,7 @@ fi
 
 BOX=$(mktemp -d)
 cp -r "$SOURCE/caddy" "$BOX"
-cp "$SOURCE"/{compose.yaml,litestream.yml,deploy.sh} "$SOURCE/test/compose.test.yaml" "$BOX"
+cp "$SOURCE"/{compose.yaml,litestream.yml,deploy.sh,restore.sh} "$SOURCE/test/compose.test.yaml" "$BOX"
 cd "$BOX"
 export COMPOSE_FILE=compose.yaml:compose.test.yaml
 
@@ -129,13 +129,37 @@ step 'a release with a migration and a new Caddyfile, on a server whose first st
 rm .release
 sed 's/encode zstd gzip/&\n\theader X-Practice yes/' "$SOURCE/caddy/Caddyfile" >caddy/new
 mv caddy/new caddy/Caddyfile
+echo 'PRACTICE=new' >>.env
 ./deploy.sh r2
 expect 'running release' r2 "$(running)"
+expect "Litestream's new setting" new "$(docker compose exec -T litestream printenv PRACTICE)"
 expect 'the new Caddyfile' 1 "$(curl --silent --head https://localhost/health | grep -ci '^x-practice: yes')"
 query run 'INSERT INTO practice VALUES (42)'
 copies=$(docker compose exec -T s3 ls /s3/practice/snapshots)
 [[ $copies == pre-r2-*.db ]] || { echo "copy before migrating: got '$copies'" >&2; exit 1; }
 expect 'copies left on the server' '' "$(in_app ls /data/snapshots)"
+
+step 'back to an earlier moment, and undone'
+rows() { query all 'SELECT n FROM practice ORDER BY n'; }
+sleep 3 # Litestream copies every second
+moment=$(date --utc +%Y-%m-%dT%H:%M:%SZ)
+sleep 2
+query run 'UPDATE practice SET n = 13'
+must_fail ./restore.sh 2020-01-01T00:00:00Z
+must_fail ./restore.sh 2099-01-01T00:00:00Z
+must_fail ./restore.sh yesterday
+must_fail ./restore.sh undo
+must_fail ./restore.sh pre-nothing.db
+expect 'nothing changed' '[{"n":13}]' "$(rows)"
+./restore.sh "$moment"
+expect 'running release' r2 "$(running)"
+expect 'before the mistake' '[{"n":42}]' "$(rows)"
+./restore.sh undo
+expect 'the replaced database' '[{"n":13}]' "$(rows)"
+# The copy in S3 goes on from the restored database, and still has the moments before.
+./restore.sh "$moment"
+expect 'the same moment again' '[{"n":42}]' "$(rows)"
+query run 'INSERT INTO practice VALUES (43)'
 
 step 'Litestream keeps emptying the WAL during a bulk write'
 # While Litestream runs, only it can empty that file. The app stays up, as in a staff import.
@@ -189,12 +213,22 @@ docker volume rm ga-hunts_data
 rm .release
 ./deploy.sh r2
 expect 'running release' r2 "$(running)"
-expect 'the row written before' '[{"n":42}]' "$(query all 'SELECT n FROM practice')"
+expect 'the rows from before and after going back' '[{"n":42},{"n":43}]' "$(rows)"
 
 step 'a migration that damages the database stops this deploy and the next'
+orphans() { query get 'SELECT COUNT(*) AS n FROM pragma_foreign_key_check'; }
 must_fail ./deploy.sh r5
 must_fail ./deploy.sh r5
 expect 'running release' r2 "$(running)"
+[[ $(orphans) != '{"n":0}' ]] || { echo 'the practice migration damaged nothing' >&2; exit 1; }
+
+step 'the copy from before that migration repairs it'
+./restore.sh "$(docker compose exec -T s3 ls /s3/practice/snapshots | grep '^pre-r5-')"
+expect 'broken references' '{"n":0}' "$(orphans)"
+rm .blocked
+./deploy.sh r2
+expect 'running release' r2 "$(running)"
+expect 'the rows' '[{"n":42},{"n":43}]' "$(rows)"
 
 step 'without its database the app refuses to start'
 docker compose stop app litestream
