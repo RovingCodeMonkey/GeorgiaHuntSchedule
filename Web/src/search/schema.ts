@@ -73,6 +73,12 @@ export const RADIUS_CHOICES = [10, 25, 50, 100, 250] as const;
 export const PAGE_SIZES = [25, 50, 100] as const;
 export const VIEWS = ['list', 'map', 'split', 'calendar'] as const;
 export type View = (typeof VIEWS)[number];
+export const VIEW_LABELS: Readonly<Record<View, string>> = {
+  list: 'List',
+  map: 'Map',
+  split: 'Both',
+  calendar: 'Calendar',
+};
 
 /** What the calendar shows: the bars that open this week, or that close (absent = every bar). */
 export const CALENDAR_EVENTS = ['open', 'close'] as const;

@@ -70,13 +70,21 @@ in_new_app() {
   docker compose run --rm --no-deps -T app "$@"
 }
 
+# The visit counter never fails a deploy: the site runs well without it. Not --wait at once: the one-shot steps before it
+# end, and Compose would call that a failure.
+start_stats() {
+  docker compose up -d stats && docker compose up -d --no-deps --wait --wait-timeout 120 stats ||
+    echo "::warning::the site is fine, but the visit counter isn't running (docker compose logs stats restore-stats)"
+}
+
 if [[ -z $PREVIOUS ]]; then
   echo "deploy: new server, starting $TAG"
   write_tag "$TAG"
-  docker compose up -d
+  docker compose up -d caddy # and everything it needs, which is all but the visit counter
   # The first start ever builds the database, and Caddy has to get its certificate.
   healthy "$TAG" 300 || die "$TAG isn't healthy; see: docker compose logs"
   echo "$TAG" >.release
+  start_stats
   exit
 fi
 
@@ -139,4 +147,5 @@ docker compose exec -T litestream litestream ltx /data/hunts.db >/dev/null ||
 docker compose up -d --no-deps caddy
 load_caddyfile || die "$TAG is running, but Caddy didn't take its Caddyfile"
 healthy "$TAG" 120 || die "$TAG is running, but the site doesn't answer through Caddy"
+start_stats
 echo "deploy: $TAG is running"

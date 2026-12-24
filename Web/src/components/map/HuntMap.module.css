@@ -55,6 +55,28 @@
   overflow-y: auto;
 }
 
+/*
+ * The area under the mouse, bottom left: level with the legend's foot, so it clears the attribution however far that
+ * reaches, and never as wide as the space the legend needs. Not on a device whose pointer is a finger.
+ */
+.hovered {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hovered {
+    position: absolute;
+    left: 10px;
+    bottom: calc(var(--map-corner-inset, 60px) + 4px);
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: min(360px, calc(100% - 190px));
+    pointer-events: none;
+  }
+}
+
 /* Narrow screens (62em matches the maps' `isWide`): banners clear the zoom buttons. */
 @media (max-width: 62em) {
   .banner {

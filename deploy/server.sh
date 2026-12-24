@@ -101,13 +101,15 @@ on_site() {
     $1"
 }
 
-# The lock: a deploy that outlived its connection would start the app again. Then the app first, so that Litestream copies
-# its last writes. Compose is content however a container ended, but Litestream ends with an error when its last copy
-# failed, and then the server must not be deleted.
+# The lock: a deploy that outlived its connection would start the app again. Then the app and the visit counter first, so
+# that Litestream copies their last writes. Compose is content however a container ended, but Litestream ends with an
+# error when its last copy failed, and then the server must not be deleted.
 # shellcheck disable=SC2016
 STOP='exec 9>.deploy.lock
   flock -w 600 9 || { echo "server: a deploy is still running" >&2; exit 1; }
-  docker compose stop app && docker compose stop litestream || exit 1
+  docker compose stop app || exit 1
+  docker compose stop stats || true
+  docker compose stop litestream || exit 1
   id=$(docker compose ps --all --quiet litestream)
   test "$(docker inspect --format "{{.State.ExitCode}}" "$id")" = 0 ||
     { echo "server: the last changes did not reach S3" >&2; exit 1; }'
@@ -116,6 +118,6 @@ case ${1:-} in
   deploy) deploy "${2:-}" ;;
   stop) on_site "$STOP" ;;
   # Undoes `stop` on the same server.
-  start) on_site 'docker compose start litestream && docker compose start app' ;;
+  start) on_site 'docker compose start litestream && docker compose start app && { docker compose start stats || true; }' ;;
   *) die 'usage: server.sh deploy <image tag> | stop | start' ;;
 esac
