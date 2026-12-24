@@ -15,7 +15,7 @@ import {
   Title,
 } from '@mantine/core';
 import { IconDirections, IconList, IconSparkles } from '@tabler/icons-react';
-import { areaParam, areaPath, parseLandId } from '@ga-hunts/api/addresses';
+import { areaParam, areaPath, areaTitle, parseLandId } from '@ga-hunts/api/addresses';
 import { getRouteApi, useRouter } from '@tanstack/react-router';
 import { lazy, Suspense, useEffect, useMemo, type JSX } from 'react';
 import { SEARCH_LINK, STATE } from '../app/addresses';
@@ -70,7 +70,7 @@ import { SeasonSelect } from '../components/layout/SeasonSelect';
 import { ShowAllHuntsButton, ShowIgnoredButton } from '../components/marks/ShowMarks';
 import { useBreakpoints } from '../components/layout/useBreakpoints';
 import { QueryErrorAlert } from '../components/QueryErrorAlert';
-import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import { useDocumentTitle, useWholeTitle } from '../hooks/useDocumentTitle';
 import { useFullscreenMapDialog } from '../hooks/useFullscreenMapDialog';
 import { typeBadgeProps } from '../map/typeBadge';
 import { markedOnlySentence, markVisible, toggleShowMark } from '../marks/marks';
@@ -103,7 +103,6 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
 
   const land = useAreaLand(id);
   const trophyAnimals = useRecommendOptions()?.trophyAnimals ?? [];
-  useDocumentTitle(land.data?.name ?? null);
   // The address carries the land's current name: one without it, or with an old one, is corrected in place.
   const { area } = route.useParams();
   const current = land.data ? areaParam(id, land.data.name) : area;
@@ -124,6 +123,7 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
   const latest = huntYears.at(-1) ?? null;
   // A year we have no booklet for (an old or edited link) falls back to the latest, as the search page does.
   const season = search.season !== undefined && huntYears.includes(search.season) ? search.season : latest;
+  useWholeTitle(land.data && !seasons.isPending ? areaTitle(land.data.name, season) : null);
   // The account's "My marks" choice applies here too (a note says so). Ignored hunts are fetched as
   // well and hidden here, so the page can say how many it hides.
   const show = useShowMarks();

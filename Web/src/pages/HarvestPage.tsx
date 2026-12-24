@@ -1,8 +1,9 @@
 import { Button, Container, Group, SegmentedControl, Select, SimpleGrid, Skeleton, Stack, Text } from '@mantine/core';
 import { IconCalendarOff, IconFilterOff } from '@tabler/icons-react';
+import { harvestTitle } from '@ga-hunts/api/addresses';
 import { getRouteApi, useNavigate } from '@tanstack/react-router';
 import { useCallback, useMemo, type JSX } from 'react';
-import { SEARCH_LINK } from '../app/addresses';
+import { SEARCH_LINK, STATE_NAME } from '../app/addresses';
 import { useHarvestStats, useSeasons } from '../api/queries';
 import { isPausedWithoutData } from '../api/queryState';
 import { EmptyState } from '../components/EmptyState';
@@ -41,7 +42,7 @@ import {
 import { countLabel, seasonLabel } from '../search/format';
 import { DEFAULT_PAGE_SIZE } from '../search/request';
 import { compactSearch, withPatch } from '../search/url';
-import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import { useWholeTitle } from '../hooks/useDocumentTitle';
 
 const route = getRouteApi('/hunt/$state/harvest');
 
@@ -56,7 +57,7 @@ export function HarvestPage(): JSX.Element {
   const navigate = useNavigate();
   const { isDesktop, isTablet } = useBreakpoints();
   const filterPanel = useFilterPanel(isDesktop);
-  useDocumentTitle('Harvest results');
+  useWholeTitle(harvestTitle(STATE_NAME));
 
   const update = useCallback(
     (patch: Partial<HarvestState>, options: { replace?: boolean } = {}) => {

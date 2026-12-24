@@ -30,6 +30,11 @@ export function createApp(deps: AppDeps): Hono<AppEnv> {
   });
 
   app.use('*', requestId());
+  // Before `secureHeaders`, which writes "same-origin" on the way out: other sites show these pictures in their pages.
+  app.use('/og/*', async (c, next) => {
+    await next();
+    c.header('Cross-Origin-Resource-Policy', 'cross-origin');
+  });
   app.use('*', secureHeaders());
   app.use('*', async (c, next) => {
     const log = deps.logger.child({ requestId: c.var.requestId });
@@ -114,7 +119,8 @@ export function createApp(deps: AppDeps): Hono<AppEnv> {
   app.route('/api', apiRoutes);
 
   // Production: the built Web app from the same origin (registered last, after the API).
-  if (mountWeb(app, deps.config.webDistPath)) deps.logger.info('serving web app', { path: deps.config.webDistPath });
+  if (mountWeb(app, deps.config.webDistPath, publicRateLimit(requestsPerMinute)))
+    deps.logger.info('serving web app', { path: deps.config.webDistPath });
 
   app.onError(errorHandler);
   app.notFound(notFoundHandler);

@@ -3,10 +3,12 @@
  * The addresses themselves are shared with the server (`@ga-hunts/api/addresses`).
  */
 import { areaParam, searchPath } from '@ga-hunts/api/addresses';
-import { GEORGIA_WEB_NAME } from '@ga-hunts/api/state';
+import { GEORGIA_STATE_NAME, GEORGIA_WEB_NAME } from '@ga-hunts/api/state';
 
 /** The state this site covers, as it is named in addresses. Any other is "not found". */
 export const STATE = GEORGIA_WEB_NAME;
+/** The same state in titles. */
+export const STATE_NAME = GEORGIA_STATE_NAME;
 
 /** The hunt search's address without a query: where "home" is. */
 export const SEARCH_PATH = searchPath(STATE);

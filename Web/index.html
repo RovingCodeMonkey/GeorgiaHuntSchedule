@@ -12,6 +12,8 @@
     <meta name="description" content="Search Georgia hunting seasons by year, place, animal, weapon and distance." />
     <meta name="color-scheme" content="light dark" />
     <title>Georgia Hunting Seasons</title>
+    <!-- The server puts a public page's own title, description, tags and text in this page (API/src/http/pages/). -->
+    <!--page-head-->
     <!--
       Apply the saved colour scheme before anything paints, so dark mode never flashes white.
       Same logic and storage key as Mantine's ColorSchemeScript (default: follow the system).
@@ -66,6 +68,31 @@
         padding: 32px 16px;
         text-align: center;
       }
+      .boot-page {
+        max-width: 60em;
+        margin: 0 auto;
+        padding: 0 16px 32px;
+        color: #25231f;
+        line-height: 1.5;
+      }
+      .boot-page h1 {
+        font-size: 24px;
+        line-height: 1.25;
+      }
+      .boot-page a {
+        color: #357a40;
+      }
+      .boot-page table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      .boot-page th,
+      .boot-page td {
+        padding: 6px 8px 6px 0;
+        border-top: 1px solid #d6cfc3;
+        text-align: left;
+        vertical-align: top;
+      }
       .boot-short {
         display: none;
       }
@@ -85,6 +112,16 @@
       }
       html[data-mantine-color-scheme='dark'] .boot {
         color: #a49e95;
+      }
+      html[data-mantine-color-scheme='dark'] .boot-page {
+        color: #e5e1da;
+      }
+      html[data-mantine-color-scheme='dark'] .boot-page a {
+        color: #8fc795;
+      }
+      html[data-mantine-color-scheme='dark'] .boot-page th,
+      html[data-mantine-color-scheme='dark'] .boot-page td {
+        border-color: #45413b;
       }
       html[data-mantine-color-scheme='dark'] .boot-bar {
         background: #22201d;
@@ -111,6 +148,7 @@
             This site needs JavaScript. Turn it on in your browser’s settings, then reload the page.
           </p>
         </noscript>
+        <!--page-body-->
       </div>
     </div>
     <script type="module" src="/src/main.tsx"></script>

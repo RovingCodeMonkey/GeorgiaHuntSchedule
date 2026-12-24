@@ -25,8 +25,8 @@ let brotliQueue: Promise<void> = Promise.resolve();
 export type JsonResponse<T> = Response & TypedResponse<JSONParsed<T>, ContentfulStatusCode, 'json'>;
 
 /**
- * One finished JSON answer: serialized once, compressed once, sent many times. Holds the text until it is `packed`,
- * then only the gzip copy (unpacked for the rare client that doesn't take gzip).
+ * One finished JSON answer (or page, `html`): serialized once, compressed once, sent many times. Holds the text until
+ * it is `packed`, then only the gzip copy (unpacked for the rare client that doesn't take gzip).
  */
 export class EncodedJson {
   /** Weak: the gzip, Brotli and plain bodies share it. */
@@ -35,7 +35,10 @@ export class EncodedJson {
   private brotli: Buffer<ArrayBuffer> | null = null;
   private brotliStarted = false;
 
-  private constructor(private text: string | null) {
+  private constructor(
+    private text: string | null,
+    private readonly contentType = 'application/json',
+  ) {
     this.etag = `W/"${createHash('sha1')
       .update(text ?? '')
       .digest('hex')}"`;
@@ -47,6 +50,11 @@ export class EncodedJson {
 
   static ofText(json: string): EncodedJson {
     return new EncodedJson(json);
+  }
+
+  /** A page of the site. */
+  static html(page: string): EncodedJson {
+    return new EncodedJson(page, 'text/html; charset=utf-8');
   }
 
   /** Keeps the gzip copy alone and returns its size in bytes. */
@@ -82,7 +90,7 @@ export class EncodedJson {
       c.header('Cache-Control', 'no-cache');
       if (etagMatches(c.req.header('If-None-Match'), this.etag)) return c.body(null, 304) as unknown as JsonResponse<T>;
     }
-    c.header('Content-Type', 'application/json');
+    c.header('Content-Type', this.contentType);
     const accepted = acceptedEncodings(c.req.header('Accept-Encoding'));
     if (this.brotli && accepted.has('br')) {
       c.header('Content-Encoding', 'br');

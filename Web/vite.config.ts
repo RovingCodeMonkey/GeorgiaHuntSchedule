@@ -93,7 +93,8 @@ export default defineConfig(({ mode }) => {
           manifestTransforms: [publicPages.manifestTransform],
           maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
           navigateFallback: '/index.html',
-          navigateFallbackDenylist: [/^\/api\//, ON_DEMAND_ADDRESSES],
+          // Answered by the server, never by the app.
+          navigateFallbackDenylist: [/^\/(?:api|og)\//, /^\/(?:robots\.txt|sitemap\.xml)$/, ON_DEMAND_ADDRESSES],
           runtimeCaching: [
             {
               // Without a connection, the kept copy still opens and says so.

@@ -123,6 +123,25 @@ A search near a point, or with someone's marks, has an answer of its own that is
 - **The first search after a change** reads the hunt year's facts again, about 0.15 s in the request (an accepted exception to the worker-thread rule: two or three SQL searches took as long). `SEARCH_CACHE_MB=0` turns off the lists only; facts, cards and ruts are bounded by the hunts there are, about 8 MB for each hunt year in use.
 - **Measured** (Dec 23, 2026, the owner's PC): any animal nearest first 78 ms before, 13 after; deer within 50 miles 35 and 2; deer by Recommended 66 and 6; deer map points 26 and 8.
 
+## Pages for search engines
+
+The server fills in `Web/index.html` for the public pages before sending it (`http/pages/`, used by `http/web.ts`): the page's own title, description and link preview in the head, and a plain version of its text in `#root`. There is no server-side React: the app replaces the text when it draws.
+
+- **Which pages:** `PAGE_ROUTES` in `domain/addresses.ts` lists every address the app has as `public`, `old` (redirected) or `private`. `Web/test/app/page-routes.test.ts` compares it with the router, so **a new page fails that test until it is listed**. A public one also needs its content (`pages/content.ts`, `publicPage`) and a line in the sitemap.
+  - `private` pages carry `X-Robots-Tag: noindex`. An address in no list, an unknown land and an unknown state answer **404** with the app's page, so people still see "not found".
+- **Text (`pages/content.ts`, facts from `services/public-pages.ts`):** the search page, harvest results, and each area with every hunt of the latest hunt year, one row a hunt with its tags and the booklet's notes. Rows are never merged; hunts made by the feral hog rule are left out, as in the app's list. Showing search engines something else than the app shows is against Google's rules.
+  - A land whose entry in the booklet is only text (Fort Stewart) gets one "All hunting" row with that text.
+  - The "First dates" in an area's description skip hunts for some people only (`LIMITED_TAGS`: youth, veterans…), whose dates would read as everyone's.
+- **Titles** are shared with the Web (`searchTitle`, `harvestTitle`, `areaTitle` in `domain/addresses.ts`), because Google reads the title again after the app has run. The app leaves the server's title alone until it knows its own (`useWholeTitle(null)`).
+- **`fillPage` (`pages/html.ts`)** puts both parts in place of the marks `<!--page-head-->` and `<!--page-body-->` in `Web/index.html`. Everything from the data goes through `escapeHtml`; structured data (`WebSite`, `BreadcrumbList`) has `<` written as `\u003c`. Browsers never run it, so `documentCsp` has no hash for it.
+- **The canonical address** has no query, so filtered searches count towards the main page.
+- **`siteUrl` (`config/env.ts`)** is `APP_URL` when that is `https`, else null. Without it nothing can be listed: `robots.txt` disallows everything, `/sitemap.xml` is a 404, and pages have no canonical address, picture or structured data.
+- **`/robots.txt`** allows everyone, AI crawlers included. `/api/` isn't blocked: Google needs it to draw the pages. **`/sitemap.xml`** has the search, harvest results and every area with a hunt in the latest hunt year.
+- **Link pictures:** `/og/site.png` and `/og/area/<id>.png`, 1200 × 630 (`infra/share-pictures.ts`), drawn with `@napi-rs/canvas` and the Liberation Sans that comes with `pdfjs-dist`, since the Docker image has no fonts. The PNG is made on Node's own threads. A missing font stops the server at start-up, where CI's image check sees it. `/og/*` sends `Cross-Origin-Resource-Policy: cross-origin` (`app.ts`), or browsers refuse the picture in a forum's or a chat's page.
+- **Cache:** pages and pictures are in the searches part of the [server cache](#server-cache), the sitemap in the long part, so an import or a staff edit shows at once. A land that doesn't exist is refused before the cache. All 189 areas (Dec 2026) take 0.5 MB of pages and 9 MB of pictures of the 32 MB.
+- **When a page can't be filled in,** the plain app page is sent and `page not filled in` is logged.
+- Tests: `test/http/pages.test.ts`, `test/infra/share-pictures.test.ts`, `Web/e2e/page-heads.spec.ts`.
+
 ## Exports
 
 `POST /api/hunts/export` takes the search body plus `format` (`csv` or `xlsx`) and answers with every match, up to `MAX_EXPORT_ROWS`.
