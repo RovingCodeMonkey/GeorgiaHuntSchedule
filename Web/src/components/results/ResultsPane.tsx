@@ -22,6 +22,7 @@ import {
 } from '../../search/sort';
 import { CLEAR_DATES, whenChipLabel, type DateWindow } from '../../search/when';
 import { useUiStore } from '../../state/ui';
+import { countUse } from '../../stats/count';
 import { BackToCalendar } from '../calendar/BackToCalendar';
 import { EmptyState } from '../EmptyState';
 import { OfflineUnavailableState } from '../OfflineUnavailableState';
@@ -122,9 +123,13 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
   const download = useMutation({
     mutationFn: ({ request, format }: { request: ApiSearchBody; format: 'csv' | 'xlsx' }) =>
       downloadExport(request, format),
+    onSuccess: (_file, { format }) => {
+      countUse(({ ACTIONS }) => (format === 'csv' ? ACTIONS.exportCsv : ACTIONS.exportXlsx));
+    },
   });
 
   const setSort = (rules: readonly SortRule[]): void => {
+    countUse((names) => names.sortName(rules));
     // Recommended is the default whenever it applies: picking it keeps `sort` out of the URL, so a
     // shared link opens on it too (and falls back for a recipient searching other animals).
     const isDefault = recommendOk && matchingPreset(rules)?.id === 'recommended';
@@ -330,6 +335,7 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
             variant="subtle"
             size="compact-sm"
             onClick={() => {
+              countUse((names) => names.viewName('calendar'));
               update({ view: 'calendar' });
             }}
           >

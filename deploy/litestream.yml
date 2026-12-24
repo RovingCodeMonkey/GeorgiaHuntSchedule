@@ -1,4 +1,4 @@
-# Copies the database to S3 as it changes. Litestream 0.5 settings: examples written for 0.3 don't apply.
+# Copies the databases to S3 as they change. Litestream 0.5 settings: examples written for 0.3 don't apply.
 # A deploy restarts Litestream when this file changed.
 dbs:
   - path: /data/hunts.db
@@ -6,6 +6,12 @@ dbs:
       url: s3://${LITESTREAM_BUCKET}/litestream/hunts.db
       region: ${LITESTREAM_REGION}
       # Blank for AWS itself. The practice deploy (test/stack.sh) points it at a stand-in.
+      endpoint: ${LITESTREAM_S3_ENDPOINT}
+  # The visit counts. Litestream waits for the file while there is none.
+  - path: /stats/db.sqlite3
+    replica:
+      url: s3://${LITESTREAM_BUCKET}/litestream/stats.db
+      region: ${LITESTREAM_REGION}
       endpoint: ${LITESTREAM_S3_ENDPOINT}
 
 # The database can be put back to any moment of the last 7 days. A full copy on each day with

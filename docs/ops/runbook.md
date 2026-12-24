@@ -16,6 +16,7 @@ What to do with the production server, step by step. How it is built is in the
 | GitHub says that the package audit failed           | [Package updates](../../README.md#package-updates)          |
 | A key or secret leaked                              | [Change a key](#change-a-key-or-secret)                     |
 | The phone with the authenticator app is lost        | [Lost phone](#the-phone-with-the-authenticator-app-is-lost) |
+| How many people visit, and what do they use?        | [Visit counts](#visit-counts)                               |
 
 The commands are for a Unix shell; on Windows, use Git Bash. The examples use the address `huntgeorgia.rovingcodemonkey.io`.
 
@@ -43,7 +44,7 @@ Useful there:
 | To see or do                                    | Command                                                                               |
 | ----------------------------------------------- | ------------------------------------------------------------------------------------- |
 | What runs, and is it healthy                    | `docker compose ps`                                                                   |
-| The app's last messages                         | `docker compose logs --tail 100 app` (or `litestream`, `caddy`)                       |
+| The app's last messages                         | `docker compose logs --tail 100 app` (or `litestream`, `caddy`, `stats`)              |
 | Which release runs                              | `cat .release`                                                                        |
 | The last deploy, and a failed release's own log | `cat deploy.log`, `cat failed-release.log`                                            |
 | Room on the disk, and memory                    | `df -h /`, `free -m`                                                                  |
@@ -78,6 +79,7 @@ About an hour, plus a day or so of waiting for DNS and for Amazon's answer about
 
 8. **Actions, restore test, Run workflow.** It must pass.
 9. Turn on the [uptime check](#uptime-check).
+10. Turn on the [visit counts](#turn-on-the-visit-counts), and tell [Google and Bing](#google-and-bing) about the site.
 
 Before the site opens to the public, practise each of these once on the real server: going [back to an earlier
 moment](#back-to-an-earlier-moment) (and `undo`), a [rebuild](#rebuild-the-server), and going [back to an earlier
@@ -113,7 +115,7 @@ minute or two) are usually too short to cause one.
    [Lightsail console](https://lightsail.aws.amazon.com), and reboot it there. If that doesn't help within five minutes,
    [rebuild](#rebuild-the-server) with "The old server is broken" ticked.
 4. `docker compose ps -a`, then:
-   - **Something is stopped** (and no restore was cut off, see [below](#back-to-an-earlier-moment)): `docker compose up -d --no-deps litestream app caddy`.
+   - **Something is stopped** (and no restore was cut off, see [below](#back-to-an-earlier-moment)): `docker compose up -d --no-deps litestream app caddy stats`.
    - **The app keeps restarting:** `docker compose logs --tail 100 app` says why. If a release caused it, go
      [back to the one before](#back-to-an-earlier-release).
    - **The app is healthy, and the site still doesn't answer:** `docker compose logs --tail 50 caddy`. Usually the certificate or DNS.
@@ -169,6 +171,7 @@ Good to know:
 - The moments before going back can still be reached afterwards. The last half minute before it may only be in `undo`, which holds
   the replaced database until the next restore or rebuild.
 - An account that was deleted since that moment is back. Delete it again.
+- The visit counts are a database of their own, and stay as they are.
 - A lost connection doesn't stop it once it is "changing over"; `cat restore.log` shows how it went. **If the server itself stopped
   meanwhile,** `./restore.sh continue` finishes the job and starts the site. Don't start the app by hand before that.
 - **Older than 7 days:** only the copies from before a migration are left, for 90 days:
@@ -255,6 +258,75 @@ docker compose exec app node dist/cli/reset-mfa.js --email you@example.org
 
 It removes the app and the codes from that account and signs it out everywhere. The next sign-in sets up the app again.
 
+## Visit counts
+
+[GoatCounter](https://www.goatcounter.com) runs on the server beside the site, at `https://stats.huntgeorgia.rovingcodemonkey.io`. No
+other company gets the numbers. It sets no cookies, and keeps the page, the site someone came from, the browser and the country. The
+site works the same without it, and a deploy only warns when it isn't running.
+
+### Turn on the visit counts
+
+The counter starts with the first deploy, but the site's pages send it nothing until step 3.
+
+1. **The address:** `stats.` needs its DNS record, which `infra/terraform/base` makes. If you applied `base` before the record was
+   added there, run `terraform init` and `terraform apply -var domain_name=huntgeorgia.rovingcodemonkey.io` in it once more. The
+   plan must only add.
+2. **Your password,** on the server. It asks for one, of 8 characters or more:
+
+   ```bash
+   read -rsp 'New password: ' NEW
+   docker compose exec stats goatcounter db update user -find 1 -password "$NEW"
+   unset NEW
+   ```
+
+   Then sign in at `https://stats.huntgeorgia.rovingcodemonkey.io` as `owner@stats.huntgeorgia.rovingcodemonkey.io`. That is only a name: no
+   mail goes there, so a forgotten password is set again in this way.
+
+3. **Set the repository variable** `STATS_URL` to `https://stats.huntgeorgia.rovingcodemonkey.io` **just before you merge something**, so
+   that it goes out with a new release. Re-running the last deploy isn't enough: a browser that has been on the site before keeps its
+   copy of the page, with the security header from then, until a new release replaces it. That header blocks the counter, so only new
+   visitors would be counted.
+4. **Leave yourself out:** sign in to the site, open the menu at the top right, and turn on "Don't count this device". Do that in every
+   browser you use.
+5. Open the site in a private window. The visit is in the numbers within a minute.
+
+To stop counting, delete `STATS_URL` and re-run the deploy.
+
+### Read the numbers
+
+- **Pages** are addresses such as `/hunt/georgia`. **Features** are names such as "Animal: Deer" or "Sort: Distance": type "Sort:" into
+  the filter box to see one kind.
+- A feature is counted when someone picks it, once per visit. What the site starts with, a remembered search and a shared link aren't.
+- **Not counted:** visits without a signal, browsers that ask sites not to track them (Global Privacy Control), people with a blocker,
+  and search engines. So the real number is higher.
+- **Links you post:** end them with `?utm_source=` and one of `gon` (the Georgia Outdoor News forum), `facebook`, `reddit`, `friends` or
+  `flyer`. They are listed among the referrers, by that word. Any other word isn't counted (`LINK_SOURCES` in `Web/src/stats/track.ts`).
+
+### Google and Bing
+
+Once the site is live. Both are free, and need an account of yours.
+
+1. In [Google Search Console](https://search.google.com/search-console), add a property of the type **Domain**:
+   `huntgeorgia.rovingcodemonkey.io`. It gives a TXT value that starts with `google-site-verification=`.
+2. Put that value in `infra/terraform/base/variables.tf`, as the default of `google_site_verification` (a pull request; it isn't
+   secret). After the merge, `terraform apply` in `base` as above: the plan adds one record.
+3. Press Verify, a few minutes later. Under Sitemaps, submit `https://huntgeorgia.rovingcodemonkey.io/sitemap.xml`.
+4. With URL Inspection, look at five pages: the search, the harvest results and three areas.
+5. In [Bing Webmaster Tools](https://www.bing.com/webmasters), choose to import from Google Search Console.
+
+### Once a month
+
+| Question                      | Where                                               | If it is poor                                       |
+| ----------------------------- | --------------------------------------------------- | --------------------------------------------------- |
+| Are the pages listed?         | Search Console, Pages                               | Check the sitemap, then the reasons Google gives    |
+| What do people search for?    | Search Console, Performance                         | Often shown, rarely opened: rewrite that title      |
+| Which features get used?      | Visit counts, filtered by "Sort:", "Rut:" and so on | Hardly used: make it easier to find, or simplify it |
+| Which areas and animals lead? | Visit counts, pages                                 | Improve those first                                 |
+| Where do people come from?    | Visit counts, referrers                             | Post again where it worked                          |
+| Do people ask by county?      | Search Console, queries with "county"               | Regular demand: plan county pages                   |
+
+Use the first full month as the baseline. While it is mostly friends, small numbers prove little: ask them too.
+
 ## Change a key or secret
 
 GitHub's `production` environment holds them, and every deploy writes them to the server. **Never change `.env` on the server by
@@ -295,5 +367,5 @@ The email key is the same with `["mail"]` and `SMTP_URL`.
 
 Make a new pair ([step 7](../../infra/terraform/README.md#the-first-time)), change `DEPLOY_SSH_KEY` and `DEPLOY_PUBLIC_KEY` (or
 `OWNER_PUBLIC_KEY`) on GitHub, then [rebuild](#rebuild-the-server). With a new `DEPLOY_SSH_KEY` the workflow can't get into the old
-server to stop it, so first stop it yourself (`docker compose stop app`, then `docker compose stop litestream`), and tick "The old
+server to stop it, so first stop it yourself (`docker compose stop app stats`, then `docker compose stop litestream`), and tick "The old
 server is broken".

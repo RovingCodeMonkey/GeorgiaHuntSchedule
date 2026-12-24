@@ -5,6 +5,7 @@ import { serveStatic } from '@hono/node-server/serve-static';
 import type { Context, Hono, MiddlewareHandler } from 'hono';
 import { areaParam, areaPath, harvestPath, matchPage, parseLandId, searchPath } from '../domain/addresses.js';
 import { mountSiteFiles, publicPage } from './pages/index.js';
+import type { AppConfig } from '../config/env.js';
 import type { AppEnv } from './types.js';
 
 /** Vite emits content-hashed file names under /assets, so they can be cached for a year. */
@@ -24,9 +25,10 @@ const AVATAR_HOSTS = ['https://*.googleusercontent.com'];
  * the inline scripts of `index.html` (the dark-mode script that runs before the bundle), allowed
  * by hash. Styles need 'unsafe-inline': Mantine sets style attributes and injects style tags.
  * MapLibre loads tiles with fetch (connect-src), draws images from data: and blob: URLs, and runs
- * its worker from /assets. Avatars may come from a sign-in provider (`AVATAR_HOSTS`).
+ * its worker from /assets. Avatars may come from a sign-in provider (`AVATAR_HOSTS`). `statsUrl` is
+ * the visit counter's origin, which pages send counts to (connect-src).
  */
-export function documentCsp(indexHtml: string): string {
+export function documentCsp(indexHtml: string, statsUrl: string | null): string {
   const hashes = inlineScripts(indexHtml).map(
     (code) => `'sha256-${createHash('sha256').update(code, 'utf8').digest('base64')}'`,
   );
@@ -35,7 +37,7 @@ export function documentCsp(indexHtml: string): string {
     `script-src 'self' ${hashes.join(' ')}`.trim(),
     "style-src 'self' 'unsafe-inline'",
     `img-src 'self' data: blob: ${[...MAP_HOSTS, ...AVATAR_HOSTS].join(' ')}`,
-    `connect-src 'self' ${MAP_HOSTS.join(' ')}`,
+    `connect-src 'self' ${[...MAP_HOSTS, ...(statsUrl === null ? [] : [statsUrl])].join(' ')}`,
     "font-src 'self' data:",
     "worker-src 'self' blob:",
     "manifest-src 'self'",
@@ -112,13 +114,17 @@ function redirectTo(c: Context<AppEnv>, path: string, status: 301 | 302): Respon
  * (`mountRedirects`). Pages carry `documentCsp`. `limit` is the public limit per visitor, for the addresses that
  * answer with data (`mountSiteFiles`). Returns false (and mounts nothing) when there is no build.
  */
-export function mountWeb(app: Hono<AppEnv>, distPath: string, limit: MiddlewareHandler<AppEnv>): boolean {
-  const root = resolve(distPath);
+export function mountWeb(
+  app: Hono<AppEnv>,
+  config: Pick<AppConfig, 'webDistPath' | 'statsUrl'>,
+  limit: MiddlewareHandler<AppEnv>,
+): boolean {
+  const root = resolve(config.webDistPath);
   const indexFile = join(root, 'index.html');
   if (!existsSync(indexFile)) return false;
   // Read once: a rebuilt index.html with a changed inline script needs a restart to match.
   const template = readFileSync(indexFile, 'utf8');
-  const csp = documentCsp(template);
+  const csp = documentCsp(template, config.statsUrl);
 
   // The build writes a Brotli and a gzip copy beside each text file (scripts/precompress.mjs).
   const files = serveStatic({ root, precompressed: true });
