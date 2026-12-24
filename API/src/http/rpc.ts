@@ -152,8 +152,24 @@ export type {
   TripSummaryDto,
   TripsResponse,
 } from './routes/trips.js';
-export type { TripEventDto, TripPlaceDto, TripStatusDto, TripVehicleDto } from './routes/trip-now-dto.js';
-export type { CheckInBody, CheckInWhat, HeardBody, TripEventKind } from '../domain/trip-events.js';
+export type { AnswerQuestionResponse, AnswerSavedResponse } from './routes/answers.js';
+export type {
+  TripContactDto,
+  TripEventDto,
+  TripLateDto,
+  TripPlaceDto,
+  TripQuestionDto,
+  TripStatusDto,
+  TripVehicleDto,
+} from './routes/trip-now-dto.js';
+export type {
+  CheckInBody,
+  CheckInWhat,
+  DueAnswer,
+  HeardBody,
+  TripEventKind,
+  TripStateKind,
+} from '../domain/trip-events.js';
 export type {
   TripAudience,
   TripItemKind,

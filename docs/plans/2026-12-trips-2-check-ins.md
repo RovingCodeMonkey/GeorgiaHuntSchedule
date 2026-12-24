@@ -3,13 +3,13 @@
 <!-- plan
 index: Trips, stage 2: check-ins, home safe, following from home, overdue notices, phone notifications, no signal
 status: In progress
-next: PR 1 (check-ins) is built; next is PR 2 `feat/trip-overdue` (next free migration)
+next: PRs 1 (check-ins) and 2 (late notices) are built; next is PR 3 `feat/trip-followers` (next free migration)
 mockups: yes
 build: Opus, high
 gemini: Neon, extra
 -->
 
-Status: **In progress** (Dec 23, 2026): the first of the five PRs is built. Read the [shared design](2026-12-trips/README.md) first, above all "Who sees what" and
+Status: **In progress** (Dec 24, 2026): the first two of the five PRs are built. Read the [shared design](2026-12-trips/README.md) first, above all "Who sees what" and
 "The overdue steps". Needs [stage 1](../history/2026-12-trips-1-plan.md) (done).
 
 ## What the user gets
@@ -45,14 +45,15 @@ Five PRs in this order. Each is safe to merge alone.
 
 1. **Built:** `feat/trip-checkins` (Opus, high / Neon, extra): sections 1 to 3 (migration `0045_trip_check_ins`), and what was
    left from stage 1. How it works: [Trips](../architecture/trips.md). What it left: "Left from the first PR" below.
-2. `feat/trip-overdue` (Opus, high / Neon, extra): sections 4, 5, and **9 (`clean-up.ts` on the shared daily
-   housekeeping runner)** (migration).
+2. **Built:** `feat/trip-overdue` (Opus, high / Neon, extra): sections 4, 5 and 9 (migration `0046_trip_overdue`), by email and on the
+   page. How it works: [Someone misses their time](../architecture/trips.md#someone-misses-their-time-apisrcdomaintrip-duets-and-trip-noticests-pure).
+   What it left: "Left from the second PR" below.
 3. `feat/trip-followers` (Opus, high / Neon, extra): section 6 (migration).
 4. `feat/push-notifications` (Opus, high / Neon, high): section 7 (migration).
 5. `feat/trip-offline` (Opus, high / Neon, extra): section 8.
 
 **Don't announce trips until all five are in.** A check-in button that looks like a safety net and tells nobody is worse
-than none, so until then the sheet says "Only people on the trip see this".
+than none. The sheet says "Only people on the trip see this" until someone can follow from home.
 
 ## 1. Check-ins (API)
 
@@ -321,11 +322,22 @@ time.
   already exceeds T+3h.
 - **COPPA / age gate:** Resolve Terms + age attestation before shipping Stage 2.
 
-## Left from the first PR
+## Left from the second PR
 
-Until these are in, the check-in sheet says "The others see it. This site doesn't check on you yet."
+- **For `feat/trip-followers`:**
+  - Followers get the notices of section 5, the all-clear too, and can say "I've heard from Sam". `domain/link-keys.ts` has one purpose
+    (`answer`): add following and stopping emails to `LINK_PURPOSES`. `trip-notices.ts` sends only to members (`toId` is a user).
+  - The link's page (`/t`) and `/t/answer` are neighbours: both read what is after the `#`, and both are private in `PAGE_ROUTES`.
+  - Outside links and followers' addresses go a week after the trip ends: a step of `finished-trips` (`clearOldTrips`).
+- **For `feat/push-notifications`:** `push` is a second word in `NOTICE_CHANNELS`, and part of the outbox's key already. The table in section 5 says
+  who gets which. Until then "Are you back?" goes only by email and on the site's pages.
+- **For `feat/trip-offline`:** a check-in that arrives late already ends an alarm when it was tapped after the time, says that they were safe or gives a later one. The words
+  "Sam's phone had no signal until now" aren't there yet, nor the warning about a short time at a camp without signal (Dec 23 review).
+- **For [stage 4](2026-12-trips-4-other-groups.md):** the step 24 hours after the time. `nextStep` stops once the others are told.
+- **For [stage 3](2026-12-trips-3-messages.md):** the email a week before the 90 days are over, which offers the photos. There are none before it.
+- **[Launch readiness](2026-12-launch-readiness.md)** has the list of what the privacy and terms pages must say about trips.
 
-For `feat/trip-overdue`:
+## Left from the first PR (done in the second)
 
 - **Tell someone who was marked home safe** ("Not home? Check in"), by email too. It needs the outbox. Send it only after the time
   to undo is over: `deliver_after` at least `CHECK_IN_UNDO_MS + CHECK_IN_UNDO_GRACE_MS` later (`API/src/domain/trip-events.ts`).

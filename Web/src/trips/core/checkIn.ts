@@ -3,12 +3,13 @@
  * read, and the words for where everyone is. The rules and the sentence itself are the API's (`trip-events`), so what
  * the sheet shows is what the others get. All times are Georgia's, wherever the phone thinks it is.
  */
-import type { CheckInBody, TripNowDto, TripPlaceDto, TripStatusDto } from '@ga-hunts/api/rpc';
+import type { CheckInBody, TripLateDto, TripNowDto, TripPlaceDto, TripStatusDto } from '@ga-hunts/api/rpc';
 import { previousDay } from '@ga-hunts/api/days';
 import {
   easternMoment,
   easternTime,
   firstName,
+  isBack,
   placeWords,
   shouldBeHome,
   startsBy,
@@ -16,8 +17,9 @@ import {
   tripIsOn,
   tripSentence,
   type CheckInWhat,
-  type TripEventKind,
+  type TripStateKind,
 } from '@ga-hunts/api/trip-events';
+import { countLabel } from '../../search/format';
 import {
   dayButton,
   forEveryone,
@@ -57,13 +59,13 @@ export function statusFor(trip: Pick<TripDto, 'now'>, userId: string): TripStatu
   return trip.now.find((s) => s.user_id === userId) ?? null;
 }
 
-const stateOf = (trip: Pick<TripDto, 'now'>, userId: string): TripEventKind | null =>
+const stateOf = (trip: Pick<TripDto, 'now'>, userId: string): TripStateKind | null =>
   statusFor(trip, userId)?.state ?? null;
 
-/** Checked in and not home safe yet: they can't leave the trip or be taken off it. */
+/** Checked in and not home safe yet, or overdue: they can't leave the trip or be taken off it. */
 export function isOut(trip: Pick<TripDto, 'now'>, userId: string): boolean {
-  const state = stateOf(trip, userId);
-  return state !== null && state !== 'home';
+  const status = statusFor(trip, userId);
+  return status !== null && (status.late !== null || (status.state !== null && !isBack(status.state)));
 }
 
 /** Whether the trip is on for someone going (`tripIsOn`). */
@@ -77,9 +79,9 @@ export function onFor(trip: TripDto, person: TripPersonDto, now: Date): boolean 
   );
 }
 
-/** Someone checked in and it isn't over: the trip can't be deleted. */
+/** Someone checked in or is overdue, and it isn't over: the trip can't be deleted. */
 export const begun = (trip: Pick<TripDto, 'now' | 'ended_at'>): boolean =>
-  trip.ended_at === null && trip.now.some((s) => s.state !== null);
+  trip.ended_at === null && trip.now.some((s) => s.state !== null || s.late !== null);
 
 /** "Right now" shows while the trip is on for anyone, and for a day after the last one is home. */
 export function showsRightNow(trip: TripDto, now: Date): boolean {
@@ -87,9 +89,14 @@ export function showsRightNow(trip: TripDto, now: Date): boolean {
   return begun(trip) || trip.people.some((p) => onFor(trip, p, now));
 }
 
-/** The time they gave has passed, and nobody has heard from them since. */
-export const isPastTime = (status: Pick<TripStatusDto, 'state' | 'back_by'> | null, now: Date): boolean =>
-  status !== null && status.state !== 'home' && status.back_by !== null && Date.parse(status.back_by) < now.getTime();
+/** A time they gave has passed, and nobody has heard from them since. */
+export const isPastTime = (
+  status: (Pick<TripStatusDto, 'state' | 'back_by'> & { readonly late?: TripStatusDto['late'] }) | null,
+  now: Date,
+): boolean =>
+  status !== null &&
+  !isBack(status.state) &&
+  (Boolean(status.late) || (status.back_by !== null && Date.parse(status.back_by) < now.getTime()));
 
 /** The others to ask about from the evening of their last day: everyone going who isn't home safe. */
 export function notHome(trip: TripDto, me: string, now: Date): TripPersonDto[] {
@@ -97,7 +104,7 @@ export function notHome(trip: TripDto, me: string, now: Date): TripPersonDto[] {
     (p) =>
       p.status === 'going' &&
       p.user.id !== me &&
-      stateOf(trip, p.user.id) !== 'home' &&
+      !isBack(stateOf(trip, p.user.id)) &&
       shouldBeHome(ownDates(trip, p).to, now),
   );
 }
@@ -105,7 +112,7 @@ export function notHome(trip: TripDto, me: string, now: Date): TripPersonDto[] {
 /** Whether this user should be asked about being home: from the evening of their last day. */
 export const askHome = (trip: TripDto, now: Date): boolean =>
   trip.me.status === 'going' &&
-  stateOf(trip, trip.me.user.id) !== 'home' &&
+  !isBack(stateOf(trip, trip.me.user.id)) &&
   shouldBeHome(ownDates(trip, trip.me).to, now);
 
 // ---------------------------------------------------------------------------
@@ -114,7 +121,10 @@ export const askHome = (trip: TripDto, now: Date): boolean =>
 
 const capital = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 
-/** "at Food plot stand", "heading to Camp, site 14", "heading home", "home safe", "OK"; null before any word of them. */
+/**
+ * "at Food plot stand", "heading to Camp, site 14", "heading home", "home safe", "didn’t go", "OK"; null before any word
+ * of them.
+ */
 export function whereWords(status: Pick<TripStatusDto, 'state' | 'place'> | null): string | null {
   const place = status?.place ?? null;
   switch (status?.state) {
@@ -124,6 +134,8 @@ export function whereWords(status: Pick<TripStatusDto, 'state' | 'place'> | null
       return place === null ? 'on the way' : place.kind === 'home' ? 'heading home' : `heading to ${placeWords(place)}`;
     case 'home':
       return 'home safe';
+    case 'not_going':
+      return 'didn’t go';
     case 'out':
       return 'OK';
     default:
@@ -149,11 +161,24 @@ export function personLine(status: TripStatusDto | null, now: Date): PersonLine 
   const time = (iso: string): string => tripClock(iso, now);
   const words = whereWords(status);
   const vehicle = status?.vehicle ? `Vehicle ${vehicleWords(status.vehicle.place)}` : null;
-  if (!status || words === null) return { where: 'Hasn’t checked in yet', when: null, vehicle };
+  if (!status || words === null) {
+    return { where: 'Hasn’t checked in yet', when: status?.late ? lateWords(status.late, now) : null, vehicle };
+  }
   const by = status.heard ? firstName(status.heard.by?.name ?? 'Someone') : null;
-  if (status.state === 'home') {
+  if (isBack(status.state)) {
     const at = status.since === null ? '' : time(status.since);
-    return { where: 'Home safe', when: by ? `${at} · marked by ${by}` : at, vehicle };
+    return { where: capital(words), when: by ? `${at} · marked by ${by}` : at, vehicle };
+  }
+  if (status.late) {
+    const last =
+      status.state === 'out' ? 'Last heard from' : status.state === 'arrived' ? `Last ${words}` : `Was ${words}`;
+    const heard =
+      by && status.heard && status.state !== 'out' ? `${by} heard from them ${time(status.heard.at)}` : null;
+    return {
+      where: status.since === null ? last : `${last}${status.state === 'out' ? ' ' : ', '}${time(status.since)}`,
+      when: [lateWords(status.late, now), heard].filter((p) => p !== null).join(' · '),
+      vehicle,
+    };
   }
   const home = status.place?.kind === 'home';
   const back = status.back_by === null ? null : `${home ? 'home' : 'back'} by ${time(status.back_by)}`;
@@ -172,6 +197,18 @@ export function personLine(status: TripStatusDto | null, now: Date): PersonLine 
   return { where: capital(words), when: [since, said, back].filter((p) => p !== null).join(' · ') || null, vehicle };
 }
 
+/** "Overdue · due at Camp, site 14 by 6:30 PM"; once the others are told, "3 hours overdue · …". */
+export const lateWords = (late: TripLateDto, now: Date): string =>
+  `${late.told_at === null ? 'Overdue' : `${overdueFor(late, now)} overdue`} · due ${dueWhere(late)} by ${tripClock(late.at, now)}`;
+
+/** "3 hours", at least: when the others are told, three have passed. */
+export const overdueFor = (late: Pick<TripLateDto, 'at'>, now: Date): string =>
+  countLabel(Math.max(3, Math.floor((now.getTime() - Date.parse(late.at)) / HOUR_MS)), 'hour');
+
+/** Where someone was due: "home", "at Camp, site 14", or "back" when nobody said. */
+export const dueWhere = (due: { readonly what: 'back' | 'home'; readonly place: TripPlaceDto | null }): string =>
+  due.what === 'home' ? 'home' : due.place ? `at ${placeWords(due.place)}` : 'back';
+
 /** "at Gate 4", "somewhere else". */
 function vehicleWords(place: TripPlaceDto): string {
   const words = placeWords(place);
@@ -181,12 +218,20 @@ function vehicleWords(place: TripPlaceDto): string {
 /** The first line of the sheet: "You’re at Food plot stand since 2:48 PM.", or null before the first check-in. */
 export function youAre(status: TripStatusDto | null, now: Date): string | null {
   const words = whereWords(status);
-  if (!status || words === null || status.state === 'out') return null;
+  if (!status || words === null || status.state === 'out' || status.state === 'not_going') return null;
   return `You’re ${words}${status.since === null ? '' : ` since ${tripClock(status.since, now)}`}.`;
 }
 
-/** The strip's second line: "Day 2 of 5 · at Food plot stand", "Starts tomorrow", "Starts Sat 26", "Are you home safe?". */
+/**
+ * The strip's second line: what the site is asking ("Are you back? You said 6:30 PM"), else "Day 2 of 5 · at Food plot stand",
+ * "Starts tomorrow", "Starts Sat 26", "Are you home safe?".
+ */
 export function stripLine(trip: TripNowDto, now: Date): string {
+  const { question } = trip;
+  if (question) {
+    if (question.step > 1) return 'You’re overdue. Are you OK?';
+    return `Are you ${question.what === 'home' ? 'home' : 'back'}? You said ${tripClock(question.at, now)}`;
+  }
   const today = easternTime(now).day;
   if (shouldBeHome(trip.to, now) && today > trip.to) return 'Are you home safe?';
   const back = trip.back_by;
@@ -299,7 +344,7 @@ const lastDay = (trip: TripDto, now: Date): boolean => planDay(trip, now) >= own
 /** What the sheet opens on: the likely next step. */
 export function firstStep(trip: TripDto, now: Date): CheckInWhat {
   const status = statusFor(trip, trip.me.user.id);
-  if (easternTime(now).day > ownDates(trip, trip.me).to && status?.state !== 'home') return 'home';
+  if (easternTime(now).day > ownDates(trip, trip.me).to && !isBack(status?.state ?? null)) return 'home';
   if (status?.state !== 'leaving') return 'leaving';
   return status.place?.kind === 'home' ? 'home' : 'arrived';
 }
@@ -346,11 +391,14 @@ export function otherPlans(trip: TripDto, offered: readonly PlaceChoice[]): Plac
 // The time
 // ---------------------------------------------------------------------------
 
-const upToQuarter = (ms: number): Date => new Date(Math.ceil(ms / QUARTER_MS) * QUARTER_MS);
+export const upToQuarter = (ms: number): Date => new Date(Math.ceil(ms / QUARTER_MS) * QUARTER_MS);
 
 /** Whether a step has a time to give: not at home, and not where they sleep. */
 export const hasBackBy = (what: CheckInWhat, choice: PlaceChoice | null): boolean =>
   what !== 'home' && !(what === 'arrived' && choice?.plan && isStay(choice.plan));
+
+/** 8 PM on this user's last day: the home-by time a trip suggests. */
+export const usualHomeBy = (trip: TripDto): Date => easternMoment(ownDates(trip, trip.me).to, HOME_BY);
 
 /**
  * The time it starts at. Going home: their home-by time, or 8 PM on their last day, when that is within a day; else in
@@ -359,7 +407,7 @@ export const hasBackBy = (what: CheckInWhat, choice: PlaceChoice | null): boolea
 export function defaultBackBy(trip: TripDto, choice: PlaceChoice | null, now: Date): Date {
   const ahead = (at: Date): boolean => at.getTime() > now.getTime() && at.getTime() - now.getTime() < DAY_MS;
   if (choice?.key === 'home') {
-    const by = trip.home_by ? new Date(trip.home_by) : easternMoment(ownDates(trip, trip.me).to, HOME_BY);
+    const by = trip.home_by ? new Date(trip.home_by) : usualHomeBy(trip);
     return ahead(by) ? by : upToQuarter(now.getTime() + 3 * HOUR_MS);
   }
   const at = choice?.plan?.spot ?? trip.plans.find((p) => p.spot)?.spot ?? GEORGIA;

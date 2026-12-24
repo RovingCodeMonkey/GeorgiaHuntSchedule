@@ -195,7 +195,8 @@ export class SqliteBookletStore implements BookletStore {
         .select()
         .from(bookletExcerpts)
         .where(eq(bookletExcerpts.seasonStartYear, seasonStartYear))
-        .orderBy(asc(bookletExcerpts.pageFrom), asc(bookletExcerpts.id))
+        // In the order they were stored, so an export writes the file `extract-booklet` does.
+        .orderBy(asc(bookletExcerpts.id))
         .all();
       const keys = new Map(stored.map((e) => [e.id, e.key]));
       const excerpts: StoredExcerpt[] = stored.map((e) => ({

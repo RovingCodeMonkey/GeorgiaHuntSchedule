@@ -77,6 +77,7 @@ export const PAGE_ROUTES = {
   '/trips': 'private',
   '/trips/new': 'private',
   '/trips/$tripId': 'private',
+  '/t/answer': 'private',
   '/admin': 'private',
   '/admin/hunts': 'private',
   '/admin/hunts/new': 'private',

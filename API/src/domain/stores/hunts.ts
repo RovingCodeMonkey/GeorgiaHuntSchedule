@@ -421,6 +421,8 @@ export interface HuntLandRelink {
   readonly locationType: LocationType;
   readonly locationName: string;
   readonly publicLandKey: string | null;
+  /** That land's counties, which the hunts take over; none without a land. */
+  readonly counties: readonly string[];
 }
 
 export interface HuntLandRelinkSummary {
@@ -565,7 +567,7 @@ export interface BookletSource {
   readonly file: string;
   /** The booklet PDF's SHA-256: the one the year's hunts came from. */
   readonly sha256: string;
-  /** `seed/booklet-YYYY.json`'s hash when the excerpts were loaded from it; null after an import. */
+  /** The hash of the last `seed/booklet-YYYY.json` loaded, kept through later imports; null when none was. */
   readonly seedSha256: string | null;
 }
 

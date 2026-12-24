@@ -82,6 +82,39 @@ describe('syncHuntLandLinks', () => {
     expect(await syncHuntLandLinks(stores, georgiaProfile, logger)).toEqual([]);
   });
 
+  it("gives a hunt that moves the new land's counties, or none without a land", async () => {
+    const countiesOf = async (): Promise<Record<string, readonly string[]>> =>
+      Object.fromEntries((await listAll(stores)).map((h) => [h.source_text, h.counties]));
+    const seed = (location_name: string, counties: string[]): Promise<unknown> =>
+      stores.hunts.importSeason({
+        seasonStartYear: 2025,
+        sourceFile: '2025.pdf',
+        fileSha256: '2025',
+        llmCalls: 0,
+        warnings: [],
+        records: [
+          row({ source_text: 'moves', location_name, counties, start_date: '2025-09-13', end_date: '2025-10-10' }),
+          row({
+            source_text: 'unlinks',
+            location_type: 'Federal Land',
+            location_name: FOREST,
+            counties: ['Greene'],
+            start_date: '2025-09-13',
+            end_date: '2025-10-10',
+          }),
+        ],
+      });
+    await stores.publicLands.upsertLands([
+      { name: 'Redlands WMA', locationType: 'WMA', zones: [], counties: ['Greene', 'Oconee'], position: null },
+    ]);
+    await seed('Redlands WMA', ['Hancock']);
+
+    await syncHuntLandLinks(stores, georgiaProfile, logger);
+    const after = await countiesOf();
+    expect([...(after.moves ?? [])].sort()).toEqual(['Greene', 'Oconee']);
+    expect(after.unlinks).toEqual([]);
+  });
+
   it('records the version even when nothing changes', async () => {
     await syncHuntLandLinks(stores, georgiaProfile, logger);
     await stores.hunts.setLandLinkVersion('older');

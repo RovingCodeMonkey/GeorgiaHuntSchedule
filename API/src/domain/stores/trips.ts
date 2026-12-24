@@ -2,7 +2,8 @@
  * Storage ports for trips (personal data: not audited; domain/trips.ts decides who sees and changes what).
  */
 import type { DayRange } from '../mark-days.js';
-import type { CheckInWhat, TripEventState } from '../trip-events.js';
+import type { CheckInWhat, DueAnswer, TripEventState } from '../trip-events.js';
+import type { NoticeFacts } from '../trip-notices.js';
 import type { TripAudience, TripPinKind, TripRole, TripSeenBy, TripStay, TripState } from '../trips.js';
 import type { FriendUser } from './social.js';
 
@@ -98,6 +99,10 @@ export interface TripMeChange {
   readonly note?: string | undefined;
   /** When they expect to be home from the trip; null takes it back. */
   readonly homeBy?: string | null | undefined;
+  /** For the others once this person is 3 hours overdue ('' = none). Kept for their next trip too. */
+  readonly phone?: string | undefined;
+  readonly vehicle?: string | undefined;
+  readonly tag?: string | undefined;
 }
 
 /** One check-in (`CheckInBodySchema`). Times are ISO timestamps. */
@@ -120,12 +125,24 @@ export interface HeardInput {
   readonly backBy: string | null;
 }
 
-/** Where a phone was. It goes in, and comes out in no answer. */
+/** An answer to "Are you back?" (`DueAnswerBodySchema`). */
+export interface DueAnswerInput {
+  readonly clientId: string;
+  readonly answer: DueAnswer;
+  readonly at: string;
+  readonly sentAt: string | null;
+  /** From an email's link: the one question it may answer. */
+  readonly nonce?: string;
+}
+
+/** Where a phone was. It goes in, and comes out only for the others, once its person is 3 hours overdue. */
 export interface PhonePlace {
   readonly lat: number;
   readonly lon: number;
   readonly accuracyM: number | null;
   readonly at: string | null;
+  /** The Georgia county there (`placeOf`); null outside Georgia. */
+  readonly county: string | null;
 }
 
 export interface TripVehicleInput {
@@ -148,6 +165,48 @@ export interface TripNow {
   /** Where they are or are heading (`placeWords`), when they said. */
   readonly place: string | null;
   readonly backBy: string | null;
+  /** The site is asking them whether they are back. */
+  readonly question: {
+    readonly what: 'back' | 'home';
+    readonly at: string;
+    readonly place: string | null;
+    readonly step: 1 | 2 | 3;
+  } | null;
+}
+
+/** The question behind an email's link. */
+export interface LinkedQuestion {
+  readonly userId: string;
+  /** Of the time being watched now, and of the last question answered (sending that answer again must not fail). */
+  readonly nonce: string;
+  readonly answeredNonce: string | null;
+  readonly trip: TripState;
+}
+
+/** The times being watched on every trip, for the timer (`services/trips/due-timer.ts`). */
+export interface TripDueStore {
+  /** The rows whose next step has come. */
+  waiting(now: Date, limit: number): Promise<number[]>;
+  /** Takes one row's step with its log line and notices, all or nothing; false when there was none to take. */
+  takeStep(id: number, now: Date): Promise<boolean>;
+  /** Puts off a row whose step failed. */
+  putOff(id: number, now: Date): Promise<void>;
+  linkedQuestion(id: number): Promise<LinkedQuestion | null>;
+}
+
+/** Notices to send, for `services/notices/outbox.ts`. What causes one writes it, in its own transaction. */
+export interface OutboxStore {
+  /** The ids of those to send now, the oldest first. */
+  waiting(now: Date, limit: number): Promise<number[]>;
+  /** All a notice's words need, as it is now; null when it is done with or its trip or person is gone. */
+  facts(id: number): Promise<NoticeFacts | null>;
+  close(id: number, outcome: 'sent' | 'dropped' | 'failed'): Promise<void>;
+  /** It failed: tried again at `at`. */
+  retry(id: number, at: string): Promise<void>;
+  /** Writes today's reminders about people who aren't marked home (`remindsToday`); returns how many. */
+  remindNotHome(today: string): Promise<number>;
+  /** Deletes the logs, vehicles and contact details of trips that ended 90 days or more ago. */
+  clearOldTrips(now: Date): Promise<{ readonly events: number; readonly people: number }>;
 }
 
 /** What changed on a trip after a `rev`; `trip` and `events` (its whole log) go through `visibleLog`. */
@@ -203,6 +262,8 @@ export interface TripStore {
   checkIn(tripId: number, userId: string, input: CheckInInput): Promise<number>;
   /** This user heard from someone else on the trip. */
   heard(tripId: number, userId: string, aboutId: string, input: HeardInput): Promise<number>;
+  /** Answers "Are you back?" while the site asks this user; returns the line's id, as `checkIn` does. */
+  answerDue(tripId: number, userId: string, input: DueAnswerInput): Promise<number>;
   /** Takes back a line this user sent, within the undo time. */
   undoCheckIn(tripId: number, eventId: number, userId: string): Promise<void>;
   /** Where this user's phone was at a check-in of theirs: once, soon after it. */

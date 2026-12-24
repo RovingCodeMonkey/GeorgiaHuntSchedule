@@ -162,6 +162,13 @@ const registerRoute = createRoute({
   component: lazyRouteComponent(() => import('../pages/auth/RegisterPage'), 'RegisterPage'),
 });
 
+/** "Are you back?" answered from its email, without signing in: the key is in the hash. */
+const answerRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/t/answer',
+  component: lazyRouteComponent(() => import('../pages/trips/AnswerPage'), 'AnswerPage'),
+});
+
 // ----- Signed-in pages -------------------------------------------------------------------------
 
 /** Pathless layout: everything under it needs a session (else → /login?redirect=…). */
@@ -375,6 +382,7 @@ const routeTree = rootRoute.addChildren([
   resetPasswordRoute,
   acceptInviteRoute,
   registerRoute,
+  answerRoute,
   signedInRoute.addChildren([
     accountRoute,
     tripsRoute,

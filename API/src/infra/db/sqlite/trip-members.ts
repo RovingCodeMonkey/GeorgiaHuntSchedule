@@ -16,9 +16,12 @@ import {
   joiningDays,
   MAX_TRIP_PEOPLE,
   memberDates,
+  movedHomeBy,
   othersDaysOnHunt,
   ownDatesFit,
+  statusIn,
   type TripAudience,
+  type TripContact,
   type TripHuntState,
   type TripItemState,
   type TripMemberState,
@@ -28,8 +31,19 @@ import {
 import { friendsNow, usable } from './friend-store.js';
 import { writeMark } from './hunt-mark-store.js';
 import type { SqliteTx } from './lookups.js';
-import { huntInvites, huntMarks, tripItemDays, tripItemPeople, tripItems, tripMembers, trips, user } from './schema.js';
+import {
+  huntInvites,
+  huntMarks,
+  tripItemDays,
+  tripItemPeople,
+  tripItems,
+  tripMembers,
+  trips,
+  user,
+  userSettings,
+} from './schema.js';
 import { forgetPerson, settleEnd } from './trip-check-ins.js';
+import { hasAlarm, settleDue } from './trip-due.js';
 import { bumpTripRev, itemOf, missing, nowIso } from './trip-state.js';
 
 /**
@@ -295,14 +309,35 @@ export function joinTx(tx: SqliteTx, state: TripState, me: TripMemberState, chan
   if (!ownDatesFit(state, { from, to })) {
     throw new ValidationError('Your dates can start or end at most 30 days away from the trip’s');
   }
-  if (change.homeBy) {
-    const { day } = easternTime(new Date(change.homeBy));
-    if (day < from || day > addDays(to, MAX_BACK_BY_DAYS)) {
-      throw new ValidationError(`Pick a time on the trip, or within ${String(MAX_BACK_BY_DAYS)} days after it`);
+  const userId = me.user.id;
+  const now = new Date();
+  const at = now.toISOString();
+  let homeBy = change.homeBy === undefined ? me.homeBy : change.homeBy;
+  if (change.homeBy === undefined) {
+    // It goes with their last day, as when the whole trip moves (`moveHomeBys`).
+    if (homeBy !== null && statusIn(state, userId) === null && !hasAlarm(tx, state.id, userId)) {
+      homeBy = movedHomeBy(homeBy, me.to ?? state.to, { from, to }, now);
+    }
+  } else if (homeBy !== me.homeBy) {
+    // A new time must not end an alarm by the way: they say how they are first.
+    if (hasAlarm(tx, state.id, userId)) throw new ConflictError('Say whether you’re back first');
+    if (homeBy !== null) {
+      const { day } = easternTime(new Date(homeBy));
+      if (day < from || day > addDays(to, MAX_BACK_BY_DAYS)) {
+        throw new ValidationError(`Pick a time on the trip, or within ${String(MAX_BACK_BY_DAYS)} days after it`);
+      }
+      if (homeBy <= at) throw new ValidationError('Pick a time that hasn’t passed');
     }
   }
-  const userId = me.user.id;
-  const at = nowIso();
+  const last = joining ? lastContact(tx, userId) : me.contact;
+  const contact: TripContact = {
+    phone: change.phone ?? last.phone,
+    vehicle: change.vehicle ?? last.vehicle,
+    tag: change.tag ?? last.tag,
+  };
+  if (change.phone !== undefined || change.vehicle !== undefined || change.tag !== undefined) {
+    keepContact(tx, userId, contact);
+  }
   tx.update(tripMembers)
     .set({
       status: 'going',
@@ -312,7 +347,8 @@ export function joinTx(tx: SqliteTx, state: TripState, me: TripMemberState, chan
       // The note that came with the invite was for them; from here on it is their own.
       note: change.note ?? (joining ? '' : me.note),
       joinedAt: me.joinedAt ?? at,
-      homeBy: change.homeBy === undefined ? me.homeBy : change.homeBy,
+      homeBy,
+      ...contact,
     })
     .where(and(eq(tripMembers.tripId, state.id), eq(tripMembers.userId, userId)))
     .run();
@@ -348,6 +384,26 @@ export function joinTx(tx: SqliteTx, state: TripState, me: TripMemberState, chan
   bumpTripRev(tx, state.id, state.rev + 1);
   // Someone who joins a trip that is over isn't home from it yet.
   settleEnd(tx, state.id, at);
+  settleDue(tx, state.id, userId, now, null);
+}
+
+/** The number, vehicle and tag someone gave on their last trip: a new one starts from them. */
+export function lastContact(tx: SqliteTx, userId: string): TripContact {
+  const row = tx
+    .select({ contact: userSettings.tripContact })
+    .from(userSettings)
+    .where(eq(userSettings.userId, userId))
+    .get();
+  return row?.contact ?? NO_CONTACT;
+}
+
+const NO_CONTACT: TripContact = { phone: '', vehicle: '', tag: '' };
+
+function keepContact(tx: SqliteTx, userId: string, tripContact: TripContact): void {
+  tx.insert(userSettings)
+    .values({ userId, tripContact })
+    .onConflictDoUpdate({ target: userSettings.userId, set: { tripContact } })
+    .run();
 }
 
 /** One person leaves (or is removed, or their account goes): `handOver` says what happens to the trip. */
@@ -388,7 +444,7 @@ export function leaveTx(tx: SqliteTx, state: TripState, userId: string): void {
     }
   }
   tx.update(tripMembers)
-    .set({ status: 'left', role: 'member', homeBy: null })
+    .set({ status: 'left', role: 'member', homeBy: null, ...NO_CONTACT })
     .where(and(eq(tripMembers.tripId, state.id), eq(tripMembers.userId, userId)))
     .run();
   forgetPerson(tx, state.id, userId);

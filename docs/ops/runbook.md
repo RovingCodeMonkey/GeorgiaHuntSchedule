@@ -103,8 +103,8 @@ service that can look for a word in the answer will do.
 3. **Try it:** on the server, `docker compose stop app`. When the email has come, `docker compose start app`, and wait for the one
    that says the site is back.
 
-`/health` says `ok` only when the app can read its database, so this one check covers DNS, the certificate, Caddy, the app and the
-database. It says nothing about the copy in S3, which the weekly restore test checks.
+`/health` says `ok` only when the app can read its database and still looks for people overdue on their trips, so this one check covers
+DNS, the certificate, Caddy, the app, the database and those late notices (not whether their emails arrive). It says nothing about the copy in S3, which the weekly restore test checks.
 
 An alert is expected during a rebuild. A deploy (about 5 seconds) and the restart after a security update (1 or 2 PM in Georgia, a
 minute or two) are usually too short to cause one.

@@ -2,7 +2,7 @@
  * Check-ins (trips, stage 2): what someone can say, where that leaves them, who sees which part of it, and the words
  * for it. Pure, and shared with the Web (`@ga-hunts/api/trip-events`). `visibleTrip` and `visibleLog` (`trips.ts`) use
  * these, so a place a viewer may not see is only ever "a private spot". Where a phone was isn't here at all: it has its
- * own table, and nothing reads it. Plan: docs/plans/2026-12-trips-2-check-ins.md.
+ * own table, read only for someone three hours overdue (`trip-due.ts`). Plan: docs/plans/2026-12-trips-2-check-ins.md.
  */
 import { z } from 'zod';
 
@@ -10,9 +10,19 @@ import { z } from 'zod';
 export const CHECK_INS = ['leaving', 'arrived', 'home'] as const;
 export type CheckInWhat = (typeof CHECK_INS)[number];
 
-/** The kinds of line in a trip's log; `out` is "Dale says Sam is OK". A page skips the words for one it doesn't know. */
-export const TRIP_EVENT_KINDS = [...CHECK_INS, 'out'] as const;
+/** The lines that say where someone is: `out` is "Sam is OK", and `not_going` someone who never left. */
+export const TRIP_STATES = [...CHECK_INS, 'out', 'not_going'] as const;
+export type TripStateKind = (typeof TRIP_STATES)[number];
+
+/** The lines the site writes when someone misses their time (`trip-due.ts`). They change nobody's status. */
+export const TRIP_DUE_KINDS = ['asked', 'overdue', 'told'] as const;
+
+/** The kinds of line in a trip's log. A page skips the words for one it doesn't know. */
+export const TRIP_EVENT_KINDS = [...TRIP_STATES, ...TRIP_DUE_KINDS] as const;
 export type TripEventKind = (typeof TRIP_EVENT_KINDS)[number];
+
+/** Home safe, or never left. */
+export const isBack = (state: string | null): boolean => state === 'home' || state === 'not_going';
 
 /** Undo in the green message, and what the server allows on top for a slow connection. */
 export const CHECK_IN_UNDO_MS = 10_000;
@@ -21,6 +31,8 @@ export const CHECK_IN_UNDO_GRACE_MS = 5_000;
 export const PHONE_PLACE_WINDOW_MS = 10 * 60_000;
 /** Phone places go this long after everyone is home safe, so one wrong tap can still be put right. */
 export const PHONE_PLACES_KEPT_MS = 60 * 60_000;
+/** The log, the vehicles and how to reach people go this many days after everyone is home safe. */
+export const TRIP_LOG_KEPT_DAYS = 90;
 /** The furthest ahead someone can say they'll be back. */
 export const MAX_BACK_BY_DAYS = 14;
 export const MAX_CHECK_IN_NOTE = 300;
@@ -82,7 +94,22 @@ export const HeardBodySchema = z
   .refine((b) => b.how === 'out' || !b.back_by, { error: 'Home safe has no time' });
 export type HeardBody = z.infer<typeof HeardBodySchema>;
 
-/** PUT /api/trips/:id/check-ins/:eventId/place: only ever in a body, and in no answer. */
+/** What someone the site asks "Are you back?" can answer: back (or home), an hour more, or they never left. */
+export const DUE_ANSWERS = ['back', 'later', 'not_going'] as const;
+export type DueAnswer = (typeof DUE_ANSWERS)[number];
+
+const DueAnswerFields = { client_id: ClientId, answer: z.enum(DUE_ANSWERS), at: Moment, sent_at: Moment.optional() };
+
+/** POST /api/trips/:id/due. `at` and `sent_at` as for a check-in: "1 more hour" is an hour from the tap. */
+export const DueAnswerBodySchema = z.object(DueAnswerFields);
+
+/** The key in an email's link: it only ever travels in a body. */
+const LinkKey = z.string().min(1).max(200);
+/** POST /api/answers/look and /api/answers: the same question from its email, without signing in. */
+export const LinkKeyBodySchema = z.object({ key: LinkKey });
+export const LinkAnswerBodySchema = z.object({ key: LinkKey, ...DueAnswerFields });
+
+/** PUT /api/trips/:id/check-ins/:eventId/place: only ever in a body, and in no answer before its person is overdue. */
 export const PhonePlaceBodySchema = z.object({
   lat: z.number().min(-90).max(90),
   lon: z.number().min(-180).max(180),
@@ -158,13 +185,17 @@ export const byTapped = (a: Pick<TripEventState, 'at' | 'id'>, b: Pick<TripEvent
 
 /** `out`: heard from since they were last home (or before any check-in), so nobody knows where they are. */
 export interface TripStatus {
-  readonly state: TripEventKind;
+  readonly state: TripStateKind;
   readonly place: PlaceState | null;
   /** Since when they are there, or on the way. */
   readonly since: string;
   readonly backBy: string | null;
+  /** The time they gave is for being home, not back at a place. */
+  readonly toHome: boolean;
   /** The line of someone else who heard from them, when that is the latest word. */
   readonly heard: TripEventState | null;
+  /** The latest word: the line, and so when it was tapped. */
+  readonly latest: TripEventState;
 }
 
 /**
@@ -172,7 +203,9 @@ export interface TripStatus {
  * undoes "Home safe". "Dale says Sam is OK" keeps where Sam was and moves only the time. Null before any check-in.
  */
 export function statusOf(events: readonly TripEventState[]): TripStatus | null {
-  const known = events.filter((e) => !e.removed && (TRIP_EVENT_KINDS as readonly string[]).includes(e.kind));
+  const known = events.filter((e) => !e.removed && (TRIP_STATES as readonly string[]).includes(e.kind));
+  /** Someone else said it. "1 more hour" is the person's own `out`. */
+  const other = (e: TripEventState): TripEventState | null => (e.by?.id === e.about.id ? null : e);
   const own = known
     .filter((e) => e.kind !== 'out')
     .sort(byTapped)
@@ -182,20 +215,33 @@ export function statusOf(events: readonly TripEventState[]): TripStatus | null {
     .sort(byTapped)
     .at(-1);
   const out = last && (!own || byTapped(own, last) < 0) ? last : null;
-  if (own && (own.kind !== 'home' || !out)) {
+  if (own && (!isBack(own.kind) || !out)) {
+    const latest = out ?? own;
     return {
-      state: own.kind as CheckInWhat,
+      state: own.kind as TripStateKind,
       place: own.place,
       since: own.at,
-      backBy: (out ?? own).backBy,
-      heard: out ?? (own.by?.id === own.about.id ? null : own),
+      backBy: latest.backBy,
+      toHome: (latest.place ?? own.place)?.kind === 'home',
+      heard: other(latest),
+      latest,
     };
   }
-  return out ? { state: 'out', place: null, since: out.at, backBy: out.backBy, heard: out } : null;
+  return out
+    ? {
+        state: 'out',
+        place: null,
+        since: out.at,
+        backBy: out.backBy,
+        toHome: out.place?.kind === 'home',
+        heard: other(out),
+        latest: out,
+      }
+    : null;
 }
 
 /** Checked in, and not home safe yet: they can't leave the trip or be taken off it. */
-export const isOut = (status: TripStatus | null): boolean => status !== null && status.state !== 'home';
+export const isOut = (status: TripStatus | null): boolean => status !== null && !isBack(status.state);
 
 // ---------------------------------------------------------------------------
 // Who sees a place
@@ -297,6 +343,14 @@ export function tripClock(iso: string, now: Date): string {
   return days < 6 ? `${weekday.format(at)} ${time}` : `${fullDay.format(at)}, ${time}`;
 }
 
+/** For an email, read on another day than it was sent: "6:30 PM today (Sun, Dec 27)", "6:30 PM on Sat, Dec 26". */
+export function tripMoment(iso: string, now: Date): string {
+  const at = new Date(iso);
+  const time = clock.format(at).replace(/\u202f/g, ' ');
+  const today = easternTime(at).day === easternTime(now).day;
+  return today ? `${time} today (${fullDay.format(at)})` : `${time} on ${fullDay.format(at)}`;
+}
+
 // ---------------------------------------------------------------------------
 // When a trip is on
 // ---------------------------------------------------------------------------
@@ -313,10 +367,10 @@ export function startsBy(now: Date): string {
  */
 export function tripIsOn(
   dates: { readonly from: string; readonly to: string },
-  state: TripEventKind | null,
+  state: TripStateKind | null,
   now: { readonly today: string; readonly startsBy: string },
 ): boolean {
-  if (state !== null) return state !== 'home';
+  if (state !== null) return !isBack(state);
   return dates.from <= now.startsBy && dates.to >= now.today;
 }
 
@@ -331,6 +385,26 @@ export function shouldBeHome(lastDay: string, now: Date): boolean {
 // ---------------------------------------------------------------------------
 
 export const firstName = (name: string): string => name.trim().split(/\s+/)[0] ?? name;
+
+/** "Dale", "Dale and Marcus", "Dale, Marcus and 3 others". */
+export function nameList(names: readonly string[]): string {
+  const shown = names.length > 3 ? [...names.slice(0, 2), `${String(names.length - 2)} others`] : [...names];
+  const last = shown.pop() ?? '';
+  return shown.length === 0 ? last : `${shown.join(', ')} and ${last}`;
+}
+
+/** "(404) 555-0142" for a US number; another as it is. */
+export function phoneWords(phone: string): string {
+  const [, area, first, last] = /^\+1(\d{3})(\d{3})(\d{4})$/.exec(phone) ?? [];
+  return area && first && last ? `(${area}) ${first}-${last}` : phone;
+}
+
+/** "Seminole County", "Decatur or Seminole County"; '' for none. */
+export function countyWords(counties: readonly string[]): string {
+  const [last, ...rest] = [...counties].reverse();
+  if (last === undefined) return '';
+  return `${rest.length === 0 ? '' : `${rest.reverse().join(', ')} or `}${last} County`;
+}
 
 type PlaceLike = Parameters<typeof placeWords>[0];
 
@@ -362,11 +436,23 @@ export function tripSentence(line: TripLine, time: (iso: string) => string): str
       return `${name} is leaving ${placeWords(line.from)}${heading ? `, ${heading}` : ''}.${back}`;
     }
     case 'arrived':
-      return `${name} has arrived at ${line.place ? placeWords(line.place) : 'their place'}.${back}`;
+      return line.place ? `${name} has arrived at ${placeWords(line.place)}.${back}` : `${name} is back.${back}`;
     case 'home':
       return `${says}${name} is home safe.`;
     case 'out':
       return `${says}${name} is OK.${back}`;
+    case 'not_going':
+      return `${name} didn’t go.`;
+    case 'asked':
+      return toHome
+        ? 'We asked if you’re home.'
+        : `We asked if you’re back${line.place ? ` at ${placeWords(line.place)}` : ''}.`;
+    case 'overdue': {
+      const where = toHome ? ' home' : line.place ? ` at ${placeWords(line.place)}` : ' back';
+      return `${name} is overdue.${line.backBy === null ? '' : ` Due${where} by ${time(line.backBy)}.`}`;
+    }
+    case 'told':
+      return `${name} is 3 hours overdue.${line.place ? ` Last heard from at ${placeWords(line.place)}.` : ''}`;
     default:
       return null;
   }

@@ -4,6 +4,7 @@
  */
 import { nextTimeInWindow } from '../domain/data-checks.js';
 import type { Stores } from '../domain/stores.js';
+import { georgiaToday } from '../lib/georgia-today.js';
 import type { Logger } from '../lib/logger.js';
 import { saveAllSeeds } from './data-sources/seed-archive.js';
 import type { DataSourceDeps } from './data-sources/types.js';
@@ -23,17 +24,27 @@ export const HOUSEKEEPING_WINDOW = { fromHour: 1, toHour: 2 } as const;
 
 /** Every task of the daily run, in order. `sourceDeps` (the server gives it): seed files are saved again too. */
 export function housekeepingTasks(
-  stores: Pick<Stores, 'clearExpiredSignIns'>,
+  stores: Pick<Stores, 'clearExpiredSignIns' | 'outbox'>,
   sourceDeps: DataSourceDeps | null = null,
 ): HousekeepingTask[] {
   return [
-    ...(sourceDeps
-      ? [{ name: 'seed-files', run: ({ signal }: { signal: AbortSignal }) => saveAllSeeds(sourceDeps, signal) }]
-      : []),
     {
       name: 'expired-sign-ins',
       run: async ({ now }) => ({ ...(await stores.clearExpiredSignIns(now)) }),
     },
+    {
+      name: 'finished-trips',
+      run: async ({ now }) => ({ ...(await stores.outbox.clearOldTrips(now)) }),
+    },
+    {
+      // Written now, sent at 9 AM (`reminderAt`).
+      name: 'not-home-reminders',
+      run: async ({ now }) => ({ reminders: await stores.outbox.remindNotHome(georgiaToday(now)) }),
+    },
+    // Last: a slow S3 holds up nothing else.
+    ...(sourceDeps
+      ? [{ name: 'seed-files', run: ({ signal }: { signal: AbortSignal }) => saveAllSeeds(sourceDeps, signal) }]
+      : []),
   ];
 }
 

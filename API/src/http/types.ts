@@ -14,6 +14,7 @@ import type { SharePictures } from '../domain/share-picture.js';
 import type { LlmProvider } from '../infra/llm/index.js';
 import type { Logger } from '../lib/logger.js';
 import type { Stores } from '../domain/stores.js';
+import type { DueTimer } from '../services/trips/due-timer.js';
 import type { CacheState, ResponseCache } from './response-cache.js';
 
 /** Everything route handlers need, injected once at startup (and replaceable in tests). */
@@ -44,6 +45,8 @@ export interface AppDeps {
   readonly huntExporter?: HuntExporter | null;
   /** Draws the pictures shared links show; absent or null: links have none (tests). */
   readonly sharePictures?: SharePictures | null;
+  /** Watches for people overdue on trips; `/health` fails when it stopped. Absent or null: not watched here (tests). */
+  readonly dueTimer?: Pick<DueTimer, 'healthy'> | null;
 }
 
 export interface AppEnv {
