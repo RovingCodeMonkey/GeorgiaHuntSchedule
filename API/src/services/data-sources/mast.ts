@@ -30,6 +30,7 @@ import {
   type MastSurvey,
 } from '../../domain/mast.js';
 import { matchMastRoutes } from '../mast.js';
+import { staffInputs } from './staff-loads.js';
 import { defineSource, diffRows, sha256, type CheckResult, type DataSourceDeps } from './types.js';
 
 /** DNR's bear page, which links the latest survey's PDF (and keeps only that one). */
@@ -66,16 +67,27 @@ function surveyRows(s: MastSurvey | null): Map<string, Row> {
 
 const blank = (r: MastRatings): boolean => MAST_COLUMNS.every((c) => r[c] === null);
 
-/** The committed file, else the stored copy, else nothing: what a load's seed file starts from. */
+/**
+ * What a load's seed file starts from: the committed file (else the stored copy, else nothing) with the
+ * surveys staff applied.
+ */
 async function baseFile(deps: DataSourceDeps): Promise<MastSeed> {
   const committed = await deps.mastSeeds?.read();
   const stored = await deps.stores.mast.stored();
+  const staff = (await staffInputs('mast', await deps.stores.mast.seasons(), deps)).map((input) =>
+    MastSurveySchema.parse(input),
+  );
   return {
     format: MAST_FORMAT,
     source: committed?.source ?? MAST_SOURCE,
     routes: stored?.routes.length ? stored.routes : (committed?.routes ?? []),
-    surveys: committed?.surveys ?? stored?.surveys ?? [],
+    surveys: staff.reduce(withSurvey, committed?.surveys ?? stored?.surveys ?? []),
   };
+}
+
+/** The surveys with one put in, oldest first. */
+function withSurvey(surveys: readonly MastSurvey[], survey: MastSurvey): MastSurvey[] {
+  return [...surveys.filter((s) => s.season !== survey.season), survey].sort((a, b) => a.season - b.season);
 }
 
 function seedText(seed: MastSeed, deps: DataSourceDeps): { name: string; text: string } {
@@ -222,10 +234,7 @@ export const mast = defineSource<MastSurvey>({
 
   async seedFile(input, _season, _meta, deps) {
     const base = await baseFile(deps);
-    const surveys = [...base.surveys.filter((s) => s.season !== input.season), input].sort(
-      (a, b) => a.season - b.season,
-    );
-    return seedText({ ...base, surveys }, deps);
+    return seedText({ ...base, surveys: withSurvey(base.surveys, input) }, deps);
   },
 });
 

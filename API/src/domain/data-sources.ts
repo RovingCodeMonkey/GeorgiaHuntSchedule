@@ -181,7 +181,10 @@ export interface DataSourceSummary {
 /**
  * Raw files behind loads (fetched responses, uploads), kept so a load can be checked against what the
  * source published and re-read after a parser fix. Keyed `raw/<source>/<sha256>.<ext>`, so one file
- * is stored once. A folder for developers and tests; S3 in production (later).
+ * is stored once. A folder for developers and tests; S3 in production (`SOURCE_ARCHIVE_BUCKET`).
+ *
+ * It also holds the seed files of what staff applied (`seeds/<file>`, replaced at each change), which
+ * `.github/workflows/seed-sync.yml` copies into `API/seed/`.
  */
 export interface SourceArchive {
   /** Stores the bytes (unless already there) and returns their key. */
@@ -193,6 +196,16 @@ export interface SourceArchive {
   putAt(key: string, bytes: Uint8Array): Promise<void>;
   /** The bytes, or null when the key isn't there. */
   get(key: string): Promise<Uint8Array<ArrayBuffer> | null>;
+  /** Stores a seed file under its name in `API/seed/`, replacing the one there. Throws for any other kind of name. */
+  putSeed(name: string, text: string): Promise<void>;
+  /** The seed file's text, or null when none was stored. */
+  getSeed(name: string): Promise<string | null>;
+}
+
+/** The archive key of a seed file. Throws for a name that isn't one. */
+export function seedKey(name: string): string {
+  if (!/^[a-z0-9][a-z0-9-]*\.(json|geojson)$/.test(name)) throw new Error(`Not a seed file name: ${name}`);
+  return `seeds/${name}`;
 }
 
 /** The archive key of a file: content-addressed, so the same file is stored once. */

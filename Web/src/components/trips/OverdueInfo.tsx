@@ -4,12 +4,21 @@ import { Button, CloseButton, Group, SimpleGrid, Stack, Text, TextInput } from '
 import { useState, type JSX } from 'react';
 import { api, unwrap } from '../../api/client';
 import { usualHomeBy } from '../../trips/core/checkIn';
+import { followerNames } from '../../trips/core/follow';
 import { fromMomentField, toMomentField } from '../../trips/core/late';
-import type { TripDto } from '../../trips/core/plan';
+import { listNames, type TripDto } from '../../trips/core/plan';
 import { useTouch } from '../../trips/useTouch';
 import { useTripChange } from '../../trips/useTrips';
 import { Section } from '../Section';
 import { TripSheet } from './TripSheet';
+
+/** " Mom, who follows you from home, sees it until you’re home."; '' with no follower. */
+function followersSee(trip: TripDto, what: 'it' | 'them'): string {
+  const names = followerNames(trip);
+  if (names.length === 0) return '';
+  const [follow, see] = names.length === 1 ? ['follows', 'sees'] : ['follow', 'see'];
+  return ` ${listNames(names)}, who ${follow} you from home, ${see} ${what} until you’re home.`;
+}
 
 /** "If you’re overdue" on the People tab: when this user should be home, and what the others get if they aren't. */
 export function OverdueInfo({
@@ -31,7 +40,10 @@ export function OverdueInfo({
     { label: 'Vehicle', value: looks || 'Not set' },
   ];
   return (
-    <Section title="If you’re overdue" description="Everyone on the trip sees this if you’re 3 hours overdue.">
+    <Section
+      title="If you’re overdue"
+      description={`Everyone on the trip sees this if you’re 3 hours overdue.${followersSee(trip, 'it')}`}
+    >
       <Stack gap="xs" component="dl" m={0}>
         {rows.map((row) => (
           <div key={row.label}>
@@ -179,8 +191,8 @@ export function OverdueInfoSheet({
           />
         </SimpleGrid>
         <Text size="sm" c="dimmed">
-          Everyone on the trip sees your phone, vehicle and tag if you’re 3 hours overdue, and nobody does before that.
-          We fill them in on your next trip.
+          Everyone on the trip sees your phone, vehicle and tag if you’re 3 hours overdue, and not before that.
+          {followersSee(trip, 'them')} We fill them in on your next trip.
         </Text>
       </Stack>
     </TripSheet>

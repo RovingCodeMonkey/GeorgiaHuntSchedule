@@ -1,7 +1,10 @@
 /** Trips for tests: a trip builder like the API's answer, and handlers that record what the page sent. */
 import type {
+  FollowDto,
+  FollowPlanDto,
   TripDto,
   TripEventDto,
+  TripFollowerDto,
   TripLateDto,
   TripPersonDto,
   TripPlaceDto,
@@ -183,6 +186,83 @@ export function samTrip(over: Partial<TripDto> = {}): TripDto {
     home_by: null,
     contact: { phone: '', vehicle: '', tag: '' },
     question: null,
+    followers: [],
+    ...over,
+  };
+}
+
+/** The key of Mom's link. */
+export const MOM_KEY = '21.c2lnbmF0dXJl';
+
+/** Mom follows Sam by a private link, with an email address unless `over` says otherwise. */
+export function follower(over: Partial<TripFollowerDto> = {}): TripFollowerDto {
+  return {
+    id: 21,
+    name: 'Mom',
+    friend: null,
+    email: 'mom@example.org',
+    emails_stopped: false,
+    opened_at: null,
+    key: MOM_KEY,
+    ...over,
+  };
+}
+
+/** Sam's part of the trip as Mom gets it: at the food plot stand since 2:48 PM on Dec 27, back by 6:30 PM. */
+export function followed(over: Partial<FollowDto> = {}): FollowDto {
+  const plan = (p: TripPlanDto): FollowPlanDto => ({
+    id: p.id,
+    kind: p.kind,
+    hunt: p.hunt,
+    spot: p.spot,
+    name: p.name,
+    public_land: p.public_land,
+    county: p.county,
+    days: p.days,
+    hunt_days: p.hunt_days.flatMap((d) => d.days),
+  });
+  const { user_id: _, ...now } = status(SAM, {
+    place: place('Food plot stand', 12),
+    back_by: '2026-12-27T23:30:00.000Z',
+    vehicle: {
+      place: place('Gate 4', 11),
+      spot: { lat: 30.7765, lon: -84.8965 },
+      note: '',
+      since: '2026-12-27T19:48:00.000Z',
+    },
+  });
+  return {
+    id: 21,
+    person: SAM.name,
+    you: 'Mom',
+    from: '2026-12-26',
+    to: '2026-12-30',
+    ended_at: null,
+    status: now,
+    home_by: '2026-12-31T01:00:00.000Z',
+    tells_at: null,
+    contact: SEARCH.contact,
+    counties: ['Seminole'],
+    plans: [
+      plan(huntPlan(1, 'Lake Seminole WMA', 7, { from: '2026-12-26', to: '2026-12-28' })),
+      plan(pinPlan(10, { days: [{ from: '2026-12-26', to: '2026-12-28' }] })),
+      plan(
+        pinPlan(12, {
+          kind: 'spot',
+          name: 'Food plot stand',
+          spot: { lat: 30.778, lon: -84.909, radius_m: null },
+          days: [{ from: '2026-12-26', to: '2026-12-28' }],
+        }),
+      ),
+    ],
+    private_areas: [],
+    events: [
+      { id: 1, kind: 'arrived', text: 'Sam has arrived at Camp, site 14.', at: '2026-12-26T16:40:00.000Z' },
+      { id: 2, kind: 'leaving', text: 'Sam is leaving Camp, site 14.', at: '2026-12-27T19:10:00.000Z' },
+      { id: 3, kind: 'arrived', text: 'Sam has arrived at Food plot stand.', at: '2026-12-27T19:48:00.000Z' },
+    ],
+    can_say_heard: false,
+    gets_emails: true,
     ...over,
   };
 }
@@ -205,7 +285,7 @@ export function tripSummary(over: Partial<TripSummaryDto> = {}): TripSummaryDto 
   };
 }
 
-export const NO_TRIPS: TripsResponse = { now: [], invites: [], coming: [], past: [] };
+export const NO_TRIPS: TripsResponse = { now: [], invites: [], coming: [], past: [], following: [] };
 
 /** Bodies the page sent, by "METHOD path". */
 export interface Sent {
@@ -269,5 +349,20 @@ export function tripHandlers(
     http.post('*/api/trips/:id/due', async ({ request }) => said('POST due', await request.json())),
     http.put('*/api/trips/:id/me/vehicle', async ({ request }) => reply('PUT vehicle', await request.json())),
     http.delete('*/api/trips/:id/people/:user', ({ params }) => reply(`DELETE ${String(params.user)}`, null)),
+    http.post('*/api/trips/:id/followers', async ({ request }) => {
+      const body = await request.json();
+      sent.push({ route: 'POST follower', body });
+      return (
+        options.answer?.('POST follower', body) ??
+        HttpResponse.json({ trip: trip(), follower: { id: trip().followers.at(-1)?.id ?? 0 } })
+      );
+    }),
+    http.delete('*/api/trips/:id/followers/:follower', ({ params }) =>
+      reply(`DELETE follower ${String(params.follower)}`, null),
+    ),
+    // Nobody lets this user follow them on a trip they aren't on, unless a test says so.
+    http.get('*/api/trips/:id/following', () =>
+      HttpResponse.json({ error: { code: 'NOT_FOUND', message: 'No such trip' } }, { status: 404 }),
+    ),
   ];
 }

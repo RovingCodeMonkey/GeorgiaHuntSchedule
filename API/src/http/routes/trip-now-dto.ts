@@ -3,9 +3,27 @@
  * A phone's place is only in `TripLateDto.search`: for the others, once its person is 3 hours overdue.
  */
 import { tellsAt } from '../../domain/trip-due.js';
-import { tripClock, tripSentence, type TripStateKind, type VisiblePlace } from '../../domain/trip-events.js';
-import type { VisibleEvent, VisibleLate, VisibleQuestion, VisibleStatus } from '../../domain/trips.js';
+import {
+  tripClock,
+  tripSentence,
+  type TripLine,
+  type TripStateKind,
+  type VisiblePlace,
+} from '../../domain/trip-events.js';
+import type { TripHuntState, VisibleEvent, VisibleLate, VisibleQuestion, VisibleStatus } from '../../domain/trips.js';
 import type { FriendDto } from './friends.js';
+
+export interface TripHuntDto {
+  readonly id: number;
+  readonly season_start_year: number;
+  readonly public_land_id: number | null;
+  readonly location_type: string;
+  readonly location_name: string;
+  readonly animal: string;
+  readonly weapon_type: string;
+  readonly start_date: string | null;
+  readonly end_date: string | null;
+}
 
 /** A place someone named. `private`: one this user may not see, with its area's name and nothing else. */
 export interface TripPlaceDto {
@@ -32,8 +50,11 @@ export interface TripStatusDto {
   readonly place: TripPlaceDto | null;
   readonly since: string | null;
   readonly back_by: string | null;
-  /** The latest word came from someone else (`by` null once their account is gone). */
-  readonly heard: { readonly by: FriendDto | null; readonly at: string } | null;
+  /**
+   * The latest word came from someone else: `name` says who, as a sentence starts ("Dale", "Mom", "Someone on the trip").
+   * `by` is null for a follower, and once their account is gone.
+   */
+  readonly heard: { readonly by: FriendDto | null; readonly name: string; readonly at: string } | null;
   readonly vehicle: TripVehicleDto | null;
   readonly late: TripLateDto | null;
 }
@@ -102,13 +123,27 @@ const placeDto = (p: VisiblePlace): TripPlaceDto => ({ kind: p.kind, item_id: p.
 
 const personDto = (p: FriendDto): FriendDto => ({ id: p.id, name: p.name, image: p.image });
 
-export const statusDto = (s: VisibleStatus): TripStatusDto => ({
-  user_id: s.userId,
+export const huntDto = (h: TripHuntState): TripHuntDto => ({
+  id: h.id,
+  season_start_year: h.seasonStartYear,
+  public_land_id: h.publicLandId,
+  location_type: h.locationType,
+  location_name: h.locationName,
+  animal: h.animal,
+  weapon_type: h.weaponType,
+  start_date: h.startDate,
+  end_date: h.endDate,
+});
+
+export const statusDto = (s: VisibleStatus): TripStatusDto => ({ user_id: s.userId, ...whereDto(s) });
+
+/** Where someone is, without whose status it is. */
+export const whereDto = (s: Omit<VisibleStatus, 'userId'>): Omit<TripStatusDto, 'user_id'> => ({
   state: s.state,
   place: s.place && placeDto(s.place),
   since: s.since,
   back_by: s.backBy,
-  heard: s.heard && { by: s.heard.by && personDto(s.heard.by), at: s.heard.at },
+  heard: s.heard && { by: s.heard.by && personDto(s.heard.by), name: s.heard.name, at: s.heard.at },
   vehicle: s.vehicle && {
     place: placeDto(s.vehicle.place),
     spot: s.vehicle.spot && { lat: s.vehicle.spot.lat, lon: s.vehicle.spot.lon },
@@ -154,8 +189,11 @@ export const eventDto = (e: VisibleEvent): TripEventDto => ({
   kind: e.kind,
   about: personDto(e.about),
   by: e.by && personDto(e.by),
-  // The day of a time is told from the day the line was sent, so an old line reads as it did.
-  text: tripSentence(e, (iso) => tripClock(iso, new Date(e.at))) ?? '',
+  text: lineText(e),
   note: e.note,
   at: e.at,
 });
+
+/** A line in words. The day of a time is told from the day the line was sent, so an old line reads as it did. */
+export const lineText = (line: TripLine & { readonly at: string }): string =>
+  tripSentence(line, (iso) => tripClock(iso, new Date(line.at))) ?? '';

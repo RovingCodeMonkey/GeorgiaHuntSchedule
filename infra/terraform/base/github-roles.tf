@@ -57,7 +57,7 @@ locals {
       ]
     }
 
-    # seed-sync.yml (docs/plans/2026-12-source-archive-s3.md) copies the seed files into the repository.
+    # seed-sync.yml copies the seed files into the repository.
     seed-sync = {
       subject = "${var.github_subject}:ref:refs/heads/main"
       statements = [

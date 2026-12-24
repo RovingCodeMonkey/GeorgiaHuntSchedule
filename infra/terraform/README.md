@@ -83,6 +83,7 @@ What each setting does is in [`deploy/.env.example`](../../deploy/.env.example).
 | `DEPLOY_SSH_KEY`                                                                           | The whole file `~/.ssh/ga-hunts-deploy`                   |
 | `BETTER_AUTH_SECRET`                                                                       | `openssl rand -base64 32`                                 |
 | `SMTP_URL`, `LITESTREAM_ACCESS_KEY_ID`, `LITESTREAM_SECRET_ACCESS_KEY`                     | `terraform output -json server_env`, which prints secrets |
+| `SOURCES_ACCESS_KEY_ID`, `SOURCES_SECRET_ACCESS_KEY`                                       | The same output                                           |
 | `BETTER_AUTH_SECRETS`, `GEMINI_API_KEY`, `GOOGLE_CLIENT_SECRET`, `MICROSOFT_CLIENT_SECRET` | Only if used                                              |
 
 **Variables, for the repository** (not secret):
@@ -92,14 +93,15 @@ What each setting does is in [`deploy/.env.example`](../../deploy/.env.example).
 | `SITE_HOST`                                                       | The site's host name, without `https://`                                                       |
 | `MAIL_FROM`                                                       | Such as `Georgia Hunts <no-reply@huntgeorgia.rovingcodemonkey.io>`                             |
 | `LITESTREAM_BUCKET`                                               | `ga-hunts-db`, or what `server_env` says                                                       |
-| `DEPLOY_ROLE_ARN`, `RESTORE_TEST_ROLE_ARN`                        | `deploy` and `restore-test` in `terraform output github_role_arns`                             |
+| `SOURCE_ARCHIVE_BUCKET`                                           | `ga-hunts-sources`, or what `server_env` says                                                  |
+| `DEPLOY_ROLE_ARN`, `RESTORE_TEST_ROLE_ARN`, `SEED_SYNC_ROLE_ARN`  | `deploy`, `restore-test`, `seed-sync` in `terraform output github_role_arns`                   |
 | `OWNER_PUBLIC_KEY`, `DEPLOY_PUBLIC_KEY`                           | The one line in `ga-hunts-owner.pub` and in `ga-hunts-deploy.pub`                              |
 | `SIGNUP_MODE`                                                     | `invite`, `open` or `approval`                                                                 |
 | `REQUIRE_EXISTING_DB`                                             | `false` for the very first start only, then delete it                                          |
 | `DEPLOY_ENABLED`                                                  | `true` once the server runs: merges deploy, and the weekly restore test runs                   |
 | `GOOGLE_CLIENT_ID`, `MICROSOFT_CLIENT_ID`, `MICROSOFT_TENANT_ID`  | Only if used                                                                                   |
-| `STATS_URL`                                                       | Blank until you [turn on the visit counts](../../docs/ops/runbook.md#turn-on-the-visit-counts) |
 | `SEARCH_CACHE_MB`, `EXPORT_WORKERS`, `PUBLIC_REQUESTS_PER_MINUTE` | Only to tune the server; `API/.env.example` has the defaults                                   |
+| `STATS_URL`                                                       | Blank until you [turn on the visit counts](../../docs/ops/runbook.md#turn-on-the-visit-counts) |
 
 ## Later changes
 

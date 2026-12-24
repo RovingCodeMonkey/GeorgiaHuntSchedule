@@ -351,6 +351,34 @@ for (const colorScheme of ['light', 'dark'] as const) {
         await bob.getByRole('button', { name: /^I’ve heard from/ }).click();
         await expect(bob.getByRole('dialog', { name: /^You’ve heard from/ })).toBeVisible();
         found['You’ve heard from'] = await seriousProblems(bob);
+
+        // Someone at home follows Ann by a private link: Share, the link, the page it opens, and the list.
+        await page.goto(`/trips/${String(now.id)}`);
+        await page.getByRole('button', { name: 'Share' }).click();
+        const share = page.getByRole('dialog', { name: 'Let someone follow you' });
+        await share.getByRole('textbox', { name: 'Who is it for?' }).fill('Mom');
+        found.Share = await seriousProblems(page);
+        await share.getByRole('button', { name: 'Make the link' }).click();
+        const linkSheet = page.getByRole('dialog', { name: 'Mom can follow you' });
+        const link = await linkSheet.getByRole('textbox', { name: 'The link' }).inputValue();
+        found['The link'] = await seriousProblems(page);
+        await linkSheet.getByRole('button', { name: 'Done' }).click();
+        await page.getByRole('tab', { name: 'People' }).click();
+        await expect(page.getByRole('button', { name: 'More for Mom' })).toBeVisible();
+        found.Followers = await seriousProblems(page);
+        await bob.goto(link);
+        await expect(bob.getByRole('region', { name: 'What to do' })).toBeVisible();
+        found['Follow page, overdue'] = await seriousProblems(bob);
+        const back = {
+          client_id: `back-${project}-${colorScheme}-${String(Date.now())}`,
+          what: 'home',
+          at: new Date().toISOString(),
+        };
+        const answered = await page.request.post(`${nowPath}/check-ins`, { data: back });
+        expect(answered.ok(), await answered.text()).toBe(true);
+        await bob.reload();
+        await expect(bob.getByRole('region', { name: /is home safe$/ })).toBeVisible();
+        found['Follow page, home'] = await seriousProblems(bob);
         await bobContext.close();
 
         await expectNone(found);

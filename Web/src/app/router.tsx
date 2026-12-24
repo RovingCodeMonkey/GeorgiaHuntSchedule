@@ -169,6 +169,20 @@ const answerRoute = createRoute({
   component: lazyRouteComponent(() => import('../pages/trips/AnswerPage'), 'AnswerPage'),
 });
 
+/** Someone's trip, for whoever they sent the private link to: the key is in the hash. */
+const followRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/t',
+  component: lazyRouteComponent(() => import('../pages/trips/FollowPage'), 'FollowPage'),
+});
+
+/** "Stop these emails" from an email to someone following a trip. */
+const stopEmailsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/t/stop',
+  component: lazyRouteComponent(() => import('../pages/trips/StopEmailsPage'), 'StopEmailsPage'),
+});
+
 // ----- Signed-in pages -------------------------------------------------------------------------
 
 /** Pathless layout: everything under it needs a session (else → /login?redirect=…). */
@@ -382,7 +396,9 @@ const routeTree = rootRoute.addChildren([
   resetPasswordRoute,
   acceptInviteRoute,
   registerRoute,
+  followRoute,
   answerRoute,
+  stopEmailsRoute,
   signedInRoute.addChildren([
     accountRoute,
     tripsRoute,

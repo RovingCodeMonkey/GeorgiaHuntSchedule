@@ -83,8 +83,8 @@ Every change goes through a pull request; the owner reviews and merges.
 - **Privacy:**
   - NEVER put the user's location in a URL or a server log. The one exception is the rounded `near=lat,lon` a user chooses to share.
   - Free days live only on the account: NEVER in the URL, offline storage, or friends' views.
-  - Trips are personal: `visibleTrip` (`API/src/domain/trips.ts`) is the only way a trip leaves the API, and a plan a viewer may not
-    see is left out of the answer, never sent with a flag.
+  - Trips are personal: `visibleTrip` (`API/src/domain/trips.ts`) is the only way a trip leaves the API, but for the part someone at home
+    follows (`followedTrip`, `API/src/domain/trip-followers.ts`), and a plan a viewer may not see is left out of the answer, never sent with a flag.
 - **Secrets:** NEVER read or commit `.env` (`.env.example` is fine), Terraform state or `*.tfvars`, or a `ga-hunts-*` key.
 - **AWS:** NEVER run `terraform apply` or `terraform destroy` from a session: nearly any change to `infra/terraform/box` replaces the
   server.

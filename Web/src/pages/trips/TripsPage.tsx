@@ -1,4 +1,5 @@
-import type { TripSummaryDto } from '@ga-hunts/api/rpc';
+import type { TripFollowingDto, TripSummaryDto } from '@ga-hunts/api/rpc';
+import { firstName } from '@ga-hunts/api/trip-events';
 import { Container, Group, Loader, Paper, Stack, Text, Title } from '@mantine/core';
 import { IconChevronRight, IconMap2, IconPlus } from '@tabler/icons-react';
 import type { JSX } from 'react';
@@ -16,7 +17,7 @@ import { todayIso } from '../../search/when';
 import { tripDatesLabel, waitingLabel, whenLabel } from '../../trips/core/plan';
 import { useTrips } from '../../trips/useTrips';
 
-/** The user's trips: invites waiting for an answer, on now and coming up, and past ones; and New trip. */
+/** The user's trips: invites waiting for an answer, on now and coming up, friends' they follow, and past ones; and New trip. */
 export function TripsPage(): JSX.Element {
   useDocumentTitle('Trips');
   const trips = useTrips();
@@ -24,7 +25,8 @@ export function TripsPage(): JSX.Element {
   const data = trips.data;
   const current = data ? [...data.now, ...data.coming] : [];
   const invites = data?.invites ?? [];
-  const empty = data !== undefined && current.length + invites.length + data.past.length === 0;
+  const following = data?.following ?? [];
+  const empty = data !== undefined && current.length + invites.length + data.past.length + following.length === 0;
 
   return (
     <PageShell>
@@ -74,6 +76,15 @@ export function TripsPage(): JSX.Element {
               {current.length > 0 && (
                 <Section title="Coming up">
                   <TripList trips={current} today={today} />
+                </Section>
+              )}
+              {following.length > 0 && (
+                <Section title="Following" description="Friends who let you follow them from home.">
+                  <Stack gap="xs">
+                    {following.map((f) => (
+                      <FollowingCard key={`${String(f.trip_id)}-${f.person.id}`} following={f} today={today} />
+                    ))}
+                  </Stack>
                 </Section>
               )}
               {data && data.past.length > 0 && (
@@ -131,6 +142,41 @@ function InviteRow({ trip }: { readonly trip: TripSummaryDto }): JSX.Element {
         See the trip
       </ButtonLink>
     </Group>
+  );
+}
+
+/** A friend's trip this user follows from home: whose, when, and whether they are overdue or home; it opens their part of it. */
+function FollowingCard({
+  following: f,
+  today,
+}: {
+  readonly following: TripFollowingDto;
+  readonly today: string;
+}): JSX.Element {
+  const title = `${firstName(f.person.name)}’s trip`;
+  const about = f.overdue ? 'Overdue' : f.home ? 'Home safe' : whenLabel(f, today);
+  return (
+    <Paper withBorder radius="md" component="article" aria-label={title}>
+      <CardLink to="/trips/$tripId" params={{ tripId: String(f.trip_id) }} p="sm" w="100%" style={{ display: 'block' }}>
+        <Group justify="space-between" wrap="nowrap" gap="sm">
+          <Stack gap={2} style={{ minWidth: 0 }}>
+            <Text fw={600} lineClamp={2}>
+              {title}
+            </Text>
+            <Text size="sm">{tripDatesLabel(f)}</Text>
+            {about && (
+              <Text size="sm" {...(f.overdue ? { c: 'red', fw: 600 } : { c: 'dimmed' })}>
+                {about}
+              </Text>
+            )}
+          </Stack>
+          <Group gap="xs" wrap="nowrap">
+            <UserAvatar name={f.person.name} image={f.person.image} size={26} aria-hidden />
+            <IconChevronRight size={18} aria-hidden />
+          </Group>
+        </Group>
+      </CardLink>
+    </Paper>
   );
 }
 

@@ -330,6 +330,13 @@
       "when": 1798093188555,
       "tag": "0046_trip_overdue",
       "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "6",
+      "when": 1798135026402,
+      "tag": "0047_trip_followers",
+      "breakpoints": true
     }
   ]
 }

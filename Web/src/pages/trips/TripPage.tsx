@@ -23,6 +23,7 @@ import {
   IconMapPinPlus,
   IconPencil,
   IconPlus,
+  IconShare,
   IconTrash,
 } from '@tabler/icons-react';
 import { useQueryClient } from '@tanstack/react-query';
@@ -42,7 +43,9 @@ import { QueryErrorAlert } from '../../components/QueryErrorAlert';
 import CheckInSheet from '../../components/trips/CheckInSheet';
 import { CheckInsTab } from '../../components/trips/CheckInsTab';
 import { Faces } from '../../components/trips/Faces';
-import { HeardSheet } from '../../components/trips/HeardSheet';
+import { FollowedTrip } from '../../components/trips/FollowedTrip';
+import { FollowersSheet } from '../../components/trips/Followers';
+import { TripHeardSheet } from '../../components/trips/HeardSheet';
 import { MissingPanel, QuestionPanel } from '../../components/trips/LatePanels';
 import { OverdueInfoSheet } from '../../components/trips/OverdueInfo';
 import { InviteFriendsSheet, LeaveTripModal, PeopleTab, YourDatesSheet } from '../../components/trips/PeopleTab';
@@ -96,7 +99,8 @@ type Adding =
 /** A place to stay for just this user, on all their nights. */
 const OWN_PLACE: PinStart = { kind: 'tent', audience: 'one', days: null };
 
-type Sheet = 'info' | 'add' | 'delete' | 'leave' | 'dates' | 'invite' | 'overdue-info' | 'check-in' | 'home' | null;
+type Sheet =
+  'info' | 'add' | 'delete' | 'leave' | 'dates' | 'invite' | 'overdue-info' | 'check-in' | 'home' | 'follow' | null;
 
 /**
  * One trip (`/trips/$tripId`): its map and plan, day by day, and its people; for someone invited, the page where they
@@ -113,8 +117,9 @@ function TripView({ id }: { readonly id: number }): JSX.Element {
   const me = useMe().data?.user?.id ?? '';
   useDocumentTitle(trip.data?.name ?? 'Trip');
   if (trip.error instanceof ApiError && trip.error.status === 404) {
-    // It was here a moment ago: they were removed while looking at it, or it was deleted.
-    return <TripMissing removed was={trip.data !== undefined} />;
+    // Not on it, but perhaps following someone who is. Or it was here a moment ago: they were removed while looking at it,
+    // or it was deleted.
+    return <FollowedTrip tripId={id} missing={<TripMissing removed was={trip.data !== undefined} />} />;
   }
   if (trip.error && !trip.data) {
     return (
@@ -318,6 +323,17 @@ function TripLoaded({ trip, me }: { readonly trip: TripDto; readonly me: string 
         >
           Add a pin
         </Button>
+        {trip.ended_at === null && (
+          <Button
+            variant="default"
+            leftSection={<IconShare size={18} />}
+            onClick={() => {
+              setSheet('follow');
+            }}
+          >
+            Share
+          </Button>
+        )}
         <Menu position="bottom-end" withinPortal>
           <Menu.Target>
             <ActionIcon variant="default" size={36} aria-label="More for this trip">
@@ -438,6 +454,9 @@ function TripLoaded({ trip, me }: { readonly trip: TripDto; readonly me: string 
       }}
       onOverdueInfo={() => {
         setSheet('overdue-info');
+      }}
+      onFollow={() => {
+        setSheet('follow');
       }}
     />
   );
@@ -653,6 +672,14 @@ function TripLoaded({ trip, me }: { readonly trip: TripDto; readonly me: string 
           }}
         />
       )}
+      {sheet === 'follow' && (
+        <FollowersSheet
+          trip={trip}
+          onClose={() => {
+            setSheet(null);
+          }}
+        />
+      )}
       {sheet === 'overdue-info' && (
         <OverdueInfoSheet
           trip={trip}
@@ -662,7 +689,7 @@ function TripLoaded({ trip, me }: { readonly trip: TripDto; readonly me: string 
         />
       )}
       {heardFrom && (
-        <HeardSheet
+        <TripHeardSheet
           trip={trip}
           person={heardFrom}
           onClose={() => {

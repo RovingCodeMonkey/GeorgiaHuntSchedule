@@ -128,6 +128,7 @@ function example(): TripState {
     dues: [],
     searches: new Map(),
     vehicles: [],
+    followers: [],
   };
 }
 

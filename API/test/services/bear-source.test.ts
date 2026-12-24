@@ -179,6 +179,13 @@ describe('the bear harvest summary as a data source', () => {
     expect(written.seasons[0]?.season).toBe(2026);
     expect(written.seasons.slice(1)).toEqual(committed.seasons);
     expect(written.zones.find((z) => z.season === 2026)?.north).toBe(401);
+
+    // The next year's file still holds it, though git doesn't yet.
+    const next = await stageForm('bear', 2027, { ...typed, season: 2027, zones: [] }, deps, STAFF);
+    await applyLoad(next.id, deps, STAFF);
+    const both = BearHarvestSeedSchema.parse(JSON.parse((await seedFileOf(next.id, deps)).text));
+    expect(both.seasons.slice(1)).toEqual(written.seasons);
+    expect(both.zones).toEqual(written.zones);
   });
 
   it('refuses a PDF that isn’t a summary, and a season that doesn’t match', async () => {

@@ -41,7 +41,7 @@ describe('a housekeeping run', () => {
 
   it('clears expired sign-ins and finished trips, and writes the day’s reminders', async () => {
     const clearExpiredSignIns = vi.fn(() => Promise.resolve({ sessions: 1, verifications: 2, rateLimits: 3 }));
-    const clearOldTrips = vi.fn(() => Promise.resolve({ events: 4, people: 1 }));
+    const clearOldTrips = vi.fn(() => Promise.resolve({ events: 4, people: 1, followers: 2 }));
     const remindNotHome = vi.fn(() => Promise.resolve(2));
     const outbox = { clearOldTrips, remindNotHome } as unknown as Stores['outbox'];
     const signal = new AbortController().signal;

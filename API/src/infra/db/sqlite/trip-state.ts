@@ -7,12 +7,14 @@ import type { DayRange } from '../../../domain/mark-days.js';
 import {
   goingMember,
   tripMarkKey,
+  type TripFollowerState,
   type TripHuntState,
   type TripItemKind,
   type TripItemState,
   type TripMemberState,
   type TripState,
 } from '../../../domain/trips.js';
+import { friendsNow, usable } from './friend-store.js';
 import { markDayRows, markKey } from './hunt-mark-store.js';
 import type { SqliteTx } from './lookups.js';
 import {
@@ -21,6 +23,7 @@ import {
   huntMarks,
   hunts,
   publicLands,
+  tripFollowers,
   tripItemDays,
   tripItemPeople,
   tripItems,
@@ -30,7 +33,7 @@ import {
   weaponTypes,
 } from './schema.js';
 import { loadDues, loadSearches } from './trip-due-state.js';
-import { loadLatestEvents, loadVehicles, type TripDb } from './trip-log.js';
+import { followerName, loadLatestEvents, loadVehicles, type TripDb } from './trip-log.js';
 
 export const nowIso = (): string => new Date().toISOString();
 
@@ -89,6 +92,32 @@ export function huntsById(db: TripDb, ids: readonly number[]): Map<number, TripH
     .where(inArray(hunts.id, [...ids]))
     .all();
   return new Map(rows.map((r) => [r.id, r]));
+}
+
+/** Everyone who follows a member of the trip from home, the first asked first. */
+function loadFollowers(db: TripDb, tripId: number): TripFollowerState[] {
+  return db
+    .select({
+      f: tripFollowers,
+      friend: { id: user.id, name: user.name, image: user.image },
+      usable: sql<number>`${usable()}`,
+    })
+    .from(tripFollowers)
+    .leftJoin(user, eq(user.id, tripFollowers.friendId))
+    .where(eq(tripFollowers.tripId, tripId))
+    .orderBy(asc(tripFollowers.id))
+    .all()
+    .map(({ f, friend, usable: ok }) => ({
+      id: f.id,
+      userId: f.userId,
+      friend,
+      name: followerName(f.label, friend?.name ?? null),
+      nonce: f.nonce,
+      email: f.email,
+      emailsStopped: f.emailsStoppedAt !== null,
+      lastOpenedAt: f.lastOpenedAt,
+      works: friend === null || (Boolean(ok) && friendsNow(db, f.userId, friend.id)),
+    }));
 }
 
 /** Everything of one trip, for the rules in `domain/trips.ts`. */
@@ -221,5 +250,6 @@ export function loadTripState(db: TripDb, tripId: number): TripState | null {
     vehicles,
     dues,
     searches: loadSearches(db, tripId, { dues, latest, items, vehicles }),
+    followers: loadFollowers(db, tripId),
   };
 }

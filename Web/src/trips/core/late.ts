@@ -2,7 +2,7 @@
  * The words for someone who missed their time (pure): the question they get, and what the others need three hours after
  * it. Nothing here says that they are somewhere, only where they were last. The steps are the API's (`trip-due`).
  */
-import type { TripQuestionDto, TripStatusDto } from '@ga-hunts/api/rpc';
+import type { TripLateDto, TripQuestionDto, TripStatusDto } from '@ga-hunts/api/rpc';
 import {
   countyWords,
   easternMoment,
@@ -125,11 +125,11 @@ export const coordinates = (at: { readonly lat: number; readonly lon: number }):
   `${at.lat.toFixed(5)}, ${at.lon.toFixed(5)}`;
 
 /** The last word of someone, never as where they are. */
-function lastClue(first: string, status: TripStatusDto, now: Date): Clue {
+export function lastClue(first: string, status: Omit<TripStatusDto, 'user_id'>, now: Date): Clue {
   const phone = status.late?.search?.phone ?? null;
   const heard =
     status.heard && status.state !== 'out'
-      ? `${firstName(status.heard.by?.name ?? 'Someone')} heard from ${first} at ${tripClock(status.heard.at, now)}`
+      ? `${status.heard.name} heard from ${first} at ${tripClock(status.heard.at, now)}`
       : null;
   const dot = phone ? `${first}’s phone at ${tripClock(phone.at, now)} is the red dot on the map` : null;
   const about = (...parts: readonly (string | null)[]): string | null =>
@@ -139,9 +139,8 @@ function lastClue(first: string, status: TripStatusDto, now: Date): Clue {
   }
   const since = tripClock(status.since, now);
   if (status.state === 'out') {
-    const by = status.heard ? firstName(status.heard.by?.name ?? 'Someone') : null;
     return {
-      title: by ? `${by} heard from ${first} at ${since}` : `Last heard from at ${since}`,
+      title: status.heard ? `${status.heard.name} heard from ${first} at ${since}` : `Last heard from at ${since}`,
       about: about(`${first} never said where`, dot),
     };
   }
@@ -173,6 +172,10 @@ function lastSpot(status: TripStatusDto, plans: readonly TripPlanDto[]): { lat: 
   );
 }
 
+/** "back at Camp, site 14", "home", "back": what someone late had said, after "expected to be". */
+export const dueBack = (late: Pick<TripLateDto, 'what' | 'place'>): string =>
+  late.what === 'home' || !late.place ? dueWhere(late) : `back ${dueWhere(late)}`;
+
 /** What the others need to find someone, once they were told; null before that. */
 export function searchWords(
   person: TripPersonDto,
@@ -183,13 +186,12 @@ export function searchWords(
   const { late } = status;
   if (!late?.search) return null;
   const first = firstName(person.user.name);
-  const where = late.what === 'home' || !late.place ? dueWhere(late) : `back ${dueWhere(late)}`;
   const asked = [late.asked_at, late.overdue_at].flatMap((at) => (at === null ? [] : [tripClock(at, now)]));
   const county = countyWords(late.search.counties);
   const spot = county ? null : lastSpot(status, plans);
   return {
     said:
-      `${first} said ${where} by ${tripClock(late.at, now)}.` +
+      `${first} said ${dueBack(late)} by ${tripClock(late.at, now)}.` +
       (asked.length === 0 ? '' : ` We asked at ${asked.join(' and ')} and got no answer.`),
     last: lastClue(first, status, now),
     vehicle: vehicleClue(status, now),
@@ -210,21 +212,30 @@ export function lastPhones(
   });
 }
 
+/** Whom someone heard from, and who says so. */
+export interface HeardFrom {
+  /** The whole name of whoever they heard from. */
+  readonly name: string;
+  /** They were due home from the trip, not back at a place. */
+  readonly toHome: boolean;
+  /** Who says it: someone on the trip, or someone following from home, by what they are called there. */
+  readonly by: { readonly member: string } | { readonly follower: string };
+}
+
 /** What everyone reads once this user has heard from someone: "Dale says Sam is OK. Back by 10:30 PM." */
 export function heardSentence(
-  trip: Pick<TripDto, 'me' | 'now'>,
-  person: TripPersonDto,
+  { name, toHome, by }: HeardFrom,
   how: 'out' | 'home',
   backBy: Date | null,
   now: Date,
 ): string {
-  const toHome = trip.now.find((s) => s.user_id === person.user.id)?.late?.what === 'home';
   return (
     tripSentence(
       {
         kind: how,
-        about: person.user,
-        by: trip.me.user,
+        about: { id: 'about', name },
+        by: 'member' in by ? { id: 'by', name: by.member } : null,
+        follower: 'follower' in by ? { name: by.follower } : null,
         place: how === 'out' && toHome ? { kind: 'home', name: 'Home', area: null } : null,
         from: null,
         backBy: backBy?.toISOString() ?? null,

@@ -14,7 +14,7 @@ import { loadConfig } from '../config/env.js';
 import { georgiaProfile } from '../config/profiles/georgia.js';
 import { isSourceKey, type SourceKey } from '../domain/data-sources.js';
 import { HttpSourceProbes } from '../infra/data-checks/http-probes.js';
-import { folderSourceArchive } from '../infra/data/source-archive.js';
+import { createSourceArchive } from '../infra/data/source-archive.js';
 import {
   createArcgisClient,
   createHarvestSource,
@@ -51,7 +51,7 @@ async function main(): Promise<void> {
       turkeySource: createTurkeySource(config, logger, arcgis),
       wmaInfoSource: createWmaInfoSource(config, logger, arcgis),
       landOutlineSource: createLandOutlineSource(config, logger, arcgis),
-      archive: folderSourceArchive(config.sourceArchiveDir),
+      archive: createSourceArchive(config),
       probes: new HttpSourceProbes({ arcgis, webRpm: config.dataChecks.webRpm, logger }),
     });
     const reports = await runChecks(deps, {

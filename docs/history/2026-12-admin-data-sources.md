@@ -6,8 +6,8 @@
 
 Status: **Done**, except step 3. PRs: #50 (framework), #51 (CWD form), #52 (checker and badges), #53 (turkey), #54
 (WMA amenities), #55 (rut), #56 (acorn survey), #57 (bear) and the docs PR that moved this plan here. Step 3 (S3
-archive and seed sync) waits for the AWS deployment and is now its own plan:
-[raw source files in S3](../plans/2026-12-source-archive-s3.md). Builds the admin side of the
+archive and seed sync) was built later, from its own plan:
+[raw source files in S3](2026-12-source-archive-s3.md). Builds the admin side of the
 [deer rut](../history/2026-12-deer-rut/README.md) (built) and [county harvest](../history/2026-12-county-harvest/README.md) (built) plans, and moves the WMA
 hunt summary import we already have onto the same footing.
 
@@ -484,7 +484,7 @@ a parser fix without asking DNR again:
    typing" comes with the PDF sources. One ArcGIS client is shared by harvest fetches and the check (one pace).
 3. **S3 archive and seed sync:** S3 adapter, the bucket and IAM in the AWS plan's Terraform, seeds written on apply,
    `seed-sync.yml`. Can wait until the deployment is built; the folder adapter covers development until then.
-   **Not built here:** split out as [its own plan](../plans/2026-12-source-archive-s3.md) when the rest was done.
+   **Not built here:** split out as [its own plan](2026-12-source-archive-s3.md) when the rest was done.
 4. **CWD form** (the CWD notice is built; branch `feat/cwd-form`): the smallest new source and the e2e test above.
    Its page check moves to step 2, with the checker it needs.
 5. **Rut** (the rut data is built): JSON/CSV upload as a new `rut_sources` row, fix form, PDF check.

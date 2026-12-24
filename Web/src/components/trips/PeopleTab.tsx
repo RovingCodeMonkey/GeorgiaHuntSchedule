@@ -22,6 +22,7 @@ import { useTripChange } from '../../trips/useTrips';
 import { AnchorLink } from '../AnchorLink';
 import { Section } from '../Section';
 import { UserAvatar } from '../UserAvatar';
+import { FollowersSection } from './Followers';
 import { OverdueInfo } from './OverdueInfo';
 import { TripSheet } from './TripSheet';
 import { YourPart } from './YourPart';
@@ -45,8 +46,8 @@ function aboutPerson(trip: TripDto, person: TripPersonDto, today: string): strin
 
 /**
  * The People tab: who is on the trip, with each one's own dates, and who hasn't answered. Your row has Your dates;
- * the trip's maker has a menu on the others' rows; editors invite friends. Below it, what the others get if you are
- * overdue.
+ * the trip's maker has a menu on the others' rows; editors invite friends. Below it, who follows you from home, and what
+ * the others get if you are overdue.
  */
 export function PeopleTab({
   trip,
@@ -54,12 +55,15 @@ export function PeopleTab({
   onYourDates,
   onInvite,
   onOverdueInfo,
+  onFollow,
 }: {
   readonly trip: TripDto;
   readonly me: string;
   readonly onYourDates: () => void;
   readonly onInvite: () => void;
   readonly onOverdueInfo: () => void;
+  /** "Let someone follow you". */
+  readonly onFollow: () => void;
 }): JSX.Element {
   const { touch } = useTouch();
   const today = todayIso();
@@ -136,6 +140,7 @@ export function PeopleTab({
   return (
     <Stack gap="md">
       {members}
+      {(trip.ended_at === null || trip.followers.length > 0) && <FollowersSection trip={trip} onAdd={onFollow} />}
       <OverdueInfo trip={trip} onChange={onOverdueInfo} />
     </Stack>
   );

@@ -13,6 +13,7 @@ import {
   type TripEventState,
   type TripStatus,
 } from './trip-events.js';
+import { stillFollows } from './trip-followers.js';
 import {
   addDays,
   dayCount,
@@ -20,6 +21,7 @@ import {
   goingMember,
   isStayKind,
   statusIn,
+  type TripFollowerState,
   type TripPerson,
   type TripState,
 } from './trips.js';
@@ -33,6 +35,8 @@ export type NoticeChannel = (typeof NOTICE_CHANNELS)[number];
  *   for them).
  * - To the others: `told`, `outage` (the site was down when they should have been told), `clear` (to whoever was told),
  *   `check_in`, `not_home` (a reminder that someone isn't marked home).
+ * - To the person's followers (`trip-followers.ts`): `following` (someone asked them to), `told`, `outage`, `clear` and
+ *   `check_in`.
  */
 export const NOTICE_KINDS = [
   'asked',
@@ -44,11 +48,12 @@ export const NOTICE_KINDS = [
   'clear',
   'check_in',
   'not_home',
+  'following',
 ] as const;
 export type NoticeKind = (typeof NOTICE_KINDS)[number];
 
 /** These can be turned off on the account page. The rest are about someone's safety, or the user's own question. */
-const OPTIONAL: ReadonlySet<NoticeKind> = new Set(['check_in', 'not_home']);
+const OPTIONAL: ReadonlySet<NoticeKind> = new Set(['check_in', 'not_home', 'following']);
 
 /** A notice that a tap caused waits until the tap can't be taken back any more. */
 export const NOTICE_HOLD_MS = CHECK_IN_UNDO_MS + CHECK_IN_UNDO_GRACE_MS + 1_000;
@@ -59,7 +64,9 @@ export interface NoticeState {
   readonly kind: NoticeKind;
   readonly tripId: number;
   readonly aboutId: string | null;
+  /** The member it goes to, or the one whose follower it goes to. */
   readonly toId: string;
+  readonly followerId: number | null;
   readonly eventId: number | null;
   /** The question (`TripDueState.nonce`) it belongs to. */
   readonly nonce: string | null;
@@ -78,6 +85,10 @@ export interface NoticeFacts {
     /** Not disabled, and not waiting for approval. */
     readonly usable: boolean;
   };
+  /** The follower it goes to; null for a member. */
+  readonly follower: TripFollowerState | null;
+  /** The Georgia counties of each plan, for a follower's email. */
+  readonly counties: ReadonlyMap<number, readonly string[]>;
   readonly trip: TripState;
   /** The line that caused it; null when it was taken back or deleted. */
   readonly event: TripEventState | null;
@@ -123,9 +134,12 @@ export function notHome(trip: TripState): TripPerson[] {
 
 /** Whether a notice is still true, and still for this person. */
 export function noticeStands(facts: NoticeFacts): boolean {
-  const { notice, trip, event } = facts;
+  const { notice, trip, event, follower } = facts;
   if (!facts.to.usable || !goingMember(trip, notice.toId)) return false;
+  if (notice.followerId !== null && (!follower || follower.emailsStopped || !stillFollows(trip, follower)))
+    return false;
   if (OPTIONAL.has(notice.kind) && !facts.to.wantsEmails) return false;
+  if (notice.kind === 'following') return follower !== null;
   if (notice.kind === 'not_home') return trip.endedAt === null && notHome(trip).length > 0;
   if (notice.aboutId === null) return false;
   const due = dueIn(trip, notice.aboutId);

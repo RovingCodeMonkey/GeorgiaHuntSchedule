@@ -2,7 +2,7 @@
  * Check-ins, where vehicles are, and where phones were (inside `SqliteTripStore`'s transactions). The rules and words
  * are `domain/trip-events.ts`'s. A phone's place is only ever written and deleted here: `trip-due-state.ts` reads it.
  */
-import { and, count, desc, eq, inArray, isNotNull, isNull, lt, sql } from 'drizzle-orm';
+import { and, count, desc, eq, inArray, isNotNull, isNull, lt, sql, type SQL } from 'drizzle-orm';
 import { ConflictError, NotFoundError, ValidationError } from '../../../domain/errors.js';
 import type {
   CheckInInput,
@@ -42,10 +42,20 @@ import {
   type TripItemState,
   type TripState,
 } from '../../../domain/trips.js';
+import { mayHaveHeard } from '../../../domain/trip-followers.js';
 import type { SqliteDb } from './client.js';
 import type { SqliteTx } from './lookups.js';
-import { outbox, tripDue, tripEvents, tripMembers, tripPhonePlaces, trips, tripVehicles } from './schema.js';
-import { afterLine, forgetDue, settleDue } from './trip-due.js';
+import {
+  outbox,
+  tripDue,
+  tripEvents,
+  tripFollowers,
+  tripMembers,
+  tripPhonePlaces,
+  trips,
+  tripVehicles,
+} from './schema.js';
+import { afterLine, forgetDue, settleDue, type Sayer } from './trip-due.js';
 import { loadLatestEvents, NO_PLACE, sinceJoining, toColumns, type PlaceColumns } from './trip-log.js';
 import { loadTripState } from './trip-state.js';
 
@@ -69,12 +79,21 @@ function seenItem(state: TripState, itemId: number, userId: string): TripItemSta
 const spotOfItem = (item: TripItemState): { lat: number | null; lon: number | null } =>
   item.radiusM === null ? { lat: item.lat, lon: item.lon } : { lat: null, lon: null };
 
+/** The columns that say who said a line. */
+const saidBy = (by: Sayer): { byId: string | null; fromFollower: boolean; followerId: number | null } =>
+  'userId' in by
+    ? { byId: by.userId, fromFollower: false, followerId: null }
+    : { byId: null, fromFollower: true, followerId: by.followerId };
+
+const isFrom = (by: Sayer): SQL =>
+  'userId' in by ? eq(tripEvents.byId, by.userId) : eq(tripEvents.followerId, by.followerId);
+
 /** The line this person already sent with this id, if any. */
-function sentBefore(tx: SqliteTx, tripId: number, userId: string, clientId: string): number | null {
+function sentBefore(tx: SqliteTx, tripId: number, by: Sayer, clientId: string): number | null {
   const row = tx
     .select({ id: tripEvents.id, tripId: tripEvents.tripId })
     .from(tripEvents)
-    .where(and(eq(tripEvents.byId, userId), eq(tripEvents.clientId, clientId)))
+    .where(and(isFrom(by), eq(tripEvents.clientId, clientId)))
     .get();
   if (!row) return null;
   if (row.tripId !== tripId) throw new ConflictError('This check-in was sent for another trip');
@@ -152,7 +171,8 @@ function writeVehicle(
 
 /** One check-in, with its vehicle. Sent twice with one `clientId`, the second changes nothing and gives the first's id. */
 export function checkInTx(tx: SqliteTx, state: TripState, userId: string, input: CheckInInput): number {
-  const before = sentBefore(tx, state.id, userId, input.clientId);
+  const by = { userId };
+  const before = sentBefore(tx, state.id, by, input.clientId);
   if (before !== null) return before;
   const received = new Date();
   const now = received.toISOString();
@@ -171,7 +191,7 @@ export function checkInTx(tx: SqliteTx, state: TripState, userId: string, input:
   const rev = state.rev + 1;
   const id = writeLine(tx, state, {
     aboutId: userId,
-    byId: userId,
+    by,
     kind: input.what,
     place,
     note: input.note,
@@ -193,13 +213,13 @@ export function checkInTx(tx: SqliteTx, state: TripState, userId: string, input:
     });
   }
   settleTrip(tx, state, rev, now);
-  afterLine(tx, state, { id, aboutId: userId, byId: userId }, received);
+  afterLine(tx, state, { id, aboutId: userId, by }, received);
   return id;
 }
 
 interface NewLine {
   readonly aboutId: string;
-  readonly byId: string;
+  readonly by: Sayer;
   readonly kind: TripStateKind;
   readonly place: PlaceState | null;
   readonly note?: string;
@@ -210,10 +230,10 @@ interface NewLine {
 }
 
 /** Writes a line of the log with the trip's next `rev`; returns its id. */
-function writeLine(tx: SqliteTx, state: TripState, { place, ...line }: NewLine): number {
+function writeLine(tx: SqliteTx, state: TripState, { place, by, ...line }: NewLine): number {
   return tx
     .insert(tripEvents)
-    .values({ tripId: state.id, ...line, ...toColumns(place), rev: state.rev + 1 })
+    .values({ tripId: state.id, ...line, ...saidBy(by), ...toColumns(place), rev: state.rev + 1 })
     .returning({ id: tripEvents.id })
     .get().id;
 }
@@ -223,7 +243,8 @@ function writeLine(tx: SqliteTx, state: TripState, { place, ...line }: NewLine):
  * while the site is asking: after someone else answered, a stale page must not check them in.
  */
 export function answerDueTx(tx: SqliteTx, state: TripState, userId: string, input: DueAnswerInput): number {
-  const before = sentBefore(tx, state.id, userId, input.clientId);
+  const by = { userId };
+  const before = sentBefore(tx, state.id, by, input.clientId);
   if (before !== null) return before;
   const due = dueIn(state, userId);
   if (!isAlarm(due) || (input.nonce !== undefined && input.nonce !== due.nonce)) {
@@ -235,7 +256,7 @@ export function answerDueTx(tx: SqliteTx, state: TripState, userId: string, inpu
   const tapped = tappedAt(input.at, input.sentAt, received);
   const at = due.askedAt !== null && tapped < due.askedAt ? due.askedAt : tapped;
   const home = due.what === 'home';
-  const line = { aboutId: userId, byId: userId, at, createdAt: now, clientId: input.clientId, backBy: null };
+  const line = { aboutId: userId, by, at, createdAt: now, clientId: input.clientId, backBy: null };
   let id: number;
   if (input.answer === 'later') {
     checkRoom(tx, state.id, userId);
@@ -253,16 +274,22 @@ export function answerDueTx(tx: SqliteTx, state: TripState, userId: string, inpu
     id = writeLine(tx, state, { ...line, kind: 'not_going', place: null });
   }
   settleTrip(tx, state, state.rev + 1, now);
-  afterLine(tx, state, { id, aboutId: userId, byId: userId }, received);
+  afterLine(tx, state, { id, aboutId: userId, by }, received);
   return id;
 }
 
-/** "Dale says Sam is home safe", or OK and still out. It counts from now; the person's own next check-in wins. */
-export function heardTx(tx: SqliteTx, state: TripState, userId: string, aboutId: string, input: HeardInput): number {
-  if (aboutId === userId) throw new ValidationError('Check in instead');
-  const before = sentBefore(tx, state.id, userId, input.clientId);
+/**
+ * "Dale says Sam is home safe", or OK and still out. It counts from now; the person's own next check-in wins. A follower may
+ * say it once they were told, and has to have been checked as one.
+ */
+export function heardTx(tx: SqliteTx, state: TripState, by: Sayer, aboutId: string, input: HeardInput): number {
+  if ('userId' in by && aboutId === by.userId) throw new ValidationError('Check in instead');
+  const before = sentBefore(tx, state.id, by, input.clientId);
   if (before !== null) return before;
   if (!goingMember(state, aboutId)) throw new NotFoundError('They are not on this trip');
+  if ('followerId' in by && !mayHaveHeard(state, aboutId)) {
+    throw new ConflictError('Someone heard from them already');
+  }
   const received = new Date();
   const now = received.toISOString();
   checkBackBy(now, input.backBy);
@@ -272,7 +299,7 @@ export function heardTx(tx: SqliteTx, state: TripState, userId: string, aboutId:
   const toHome = input.how === 'out' && input.backBy !== null && isAlarm(due) && due.what === 'home';
   const id = writeLine(tx, state, {
     aboutId,
-    byId: userId,
+    by,
     kind: input.how,
     place: toHome ? HOME_PLACE : null,
     backBy: input.backBy,
@@ -281,16 +308,16 @@ export function heardTx(tx: SqliteTx, state: TripState, userId: string, aboutId:
     clientId: input.clientId,
   });
   settleTrip(tx, state, state.rev + 1, now);
-  afterLine(tx, state, { id, aboutId, byId: userId }, received);
+  afterLine(tx, state, { id, aboutId, by }, received);
   return id;
 }
 
 /** Whoever sent a line takes it back, within the undo time. Its row stays without content; its phone place goes. */
-export function undoTx(tx: SqliteTx, state: TripState, eventId: number, userId: string): void {
+export function undoTx(tx: SqliteTx, state: TripState, eventId: number, by: Sayer): void {
   const row = tx
     .select({ aboutId: tripEvents.aboutId, createdAt: tripEvents.createdAt, removedAt: tripEvents.removedAt })
     .from(tripEvents)
-    .where(and(eq(tripEvents.id, eventId), eq(tripEvents.tripId, state.id), eq(tripEvents.byId, userId)))
+    .where(and(eq(tripEvents.id, eventId), eq(tripEvents.tripId, state.id), isFrom(by)))
     .get();
   if (!row) throw new NotFoundError('No such check-in');
   if (row.removedAt !== null) return;
@@ -383,9 +410,15 @@ export function savePhonePlaceTx(
   }
 }
 
-/** Someone is off the trip: nothing can need their phone's places, their vehicle's or the time they gave any more. */
+/**
+ * Someone is off the trip: nothing can need their phone's places, their vehicle's or the time they gave any more, and there
+ * is nothing left to follow.
+ */
 export function forgetPerson(tx: SqliteTx, tripId: number, userId: string): void {
   forgetDue(tx, tripId, userId);
+  tx.delete(tripFollowers)
+    .where(and(eq(tripFollowers.tripId, tripId), eq(tripFollowers.userId, userId)))
+    .run();
   const theirs = tx
     .select({ id: tripEvents.id })
     .from(tripEvents)

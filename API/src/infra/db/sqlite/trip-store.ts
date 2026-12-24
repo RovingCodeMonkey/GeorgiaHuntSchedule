@@ -596,7 +596,7 @@ export class SqliteTripStore implements TripStore {
       this.db.transaction((tx) => {
         const state = onTrip(tx, tripId, userId);
         goingOrForbidden(state, userId);
-        return heardTx(tx, state, userId, aboutId, input);
+        return heardTx(tx, state, { userId }, aboutId, input);
       }),
     );
   }
@@ -614,7 +614,7 @@ export class SqliteTripStore implements TripStore {
   undoCheckIn(tripId: number, eventId: number, userId: string): Promise<void> {
     return settle(() => {
       this.db.transaction((tx) => {
-        undoTx(tx, onTrip(tx, tripId, userId), eventId, userId);
+        undoTx(tx, onTrip(tx, tripId, userId), eventId, { userId });
       });
     });
   }

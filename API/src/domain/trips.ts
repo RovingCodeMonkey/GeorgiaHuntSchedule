@@ -1,8 +1,9 @@
 /**
  * Trips: a trip's people, its plans (hunts and pins), where everyone is, who sees them and who may change them.
  * Pure: the store loads a `TripState` and these functions decide. Every route answers through
- * `visibleTrip` (and `visibleLog` for the log), so a thing a viewer may not see is left out of the answer, never sent
- * with a flag. What a check-in is and says: `trip-events.ts`.
+ * `visibleTrip` (and `visibleLog` for the log), or `followedTrip` for someone following from home (`trip-followers.ts`),
+ * so a thing a viewer may not see is left out of the answer, never sent with a flag. What a check-in is and says:
+ * `trip-events.ts`.
  * Personal data: never audited. Shared design: docs/plans/2026-12-trips/README.md.
  */
 import { z } from 'zod';
@@ -24,6 +25,7 @@ import {
   easternTime,
   isBack,
   isOut,
+  sayerName,
   statusOf,
   visiblePlace,
   type PlaceState,
@@ -258,6 +260,10 @@ export const TripIdParamSchema = z.object({ tripId: z.coerce.number().int().posi
 export const TripEventParamSchema = TripIdParamSchema.extend({ eventId: z.coerce.number().int().positive() });
 export const TripItemParamSchema = TripIdParamSchema.extend({ itemId: z.coerce.number().int().positive() });
 export const TripPersonParamSchema = TripIdParamSchema.extend({ userId: UserId });
+export const TripFollowerParamSchema = TripIdParamSchema.extend({ followerId: z.coerce.number().int().positive() });
+export const TripFollowerEventParamSchema = TripFollowerParamSchema.extend({
+  eventId: z.coerce.number().int().positive(),
+});
 export const TripChangesQuerySchema = z.object({ after: z.coerce.number().int().nonnegative() });
 
 // ---------------------------------------------------------------------------
@@ -333,6 +339,24 @@ export interface TripItemState {
   readonly days: readonly DayRange[] | null;
 }
 
+/** Someone at home who follows one member of the trip (`trip-followers.ts`). */
+export interface TripFollowerState {
+  readonly id: number;
+  /** The member they follow. */
+  readonly userId: string;
+  /** A friend on the site; null for someone with a link. */
+  readonly friend: TripPerson | null;
+  /** What the member calls them, or the friend's name. */
+  readonly name: string;
+  readonly nonce: string;
+  readonly email: string | null;
+  readonly emailsStopped: boolean;
+  /** ISO timestamp; null until they open the page. */
+  readonly lastOpenedAt: string | null;
+  /** False for a friend who isn't one any more, or whose account is off. */
+  readonly works: boolean;
+}
+
 export interface TripState {
   readonly id: number;
   readonly ownerId: string;
@@ -356,6 +380,7 @@ export interface TripState {
   readonly dues: readonly TripDueState[];
   /** By user id: where those three hours overdue were last. The store loads it for nobody else. */
   readonly searches: ReadonlyMap<string, TripSearchState>;
+  readonly followers: readonly TripFollowerState[];
 }
 
 export const tripMarkKey = (userId: string, huntId: number): string => `${userId}\u0000${String(huntId)}`;
@@ -636,8 +661,11 @@ export interface VisibleStatus {
   readonly place: VisiblePlace | null;
   readonly since: string | null;
   readonly backBy: string | null;
-  /** Whether the latest word came from someone else, who that was (null once their account is gone), and when. */
-  readonly heard: { readonly by: TripPerson | null; readonly at: string } | null;
+  /**
+   * Whether the latest word came from someone else, who that was (null for a follower, and once their account is gone), the
+   * name to say it with (`sayerName`), and when.
+   */
+  readonly heard: { readonly by: TripPerson | null; readonly name: string; readonly at: string } | null;
   /** Not shown once they are home. */
   readonly vehicle: VisibleVehicle | null;
   readonly late: VisibleLate | null;
@@ -665,6 +693,8 @@ export interface VisibleTrip {
   /** This viewer's own, for the others if they are 3 hours overdue. */
   readonly contact: TripContact;
   readonly question: VisibleQuestion | null;
+  /** Those who follow this viewer from home. Nobody else on the trip hears of them. */
+  readonly followers: readonly TripFollowerState[];
 }
 
 function visiblePerson(trip: TripState, m: TripMemberState, viewer: TripViewer): VisiblePerson {
@@ -727,7 +757,9 @@ export function canSeeItem(item: TripItemState, userId: string): boolean {
 }
 
 /** Shows a place someone named to a viewer: its name, or only that it is a private spot. */
-function placeFor(trip: TripState, viewer: TripViewer): (place: PlaceState, ownerId: string) => VisiblePlace {
+export type ShowPlace = (place: PlaceState, ownerId: string) => VisiblePlace;
+
+function placeFor(trip: TripState, viewer: TripViewer): ShowPlace {
   const hidden = new Set(trip.items.filter((i) => !canSeeItem(i, viewer.userId)).map((i) => i.id));
   return (place, ownerId) =>
     visiblePlace(
@@ -836,45 +868,48 @@ function visibleNow(trip: TripState, viewer: TripViewer): VisibleStatus[] {
   const show = placeFor(trip, viewer);
   return trip.members
     .filter((m) => m.status === 'going')
-    .flatMap((m): VisibleStatus[] => {
-      const id = m.user.id;
-      const status = statusIn(trip, id);
-      const at = isBack(status?.state ?? null) ? undefined : trip.vehicles.find((v) => v.userId === id);
-      const due = dueIn(trip, id);
-      let late: VisibleLate | null = null;
-      if (due && due.step >= DUE_STEP.overdue) {
-        const place = duePlace(trip, id, due);
-        const search = due.step === DUE_STEP.told && id !== viewer.userId ? trip.searches.get(id) : undefined;
-        late = {
-          due: { what: due.what, at: due.at },
-          place: place && show(place, id),
-          askedAt: due.askedAt,
-          overdueAt: due.overdueAt,
-          toldAt: due.toldAt,
-          search: search ? { phone: search.phone, counties: search.counties, contact: m.contact } : null,
-        };
-      }
-      if (!status && !at && !late) return [];
-      let vehicle: VisibleVehicle | null = null;
-      if (at) {
-        const place = show(at.place, id);
-        const spot =
-          place.kind !== 'private' && at.lat !== null && at.lon !== null ? { lat: at.lat, lon: at.lon } : null;
-        vehicle = { place, spot, note: place.kind === 'private' ? '' : at.note, since: at.since };
-      }
-      return [
-        {
-          userId: id,
-          state: status?.state ?? null,
-          place: status?.place ? show(status.place, id) : null,
-          since: status?.since ?? null,
-          backBy: status?.backBy ?? null,
-          heard: status?.heard ? { by: status.heard.by, at: status.heard.at } : null,
-          vehicle,
-          late,
-        },
-      ];
-    });
+    .flatMap((m) => whereIs(trip, m, show, m.user.id !== viewer.userId) ?? []);
+}
+
+/**
+ * Where a member is, with each place as `show` gives it; null when nothing is known. `other`: the viewer is someone else,
+ * who gets what helps to find them once they are 3 hours overdue.
+ */
+export function whereIs(trip: TripState, m: TripMemberState, show: ShowPlace, other: boolean): VisibleStatus | null {
+  const id = m.user.id;
+  const status = statusIn(trip, id);
+  const at = isBack(status?.state ?? null) ? undefined : trip.vehicles.find((v) => v.userId === id);
+  const due = dueIn(trip, id);
+  let late: VisibleLate | null = null;
+  if (due && due.step >= DUE_STEP.overdue) {
+    const place = duePlace(trip, id, due);
+    const search = due.step === DUE_STEP.told && other ? trip.searches.get(id) : undefined;
+    late = {
+      due: { what: due.what, at: due.at },
+      place: place && show(place, id),
+      askedAt: due.askedAt,
+      overdueAt: due.overdueAt,
+      toldAt: due.toldAt,
+      search: search ? { phone: search.phone, counties: search.counties, contact: m.contact } : null,
+    };
+  }
+  if (!status && !at && !late) return null;
+  let vehicle: VisibleVehicle | null = null;
+  if (at) {
+    const place = show(at.place, id);
+    const spot = place.kind !== 'private' && at.lat !== null && at.lon !== null ? { lat: at.lat, lon: at.lon } : null;
+    vehicle = { place, spot, note: place.kind === 'private' ? '' : at.note, since: at.since };
+  }
+  return {
+    userId: id,
+    state: status?.state ?? null,
+    place: status?.place ? show(status.place, id) : null,
+    since: status?.since ?? null,
+    backBy: status?.backBy ?? null,
+    heard: status?.heard ? { by: status.heard.by, name: sayerName(status.heard), at: status.heard.at } : null,
+    vehicle,
+    late,
+  };
 }
 
 /** One line of the trip's log, as this viewer may see it. */
@@ -883,6 +918,8 @@ export interface VisibleEvent {
   readonly kind: string;
   readonly about: TripPerson;
   readonly by: TripPerson | null;
+  /** Said by someone following from home; the name is null once their link is off. */
+  readonly follower: { readonly name: string | null } | null;
   readonly place: VisiblePlace | null;
   /** For leaving: where they had said they were. */
   readonly from: VisiblePlace | null;
@@ -903,13 +940,23 @@ export function visibleLog(
   after: number,
 ): { readonly events: VisibleEvent[]; readonly removed: number[] } {
   if (!goingMember(trip, viewer.userId)) return { events: [], removed: [] };
-  const show = placeFor(trip, viewer);
-  const sorted = events.filter((e) => !e.removed).sort(byTapped);
+  const lines = logLines(
+    events.filter((e) => e.kind !== 'asked' || e.about.id === viewer.userId),
+    placeFor(trip, viewer),
+  );
+  const changed = new Set(events.filter((e) => e.rev > after).map((e) => e.id));
+  return {
+    events: lines.filter((l) => changed.has(l.id)),
+    removed: events.filter((e) => e.removed && e.rev > after).map((e) => e.id),
+  };
+}
+
+/** Lines of the log as they read, oldest first by when they were tapped, with each place as `show` gives it. */
+export function logLines(events: readonly TripEventState[], show: ShowPlace): VisibleEvent[] {
   /** The last place someone said they had arrived at, while they are still there. */
   const at = new Map<string, PlaceState | null>();
   const lines: VisibleEvent[] = [];
-  for (const e of sorted) {
-    if (e.kind === 'asked' && e.about.id !== viewer.userId) continue;
+  for (const e of events.filter((x) => !x.removed).sort(byTapped)) {
     const before = at.get(e.about.id) ?? null;
     if (e.kind === 'arrived') at.set(e.about.id, e.place);
     else if (e.kind === 'leaving' || isBack(e.kind)) at.set(e.about.id, null);
@@ -918,6 +965,7 @@ export function visibleLog(
       kind: e.kind,
       about: e.about,
       by: e.by,
+      follower: e.follower && { name: e.follower.name },
       place: e.place && show(e.place, e.about.id),
       from: e.kind === 'leaving' && before ? show(before, e.about.id) : null,
       note: e.note,
@@ -925,11 +973,7 @@ export function visibleLog(
       at: e.at,
     });
   }
-  const changed = new Set(events.filter((e) => e.rev > after).map((e) => e.id));
-  return {
-    events: lines.filter((l) => changed.has(l.id)),
-    removed: events.filter((e) => e.removed && e.rev > after).map((e) => e.id),
-  };
+  return lines;
 }
 
 /**
@@ -971,6 +1015,9 @@ export function visibleTrip(trip: TripState, viewer: TripViewer): VisibleTrip | 
     homeBy: own.homeBy,
     contact: own.contact,
     question: own.status === 'going' ? visibleQuestion(trip, viewer) : null,
+    followers: trip.followers.filter(
+      (f) => f.userId === viewer.userId && f.works && !(f.friend && goingMember(trip, f.friend.id)),
+    ),
   };
 }
 

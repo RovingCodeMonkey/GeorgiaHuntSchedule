@@ -1,0 +1,79 @@
+# Every Tuesday: brings the seed files the live site saved in S3 (what staff applied) into API/seed, as a pull request for the
+# owner. It never pushes to main, and asks nothing of DNR. docs/ops/runbook.md says how to turn it on and what to look at.
+name: seed sync
+
+on:
+  schedule:
+    - cron: '41 10 * * 2'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: seed-sync
+
+jobs:
+  sync:
+    name: Open a pull request with changed seed files
+    # Off until the owner has set both.
+    if: vars.SEED_SYNC_ROLE_ARN != '' && vars.SOURCE_ARCHIVE_BUCKET != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # the branch
+      pull-requests: write
+      id-token: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Is the last one still open?
+        id: last
+        run: |
+          open=$(gh pr list --state open --base main --limit 200 --json url,headRefName,isCrossRepository \
+            --jq '[.[] | select((.headRefName | startswith("chore/seed-sync-")) and (.isCrossRepository | not)) | .url] | first // ""')
+          echo "open=$open" >>"$GITHUB_OUTPUT"
+          [[ -z $open ]] || echo "::notice::Merge or close $open first. The run after that brings whatever is new."
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.last.outputs.open == ''
+        with:
+          ref: main
+          # When each seed file last changed, without the old contents.
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+      # This role can read seeds/ in the sources bucket, and nothing else.
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        if: steps.last.outputs.open == ''
+        with:
+          role-to-assume: ${{ vars.SEED_SYNC_ROLE_ARN }}
+          aws-region: us-east-1
+      - name: Fetch and compare
+        id: seeds
+        if: steps.last.outputs.open == ''
+        env:
+          BUCKET: ${{ vars.SOURCE_ARCHIVE_BUCKET }}
+        run: |
+          mkdir "$RUNNER_TEMP/seeds"
+          # Keeps each file's time, which the script compares with git's.
+          aws s3 sync --no-progress "s3://$BUCKET/seeds/" "$RUNNER_TEMP/seeds"
+          node scripts/seed-sync.mjs "$RUNNER_TEMP/seeds" "$RUNNER_TEMP/body.md"
+      - name: Open the pull request
+        if: steps.seeds.outputs.changed == 'true'
+        run: |
+          # With the run's number: the branch of one closed earlier today may still be there.
+          branch=chore/seed-sync-$(date -u +%F)-$GITHUB_RUN_NUMBER
+          title="chore(data): seed files from the live site, $(date -u +%F)"
+          git switch --quiet --create "$branch"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add API/seed
+          git commit --quiet --message "$title"
+          gh auth setup-git
+          git push --quiet origin "$branch"
+          # A branch without a pull request would be in the way of the next try.
+          gh pr create --base main --head "$branch" --title "$title" --body-file "$RUNNER_TEMP/body.md" || {
+            git push --quiet origin --delete "$branch"
+            echo '::error::May GitHub Actions create pull requests? Settings, Actions, General, at the bottom.'
+            exit 1
+          }
