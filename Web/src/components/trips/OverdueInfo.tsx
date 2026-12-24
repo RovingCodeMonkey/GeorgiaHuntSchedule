@@ -1,0 +1,183 @@
+import { phoneWords, tripMoment } from '@ga-hunts/api/trip-events';
+import { MAX_TAG, MAX_VEHICLE } from '@ga-hunts/api/trips';
+import { Button, CloseButton, Group, SimpleGrid, Stack, Text, TextInput } from '@mantine/core';
+import { useState, type JSX } from 'react';
+import { api, unwrap } from '../../api/client';
+import { usualHomeBy } from '../../trips/core/checkIn';
+import { fromMomentField, toMomentField } from '../../trips/core/late';
+import type { TripDto } from '../../trips/core/plan';
+import { useTouch } from '../../trips/useTouch';
+import { useTripChange } from '../../trips/useTrips';
+import { Section } from '../Section';
+import { TripSheet } from './TripSheet';
+
+/** "If you’re overdue" on the People tab: when this user should be home, and what the others get if they aren't. */
+export function OverdueInfo({
+  trip,
+  onChange,
+}: {
+  readonly trip: TripDto;
+  readonly onChange: () => void;
+}): JSX.Element {
+  const { touch } = useTouch();
+  const { phone, vehicle, tag } = trip.contact;
+  const looks = [vehicle, tag ? `tag ${tag}` : ''].filter(Boolean).join(', ');
+  const rows = [
+    {
+      label: 'Home by',
+      value: trip.home_by ? tripMoment(trip.home_by, new Date()) : 'Not set: we won’t ask if you got home',
+    },
+    { label: 'Your phone', value: phone ? phoneWords(phone) : 'Not set' },
+    { label: 'Vehicle', value: looks || 'Not set' },
+  ];
+  return (
+    <Section title="If you’re overdue" description="Everyone on the trip sees this if you’re 3 hours overdue.">
+      <Stack gap="xs" component="dl" m={0}>
+        {rows.map((row) => (
+          <div key={row.label}>
+            <Text component="dt" size="xs" c="dimmed">
+              {row.label}
+            </Text>
+            <Text component="dd" m={0} size="sm" style={{ overflowWrap: 'anywhere' }}>
+              {row.value}
+            </Text>
+          </div>
+        ))}
+      </Stack>
+      <Group>
+        <Button
+          variant="default"
+          style={touch}
+          aria-label="Change what the others see if you’re overdue"
+          onClick={onChange}
+        >
+          Change
+        </Button>
+      </Group>
+    </Section>
+  );
+}
+
+/** Home by (8 PM on their last day until they say otherwise), phone, vehicle and tag; the last three as on the trip before. */
+export function OverdueInfoSheet({
+  trip,
+  onClose,
+}: {
+  readonly trip: TripDto;
+  readonly onClose: () => void;
+}): JSX.Element {
+  const change = useTripChange(trip.id);
+  const { touch } = useTouch();
+  const [homeBy, setHomeBy] = useState(() => {
+    if (trip.home_by) return toMomentField(new Date(trip.home_by));
+    const usual = usualHomeBy(trip);
+    return usual > new Date() ? toMomentField(usual) : '';
+  });
+  const [phone, setPhone] = useState(() => phoneWords(trip.contact.phone));
+  const [vehicle, setVehicle] = useState(trip.contact.vehicle);
+  const [tag, setTag] = useState(trip.contact.tag);
+  const [saving, setSaving] = useState(false);
+  const at = fromMomentField(homeBy);
+
+  const save = async (): Promise<void> => {
+    setSaving(true);
+    const home_by = at?.toISOString() ?? null;
+    const done = await change(
+      () =>
+        unwrap(
+          api.trips[':tripId'].me.$put({
+            param: { tripId: String(trip.id) },
+            json: {
+              status: 'going',
+              // Left alone unless it changed: it can't change while the site is asking about it.
+              ...(home_by === (trip.home_by && new Date(trip.home_by).toISOString()) ? {} : { home_by }),
+              phone: phone.trim(),
+              vehicle: vehicle.trim(),
+              tag: tag.trim(),
+            },
+          }),
+        ),
+      { me: true },
+    );
+    setSaving(false);
+    if (done !== undefined) onClose();
+  };
+
+  return (
+    <TripSheet
+      title="If you’re overdue"
+      onClose={onClose}
+      footer={
+        <>
+          <Button variant="default" style={touch} onClick={onClose}>
+            Cancel
+          </Button>
+          <Button style={touch} loading={saving} onClick={() => void save()}>
+            Save
+          </Button>
+        </>
+      }
+    >
+      <Stack gap="md">
+        <TextInput
+          type="datetime-local"
+          label="Home by"
+          description={
+            at
+              ? 'Georgia (Eastern) time. We ask you then, and tell the others 3 hours later.'
+              : 'No time: we won’t ask if you got home.'
+          }
+          value={homeBy}
+          onChange={(e) => {
+            setHomeBy(e.currentTarget.value);
+          }}
+          rightSection={
+            homeBy ? (
+              <CloseButton
+                aria-label="Clear the time"
+                onClick={() => {
+                  setHomeBy('');
+                }}
+              />
+            ) : null
+          }
+        />
+        <TextInput
+          type="tel"
+          label="Your phone"
+          autoComplete="tel-national"
+          placeholder="(404) 555-0142"
+          maxLength={30}
+          value={phone}
+          onChange={(e) => {
+            setPhone(e.currentTarget.value);
+          }}
+        />
+        <SimpleGrid cols={2} spacing="sm">
+          <TextInput
+            label="Vehicle"
+            placeholder="White Ford F-150"
+            maxLength={MAX_VEHICLE}
+            value={vehicle}
+            onChange={(e) => {
+              setVehicle(e.currentTarget.value);
+            }}
+          />
+          <TextInput
+            label="Tag"
+            placeholder="ABC 1234"
+            maxLength={MAX_TAG}
+            value={tag}
+            onChange={(e) => {
+              setTag(e.currentTarget.value);
+            }}
+          />
+        </SimpleGrid>
+        <Text size="sm" c="dimmed">
+          Everyone on the trip sees your phone, vehicle and tag if you’re 3 hours overdue, and nobody does before that.
+          We fill them in on your next trip.
+        </Text>
+      </Stack>
+    </TripSheet>
+  );
+}

@@ -12,6 +12,7 @@ import { colorFor } from '../../map/layers';
 import { useBasemapFallback } from '../../map/useBasemapFallback';
 import { tripBounds } from '../../trips/bounds';
 import { isPastTime, parkedVehicles, statusFor } from '../../trips/core/checkIn';
+import { lastPhones } from '../../trips/core/late';
 import {
   forEveryone,
   isStay,
@@ -40,7 +41,8 @@ function shownPins(trip: TripDto, day: string | null): TripPlanDto[] {
  * map), and its pins in ink, since colours already mean area types. A filled pin is where someone sleeps, an
  * outlined one where they'll be; someone's own pin is smaller with their name under it. A general area is a dashed
  * circle with its badge on the rim, never in the middle. While the trip is on, the faces of the people who said they are
- * at a pin sit on it, and vehicles are square badges, so none is taken for a pin. The base-map switch and full screen are the area map's.
+ * at a pin sit on it, and vehicles are square badges, so none is taken for a pin. A red dot is where the phone of someone
+ * 3 hours overdue was. The base-map switch and full screen are the area map's.
  * Lazy-loaded: MapLibre is large.
  */
 export default function TripMap({
@@ -117,6 +119,16 @@ export default function TripMap({
   const vehicles = now === null ? [] : parkedVehicles(trip, me);
   const vehiclesAt = (planId: number): string | null => vehicles.find((v) => v.planId === planId)?.label ?? null;
   const pinned = new Set(pins.map((p) => p.id));
+  // In the answer only once its person is 3 hours overdue, and only for the others.
+  const phones = lastPhones(trip, now ?? new Date());
+  // One that comes while the map is open is brought into view: the page says it is on the map.
+  const phonesKnown = useRef(phones.length);
+  useEffect(() => {
+    if (phones.length > phonesKnown.current && bounds) {
+      mapRef.current?.fitBounds(bounds, { padding: 40, maxZoom: 14, duration: 0 });
+    }
+    phonesKnown.current = phones.length;
+  }, [phones.length, bounds]);
 
   // An area with no outline still shows where it is.
   const bare = lands.filter((l) => l.outline.length === 0 && l.point);
@@ -128,6 +140,7 @@ export default function TripMap({
       data-trip-pins={pins.length}
       data-trip-areas={lands.length}
       data-trip-vehicles={vehicles.length}
+      data-trip-phones={phones.length}
     >
       <MapGL
         ref={mapRef}
@@ -261,6 +274,15 @@ export default function TripMap({
               </span>
             </Marker>
           ))}
+        {/* On every day: someone is looking for them. */}
+        {phones.map((p) => (
+          <Marker key={`phone-${p.id}`} longitude={p.lon} latitude={p.lat} anchor="top" offset={[0, -10]}>
+            <span className={classes.phone} role="img" aria-label={p.label}>
+              <span className={classes.phoneDot} />
+              <span className={classes.phoneName}>{p.label}</span>
+            </span>
+          </Marker>
+        ))}
       </MapGL>
       <Group className={classes.topLeft} gap={6} align="center">
         <BasemapSwitch value={basemap} onSelect={resetFallback} />

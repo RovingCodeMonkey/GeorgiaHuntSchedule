@@ -11,7 +11,7 @@ const ON_DEMAND_PAGES = /[\\/]src[\\/]pages[\\/](?:(?:admin|account|trips)[\\/]|
  * The addresses of those pages. The service worker must open them from the network: its own copy of the app may be of
  * an earlier release, whose files for these pages are neither kept offline nor on the server any more.
  */
-export const ON_DEMAND_ADDRESSES = /^\/(admin|account|friends|trips)([/?#]|$)/;
+export const ON_DEMAND_ADDRESSES = /^\/(admin|account|friends|trips|t)([/?#]|$)/;
 
 /** The parts of a built chunk that say where it is used. */
 export interface BuiltChunk {

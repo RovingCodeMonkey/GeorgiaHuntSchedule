@@ -125,6 +125,8 @@ export default function CheckInSheet({
   const savePhone = phoneTick ?? !blocked;
   const missing = what !== 'home' && choice === null;
   const reading = missing ? [] : readings(trip, what, choice, backBy, now);
+  const alone = trip.people.every((p) => p.status !== 'going' || p.user.id === trip.me.user.id);
+  const homeBy = trip.home_by !== null && Date.parse(trip.home_by) > now.getTime() ? trip.home_by : null;
 
   const pickStep = (next: string): void => {
     setWhat(next as CheckInWhat);
@@ -298,8 +300,10 @@ export default function CheckInSheet({
             label={backByLabel(trip, choice, now)}
             description={
               backBy
-                ? `The others see it. This site doesn’t check on you yet.${phoneIsOff(now) ? ' Georgia (Eastern) time.' : ''}`
-                : 'No time: the others won’t know when to expect you.'
+                ? `We ask you then${alone ? '' : ', and tell the others 3 hours later'}.${phoneIsOff(now) ? ' Georgia (Eastern) time.' : ''}`
+                : homeBy
+                  ? `No time: we won’t check on you before your home-by time, ${tripClock(homeBy, now)}.`
+                  : 'No time: we won’t check on you.'
             }
             value={time}
             error={

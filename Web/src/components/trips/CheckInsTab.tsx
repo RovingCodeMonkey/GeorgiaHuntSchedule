@@ -1,7 +1,16 @@
 import type { TripEventDto } from '@ga-hunts/api/rpc';
 import { easternTime, tripClock } from '@ga-hunts/api/trip-events';
 import { Center, Group, Loader, Stack, Text } from '@mantine/core';
-import { IconArrowRight, IconCircleCheck, IconMapPinFilled, IconShieldCheck } from '@tabler/icons-react';
+import {
+  IconAlertTriangle,
+  IconArrowRight,
+  IconBell,
+  IconCircleCheck,
+  IconClockExclamation,
+  IconHome,
+  IconMapPinFilled,
+  IconShieldCheck,
+} from '@tabler/icons-react';
 import dayjs from 'dayjs';
 import type { JSX } from 'react';
 import type { TripDto } from '../../trips/core/plan';
@@ -21,12 +30,20 @@ function LineIcon({ kind }: { readonly kind: string }): JSX.Element {
       return <IconShieldCheck {...props} />;
     case 'out':
       return <IconCircleCheck {...props} />;
+    case 'not_going':
+      return <IconHome {...props} />;
+    case 'asked':
+      return <IconBell {...props} />;
+    case 'overdue':
+      return <IconClockExclamation {...props} />;
+    case 'told':
+      return <IconAlertTriangle {...props} color="var(--mantine-color-red-text)" />;
     default:
       return <span aria-hidden style={{ width: 18, flexShrink: 0 }} />;
   }
 }
 
-/** The trip's log by day, newest at the bottom: who left, arrived and got home, as each line was said. */
+/** The trip's log by day, newest at the bottom: who left, arrived, got home or is overdue, as each line was said. */
 export function CheckInsTab({ trip }: { readonly trip: TripDto }): JSX.Element {
   const log = useTripLog(trip);
   const days = new Map<string, TripEventDto[]>();
