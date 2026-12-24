@@ -37,5 +37,12 @@ services:
       DATA_CHECKS: 'off'
       HARVEST_STATS_URL: 'off'
 
+  caddy:
+    # Only the address stack.sh calls: on GitHub's machines a proxy sometimes holds port 443 of 127.0.0.2, and then the
+    # port can't be taken on every address. `!override` replaces the ports of compose.yaml; without it both would count.
+    ports: !override
+      - '127.0.0.1:80:80'
+      - '127.0.0.1:443:443'
+
 volumes:
   s3:
