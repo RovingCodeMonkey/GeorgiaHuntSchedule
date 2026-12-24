@@ -112,6 +112,30 @@ describe('2023–2024 booklet', () => {
     result = listings('2023', [...range(44, 64), ...range(66, 68)]);
   });
 
+  it('reads "ARCHERY & PRIMITIVE" as a label for both weapons, not as a part of the area (Germany Creek)', () => {
+    const deer = huntsOf('Germany Creek WMA').filter((h) => h.animals.includes('Deer'));
+    expect(
+      deer.map((h) => [h.location_name, h.weapon_type, h.follows_state_season, h.own_weapon_season, ranges(h)]),
+    ).toEqual([
+      ['Germany Creek WMA', 'Archery', true, true, []],
+      ['Germany Creek WMA', 'Primitive Weapons', true, true, []],
+      ['Germany Creek WMA', 'Firearms', false, undefined, ['10/21-1/1']],
+    ]);
+  });
+
+  it('reads the label printed "ARCHERY & PRIMITIVE WEAPONS" and in a shared box too', () => {
+    const weapons = (name: string): string[] => [
+      ...new Set(
+        huntsOf(name)
+          .filter((h) => h.animals.includes('Deer') && h.follows_state_season)
+          .map((h) => h.weapon_type),
+      ),
+    ];
+    expect(weapons('Big Dukes Pond WMA')).toEqual(['Archery', 'Primitive Weapons']);
+    expect(weapons('Hart County WMA')).toEqual(['Archery', 'Primitive Weapons']); // DEER & BEAR
+    expect(result.hunts.filter((h) => /primitive/i.test(h.location_name))).toEqual([]);
+  });
+
   it('keeps box headers that sit close to the running header (Blanton Creek DOVE)', () => {
     const dove = huntsOf('Blanton Creek WMA').filter((h) => h.animals.includes('Dove'));
     expect(dove.length).toBeGreaterThan(0);

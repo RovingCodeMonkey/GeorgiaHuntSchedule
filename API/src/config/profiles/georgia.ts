@@ -172,6 +172,8 @@ export const georgiaProfile: BookletProfile = {
       'ARCHERY ONLY': 'Archery',
       PRIMITIVE: 'Primitive Weapons',
       'PRIMITIVE WEAPONS': 'Primitive Weapons',
+      'ARCHERY & PRIMITIVE': ['Archery', 'Primitive Weapons'],
+      'ARCHERY & PRIMITIVE WEAPONS': ['Archery', 'Primitive Weapons'],
       FIREARMS: 'Firearms',
       'SHOTGUN ONLY': 'Shotgun Only',
       'SMALL GAME WEAPONS': 'Small Game Weapons',

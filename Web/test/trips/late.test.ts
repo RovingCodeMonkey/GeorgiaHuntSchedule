@@ -12,20 +12,7 @@ import {
   searchWords,
   toMomentField,
 } from '../../src/trips/core/late';
-import {
-  DALE,
-  HOME_PLACE,
-  late,
-  MARCUS,
-  person,
-  pinPlan,
-  place,
-  question,
-  SAM,
-  samTrip,
-  SEARCH,
-  status,
-} from '../msw/trips';
+import { DALE, HOME_PLACE, late, person, pinPlan, place, question, SAM, samTrip, SEARCH, status } from '../msw/trips';
 
 const at = (time: string): Date => new Date(`2026-12-${time}:00.000Z`);
 /** Dec 27 in Georgia. */
@@ -156,7 +143,7 @@ describe('what the others need', () => {
       last: { title: 'Sam hasn’t checked in on this trip', about: null },
       vehicle: null,
     });
-    const heard = { by: DALE, at: '2026-12-27T21:00:00.000Z' };
+    const heard = { by: DALE, name: 'Dale', at: '2026-12-27T21:00:00.000Z' };
     expect(words({ state: 'out', place: null, since: heard.at, heard }, none)?.last).toEqual({
       title: 'Dale heard from Sam at 4:00 PM',
       about: 'Sam never said where',
@@ -180,12 +167,14 @@ describe('what the others need', () => {
 
 describe('hearing from someone', () => {
   it('shows the sentence everyone will read', () => {
-    const trip = samTrip({ me: person(DALE), people: [person(SAM), person(DALE), person(MARCUS)], now: [sam()] });
+    const from = { name: SAM.name, toHome: false, by: { member: DALE.name } };
     const by = at('28T03:30');
-    expect(heardSentence(trip, person(SAM), 'out', by, PM_9_40)).toBe('Dale says Sam is OK. Back by 10:30 PM.');
-    expect(heardSentence(trip, person(SAM), 'home', null, PM_9_40)).toBe('Dale says Sam is home safe.');
-    const home = { ...trip, now: [sam({ late: late(SEARCH, { what: 'home', place: HOME_PLACE }) })] };
-    expect(heardSentence(home, person(SAM), 'out', by, PM_9_40)).toBe('Dale says Sam is OK. Home by 10:30 PM.');
+    expect(heardSentence(from, 'out', by, PM_9_40)).toBe('Dale says Sam is OK. Back by 10:30 PM.');
+    expect(heardSentence(from, 'home', null, PM_9_40)).toBe('Dale says Sam is home safe.');
+    expect(heardSentence({ ...from, toHome: true }, 'out', by, PM_9_40)).toBe('Dale says Sam is OK. Home by 10:30 PM.');
+    // Whoever follows from home is called what Sam called them, whole.
+    const aunt = { ...from, by: { follower: 'Aunt Jo' } };
+    expect(heardSentence(aunt, 'home', null, PM_9_40)).toBe('Aunt Jo says Sam is home safe.');
   });
 });
 

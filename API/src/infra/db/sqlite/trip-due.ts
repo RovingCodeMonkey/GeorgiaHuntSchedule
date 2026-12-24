@@ -7,6 +7,7 @@ import { newNonce } from '../../../domain/link-keys.js';
 import { dueOf, DUE_STEP, isAlarm, keepsDue, nextStep, retryAt } from '../../../domain/trip-due.js';
 import { isBack, statusOf } from '../../../domain/trip-events.js';
 import { NOTICE_HOLD_MS, stepNotices, worthAnEmail, type NoticeKind } from '../../../domain/trip-notices.js';
+import { followersByEmail } from '../../../domain/trip-followers.js';
 import type { DayRange } from '../../../domain/mark-days.js';
 import {
   dueIn,
@@ -25,11 +26,26 @@ import { toDue } from './trip-due-state.js';
 import { loadLatestEvents, loadTripEvents, toColumns } from './trip-log.js';
 import { loadTripState } from './trip-state.js';
 
+/** Who said something: a member, or someone following from home. */
+export type Sayer = { readonly userId: string } | { readonly followerId: number };
+
+/** Who a notice goes to: a member, or one of their followers. */
+interface Recipient {
+  readonly toId: string;
+  readonly followerId: number | null;
+}
+
+const recipientKey = (to: Recipient): string => (to.followerId === null ? to.toId : `f${String(to.followerId)}`);
+const sayerKey = (by: Sayer): string => ('userId' in by ? by.userId : `f${String(by.followerId)}`);
+const member = (toId: string): Recipient => ({ toId, followerId: null });
+const followersOf = (state: TripState, userId: string): Recipient[] =>
+  followersByEmail(state, userId).map((f) => ({ toId: userId, followerId: f.id }));
+
 interface NewNotice {
   readonly kind: NoticeKind;
   readonly tripId: number;
   readonly aboutId: string | null;
-  readonly toId: string;
+  readonly to: Recipient;
   /** What makes it one of its kind for this person: a question's nonce, a line's id, a day. */
   readonly of: string;
   readonly nonce?: string;
@@ -45,12 +61,13 @@ export function enqueue(tx: SqliteTx, notices: readonly NewNotice[]): number {
     written += tx
       .insert(outbox)
       .values({
-        key: [n.kind, n.of, n.toId, 'email'].join(':'),
+        key: [n.kind, n.of, recipientKey(n.to), 'email'].join(':'),
         channel: 'email',
         kind: n.kind,
         tripId: n.tripId,
         aboutId: n.aboutId,
-        toId: n.toId,
+        toId: n.to.toId,
+        followerId: n.to.followerId,
         eventId: n.eventId ?? null,
         nonce: n.nonce ?? null,
         createdAt: n.createdAt,
@@ -60,6 +77,15 @@ export function enqueue(tx: SqliteTx, notices: readonly NewNotice[]): number {
       .run().changes;
   }
   return written;
+}
+
+/** "Sam asked us to email you about their trip": to a new follower, at once. */
+export function enqueueFollowing(tx: SqliteTx, tripId: number, userId: string, followerId: number, now: Date): void {
+  const at = now.toISOString();
+  const to = { toId: userId, followerId };
+  enqueue(tx, [
+    { kind: 'following', tripId, aboutId: userId, to, of: String(followerId), createdAt: at, deliverAfter: at },
+  ]);
 }
 
 const held = (now: Date): string => new Date(now.getTime() + NOTICE_HOLD_MS).toISOString();
@@ -79,24 +105,25 @@ function isStay(tx: SqliteTx, itemId: number | null): boolean {
 
 /**
  * Sets what is watched for someone from their latest word and home-by time (`dueOf`): call it after any change to either.
- * An alarm that this ends sends the all-clear to whoever was told, except the one who said so. Returns who was.
+ * An alarm that this ends sends the all-clear to whoever was told, except the one who said so. Returns who was
+ * (`recipientKey`).
  */
 export function settleDue(
   tx: SqliteTx,
   tripId: number,
   userId: string,
   now: Date,
-  cause: { readonly eventId: number; readonly byId: string } | { readonly undone: true } | null,
+  cause: { readonly eventId: number; readonly by: Sayer } | { readonly undone: true } | null,
 ): ReadonlySet<string> {
   const none: ReadonlySet<string> = new Set();
-  const member = tx
+  const theirs = tx
     .select({ status: tripMembers.status, homeBy: tripMembers.homeBy })
     .from(tripMembers)
     .where(and(eq(tripMembers.tripId, tripId), eq(tripMembers.userId, userId)))
     .get();
-  if (member?.status !== 'going') return none;
+  if (theirs?.status !== 'going') return none;
   const status = statusOf(loadLatestEvents(tx, tripId).filter((e) => e.about.id === userId));
-  const wanted = dueOf(status, member.homeBy);
+  const wanted = dueOf(status, theirs.homeBy);
   const row = dueRow(tx, tripId, userId);
   const due = row ? toDue(row) : null;
   const at = now.toISOString();
@@ -157,19 +184,20 @@ export function settleDue(
   if (!ended || !cause || !('eventId' in cause)) return none;
 
   const told = tx
-    .select({ toId: outbox.toId, outcome: outbox.outcome })
+    .select({ toId: outbox.toId, followerId: outbox.followerId, outcome: outbox.outcome })
     .from(outbox)
     .where(and(eq(outbox.tripId, tripId), eq(outbox.nonce, ended.nonce), inArray(outbox.kind, ['told', 'outage'])))
     .all()
-    .filter((r) => r.toId !== cause.byId);
+    .map((r) => ({ ...r, key: recipientKey(r) }))
+    .filter((r) => r.key !== sayerKey(cause.by));
   // Also for one still going out: it is dropped then when they were never told (`noticeStands`).
   enqueue(
     tx,
-    [...new Set(told.map((r) => r.toId))].map((toId) => ({
+    [...new Map(told.map((r) => [r.key, r])).values()].map(({ toId, followerId }) => ({
       kind: 'clear' as const,
       tripId,
       aboutId: userId,
-      toId,
+      to: { toId, followerId },
       of: ended.nonce,
       nonce: ended.nonce,
       eventId: cause.eventId,
@@ -177,7 +205,7 @@ export function settleDue(
       deliverAfter: held(now),
     })),
   );
-  return new Set(told.filter((r) => r.outcome === 'sent').map((r) => r.toId));
+  return new Set(told.filter((r) => r.outcome === 'sent').map((r) => r.key));
 }
 
 /**
@@ -187,35 +215,40 @@ export function settleDue(
 export function afterLine(
   tx: SqliteTx,
   state: TripState,
-  line: { readonly id: number; readonly aboutId: string; readonly byId: string },
+  line: { readonly id: number; readonly aboutId: string; readonly by: Sayer },
   now: Date,
 ): void {
   const before = statusIn(state, line.aboutId);
-  const cleared = settleDue(tx, state.id, line.aboutId, now, { eventId: line.id, byId: line.byId });
+  const cleared = settleDue(tx, state.id, line.aboutId, now, { eventId: line.id, by: line.by });
   const [event] = loadTripEvents(tx, state.id, [line.id]);
   if (!event) return;
-  const notice = (kind: NoticeKind, toId: string): NewNotice => ({
+  const notice = (kind: NoticeKind, to: Recipient): NewNotice => ({
     kind,
     tripId: state.id,
     aboutId: line.aboutId,
-    toId,
+    to,
     of: String(line.id),
     eventId: line.id,
     createdAt: now.toISOString(),
     deliverAfter: held(now),
   });
-  const notices: NewNotice[] = line.byId === line.aboutId ? [] : [notice('marked', line.aboutId)];
+  const saidIt = sayerKey(line.by);
+  const notices: NewNotice[] = saidIt === line.aboutId ? [] : [notice('marked', member(line.aboutId))];
   const after = statusOf(loadLatestEvents(tx, state.id).filter((e) => e.about.id === line.aboutId));
   if (after?.latest.id === line.id && worthAnEmail(state, before, event)) {
-    for (const id of others(state, line.aboutId)) {
-      if (id !== line.byId && !cleared.has(id)) notices.push(notice('check_in', id));
+    for (const to of listeners(state, line.aboutId)) {
+      const key = recipientKey(to);
+      if (key !== saidIt && !cleared.has(key)) notices.push(notice('check_in', to));
     }
   }
   enqueue(tx, notices);
 }
 
-const others = (state: TripState, userId: string): string[] =>
-  state.members.filter((m) => m.status === 'going' && m.user.id !== userId).map((m) => m.user.id);
+/** Who hears about someone by email: the others on the trip, and those who follow them from home. */
+const listeners = (state: TripState, userId: string): Recipient[] => [
+  ...state.members.filter((m) => m.status === 'going' && m.user.id !== userId).map((m) => member(m.user.id)),
+  ...followersOf(state, userId),
+];
 
 /** Whether someone is being asked, or the others are told: they answer before anything else about them changes. */
 export function hasAlarm(tx: SqliteTx, tripId: number, userId?: string): boolean {
@@ -309,19 +342,19 @@ export function takeStep(db: SqliteDb, id: number, now: Date): boolean {
       .run();
     tx.update(trips).set({ rev }).where(eq(trips.id, state.id)).run();
     const { toPerson, toOthers } = stepNotices(move);
-    const notice = (kind: NoticeKind, toId: string): NewNotice => ({
+    const notice = (kind: NoticeKind, to: Recipient): NewNotice => ({
       kind,
       tripId: state.id,
       aboutId: row.userId,
-      toId,
+      to,
       of: due.nonce,
       nonce: due.nonce,
       createdAt: at,
       deliverAfter: at,
     });
     enqueue(tx, [
-      notice(toPerson, row.userId),
-      ...(toOthers ? others(state, row.userId).map((toId) => notice(toOthers, toId)) : []),
+      notice(toPerson, member(row.userId)),
+      ...(toOthers ? listeners(state, row.userId).map((to) => notice(toOthers, to)) : []),
     ]);
     return true;
   }, IMMEDIATE);

@@ -34,7 +34,7 @@ one is reading a file.
    whose pictures are already stored (same `sha256`) is skipped.
 2. **Where they're stored.** Files in the source archive (`SourceArchive.put`), key
    `booklet/<sha256>/page-NNN.webp`, beside the PDF itself (`raw/booklet/<sha256>.pdf`): the folder
-   `API/data/source-archive/` today (git-ignored), S3 once the [source archive plan](../plans/2026-12-source-archive-s3.md)
+   `API/data/source-archive/` today (git-ignored), S3 once the [source archive plan](2026-12-source-archive-s3.md)
    lands. Not in SQLite: about 15 MB a booklet would bloat the database and its Litestream backups. Not in git: they
    would add about 15 MB every year. A new table `booklet_pages` (migration `0038_booklet_pages.sql`, or the next free
    number if another migration lands first; columns `season_start_year`, `page`, `sha256`, `width`, `height`, `bytes`;

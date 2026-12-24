@@ -3,17 +3,18 @@
 Reference for what is built. The owner's decisions, who sees what and why, and the later stages are in the
 [shared design](../plans/2026-12-trips/README.md) and the [stage 1 plan](../history/2026-12-trips-1-plan.md).
 
-**Built so far:** stage 1, whole: the API (migration `0040_trips`), the pages, and inviting friends; and the first two parts of
-[stage 2](../plans/2026-12-trips-2-check-ins.md): check-ins, Right now, the log and vehicles (migration `0045_trip_check_ins`), and
-asking someone who misses their time and telling the others, by email and on the page (migration `0046_trip_overdue`).
-Following from home, phone notifications and checking in without signal come next.
+**Built so far:** stage 1, whole: the API (migration `0040_trips`), the pages, and inviting friends; and the first three parts of
+[stage 2](../plans/2026-12-trips-2-check-ins.md): check-ins, Right now, the log and vehicles (migration `0045_trip_check_ins`),
+asking someone who misses their time and telling the others, by email and on the page (migration `0046_trip_overdue`), and
+following from home (migration `0047_trip_followers`). Phone notifications and checking in without signal come next.
 
 ## Rules (`API/src/domain/trips.ts`, pure)
 
 - **Words:** a trip has **members** (`trip_members`: role `maker`, `editor` or `member`; status `invited`, `going`,
   `declined` or `left`) and **plans** (`trip_items`): a hunt from the site, or a pin. Every plan is for `everyone`,
   `some` (named) or `one` person, and a plan for some or one is seen by the `trip`, only `followers`, or only `me`.
-- **`visibleTrip(state, viewer)`** is the only way a trip leaves the API. It returns null for anyone not going or
+- **`visibleTrip(state, viewer)`** is the only way a trip leaves the API, and `followedTrip` (below) the only way a part of one reaches
+  someone following from home. It returns null for anyone not going or
   invited (the routes answer 404, as for a trip that doesn't exist). Someone invited sees the name, dates, people and
   the plans for everyone. A member also sees the plans they added or are on, and others' plans seen by the trip; others' plans seen by
   followers or only their people come as `private_spots`: the area's name and nothing else. An invite's note, and who
@@ -90,8 +91,8 @@ the latest one in `now[].late.search` while its person is 3 hours overdue (`load
 
 **Notices** (`outbox`, `services/notices/outbox.ts`):
 
-- Every email is a row written in the transaction that caused it, with a key that is unique per event, person and channel. It goes out right after
-  the request, or with the timer. A tap's notices wait until it can't be undone (`NOTICE_HOLD_MS`).
+- Every email is a row written in the transaction that caused it, with a key that is unique per event, person and channel. It goes out with
+  the timer's next look, within 30 seconds. A tap's notices wait until it can't be undone (`NOTICE_HOLD_MS`).
 - **The words are written as it goes out** (`infra/mail/trip-notices.ts`), and one that is no longer true is dropped (`noticeStands`).
 - A failure is tried again after 1, 5 and 15 minutes, then hourly for a day, then logged without the address. A try is put down before
   it is made: a crash can send an email twice, never lose it.
@@ -108,6 +109,26 @@ new nonce, which ends the old key; wrong, old and over all answer the same 404.
 **How long it is kept** (`housekeepingTasks`, daily): 90 days after a trip ended its log, vehicles, times, notices, phone numbers and tags go
 (`finished-trips`); the trip and its pins stay. A trip nobody ended is never cleared, so `not-home-reminders` asks its maker, and those
 home already, on the first 3 days after the last day and then weekly for 8 weeks, and only about people who checked in or gave a home-by time.
+
+## Following from home (`API/src/domain/trip-followers.ts`, pure)
+
+Someone who isn't going follows **one** member: by a private link, or as a friend on the site. Up to 10 each, 5 new email addresses a day.
+
+- **`followedTrip`** is all that reaches them: that member's own dates, the plans they are on and may show, their status, vehicle, home-by time and
+  log, and until they are home the phone, vehicle, tag and counties. No id, no other member's name, not the trip's name, no note. What is seen
+  by `me` comes as the area's name (`privateAreas`). Where the phone was, only once its person is 3 hours overdue.
+- **How long (`maySeeNow`):** until the member turns it off, leaves the trip, or a week after everyone is home (`followersUntil`; a week
+  after the last day when nobody ever checked in or gave a time). A friend also stops when they are unfriended, and while they are on the trip
+  themselves. `finished-trips` then deletes the row with its address.
+- **The link** is `/t#<key>`, a `follow` key over the row's `nonce`; "stop these emails" is a `stop` key, which opens nothing else. The
+  database holds no working link, and the member can copy theirs again. Wrong, turned off and over all answer the same 404.
+- **The first email** says who asked for it. Every follower email has `List-Unsubscribe` for one tap in the mail program (RFC 8058); `GET`
+  on that address only leads to `/t/stop`, whose button does it. It is the one key in a query, and works for nothing but the emails.
+- **Which emails:** 3 hours overdue, the all-clear (to those who were told), and reaching or leaving where the member stays and home safe. They are
+  written by `infra/mail/follower-notices.ts` from `followedTrip`, so they can't hold more than the page.
+- **"I've heard from Sam"** from 3 hours on, as members can. The log line has `from_follower`, and the others read the name the member
+  gave ("Mom says Sam is home safe"). Undo works for them too.
+- **Only the member** sees who follows them (`TripDto.followers`), and whether each has opened the page (once an hour at most; their own look doesn't count).
 
 ## Tables (migration `0040_trips`)
 
@@ -137,6 +158,9 @@ Migration `0046_trip_overdue` adds two tables, `trip_members.phone`, `vehicle` a
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `trip_due` | One row a person and trip: `what` (`back` or `home`), `due_at`, `set_at`, `step`, `next_at`, `nonce`, when each step came, `failures`, `before` (the alarm the last tap ended) |
 | `outbox`   | Notices: `key` (unique), `channel`, `kind`, who it is about and to, `nonce`, `deliver_after` (null once done), `attempts`, `outcome`. No address and no words                  |
+
+Migration `0047_trip_followers` adds `trip_followers` (who is followed, a friend's id or a `label`, `email`, `nonce`, `emails_stopped_at`,
+`last_opened_at`), `trip_events.from_follower` and its `follower_id`, and `outbox.follower_id`.
 
 - **`rev`:** every write adds one to `trips.rev` and stamps what it changed: `plan_rev` for people and plans,
   `info_rev` for the name and dates, `trip_items.rev` for a plan. A change names the `rev` it was made on; a later
@@ -175,8 +199,15 @@ minute) on every change, and 30 invites an hour (`trip-invite-send`, kept in `li
 | `PATCH /:id/people/:userId`         | `{ can_edit }` (the maker)                                                                                                                                                         |
 | `DELETE /:id/people/:userId`        | Removes someone (the maker); they get a 404 from then on                                                                                                                           |
 
-Outside `/api/trips`, without a session: `POST /api/answers/look` `{ key }` and `POST /api/answers` `{ key, … }` (the email's buttons;
-30 in 10 minutes an address).
+Followers (`routes/trip-followers.ts`, `/api/trips`): `POST /:id/followers` (`{ name, email? }` or `{ user_id }`) and `DELETE /:id/followers/:followerId`
+for the member; `GET /:id/following`, `POST …/following/:followerId/heard`, `DELETE …/heard/:eventId` and `DELETE …/following/:followerId` for the
+friend who follows. The list (`GET /`) has them under `following`.
+
+Outside `/api/trips`, without a session, the key always in the body:
+
+- `POST /api/answers/look` `{ key }` and `POST /api/answers` `{ key, … }`: the email's buttons (30 in 10 minutes an address).
+- `POST /api/follow` `{ key }` (`FollowDto`, `follow-dto.ts`), `/heard`, `/undo`, `/stop`, and `GET` and `POST /unsubscribe?key=` (`routes/follow.ts`;
+  300 in 10 minutes an address, because an open page asks every minute).
 
 - **Joining** (`PUT /:id/me` with `going`) is one transaction: own dates, where they stay, and the hunts for everyone
   they are in for (all of them when `hunts` is left out on joining). A ticked hunt is marked Going for `joiningDays`,
@@ -227,6 +258,12 @@ The screens are described in [the trips screen file](../design/screens/trips.md)
   "If you're overdue" on the People tab. `role="alert"` says each step once.
 - **The answer page** (`AnswerPage.tsx`, `/t/answer`, outside the signed-in part, private in `PAGE_ROUTES`) reads the key after the `#`. It is in
   `ON_DEMAND_ADDRESSES`, so the installed app never answers it from its offline copy.
+- **Following** (`trips/core/follow.ts`, pure, has the words; `trips/useFollow.ts` the requests, asked again every minute): `FollowView` is the one page
+  for both ways in, and draws the member's part as a trip of theirs alone (`followAsTrip`), so the map and the stops need nothing new.
+  - `FollowPage` (`/t`) and `StopEmailsPage` (`/t/stop`) are outside the signed-in part, private in `PAGE_ROUTES` and in `ON_DEMAND_ADDRESSES`. The
+    link's answer is dropped as soon as the page closes (`gcTime: 0`), and nothing of it is kept offline.
+  - `FollowedTrip` stands at `/trips/$tripId` when the trip itself answers 404: whom this user follows there, else "You're not on this trip".
+  - `Followers.tsx` has the Share sheet, the link's sheet and "Following you from home" on the People tab.
 - **The strip** (`TripStripSlot` in `PageShell` and `FilteredPageShell`, lazy) reads `me.user.trip_now`, and fetches the trip only when Check in is
   tapped.
 - **The plan** (`trips/core/plan.ts`, pure): `stopsOf(trip, me, day?)` groups the days that have the same plans into stops;
@@ -274,6 +311,10 @@ The screens are described in [the trips screen file](../design/screens/trips.md)
 - `API/test/domain/trip-due.test.ts`, `API/test/http/trip-overdue.test.ts` and `API/test/services/due-timer.test.ts`: every step and outage, every
   route for every viewer at every step, the emails (kept in memory by a test mailer) and what they leave out, retries, the link's key, the 90 days,
   the reminders, and a timer that stopped.
+- `API/test/domain/trip-followers.test.ts` and `API/test/http/trip-followers.test.ts`: what a follower sees and never sees, how long, limits, each
+  key only for its purpose, turned off, stopped, unfriended or on the trip after all, the emails and one-tap unsubscribe, and "I've heard from Sam".
+- `Web/test/trips/follow.test.ts` and `Web/test/app/trip-followers.test.tsx`: the words for each step and for 911, Share, the People list, the link's
+  page, stopping the emails, and a friend's page.
 - `Web/test/trips/late.test.ts` and `Web/test/app/trip-overdue.test.tsx`: the words, the question, the panel for the others, "You've heard from
   Sam", "If you're overdue" and the answer page.
 - `Web/test/trips/checkIn.test.ts` and `Web/test/app/trip-check-in.test.tsx`: what the sheet opens on in each situation, its sentence for each reader, the
@@ -289,5 +330,5 @@ The screens are described in [the trips screen file](../design/screens/trips.md)
   a stand for one, its card, and a reload; then a friend invited, who joins with a hunt unticked and stays longer, and
   both calendars; then two people on a trip that is on, one checking in from the strip and the page, the other's open page
   following; then one who misses their time, asked, overdue, the other told, and the email's link answered signed out (`support/late.ts` takes
-  the server's next step at once and makes that link). `e2e/a11y.spec.ts` checks New trip, the trip, the placer, the pin sheet, People, Your dates, Invite
-  friends, the invite page, Trips, the check-in sheet, Right now, Check-ins and the strip.
+  the server's next step at once and makes that link); then one followed from home, by a link signed out and by a friend, until it is turned off. `e2e/a11y.spec.ts` checks New trip, the trip, the placer, the pin sheet, People, Your dates, Invite
+  friends, the invite page, Trips, the check-in sheet, Right now, Check-ins, the strip, someone late, Share and the page behind its link.

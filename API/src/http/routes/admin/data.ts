@@ -38,6 +38,7 @@ import {
 } from '../../../services/data-sources/loads.js';
 import { runChecks } from '../../../services/data-sources/check.js';
 import { adapterOf } from '../../../services/data-sources/registry.js';
+import { briefly, saveAliasSeed } from '../../../services/data-sources/seed-archive.js';
 import { toAliasWrite } from '../../../services/place-aliases.js';
 import { actorOf, allow } from '../../middleware/auth.js';
 import { rateLimit } from '../../middleware/rate-limit.js';
@@ -253,6 +254,7 @@ export const adminDataRoutes = new Hono<AppEnv>()
   })
   .post('/aliases', allow({ data: ['apply'] }), zValidator('json', PlaceAliasInputSchema, rejectInvalid), async (c) => {
     const alias: PlaceAlias = await c.var.deps.stores.aliases.create(toAliasWrite(c.req.valid('json')), actorOf(c));
+    await briefly(saveAliasSeed(sourceDeps(c)));
     return c.json(alias, 201);
   })
   .put(
@@ -268,6 +270,7 @@ export const adminDataRoutes = new Hono<AppEnv>()
         toAliasWrite(body),
         actorOf(c),
       );
+      await briefly(saveAliasSeed(sourceDeps(c)));
       return c.json(alias);
     },
   )
@@ -279,6 +282,7 @@ export const adminDataRoutes = new Hono<AppEnv>()
     async (c) => {
       const { id } = c.req.valid('param');
       await c.var.deps.stores.aliases.delete(id, c.req.valid('query').version, actorOf(c));
+      await briefly(saveAliasSeed(sourceDeps(c)));
       return c.json({ deleted: id });
     },
   );

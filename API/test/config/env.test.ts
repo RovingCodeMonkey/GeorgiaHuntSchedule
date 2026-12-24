@@ -44,6 +44,26 @@ describe('loadConfig', () => {
   });
 });
 
+describe('loadConfig source archive', () => {
+  it('is a folder unless the bucket and both halves of its key are given', () => {
+    expect(loadConfig({ SOURCE_ARCHIVE_BUCKET: '', SOURCES_ACCESS_KEY_ID: '' }).sourceBucket).toBeNull();
+    const all = {
+      SOURCE_ARCHIVE_BUCKET: 'practice-sources',
+      SOURCES_ACCESS_KEY_ID: 'id',
+      SOURCES_SECRET_ACCESS_KEY: 'secret',
+    };
+    expect(loadConfig(all).sourceBucket).toEqual({
+      bucket: 'practice-sources',
+      accessKeyId: 'id',
+      secretAccessKey: 'secret',
+    });
+    for (const name of Object.keys(all)) {
+      expect(() => loadConfig({ ...all, [name]: '' })).toThrow(/Set all of SOURCE_ARCHIVE_BUCKET/);
+    }
+    expect(() => loadConfig({ ...all, SOURCE_ARCHIVE_BUCKET: 'elsewhere.example/x' })).toThrow(/bucket name/);
+  });
+});
+
 describe('loadConfig sign-in settings', () => {
   const secret = 'x'.repeat(32);
 

@@ -179,6 +179,20 @@ const planRoute = createRoute({
   component: lazyRouteComponent(() => import('../pages/PlanPage'), 'PlanPage'),
 });
 
+/** Someone's trip, for whoever they sent the private link to: the key is in the hash. */
+const followRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/t',
+  component: lazyRouteComponent(() => import('../pages/trips/FollowPage'), 'FollowPage'),
+});
+
+/** "Stop these emails" from an email to someone following a trip. */
+const stopEmailsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/t/stop',
+  component: lazyRouteComponent(() => import('../pages/trips/StopEmailsPage'), 'StopEmailsPage'),
+});
+
 // ----- Signed-in pages -------------------------------------------------------------------------
 
 /** Pathless layout: everything under it needs a session (else → /login?redirect=…). */
@@ -210,11 +224,17 @@ const tripsRoute = createRoute({
   component: lazyRouteComponent(() => import('../pages/trips/TripsPage'), 'TripsPage'),
 });
 
-/** New trip: tick Going hunts and free days. `hunt` ticks one hunt (opened from that hunt). */
+const tripHuntIds = z
+  .union([z.coerce.number().int().positive(), z.array(z.coerce.number().int().positive())])
+  .transform((value) => [...new Set(Array.isArray(value) ? value : [value])].slice(0, 60))
+  .optional()
+  .catch(undefined);
+
+/** New trip: tick Going hunts and free days. `hunt` ticks one or more hunts (from a hunt or saved plan). */
 const newTripRoute = createRoute({
   getParentRoute: () => signedInRoute,
   path: '/trips/new',
-  validateSearch: z.object({ hunt: z.coerce.number().int().positive().optional().catch(undefined) }),
+  validateSearch: z.object({ hunt: tripHuntIds }),
   component: lazyRouteComponent(() => import('../pages/trips/NewTripPage'), 'NewTripPage'),
 });
 
@@ -392,8 +412,10 @@ const routeTree = rootRoute.addChildren([
   resetPasswordRoute,
   acceptInviteRoute,
   registerRoute,
+  followRoute,
   answerRoute,
   planRoute,
+  stopEmailsRoute,
   signedInRoute.addChildren([
     accountRoute,
     tripsRoute,

@@ -29,6 +29,7 @@ import { NotFoundError, ValidationError } from '../../domain/errors.js';
 import { PdfSource } from '../../infra/pdf/pdf-source.js';
 import { parseBearSummary } from '../../parser/bear-summary.js';
 import { matchBearWmas } from '../area-harvest.js';
+import { staffInputs } from './staff-loads.js';
 import { defineSource, diffRows, sha256, type CheckResult, type DataSourceDeps } from './types.js';
 
 /** DNR's page listing every harvest summary; its bear PDFs sit under `/harvest-summaries/bear/`. */
@@ -136,10 +137,17 @@ function figureErrors(load: BearLoad): string[] {
 
 /**
  * The file a load's seed file starts from: the committed summaries, else the stored copy, else
- * nothing yet.
+ * nothing yet, with the seasons staff applied.
  */
 async function baseFile(deps: DataSourceDeps): Promise<BearHarvestSeed | null> {
-  return (await deps.bearSeeds?.read()) ?? (await storedSeed(deps));
+  const stored = await storedSeed(deps);
+  const seasons = stored?.seasons.map((s) => s.season) ?? [];
+  let base = (await deps.bearSeeds?.read()) ?? stored;
+  for (const input of await staffInputs('bear', seasons, deps)) {
+    const load = BearLoadSchema.parse(input);
+    base = withSeason(base, load, typedSeason(load));
+  }
+  return base;
 }
 
 /** `base` with a season put in (and its chart's zones, unless a newer summary is held). */

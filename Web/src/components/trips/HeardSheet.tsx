@@ -7,16 +7,16 @@ import { Button, CloseButton, Paper, Radio, Stack, Text, TextInput } from '@mant
 import { IconCircleCheck, IconShieldCheck } from '@tabler/icons-react';
 import { useState, type JSX } from 'react';
 import { fromField, phoneIsOff, statusFor, toField, upToQuarter } from '../../trips/core/checkIn';
-import { heardSentence } from '../../trips/core/late';
+import { heardSentence, type HeardFrom } from '../../trips/core/late';
 import type { TripDto } from '../../trips/core/plan';
-import { useHeard } from '../../trips/useCheckIn';
+import { useHeard, type Heard } from '../../trips/useCheckIn';
 import { ChoiceCard } from './ChoiceCard';
 import { TripSheet } from './TripSheet';
 
 const HOUR_MS = 60 * 60_000;
 
-/** "You’ve heard from Sam": OK and still out, with a new time to ask Sam at, or home safe. It ends the alarm, so it says so. */
-export function HeardSheet({
+/** "You’ve heard from Sam", said by someone else on the trip. */
+export function TripHeardSheet({
   trip,
   person,
   onClose,
@@ -25,15 +25,42 @@ export function HeardSheet({
   readonly person: TripPersonDto;
   readonly onClose: () => void;
 }): JSX.Element {
+  const send = useHeard(trip, person);
+  return (
+    <HeardSheet
+      from={{
+        name: person.user.name,
+        toHome: statusFor(trip, person.user.id)?.late?.what === 'home',
+        by: { member: trip.me.user.name },
+      }}
+      send={send}
+      onClose={onClose}
+    />
+  );
+}
+
+/**
+ * "You’ve heard from Sam": OK and still out, with a new time to ask Sam at, or home safe. It ends the alarm, so it says so.
+ * For the others on the trip, and for someone following from home.
+ */
+export function HeardSheet({
+  from,
+  send,
+  onClose,
+}: {
+  readonly from: HeardFrom;
+  /** Resolves to whether it went; it has said why not. */
+  readonly send: (heard: Heard) => Promise<boolean>;
+  readonly onClose: () => void;
+}): JSX.Element {
   // The moment the times are told from; it moves only when the time shown has passed at the tap.
   const [now, setNow] = useState(() => new Date());
   const [passed, setPassed] = useState(false);
   const [how, setHow] = useState<'out' | 'home'>('out');
   const [time, setTime] = useState(() => toField(upToQuarter(now.getTime() + HOUR_MS)));
   const [saving, setSaving] = useState(false);
-  const send = useHeard(trip, person);
-  const first = firstName(person.user.name);
-  const home = statusFor(trip, person.user.id)?.late?.what === 'home';
+  const first = firstName(from.name);
+  const home = from.toHome;
   const backBy = how === 'out' ? fromField(time, now) : null;
 
   const submit = async (): Promise<void> => {
@@ -129,7 +156,7 @@ export function HeardSheet({
             Everyone on the trip will see
           </Text>
           <Text size="sm" fw={600} style={{ overflowWrap: 'anywhere' }}>
-            {heardSentence(trip, person, how, backBy, now)}
+            {heardSentence(from, how, backBy, now)}
           </Text>
         </Paper>
       </Stack>

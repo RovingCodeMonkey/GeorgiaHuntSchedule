@@ -158,7 +158,8 @@ export type {
   TripChangesResponse,
   TripCheckInResponse,
   TripDto,
-  TripHuntDto,
+  TripFollowerDto,
+  TripFollowingDto,
   TripPersonDto,
   TripPlanDto,
   TripResponse,
@@ -166,10 +167,13 @@ export type {
   TripSummaryDto,
   TripsResponse,
 } from './routes/trips.js';
+export type { TripFollowerAddedResponse, TripFollowingResponse } from './routes/trip-followers.js';
+export type { FollowDto, FollowHeardResponse, FollowPlanDto, FollowResponse } from './routes/follow-dto.js';
 export type { AnswerQuestionResponse, AnswerSavedResponse } from './routes/answers.js';
 export type {
   TripContactDto,
   TripEventDto,
+  TripHuntDto,
   TripLateDto,
   TripPlaceDto,
   TripQuestionDto,
@@ -180,6 +184,7 @@ export type {
   CheckInBody,
   CheckInWhat,
   DueAnswer,
+  FollowerBody,
   HeardBody,
   TripEventKind,
   TripStateKind,

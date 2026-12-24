@@ -96,4 +96,7 @@ a 10-minute import. The default is no email.
   finished CSV/XLSX download links.
 - Classify the `jobs` table as **non-public** in `API/src/infra/db/sqlite/data-version.ts` (so 2 s progress writes
   never flush the search cache).
+- **Source archive:** the worker makes its own with `createSourceArchive(config)`, so a booklet's PDF and pictures, and a load's
+  files, reach S3 in production ([built](../history/2026-12-source-archive-s3.md)). `services/data-sources/seed-archive.ts` saves
+  one seed file at a time within one thread only, so a load is still applied on the main thread, or that queue moves too.
 - Terminate idle workers to free pdf.js/canvas RAM on 2 GB Lightsail, and terminate cleanly on `SIGTERM`.

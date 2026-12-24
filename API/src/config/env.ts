@@ -79,6 +79,13 @@ const EnvSchema = z.object({
   SEED_DIR: z.string().min(1).default(DEFAULT_SEED_DIR),
   /** Raw files behind data loads (fetched responses, uploads), one per content hash. */
   SOURCE_ARCHIVE_DIR: z.string().min(1).default(DEFAULT_SOURCE_ARCHIVE_DIR),
+  /** The S3 bucket that keeps them in production instead of the folder, and the app's own key to it. All three or none. */
+  SOURCE_ARCHIVE_BUCKET: z
+    .string()
+    .regex(/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/, 'Expected a bucket name')
+    .optional(),
+  SOURCES_ACCESS_KEY_ID: z.string().min(1).optional(),
+  SOURCES_SECRET_ACCESS_KEY: z.string().min(1).optional(),
   /** "sqlite:<path>" (or "sqlite::memory:"). Other dialects would add schemes here. */
   DATABASE_URL: z.string().startsWith('sqlite:', 'Expected sqlite:<path>').default(DEFAULT_DATABASE_URL),
   /** "true" in production: refuse to start on a missing database file (a failed restore) rather than create one. */
@@ -229,6 +236,12 @@ export interface AppConfig {
   readonly locationsCsvPath: string;
   readonly seedDir: string;
   readonly sourceArchiveDir: string;
+  /** null: raw files go into `sourceArchiveDir`. */
+  readonly sourceBucket: {
+    readonly bucket: string;
+    readonly accessKeyId: string;
+    readonly secretAccessKey: string;
+  } | null;
   readonly databaseUrl: string;
   /** Refuse a missing database file instead of creating an empty one (`REQUIRE_EXISTING_DB`). */
   readonly requireExistingDb: boolean;
@@ -300,6 +313,7 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): AppConfig {
     locationsCsvPath: env.LOCATIONS_CSV,
     seedDir: env.SEED_DIR,
     sourceArchiveDir: env.SOURCE_ARCHIVE_DIR,
+    sourceBucket: sourceBucket(env),
     databaseUrl: env.DATABASE_URL,
     requireExistingDb: env.REQUIRE_EXISTING_DB === 'true',
     backup: { dir: env.BACKUP_DIR ?? null, keep: env.BACKUP_KEEP },
@@ -323,6 +337,17 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): AppConfig {
 }
 
 type Env = z.infer<typeof EnvSchema>;
+
+function sourceBucket(env: Env): AppConfig['sourceBucket'] {
+  const { SOURCE_ARCHIVE_BUCKET: bucket, SOURCES_ACCESS_KEY_ID: id, SOURCES_SECRET_ACCESS_KEY: secret } = env;
+  if (!bucket && !id && !secret) return null;
+  if (!bucket || !id || !secret) {
+    throw new ConfigError(
+      'Set all of SOURCE_ARCHIVE_BUCKET, SOURCES_ACCESS_KEY_ID and SOURCES_SECRET_ACCESS_KEY, or none',
+    );
+  }
+  return { bucket, accessKeyId: id, secretAccessKey: secret };
+}
 
 function publicOrigin(appUrl: string | undefined): string | null {
   if (appUrl === undefined) return null;

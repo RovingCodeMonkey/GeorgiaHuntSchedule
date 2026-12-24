@@ -679,7 +679,8 @@ interface ManualRow {
  *  2. per new row, find booklet rows from *earlier* imports with the same location type, location
  *     name, animal and weapon type whose dates overlap it (or, for undated rows, that are undated
  *     in the same season); a row with weapon "Not Specified" also matches a record that names one,
- *     and an archery-only area's state-season span matches every "State Season" row (`weaponMatches`);
+ *     and an archery-only area's state-season span matches every "State Season" row (`weaponMatches`); a row an
+ *     older parser named after a weapon label ("X (Archery & Primitive)") matches records of area X (`earlierNames`);
  *  3. if a staff row of the season covers the new row (by its current values, the booklet values it
  *     was edited from, or the version already waiting on it), skip the new row: its values wait on
  *     the staff row as pending import data (unless they equal the row's values or the version staff
@@ -733,7 +734,11 @@ function importSeasonTx(tx: SqliteTx, input: SeasonImport): ImportSummary {
   const manualRows = manualRowsOf(tx, seasonStartYear);
   const weaponIdOf = (name: string): number | undefined =>
     tx.select({ id: weaponTypes.id }).from(weaponTypes).where(eq(weaponTypes.name, name)).get()?.id;
-  const defaults: DefaultWeapons = { none: weaponIdOf(NOT_SPECIFIED), smallGame: weaponIdOf(SMALL_GAME_WEAPONS) };
+  const defaults: DefaultWeapons = {
+    none: weaponIdOf(NOT_SPECIFIED),
+    smallGame: weaponIdOf(SMALL_GAME_WEAPONS),
+    firearms: weaponIdOf(FIREARMS),
+  };
 
   // First pass, before any write: each record's matches and the staff rows covering it.
   const plans = records.map((record): RecordPlan => {
@@ -759,6 +764,7 @@ function importSeasonTx(tx: SqliteTx, input: SeasonImport): ImportSummary {
       matches: tx
         .select({
           id: hunts.id,
+          locationName: hunts.locationName,
           weaponTypeId: hunts.weaponTypeId,
           startDate: hunts.startDate,
           endDate: hunts.endDate,
@@ -772,7 +778,7 @@ function importSeasonTx(tx: SqliteTx, input: SeasonImport): ImportSummary {
             ne(hunts.importId, importId),
             eq(hunts.origin, 'import'),
             eq(hunts.locationType, record.location_type),
-            eq(hunts.locationName, record.location_name),
+            inArray(hunts.locationName, earlierNames(record.location_name)),
             eq(hunts.animalId, animalId),
             sameDates(record, seasonStartYear),
           ),
@@ -876,6 +882,7 @@ export function absorbHunts(tx: SqliteTx, keepId: number, dropIds: readonly numb
 /** An earlier booklet row a record matches, with what tells close matches apart. */
 interface Match {
   readonly id: number;
+  readonly locationName: string;
   readonly weaponTypeId: number;
   readonly startDate: string | null;
   readonly endDate: string | null;
@@ -924,13 +931,39 @@ function assignMatches(plans: readonly RecordPlan[]): Map<number, number> {
 }
 
 const SMALL_GAME_WEAPONS = 'Small Game Weapons';
+const FIREARMS = 'Firearms';
 
-/** The ids of the weapons a row gets when the booklet prints none. */
+/**
+ * What an older parser added to an area's name when its booklet printed one label for two weapons: it read the label
+ * as a part of the area, and gave every row below it the weapon Firearms.
+ */
+const LABEL_IN_NAME = [' (Archery & Primitive)', ' (Archery & Primitive Weapons)'] as const;
+
+/** The names a record's earlier rows may have: its own, and the ones made from a weapon label. */
+function earlierNames(name: string): string[] {
+  return [name, ...LABEL_IN_NAME.map((label) => `${name}${label}`)];
+}
+
+function namedAfterLabel(name: string): boolean {
+  return LABEL_IN_NAME.some((label) => name.endsWith(label));
+}
+
+/**
+ * Whether a Firearms row named after a weapon label may really be this record: the state's archery and primitive
+ * weapons seasons were stored that way. The state's firearms season the area doesn't have then has no record of its
+ * own, so it merges into the one it overlaps (the area's printed firearms hunt).
+ */
+function labelSeason(record: HuntInput, earlierName: string): boolean {
+  return namedAfterLabel(earlierName) && record.specifications.includes('State Season');
+}
+
+/** The ids of the weapons a row gets when the booklet prints none, and Firearms (`labelSeason`). */
 interface DefaultWeapons {
   /** "Not Specified". */
   readonly none: number | undefined;
   /** "Small Game Weapons", small game's default. */
   readonly smallGame: number | undefined;
+  readonly firearms: number | undefined;
 }
 
 /**
@@ -938,15 +971,17 @@ interface DefaultWeapons {
  * ("Not Specified") and the booklet now names one (an archery-only area's deer hunts); or the record is an
  * archery-only area's Archery hunt and the row had small game's default weapon (an area whose notes make every
  * animal archery only); or the record is an archery-only area's state-season span, which once came out as one row
- * per zone weapon ("State Season" rows with Archery, Primitive Weapons and Firearms).
+ * per zone weapon ("State Season" rows with Archery, Primitive Weapons and Firearms); or the row was named after a
+ * weapon label (`labelSeason`).
  */
 function weaponMatches(
   record: HuntInput,
   weaponTypeId: number,
-  m: Pick<Match, 'weaponTypeId' | 'specificationsText'>,
+  m: Pick<Match, 'locationName' | 'weaponTypeId' | 'specificationsText'>,
   defaults: DefaultWeapons,
 ): boolean {
   if (m.weaponTypeId === weaponTypeId || m.weaponTypeId === defaults.none) return true;
+  if (m.weaponTypeId === defaults.firearms && labelSeason(record, m.locationName)) return true;
   const archeryOnly = record.weapon_type === 'Archery' && record.specifications.includes('Archery Only Area');
   if (archeryOnly && m.weaponTypeId === defaults.smallGame) return true;
   const tags = (text: string): readonly string[] => text.split(SPEC_SEPARATOR);
@@ -1058,12 +1093,13 @@ function manualRowsOf(tx: SqliteTx, seasonStartYear: number): ManualRow[] {
 }
 
 /** The same identity as the SQL rule: same names, and overlapping dates or both undated. */
-function sameHunt(a: HuntIdentity, b: HuntIdentity): boolean {
+function sameHunt(a: HuntInput, b: HuntIdentity): boolean {
   if (
     a.location_type !== b.location_type ||
-    a.location_name !== b.location_name ||
+    !earlierNames(a.location_name).includes(b.location_name) ||
     a.animal.trim() !== b.animal.trim() ||
-    a.weapon_type.trim() !== b.weapon_type.trim()
+    (a.weapon_type.trim() !== b.weapon_type.trim() &&
+      !(b.weapon_type.trim() === FIREARMS && labelSeason(a, b.location_name)))
   ) {
     return false;
   }

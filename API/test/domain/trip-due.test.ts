@@ -22,6 +22,7 @@ const event = (kind: string, at: string, over: Partial<TripEventState> = {}): Tr
   id: nextId++,
   about: sam,
   by: sam,
+  follower: null,
   kind,
   place: null,
   note: '',
