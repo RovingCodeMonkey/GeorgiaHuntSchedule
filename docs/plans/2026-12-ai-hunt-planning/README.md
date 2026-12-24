@@ -232,8 +232,8 @@ Build with: Opus, high (Antigravity: Neon, extra).
   timeout, `Cache-Control: no-store`, and a check of the `Origin` header when there is one.
 - **Its own rate limits.** An assistant's servers share a few addresses, so the per-visitor limit would block
   everyone at once. Signed-out calls get a higher limit per address plus a cap on calls running at the same time; linked
-  calls are limited per user. IPv6 grouping comes from the
-  [security follow-ups](../2026-12-security-hygiene.md).
+  calls are limited per user. `byAddress` already counts IPv6
+  by network ([security follow-ups](../../history/2026-12-security-hygiene.md)).
 - **Logs** hold the tool name, time and outcome, never the arguments, because they can hold a location.
 
 ### Tools
@@ -332,7 +332,7 @@ Mockup 6: each assistant with when it was linked and last used, **Unlink**, and 
 - **Undo** puts back only marks that are still as the assistant left them, and says which it skipped.
 - Personal data, so not in the audit log. Linking and unlinking are account events, so they are.
 - The migration adds Better Auth's OAuth and key tables and `assistant_changes`. Expired rows are cleared by the daily
-  timer from the [security follow-ups](../2026-12-security-hygiene.md).
+  timer from the [security follow-ups](../../history/2026-12-security-hygiene.md).
 
 ### The plan card and its Approve button
 

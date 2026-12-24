@@ -13,6 +13,7 @@ What to do with the production server, step by step. How it is built is in the
 | A deploy says that a migration damaged the database | [A damaged database](#a-migration-damaged-the-database)     |
 | The server is lost, broken or out of date           | [Rebuild](#rebuild-the-server)                              |
 | The weekly restore test failed                      | [The copy in S3](#the-weekly-restore-test-failed)           |
+| GitHub says that the package audit failed           | [Package updates](../../README.md#package-updates)          |
 | A key or secret leaked                              | [Change a key](#change-a-key-or-secret)                     |
 | The phone with the authenticator app is lost        | [Lost phone](#the-phone-with-the-authenticator-app-is-lost) |
 

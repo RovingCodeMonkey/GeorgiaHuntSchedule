@@ -62,7 +62,7 @@ then waits behind them. Nobody has to sign in to do this.
    up. Keep the per-address limit.
 3. **Remove the `GET /export` route.** The Web only POSTs, and the GET route accepts `near` in the query string,
    which breaks the rule that the user's location never enters a URL. This is also listed in
-   [security hygiene](../plans/2026-12-security-hygiene.md); whichever PR lands first does it.
+   [security hygiene](2026-12-security-hygiene.md); whichever PR lands first does it.
 
 ## Compatibility
 

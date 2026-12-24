@@ -245,7 +245,7 @@ Keeping them out of the public image and away from pull requests:
 - **Pin third-party actions to commit SHAs** in `release.yml`, `rebuild.yml` and `restore-test.yml` (with the tag in a
   comment). These workflows hold the deploy key and the OIDC roles, so a moved tag must not be able to run new code
   there. Dependabot's `github-actions` updates keep the pins current
-  ([security and housekeeping follow-ups](2026-12-security-hygiene.md), item 3; architecture review, Dec 18, 2026).
+  ([security and housekeeping follow-ups](../history/2026-12-security-hygiene.md), item 3; architecture review, Dec 18, 2026).
 - **Never pass a secret as a Docker build argument** or `ENV`: both stay readable in the published image's history.
   `APP_VERSION` is the only build argument. Use BuildKit `--secret` if a build ever needs one.
 - `.dockerignore` excludes `.env*` and every database file, so a careless `COPY . .` can't leak them.
@@ -495,8 +495,8 @@ included. When the server has run for some weeks and a restore, a rebuild and a 
   ([plan](2026-12-open-registration/README.md)), so `/opt/ga-hunts/.env` sets `SIGNUP_MODE=open`. The public launch is
   planned for about July 2027. Two points from the [site review](../history/2026-12-site-review.md):
   - **Publish an A record only, no AAAA.** Docker can hand the app its own gateway address for IPv6 visitors, which
-    would put them all in one rate-limit bucket. Adding IPv6 needs that checked, and item 7 of the
-    [security follow-ups](2026-12-security-hygiene.md).
+    would put them all in one rate-limit bucket. Adding IPv6 needs that checked. The limits
+    already count IPv6 by network ([security follow-ups](../history/2026-12-security-hygiene.md), item 7).
   - **Run on the real host for some weeks before opening.** The restore, rebuild and rollback are only trustworthy once
     each has been done there. The [build order](README.md) leaves room for it.
 - Photo uploads for avatars are not planned yet (only Google and Microsoft sign-in photos show). If they come, they
