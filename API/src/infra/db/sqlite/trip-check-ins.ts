@@ -15,6 +15,7 @@ import {
   PHONE_PLACES_KEPT_MS,
   placeWords,
   statusOf,
+  tappedAt,
   tripIsOn,
   type PlaceState,
   type TripEventState,
@@ -67,6 +68,13 @@ const toPlace = (row: PlaceColumns): PlaceState | null =>
 const about = alias(user, 'about');
 const by = alias(user, 'by_user');
 
+/** Joins a line to the person it is about, when it is from after they joined (again). */
+const sinceJoining = and(
+  eq(tripMembers.tripId, tripEvents.tripId),
+  eq(tripMembers.userId, tripEvents.aboutId),
+  sql`${tripEvents.createdAt} >= coalesce(${tripMembers.joinedAt}, '')`,
+);
+
 /** Lines of a trip's log: all of them, or those with these ids. */
 export function loadTripEvents(db: TripDb, tripId: number, ids?: readonly number[]): TripEventState[] {
   if (ids?.length === 0) return [];
@@ -96,7 +104,10 @@ export function loadTripEvents(db: TripDb, tripId: number, ids?: readonly number
     }));
 }
 
-/** The lines that say where each person is (`statusOf`): their latest check-in, and the latest "is OK" about them. */
+/**
+ * The lines that say where each person is (`statusOf`): their latest check-in, and the latest "is OK" about them, since they
+ * joined. Someone who was home safe, left and joined again isn't home from it yet.
+ */
 export function loadLatestEvents(db: TripDb, tripId: number): TripEventState[] {
   const ranked = db
     .select({
@@ -106,6 +117,7 @@ export function loadLatestEvents(db: TripDb, tripId: number): TripEventState[] {
       ),
     })
     .from(tripEvents)
+    .innerJoin(tripMembers, sinceJoining)
     .where(
       and(
         eq(tripEvents.tripId, tripId),
@@ -262,8 +274,9 @@ function writeVehicle(
 export function checkInTx(tx: SqliteTx, state: TripState, userId: string, input: CheckInInput): number {
   const before = sentBefore(tx, state.id, userId, input.clientId);
   if (before !== null) return before;
-  const now = new Date().toISOString();
-  const at = input.at > now ? now : input.at;
+  const received = new Date();
+  const now = received.toISOString();
+  const at = tappedAt(input.at, input.sentAt, received);
   checkBackBy(at, input.backBy);
   if (input.what !== 'home') checkRoom(tx, state.id, userId);
   const { where, vehicle } = input;
@@ -443,13 +456,14 @@ export function clearPhonePlaces(db: SqliteDb, now: Date): number {
   return db.delete(tripPhonePlaces).where(inArray(tripPhonePlaces.eventId, over)).run().changes;
 }
 
-/** Whether anyone has checked in on the trip: it has begun, so it can't be deleted until everyone is home safe. */
+/** Whether anyone going has checked in on the trip: it has begun, so it can't be deleted until everyone is home safe. */
 export function hasBegun(tx: SqliteTx, tripId: number): boolean {
   return (
     tx
       .select({ id: tripEvents.id })
       .from(tripEvents)
-      .where(and(eq(tripEvents.tripId, tripId), isNull(tripEvents.removedAt)))
+      .innerJoin(tripMembers, sinceJoining)
+      .where(and(eq(tripEvents.tripId, tripId), isNull(tripEvents.removedAt), eq(tripMembers.status, 'going')))
       .limit(1)
       .get() !== undefined
   );

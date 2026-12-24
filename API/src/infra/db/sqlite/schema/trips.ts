@@ -159,7 +159,8 @@ export const tripItemDays = sqliteTable(
 
 /**
  * A place as it was when someone named it: a plan of the trip, home, or words. The name, area and who may see it are
- * copies, so renaming or removing a pin doesn't rewrite the past.
+ * copies, so renaming or removing a pin doesn't rewrite the past. The trigger `trip_items_stay_hidden` (migration 0045) narrows who
+ * may see it to what it was when a plan kept from the others goes.
  */
 const placeColumns = {
   placeKind: text('place_kind', { enum: ['plan', 'home', 'words', 'spot'] }),

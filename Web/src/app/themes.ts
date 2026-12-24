@@ -193,6 +193,8 @@ export function buildTheme(accent: AccentId): MantineThemeOverride {
     luminanceThreshold: 0.179,
     variantColorResolver,
     components: {
+      // The cross on a message has no words of its own.
+      Notification: { defaultProps: { closeButtonProps: { 'aria-label': 'Close' } } },
       // A checked Chip without its own colour has white text in Mantine's CSS; the scheme's contrast colour
       // reads on the dark-mode primary too.
       // Badge sets its filled text itself (from the light-mode shade), past the variant resolver above.

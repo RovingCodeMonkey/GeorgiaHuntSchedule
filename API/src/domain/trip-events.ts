@@ -55,13 +55,17 @@ const VehicleSchema = z.union([
   z.strictObject({ elsewhere: z.string().trim().max(MAX_PLACE_WORDS) }),
 ]);
 
-/** POST /api/trips/:id/check-ins. `at` is when it was tapped, which can be hours before it arrives. */
+/**
+ * POST /api/trips/:id/check-ins. `at` is when it was tapped, which can be hours before it arrives; `sent_at` is the phone's
+ * own time as it sends it, by which the server puts a wrong clock right (`tappedAt`).
+ */
 export const CheckInBodySchema = z
   .object({
     client_id: ClientId,
     what: z.enum(CHECK_INS),
     where: WhereSchema.optional(),
     at: Moment,
+    sent_at: Moment.optional(),
     back_by: Moment.optional(),
     vehicle: VehicleSchema.optional(),
     note: Note.optional(),
@@ -137,6 +141,16 @@ export interface TripVehicleState {
 // ---------------------------------------------------------------------------
 // Where someone is
 // ---------------------------------------------------------------------------
+
+/**
+ * When something was tapped, by the server's clock: `at` moved by how far the phone's clock is off, which is its time as it
+ * sent it (`sentAt`) against `now`. Never ahead of `now`. Without this, a phone running slow would put someone's own
+ * check-in before "Dale says Sam is home safe", and lose to it.
+ */
+export function tappedAt(at: string, sentAt: string | null, now: Date): string {
+  const off = sentAt === null ? 0 : now.getTime() - Date.parse(sentAt);
+  return new Date(Math.min(Date.parse(at) + off, now.getTime())).toISOString();
+}
 
 /** Earlier first: by when it was tapped, then by when it arrived. */
 export const byTapped = (a: Pick<TripEventState, 'at' | 'id'>, b: Pick<TripEventState, 'at' | 'id'>): number =>

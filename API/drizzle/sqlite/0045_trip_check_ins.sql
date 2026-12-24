@@ -63,4 +63,33 @@ CREATE INDEX `trip_vehicles_item_idx` ON `trip_vehicles` (`item_id`);--> stateme
 DROP INDEX `trip_items_hunt_idx`;--> statement-breakpoint
 CREATE UNIQUE INDEX `trip_items_shared_hunt_idx` ON `trip_items` (`trip_id`,`hunt_id`) WHERE "trip_items"."hunt_id" IS NOT NULL AND "trip_items"."audience" = 'everyone';--> statement-breakpoint
 CREATE UNIQUE INDEX `trip_items_own_hunt_idx` ON `trip_items` (`trip_id`,`hunt_id`,`added_by`) WHERE "trip_items"."hunt_id" IS NOT NULL AND "trip_items"."audience" <> 'everyone';--> statement-breakpoint
-ALTER TABLE `trip_members` ADD `home_by` text;
+ALTER TABLE `trip_members` ADD `home_by` text;--> statement-breakpoint
+-- A plan its people keep from the others stays kept in what was said about it (`canSeePlace`), however it goes: taken off,
+-- its person leaving, or its hunt deleted. Those who may still see it: as it was then and as it was at the end. A migration
+-- that rebuilds `trip_items` drops this trigger: create it again in it.
+CREATE TRIGGER `trip_items_stay_hidden` BEFORE DELETE ON `trip_items`
+WHEN OLD.`audience` <> 'everyone' AND OLD.`seen_by` <> 'trip'
+BEGIN
+  UPDATE `trip_events` SET
+    `place_people` = (
+      SELECT json_group_array(p.`user_id`) FROM (
+        SELECT `user_id` FROM `trip_item_people` WHERE `item_id` = OLD.`id` AND `on` = 1
+        UNION SELECT OLD.`added_by`
+      ) p
+      WHERE `trip_events`.`place_people` IS NULL OR `trip_events`.`place_seen_by` = 'trip'
+        OR p.`user_id` IN (SELECT value FROM json_each(`trip_events`.`place_people`))
+    ),
+    `place_seen_by` = OLD.`seen_by`
+  WHERE `item_id` = OLD.`id`;
+  UPDATE `trip_vehicles` SET
+    `place_people` = (
+      SELECT json_group_array(p.`user_id`) FROM (
+        SELECT `user_id` FROM `trip_item_people` WHERE `item_id` = OLD.`id` AND `on` = 1
+        UNION SELECT OLD.`added_by`
+      ) p
+      WHERE `trip_vehicles`.`place_people` IS NULL OR `trip_vehicles`.`place_seen_by` = 'trip'
+        OR p.`user_id` IN (SELECT value FROM json_each(`trip_vehicles`.`place_people`))
+    ),
+    `place_seen_by` = OLD.`seen_by`
+  WHERE `item_id` = OLD.`id`;
+END;

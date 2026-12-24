@@ -1,7 +1,7 @@
 import '@mantine/core/styles/Radio.layer.css';
 import '@mantine/core/styles/RadioCard.layer.css';
 import '@mantine/core/styles/RadioIndicator.layer.css';
-import { MAX_CHECK_IN_NOTE, MAX_PLACE_WORDS, type CheckInWhat } from '@ga-hunts/api/trip-events';
+import { MAX_CHECK_IN_NOTE, MAX_PLACE_WORDS, tripClock, type CheckInWhat } from '@ga-hunts/api/trip-events';
 import {
   Button,
   Checkbox,
@@ -85,7 +85,9 @@ export default function CheckInSheet({
   readonly step?: CheckInWhat;
   readonly onClose: () => void;
 }): JSX.Element {
-  const [now] = useState(() => new Date());
+  // The moment everything on the sheet is told from; it moves only when the time shown has passed at the tap.
+  const [now, setNow] = useState(() => new Date());
+  const [passed, setPassed] = useState(false);
   const { touch } = useTouch();
   const [what, setWhat] = useState<CheckInWhat>(() => step ?? firstStep(trip, now));
   // What the user changed; null keeps the likely choice for the step and place.
@@ -128,6 +130,7 @@ export default function CheckInSheet({
     setWhat(next as CheckInWhat);
     setPlaceKey(null);
     setTimeField(null);
+    setPassed(false);
     setVehicleKey(null);
     setAsked(false);
   };
@@ -135,16 +138,21 @@ export default function CheckInSheet({
   const submit = async (): Promise<void> => {
     setAsked(true);
     if (missing) return;
+    // The sheet was left open past the time it shows, which must not become tomorrow's unseen.
+    const tapped = new Date();
+    if (backBy && backBy <= tapped) {
+      setNow(tapped);
+      setPassed(true);
+      return;
+    }
     // Asked in the tap itself, which is when a browser may ask the user; the check-in doesn't wait for the answer.
     const phone = what !== 'home' && savePhone ? askPhone() : null;
     setSaving(true);
-    // The time is told from the tap: a sheet left open past it means the next day's.
-    const by = timed ? fromField(time, new Date()) : null;
     const parked = vehicles.find((v) => v.key === vehicle);
     const draft: CheckInDraft = {
       what,
       ...(choice ? { where: choice.where } : {}),
-      ...(by ? { back_by: by.toISOString() } : {}),
+      ...(backBy ? { back_by: backBy.toISOString() } : {}),
       ...(parked ? { vehicle: parked.vehicle ?? { elsewhere: parkedAt.trim() } } : {}),
       ...(note?.trim() ? { note: note.trim() } : {}),
     };
@@ -196,6 +204,7 @@ export default function CheckInSheet({
             onChange={(key) => {
               setPlaceKey(key);
               setTimeField(null);
+              setPassed(false);
               setVehicleKey(null);
             }}
           >
@@ -293,7 +302,13 @@ export default function CheckInSheet({
                 : 'No time: the others won’t know when to expect you.'
             }
             value={time}
+            error={
+              passed
+                ? `That time passed while this was open. ${backBy ? `It says ${tripClock(backBy.toISOString(), now)} now: check it, then tap again.` : ''}`
+                : null
+            }
             onChange={(e) => {
+              setPassed(false);
               setTimeField(e.currentTarget.value);
             }}
             rightSection={
@@ -301,6 +316,7 @@ export default function CheckInSheet({
                 <CloseButton
                   aria-label="Clear the time"
                   onClick={() => {
+                    setPassed(false);
                     setTimeField('');
                   }}
                 />
@@ -339,6 +355,7 @@ export default function CheckInSheet({
         ) : (
           <Textarea
             label="Note"
+            description="Everyone on the trip reads it, whether or not they can see the place."
             placeholder="Walking in from the north side."
             maxLength={MAX_CHECK_IN_NOTE}
             autosize
@@ -368,6 +385,11 @@ export default function CheckInSheet({
                 </Text>
               </Stack>
             ))}
+            {note?.trim() && (
+              <Text size="sm" style={{ overflowWrap: 'anywhere' }}>
+                “{note.trim()}”
+              </Text>
+            )}
             <Text size="xs" c="dimmed">
               Only people on the trip see this.
             </Text>

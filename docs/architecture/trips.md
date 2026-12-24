@@ -42,9 +42,12 @@ Nobody is asked or told when someone is late yet, and the pages say so.
   `out` ("Dale says Sam is OK") by someone else on the trip. A line copies the place's name, its area, who may see it
   and who it was for, so renaming or removing a pin doesn't rewrite the past. Leaving the trip keeps its lines.
 - **Where someone is (`statusOf`)** is their latest line by when it was **tapped** (`at`), not by when it arrived, so a late
-  "Leaving camp" never undoes "Home safe". `out` keeps where they were and moves only the time. A time in the future becomes now.
+  "Leaving camp" never undoes "Home safe". `out` keeps where they were and moves only the time.
+  The server puts a phone's wrong clock right (`tappedAt`: `at` moved by `sent_at` against its own time), and a time in the future becomes now.
+  Lines from before someone last joined don't count for where they are.
 - **Who sees a place (`canSeePlace`, `visiblePlace`):** as the plan was then **and** as it is now, so hiding a pin also hides it in
-  what was said before. Anyone else gets "a private spot in Lake Seminole WMA": the area's name, and no id, name or spot.
+  what was said before. It stays hidden when the pin goes, whatever deletes it: the trigger `trip_items_stay_hidden` narrows the copies first. Anyone else gets "a private spot in Lake Seminole WMA": the area's name, and no id, name or spot.
+  A check-in's note is for everyone on the trip, and the sheet says so.
 - **The words (`tripSentence`)** are written on the server for each viewer (`TripEventDto.text`). The Web shows the same
   function's sentence before it is sent.
 - **Georgia's clock:** `easternTime`, `easternMoment` and `tripClock` work out days and times in `America/New_York`, also on the
@@ -54,7 +57,7 @@ Nobody is asked or told when someone is late yet, and the pages say so.
 - **Ending:** `settleEnd` runs in every write that changes who is going or where they are. The last member home safe sets
   `trips.ended_at`; anyone out again clears it.
 - **While someone is out** they can't leave or be removed (409), and a trip with any check-in can't be deleted until everyone is home
-  safe. Deleting an account still works: its lines stay for the others, about nobody they can follow.
+  safe. Deleting an account still works: the lines about its user go, and what they said about others stays as "Someone on the trip says".
 - **Limits:** a time at most 14 days ahead, a note of 300 characters, a place of 80, 1,000 lines a person and trip (never for home safe).
 
 **Where a phone was** (`trip_phone_places`) is the one thing no answer contains, not even the person's own:
@@ -106,7 +109,7 @@ minute) on every change, and 30 invites an hour (`trip-invite-send`, kept in `li
 | `POST /`                            | `{ name, from, to, hunts: [{ hunt_id, days? }], invite?, note? }`: the hunts are marked Going for the maker                                                                        |
 | `GET /:id`                          | `{ trip }` (`TripDto`)                                                                                                                                                             |
 | `GET /:id/changes?after=<rev>`      | `{ rev, plan_changed, events, removed }`: the log's lines written since that `rev` (0: all of them), and those undone                                                              |
-| `POST /:id/check-ins`               | `{ client_id, what, where?, at, back_by?, vehicle?, note? }`, answering `{ trip, check_in: { id } }`; the same `client_id` again changes nothing                                   |
+| `POST /:id/check-ins`               | `{ client_id, what, where?, at, sent_at?, back_by?, vehicle?, note? }`, answering `{ trip, check_in: { id } }`; the same `client_id` again changes nothing                         |
 | `DELETE /:id/check-ins/:eventId`    | Undo: whoever sent it, for 10 seconds (and 5 more for a slow connection)                                                                                                           |
 | `PUT /:id/check-ins/:eventId/place` | `{ lat, lon, accuracy_m?, at? }`: where the phone was                                                                                                                              |
 | `POST /:id/people/:userId/heard`    | `{ client_id, how: out \| home, back_by? }`: someone else heard from them                                                                                                          |
@@ -163,7 +166,8 @@ The screens are described in [the trips screen file](../design/screens/trips.md)
   user was told. `useTripLog` is the log, keyed by `rev`. An answer older than the trip in the cache is dropped.
 - **Checking in** (`trips/core/checkIn.ts`, pure): `firstStep`, `placeChoices`, `defaultBackBy`, `vehicleChoices` and `readings` are what
   `CheckInSheet` opens on, offers and says; `personLine` and `stripLine` are Right now and the strip. `useCheckIn` sends it: tapping again after
-  a failure sends the same `client_id` and the time of the first tap. The phone is asked where it is only in that tap, and its place
+  a failure sends the same `client_id` and the time of the first tap. `useMarkHome` marks several people at once, so that Undo still works for all.
+  A sheet left open past the time it shows asks again. The phone is asked where it is only in that tap, and its place
   goes after the check-in, which never waits for it.
 - **The strip** (`TripStripSlot` in `PageShell` and `FilteredPageShell`, lazy) reads `me.user.trip_now`, and fetches the trip only when Check in is
   tapped.

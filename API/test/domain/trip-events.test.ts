@@ -10,6 +10,7 @@ import {
   shouldBeHome,
   startsBy,
   statusOf,
+  tappedAt,
   tripClock,
   tripIsOn,
   tripSentence,
@@ -84,6 +85,19 @@ describe('statusOf', () => {
 
   it('says who marked someone home', () => {
     expect(statusOf([event('home', '12:00', { by: dale })])).toMatchObject({ state: 'home', heard: { by: dale } });
+  });
+});
+
+describe('tappedAt', () => {
+  const now = new Date('2026-12-27T20:00:00.000Z');
+  it('moves the tap by how far the phone’s clock is off, and never ahead of now', () => {
+    // Tapped a minute before it was sent, on a phone two minutes slow, right, and an hour fast.
+    expect(tappedAt('2026-12-27T19:57:00.000Z', '2026-12-27T19:58:00.000Z', now)).toBe('2026-12-27T19:59:00.000Z');
+    expect(tappedAt('2026-12-27T19:59:00.000Z', '2026-12-27T20:00:00.000Z', now)).toBe('2026-12-27T19:59:00.000Z');
+    expect(tappedAt('2026-12-27T20:59:00.000Z', '2026-12-27T21:00:00.000Z', now)).toBe('2026-12-27T19:59:00.000Z');
+    // An older page doesn't say when it sent it.
+    expect(tappedAt('2026-12-27T19:30:00.000Z', null, now)).toBe('2026-12-27T19:30:00.000Z');
+    expect(tappedAt('2026-12-27T21:00:00.000Z', null, now)).toBe(now.toISOString());
   });
 });
 

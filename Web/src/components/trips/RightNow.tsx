@@ -144,6 +144,7 @@ export function RightNow({
           trip={trip}
           people={asking}
           now={now}
+          onLeft={setAsking}
           onClose={() => {
             setAsking(null);
           }}
@@ -158,11 +159,14 @@ function MarkHomeModal({
   trip,
   people,
   now,
+  onLeft,
   onClose,
 }: {
   readonly trip: TripDto;
   readonly people: readonly TripPersonDto[];
   readonly now: Date;
+  /** Some didn't go: who is left to try again. */
+  readonly onLeft: (people: readonly TripPersonDto[]) => void;
   readonly onClose: () => void;
 }): JSX.Element {
   const markHome = useMarkHome(trip);
@@ -195,9 +199,10 @@ function MarkHomeModal({
             loading={saving}
             onClick={() => {
               setSaving(true);
-              void markHome(people).then((ok) => {
+              void markHome(people).then((left) => {
                 setSaving(false);
-                if (ok) onClose();
+                if (left.length === 0) onClose();
+                else onLeft(left);
               });
             }}
           >

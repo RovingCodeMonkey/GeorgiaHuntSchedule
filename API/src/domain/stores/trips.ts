@@ -105,8 +105,9 @@ export interface CheckInInput {
   readonly clientId: string;
   readonly what: CheckInWhat;
   readonly where: { readonly itemId: number } | { readonly home: true } | { readonly words: string } | null;
-  /** When it was tapped. */
+  /** When it was tapped, and the phone's time as it sent it (`tappedAt`). */
   readonly at: string;
+  readonly sentAt: string | null;
   readonly backBy: string | null;
   readonly vehicle: { readonly itemId: number } | { readonly here: true } | { readonly elsewhere: string } | null;
   readonly note: string;

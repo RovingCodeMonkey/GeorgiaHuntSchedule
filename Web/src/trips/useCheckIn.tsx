@@ -101,7 +101,11 @@ export function useCheckIn(trip: TripDto): (draft: CheckInDraft, phone: Promise<
       const done = await change(
         async () => {
           const answer = await unwrap(
-            api.trips[':tripId']['check-ins'].$post({ param: { tripId }, json: { ...draft, client_id, at } }),
+            api.trips[':tripId']['check-ins'].$post({
+              param: { tripId },
+              // `sent_at`: by it the server puts a phone's wrong clock right.
+              json: { ...draft, client_id, at, sent_at: new Date().toISOString() },
+            }),
           );
           sent.push(answer.check_in.id);
           return answer;
@@ -142,52 +146,49 @@ export function useCheckIn(trip: TripDto): (draft: CheckInDraft, phone: Promise<
   );
 }
 
-/** Says these people are home safe, one by one, with one Undo for all; resolves to whether all of them went. */
-export function useMarkHome(trip: TripDto): (people: readonly TripPersonDto[]) => Promise<boolean> {
+/**
+ * Says these people are home safe, with one Undo for all. All at once, so that on a weak signal the first isn't too old to
+ * take back by the time the message shows. Resolves to those it failed for (it has said why).
+ */
+export function useMarkHome(trip: TripDto): (people: readonly TripPersonDto[]) => Promise<readonly TripPersonDto[]> {
   const change = useTripChange(trip.id);
+  /** Ids of those tried and not known to have gone: trying again must not say it twice. */
   const ids = useRef(new Map<string, string>());
   return useCallback(
     async (people) => {
       const tripId = String(trip.id);
-      const sent: number[] = [];
-      const said: string[] = [];
-      let ok = true;
-      for (const { user } of people) {
-        const client_id = ids.current.get(user.id) ?? newClientId();
-        ids.current.set(user.id, client_id);
-        const done = await change(async () => {
-          const answer = await unwrap(
-            api.trips[':tripId'].people[':userId'].heard.$post({
-              param: { tripId, userId: user.id },
-              json: { client_id, how: 'home' },
-            }),
-          );
-          sent.push(answer.check_in.id);
-          return answer;
-        });
-        if (done === undefined) {
-          ok = false;
-          break;
-        }
-        ids.current.delete(user.id);
-        said.push(firstName(user.name));
-      }
+      const answers = await Promise.all(
+        people.map(async (person) => {
+          const userId = person.user.id;
+          const client_id = ids.current.get(userId) ?? newClientId();
+          ids.current.set(userId, client_id);
+          const sent: number[] = [];
+          await change(async () => {
+            const answer = await unwrap(
+              api.trips[':tripId'].people[':userId'].heard.$post({
+                param: { tripId, userId },
+                json: { client_id, how: 'home' },
+              }),
+            );
+            sent.push(answer.check_in.id);
+            return answer;
+          });
+          const [eventId] = sent;
+          if (eventId !== undefined) ids.current.delete(userId);
+          return { person, eventId };
+        }),
+      );
+      const said = answers.flatMap(({ person, eventId }) => (eventId === undefined ? [] : [{ person, eventId }]));
       if (said.length > 0) {
-        showSaid(`${listNames(said)} ${said.length === 1 ? 'is' : 'are'} marked home safe.`, () => {
-          void (async () => {
-            for (const eventId of sent) {
-              await change(() =>
-                unwrap(
-                  api.trips[':tripId']['check-ins'][':eventId'].$delete({
-                    param: { tripId, eventId: String(eventId) },
-                  }),
-                ),
-              );
-            }
-          })();
+        const names = listNames(said.map(({ person }) => firstName(person.user.name)));
+        showSaid(`${names} ${said.length === 1 ? 'is' : 'are'} marked home safe.`, () => {
+          for (const { eventId } of said) {
+            const param = { tripId, eventId: String(eventId) };
+            void change(() => unwrap(api.trips[':tripId']['check-ins'][':eventId'].$delete({ param })));
+          }
         });
       }
-      return ok;
+      return answers.filter((a) => a.eventId === undefined).map((a) => a.person);
     },
     [change, trip.id],
   );

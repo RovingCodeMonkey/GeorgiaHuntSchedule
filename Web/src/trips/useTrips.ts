@@ -144,8 +144,12 @@ export function useTripChange(tripId: number): (
     async (run, options) => {
       try {
         const { trip } = await run();
-        if (trip) queryClient.setQueryData([...TRIP_KEY, tripId], trip);
-        else queryClient.removeQueries({ queryKey: [...TRIP_KEY, tripId] });
+        // Several changes at once (marking people home) can be answered out of order: the newest stays.
+        if (trip) {
+          queryClient.setQueryData<TripDto>([...TRIP_KEY, tripId], (known) =>
+            known && known.rev > trip.rev ? known : trip,
+          );
+        } else queryClient.removeQueries({ queryKey: [...TRIP_KEY, tripId] });
         void queryClient.invalidateQueries({ queryKey: TRIPS_KEY });
         if (options?.marks) void refreshMarks(queryClient);
         if (options?.me) void refreshMe(queryClient);
@@ -167,7 +171,8 @@ export function useTripChange(tripId: number): (
           });
           return undefined;
         }
-        notifications.show({ color: 'red', message: tripErrorText(error) });
+        // One message for several that fail together.
+        notifications.show({ id: `trip-${String(tripId)}-failed`, color: 'red', message: tripErrorText(error) });
         return undefined;
       }
     },

@@ -160,6 +160,7 @@ describe('checking in', () => {
       what: 'leaving',
       where: { item_id: 10 },
       at: '2026-12-27T19:00:00.000Z',
+      sent_at: '2026-12-27T19:00:00.000Z',
       back_by: '2026-12-27T23:45:00.000Z',
     });
     expect(sent[1]?.body).toEqual({ lat: 30.7612, lon: -84.8701, accuracy_m: 12, at: '2026-12-27T19:00:00.000Z' });
@@ -240,7 +241,41 @@ describe('checking in', () => {
       expect(sent.filter((s) => s.route === 'POST check-in')).toHaveLength(2);
     });
     const [first, second] = sent.filter((s) => s.route === 'POST check-in');
-    expect(second?.body).toEqual(first?.body);
+    // Only when it was sent differs: by that the server puts a phone's wrong clock right.
+    expect(first?.body).toMatchObject({ sent_at: new Date(NOW).toISOString() });
+    expect(second?.body).toEqual({ ...(first?.body as object), sent_at: '2026-12-27T19:03:00.000Z' });
+  });
+
+  it('left open past the time it shows, it asks again instead of meaning tomorrow', async () => {
+    useTripServer(() => onTrip());
+    const user = userEvent.setup();
+    renderAt('/trips/5');
+    const sheet = await openSheet(user);
+    const time = within(sheet).getByLabelText(/^Back at camp by/);
+    expect(time).toHaveValue('18:45');
+    vi.setSystemTime(new Date('2026-12-27T23:46:00Z'));
+    await user.click(within(sheet).getByRole('button', { name: 'Check in' }));
+    expect(await within(sheet).findByText(/That time passed while this was open/)).toBeInTheDocument();
+    expect(sent).toEqual([]);
+    // Another likely time is shown, and goes with the next tap.
+    expect(time).toHaveValue('20:00');
+    await user.click(within(sheet).getByRole('button', { name: 'Check in' }));
+    await waitFor(() => {
+      expect(sent[0]?.body).toMatchObject({ back_by: '2026-12-28T01:00:00.000Z' });
+    });
+  });
+
+  it('shows the note with the sentence, and says who reads it', async () => {
+    useTripServer(() => onTrip());
+    const user = userEvent.setup();
+    renderAt('/trips/5');
+    const sheet = await openSheet(user);
+    await user.click(within(sheet).getByRole('button', { name: 'Add a note' }));
+    await user.type(within(sheet).getByRole('textbox', { name: 'Note' }), 'By the old barn');
+    expect(within(sheet).getByText(/Everyone on the trip reads it/)).toBeInTheDocument();
+    expect(within(sheet).getByRole('region', { name: 'What the others will see' })).toHaveTextContent(
+      '“By the old barn”',
+    );
   });
 
   it('home safe asks for nothing but the tap', async () => {
@@ -314,6 +349,30 @@ describe('the trip’s page while it is on', () => {
     await user.click(screen.getByRole('button', { name: 'Mark home safe: Marcus Reed' }));
     asked = await screen.findByRole('dialog', { name: 'Is Marcus home safe?' });
     expect(asked).toHaveTextContent('Marcus was due back by 5:00 PM.');
+  });
+
+  it('marking several home: one that fails is tried again alone, with the same id', async () => {
+    vi.setSystemTime(new Date(LAST_EVENING));
+    let fails = true;
+    useTripServer(() => onTrip({ people: [samTrip().me, person(DALE), person(MARCUS)], now: [] }), {
+      answer: (route) => {
+        if (route !== `POST heard ${MARCUS.id}` || !fails) return undefined;
+        fails = false;
+        return HttpResponse.json({ error: { code: 'INTERNAL', message: 'boom' } }, { status: 500 });
+      },
+    });
+    const user = userEvent.setup();
+    renderAt('/trips/5');
+    await user.click(await screen.findByRole('button', { name: 'Mark them all home safe' }));
+    await user.click(await screen.findByRole('button', { name: 'Yes, home safe' }));
+    expect(await screen.findByText('Dale is marked home safe.')).toBeInTheDocument();
+    const again = await screen.findByRole('dialog', { name: 'Is Marcus home safe?' });
+    await user.click(within(again).getByRole('button', { name: 'Yes, home safe' }));
+    expect(await screen.findByText('Marcus is marked home safe.')).toBeInTheDocument();
+    const heard = (id: string) => sent.filter((s) => s.route === `POST heard ${id}`);
+    expect(heard(DALE.id)).toHaveLength(1);
+    const [first, second] = heard(MARCUS.id);
+    expect(second?.body).toEqual(first?.body);
   });
 
   it('the Check-ins tab has the log by day', async () => {

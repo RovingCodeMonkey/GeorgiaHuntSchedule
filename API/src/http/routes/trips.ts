@@ -333,7 +333,7 @@ async function emailInvites(c: Context<AppEnv>, tripId: number, invited: readonl
  * POST   /                         { name, from, to, hunts: [{ hunt_id, days? }], invite?, note? } → { trip }
  * GET    /:tripId                  { trip }
  * GET    /:tripId/changes?after=n  { rev, plan_changed, events, removed }: the log's lines since that `rev`
- * POST   /:tripId/check-ins        { client_id, what, where?, at, back_by?, vehicle?, note? } → { trip, check_in }
+ * POST   /:tripId/check-ins        { client_id, what, where?, at, sent_at?, back_by?, vehicle?, note? } → { trip, check_in }
  * DELETE /:tripId/check-ins/:id    takes one's own line back, within 10 seconds
  * PUT    /:tripId/check-ins/:id/place { lat, lon, accuracy_m?, at? }: the phone's place, once; in no answer
  * POST   /:tripId/people/:userId/heard { client_id, how: out | home, back_by? } → { trip, check_in }
@@ -420,6 +420,7 @@ export const tripRoutes = new Hono<AppEnv>()
         what: body.what,
         where: where && 'item_id' in where ? { itemId: where.item_id } : (where ?? null),
         at: body.at,
+        sentAt: body.sent_at ?? null,
         backBy: body.back_by ?? null,
         vehicle: vehicle && 'item_id' in vehicle ? { itemId: vehicle.item_id } : (vehicle ?? null),
         note: body.note ?? '',

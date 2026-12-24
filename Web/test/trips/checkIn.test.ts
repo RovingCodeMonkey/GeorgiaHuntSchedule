@@ -56,6 +56,11 @@ describe('what the sheet opens on', () => {
     expect(names(trip(), 'leaving', SUNDAY_7_AM)).toEqual(['Food plot stand', 'Camp, site 14', 'Home']);
   });
 
+  it('a pin outside every public land is offered as well', () => {
+    const plans = trip().plans.map((p) => (p.id === stand.id ? { ...p, public_land: null } : p));
+    expect(names(trip({ plans }), 'leaving', SUNDAY_7_AM)[0]).toBe('Food plot stand');
+  });
+
   it('on the way: arrived, at the place they said', () => {
     const t = trip({ now: [status(SAM, { state: 'leaving', place: place('Food plot stand', 12) })] });
     expect(firstStep(t, SUNDAY_2_PM)).toBe('arrived');
@@ -326,6 +331,11 @@ describe('the strip', () => {
       'Day 2 of 5 · at Food plot stand',
     );
     expect(stripLine({ ...on, state: 'leaving', place: 'home' }, SUNDAY_2_PM)).toBe('Day 2 of 5 · heading home');
+  });
+  it('names the first day when someone checked in long before it', () => {
+    const heading = { ...on, state: 'leaving' as const, place: 'Camp' };
+    expect(stripLine(on, new Date('2026-12-25T18:00:00Z'))).toBe('Starts tomorrow');
+    expect(stripLine(heading, new Date('2026-12-23T18:00:00Z'))).toBe('Starts Sat 26 · heading to Camp');
   });
   it('asks once a time has passed, and after the last day', () => {
     const back_by = '2026-12-27T18:00:00.000Z';

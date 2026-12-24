@@ -58,7 +58,7 @@ Friends join it for the days, hunts and place to sleep that suit them, and each 
 - **Check-ins** (the tab): the log by day, newest at the bottom, a line each with a small picture, the sentence, a note in quotes and the time.
   Stage 3 puts the messages into it.
 - **The strip** (under the header of the search, harvest and signed-in pages while a trip is on): a light green row with the trip's name (a
-  link), "Day 2 of 5 · at Food plot stand" and **Check in**. "Starts tomorrow" before; "You said back by 6:30 PM" once that has passed;
+  link), "Day 2 of 5 · at Food plot stand" and **Check in**. "Starts tomorrow" before (or "Starts Sat 26"); "You said back by 6:30 PM" once that has passed;
   "Are you home safe?" after the last day.
 - **Check in** (bottom sheet on phones, dialog on desktops): two taps when the first guess is right.
   - "You're at Food plot stand since 2:48 PM.", then **Leaving / Arrived / Home safe**, open on the likely next step.
@@ -69,7 +69,7 @@ Friends join it for the days, hunts and place to sleep that suit them, and each 
     anyone yet; that line goes when it does.
   - **Save where my phone is**, ticked, "Nobody sees it unless you're 3 hours overdue." When the browser refuses the location the box is off
     and says how to allow it.
-  - **Add a note**, then a grey box with the sentence the others will read, by who reads it when some may not see the place, and "Only people on
+  - **Add a note** (everyone on the trip reads it), then a grey box with the note and the sentence the others will read, by who reads it when some may not see the place, and "Only people on
     the trip see this." On the first check-in of a trip: "This site can't call for help. In an emergency call 911."
   - **Home safe** has only "This ends the trip for you", the note and **I'm home safe**.
   - Afterwards a green message with **Undo** for ten seconds.

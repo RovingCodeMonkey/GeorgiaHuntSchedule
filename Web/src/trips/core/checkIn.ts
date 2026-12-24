@@ -19,6 +19,7 @@ import {
   type TripEventKind,
 } from '@ga-hunts/api/trip-events';
 import {
+  dayButton,
   forEveryone,
   iAmOn,
   isStay,
@@ -184,7 +185,7 @@ export function youAre(status: TripStatusDto | null, now: Date): string | null {
   return `You’re ${words}${status.since === null ? '' : ` since ${tripClock(status.since, now)}`}.`;
 }
 
-/** The strip's second line: "Day 2 of 5 · at Food plot stand", "Starts tomorrow", "Are you home safe?". */
+/** The strip's second line: "Day 2 of 5 · at Food plot stand", "Starts tomorrow", "Starts Sat 26", "Are you home safe?". */
 export function stripLine(trip: TripNowDto, now: Date): string {
   const today = easternTime(now).day;
   if (shouldBeHome(trip.to, now) && today > trip.to) return 'Are you home safe?';
@@ -194,7 +195,9 @@ export function stripLine(trip: TripNowDto, now: Date): string {
   }
   const days = tripDays(trip);
   const at = days.indexOf(today);
-  const day = at < 0 ? 'Starts tomorrow' : `Day ${String(at + 1)} of ${String(days.length)}`;
+  // A first check-in puts a trip on, however long before its first day.
+  const starts = previousDay(trip.from) === today ? 'tomorrow' : dayButton(trip.from).text;
+  const day = at < 0 ? `Starts ${starts}` : `Day ${String(at + 1)} of ${String(days.length)}`;
   const place =
     trip.place === null
       ? null
@@ -275,9 +278,9 @@ function plansToday(trip: TripDto, now: Date): PlaceChoice[] {
   const rank = (p: TripPlanDto): number => (p.hunt ? 2 : forEveryone(p) ? 1 : 0);
   const today = trip.plans.filter((p) => !isStay(p) && p.kind !== 'parking' && iAmOn(p, me) && planOn(trip, p, day));
   // A pin inside a hunt's area says more than the hunt.
-  const lands = new Set(today.flatMap((p) => (p.hunt ? [] : [p.public_land?.id])));
+  const lands = new Set(today.flatMap((p) => (p.hunt || !p.public_land ? [] : [p.public_land.id])));
   return today
-    .filter((p) => !lands.has(p.hunt?.public_land_id ?? undefined))
+    .filter((p) => !p.hunt || p.hunt.public_land_id === null || !lands.has(p.hunt.public_land_id))
     .sort((a, b) => rank(a) - rank(b))
     .map((p) => planChoice(p, p.hunt ? 'Your hunt today' : 'Your plan today'));
 }

@@ -42,6 +42,7 @@ describe('check-ins (SqliteTripStore)', () => {
     what: 'leaving',
     where: null,
     at: new Date().toISOString(),
+    sentAt: null,
     backBy: null,
     vehicle: null,
     note: '',
@@ -182,6 +183,62 @@ describe('check-ins (SqliteTripStore)', () => {
     expect((await log(ann))?.events.at(-1)?.from).toEqual({ kind: 'private', itemId: null, name: null, area: null });
     expect((await log(cal))?.events.at(-1)?.from?.name).toBe('Secret ridge');
     expect((await statusSeenBy(cal, bob))?.vehicle?.spot).toEqual({ lat: 33.0123, lon: -84.0456 });
+  });
+
+  it('keeps a place hidden after its pin is hidden, then removed', async () => {
+    await stores.trips.setMe(trip, cal, { status: 'going' });
+    const stand = await stores.trips.addItem(trip, bob, pin({ audience: 'some', people: [cal], name: 'Secret ridge' }));
+    await stores.trips.checkIn(
+      trip,
+      bob,
+      input({ what: 'arrived', where: { itemId: stand }, vehicle: { here: true } }),
+    );
+    expect((await statusSeenBy(ann, bob))?.place?.name).toBe('Secret ridge');
+    const rev = (await view(bob))?.plans.find((p) => p.id === stand)?.rev ?? 0;
+    await stores.trips.updateItem(trip, stand, bob, { rev, seenBy: 'me' });
+    const annReads = async () => JSON.stringify([await view(ann), await log(ann)]);
+    expect(await annReads()).not.toContain('Secret ridge');
+    await stores.trips.removeItem(trip, stand, bob, (await view(bob))?.rev ?? 0);
+    expect(await annReads()).not.toContain('Secret ridge');
+    expect(await annReads()).not.toContain('33.0123');
+    for (const who of [bob, cal]) {
+      expect(await statusSeenBy(who, bob)).toMatchObject({
+        place: { name: 'Secret ridge' },
+        vehicle: { spot: { lat: 33.0123, lon: -84.0456 } },
+      });
+    }
+  });
+
+  it('puts a phone’s wrong clock right, so its owner’s own check-in wins', async () => {
+    await stores.trips.heard(trip, ann, bob, { clientId: 'heard-bob-1', how: 'home', backBy: null });
+    later(60_000);
+    const slow = new Date(Date.now() - 120_000).toISOString();
+    await stores.trips.checkIn(trip, bob, input({ where: { words: 'the lake' }, at: slow, sentAt: slow }));
+    expect(await statusSeenBy(ann, bob)).toMatchObject({ state: 'leaving', since: new Date().toISOString() });
+  });
+
+  it('someone who was home safe, left and joined again isn’t home from it yet', async () => {
+    await stores.trips.checkIn(trip, bob, input({ what: 'arrived', where: { words: 'the lake' } }));
+    later(HOUR);
+    await home(bob);
+    await stores.trips.setMe(trip, bob, { status: 'left' });
+    // Nobody going has checked in: the trip hasn't begun for them.
+    later(HOUR);
+    await stores.trips.invite(trip, ann, [bob]);
+    await stores.trips.setMe(trip, bob, { status: 'going' });
+    expect(await statusSeenBy(ann, bob)).toBeUndefined();
+    await home(ann);
+    expect((await view(ann))?.endedAt).toBeNull();
+    // The log keeps what was said before.
+    expect((await log(ann))?.events).toHaveLength(3);
+  });
+
+  it('a trip on which only someone who left had checked in can be deleted', async () => {
+    await stores.trips.checkIn(trip, bob, input({ what: 'arrived', where: { words: 'the lake' } }));
+    await home(bob);
+    await stores.trips.setMe(trip, bob, { status: 'left' });
+    await stores.trips.remove(trip, ann);
+    expect(await view(ann)).toBeNull();
   });
 
   it('answers for someone else’s hidden plan as for one that isn’t there', async () => {
