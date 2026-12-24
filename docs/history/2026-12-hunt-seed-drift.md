@@ -1,17 +1,32 @@
 # Plan: committed hunt seeds no longer match a fresh re-import
 
-<!-- plan
-index: Committed hunt seeds drift from a fresh re-import (counties, a few rows)
-status: Todo
-next: Before the July 2027 launch, find why a fresh re-import fills counties the committed seeds leave empty; then the five row changes and Oconee NF excerpt link
-mockups: no
-build: Opus, high
-gemini: Neon, extra
--->
+Status: **Done** (Dec 24, 2026), in one PR (no migration). Phase 2 #10. Found while building `fix/statewide-bag-notes`,
+which changed only the statewide notes and left everything below for this plan.
 
-Status: **Todo** (Dec 22, 2026). Found while building `fix/statewide-bag-notes`. That PR changes only the statewide
-notes, so it applied its own changes to the committed seeds and left everything below for this plan. Claims no
-migration.
+> Historical record, kept for the reasoning. The current rules are in
+> [Land links and Public lands](../architecture/api-domain-features.md#land-links).
+
+## How the build differed
+
+- **The cause was the relinking command, not an old export.** When places were linked to lands added later,
+  `npm run relink-lands` set the land and left the counties. It now sets both, so it alone gives what a re-import gives,
+  for all four years. No Gemini request was needed.
+- **The filled counties are right, except Okefenokee's.** They were worked out again from the official outlines and the
+  Census county lines. The refuge's three hunt units had all three of its counties. They now have their own, from the
+  Fish and Wildlife Service's 2026-2027 hunting brochure (`outlines.unitCounties`).
+- **Some counties were wrong, not empty,** and are corrected: Chattahoochee Bend State Park had Towns, Union and White.
+- **Rows:** only 2023 still differed. The booklet (pages 25 and 63) agrees with the re-import: Camp Thunder VPA's
+  season follows Zone Green, to January 14, and so do Chattahoochee Fall Line WMA's VPA tracts, whose extra row for the
+  other zones merges away. The 2025 and 2026 rows no longer differ.
+- **The two Oconee excerpt links** pointed at hunts no seed holds. Dropping them is right.
+- **Two more causes of drift are fixed:** the export wrote excerpts in another order than `extract-booklet`, and
+  the start after a re-import put the committed file's older excerpts back.
+- **Who reads a hunt's counties:** the county search and the Statewide map's filter look only at statewide hunts, and
+  notices, rut dates and acorns go by the land. So no search starts matching more hunts.
+- **Checked:** rebuilt twice with the same result; loaded over a database made from the old seeds (13,314 hunts to
+  13,313, every other id kept, and a further start changes nothing).
+- **Left for later:** [lands whose counties disagree with their outline](../plans/2026-12-land-counties-check.md) and
+  ["Archery & Primitive" deer hunts stored as firearms hunts](../plans/2026-12-archery-primitive-label.md).
 
 ## What differs
 

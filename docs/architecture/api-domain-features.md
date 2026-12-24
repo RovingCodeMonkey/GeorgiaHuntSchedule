@@ -7,8 +7,9 @@ Detailed reference for booklet-to-land linking, public lands catalog, single-lan
 `buildLocationIndex` in `services/locations.ts`, `services/hunt-land-links.ts`:
 
 - A booklet listing of a public-land type resolves its `public_land_id` (`landKeyOf`) by trying, per name variant (`listingNames`: whole name, then stripping trailing brackets while keeping nested brackets whole): a profile alias (`landLinks.aliases` keyed by `areaKey`), exact key, loose key, and finally the land named before an em/en dash or spaced hyphen only when its inferred type (`landTypeOf`) matches the listing's. Word-prefix matching was removed permanently (it falsely linked Oconee National Forest to Oconee WMA). Unmatched listings keep `public_land_id = null`; real cases get profile aliases.
+- **Counties follow the land:** a linked listing carries its land's counties. `npm run relink-lands` (`relinkRecords`) sets the land and the counties of every committed hunt, exactly as a re-import would, without a PDF or Gemini. Run it after any change to `public-lands.json` or the linking rules, and commit the seeds, or the next re-import changes hundreds of rows.
 - Changing linking rules: bump `LAND_LINK_VERSION`, run `npm run relink-lands`, and commit seeds. Start-up (`syncHuntLandLinks`, `seed_files` key `hunt-land-links` / `land-links`) relinks stored `origin = 'import'` rows once per version (`HuntStore.relinkLands`; staff rows keep manual land links, hog rows follow sources), then recomputes land animal lists, harvest links, and affected seasons' feral hog rows.
-- `test/services/locations.test.ts` checks every committed seed against the current rule and verifies allowed cross-type renames.
+- `test/services/locations.test.ts` checks every committed seed against the current rule (land and counties) and verifies allowed cross-type renames.
 
 ## Public lands
 
@@ -16,6 +17,7 @@ Detailed reference for booklet-to-land linking, public lands catalog, single-lan
 
 - `origin` (`LAND_ORIGINS`): `owner` (`data/ga-locations-2026.csv`), `dnr` / `fws` / `dod` / `pad-us` / `corps` (booklet places without an owner row that a published map outlines; counties covered = `countiesCovered`, zones from those counties, no CSV point), `staff` (admin-created; never in the seed file).
 - Rebuilt by `npm run import-lands` (`buildPublicLandsSeed`, `services/land-catalog.ts`, pure): keeps owner rows first, preserves lands from prior runs, matches unlinked booklet places (including renames via `landLinks.aliases`, e.g., Fort Gordon → Fort Eisenhower) against DNR's hunting map, FWS refuges, DoD installations, and PAD-US (`outlines.nameWords`, refusing `prefix`/`parent` matches), plus `outlines.unions` and `outlines.parents` (Okefenokee hunt units). Intentionally left unlinked: the two combined Corps listings (each spans multiple lakes) and four DNR places with no published outline.
+- **Parts of a land** (`outlines.parents`) take the whole land's counties, unless the profile's `outlines.unitCounties` names their own (Okefenokee's three hunt units, from the refuge's hunting brochure).
 - Start-up (`seedPublicLands`, `services/public-lands.ts`) runs when `seed/public-lands.json` SHA-256 differs from `seed_files` (`public-lands`): `PublicLandStore.addSeedLands` adds only lands whose name key is neither in `public_lands` nor in `seeded_land_keys` (recording every key there so deleted/renamed lands stay deleted). Falls back to CSV only when the table is empty.
 
 ## One public land
@@ -92,7 +94,7 @@ Detailed reference for booklet-to-land linking, public lands catalog, single-lan
 
 - Listings parser captures typed `ExcerptLine` records (`EXCERPT_LINE_KINDS`: title, icons, info, box, label, hunt, heading, body, item — never HTML/Markdown), plus icon legend names, PDF-point `box` rectangles (`[x, last line's baseline, width, height]`, outlined on the staff page pictures below), cross-referenced `copied` lines (excluding directions), and `TableExcerpt` structures for statewide tables.
 - **`booklet_links`:** stores hunt identity (`location_type`, `location_name`, `animal`, `weapon_type`, `start_date`, `end_date`) alongside excerpt/line indexes — no hunt-id foreign keys, so re-imports, staff edits (`imported_json` match, `staff_edited: true`), and `absorbHunts` stay decoupled (`origin = 'manual'` edited rows match their booklet origin; staff-added and `hog-rule` rows have none).
-- Written by `persistExtraction` and `extract-booklet`; seeded via `seed/booklet-YYYY.json` (`seedBooklets`, refusing seeds whose `source.sha256` disagrees with the stored booklet import `file_sha256`).
+- Written by `persistExtraction` and `extract-booklet`; seeded via `seed/booklet-YYYY.json` (`seedBooklets`, refusing seeds whose `source.sha256` disagrees with the stored booklet import `file_sha256`). A re-import keeps the recorded seed hash, so the next start doesn't put the committed file's older excerpts back over it.
 - Endpoints: `GET /api/hunts/:id/booklet` (declared last; ETag-revalidated) and `GET /api/public-lands/:id/booklet?season=`; `HuntDto.has_excerpt` computed via batch lookup.
 
 ### Booklet page pictures (staff)
