@@ -1,5 +1,6 @@
 import type { ApiRoutes, ErrorBody } from '@ga-hunts/api/rpc';
 import { hc, type InferRequestType } from 'hono/client';
+import { heardVersion, nextRequest } from './dataVersion';
 
 export type {
   AnimalIconKey,
@@ -116,13 +117,19 @@ export class ApiError extends Error {
   }
 }
 
-/** Returns the parsed JSON of a successful response, or throws an ApiError with the server's message. */
+/**
+ * Returns the parsed JSON of a successful response, or throws an ApiError with the server's message. Every query goes
+ * through here, so this is also where the page hears that the public data changed (`dataVersion.ts`).
+ */
 export async function unwrap<T>(
-  responsePromise: Promise<{ ok: boolean; status: number; json(): Promise<T> }>,
+  responsePromise: Promise<{ ok: boolean; status: number; headers: Headers; json(): Promise<T> }>,
 ): Promise<T> {
+  const request = nextRequest();
   const response = await reached(responsePromise);
-  if (response.ok) return response.json();
-  throw await failure(response as unknown as Response);
+  if (!response.ok) throw await failure(response as unknown as Response);
+  const body = await response.json();
+  heardVersion(response.headers.get('X-Data-Version'), request);
+  return body;
 }
 
 /** Returns the body of a successful file response, or throws an ApiError with the server's message. */
