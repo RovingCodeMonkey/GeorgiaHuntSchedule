@@ -168,7 +168,7 @@ describe('HarvestPage (phone layout)', () => {
     const alert = await screen.findByRole('alert');
     expect(within(alert).getByText('Could not load harvest results')).toBeInTheDocument();
     expect(within(alert).getByText('Reference: req-42')).toBeInTheDocument();
-    expect(document.title).toBe('Harvest results · Georgia Hunting Seasons');
+    expect(document.title).toBe('Georgia WMA Harvest Results');
 
     await user.click(within(alert).getByRole('button', { name: 'Try again' }));
     expect(await screen.findByText('3 results')).toBeInTheDocument();

@@ -104,7 +104,11 @@ export class ResponseCache implements SharedMemory {
   }
 
   /** Stored the first time, unlike an answer: a value that many searches share is worth its (little) room at once. */
-  async keepWhileUsed<T>(key: string, build: () => Promise<T>, bytes: (value: T) => number): Promise<T> {
+  async keepWhileUsed<T>(
+    key: string,
+    build: () => Promise<T>,
+    bytes: (value: T) => number | Promise<number>,
+  ): Promise<T> {
     if (this.options.searchBytes === 0) return build();
     await this.current();
     return (await this.take('searches', keyOf('searches', key), true, build, bytes)).value;

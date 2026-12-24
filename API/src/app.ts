@@ -114,7 +114,8 @@ export function createApp(deps: AppDeps): Hono<AppEnv> {
   app.route('/api', apiRoutes);
 
   // Production: the built Web app from the same origin (registered last, after the API).
-  if (mountWeb(app, deps.config.webDistPath)) deps.logger.info('serving web app', { path: deps.config.webDistPath });
+  if (mountWeb(app, deps.config.webDistPath, publicRateLimit(requestsPerMinute)))
+    deps.logger.info('serving web app', { path: deps.config.webDistPath });
 
   app.onError(errorHandler);
   app.notFound(notFoundHandler);

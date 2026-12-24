@@ -1,8 +1,9 @@
 import { Box, Center, Container, Loader, ScrollArea } from '@mantine/core';
+import { searchTitle } from '@ga-hunts/api/addresses';
 import { useQueryClient } from '@tanstack/react-query';
 import { CatchBoundary, lazyRouteComponent, useNavigate } from '@tanstack/react-router';
 import { lazy, Suspense, useEffect, useMemo, useRef, type JSX } from 'react';
-import { HARVEST_LINK } from '../app/addresses';
+import { HARVEST_LINK, STATE_NAME } from '../app/addresses';
 import { useFilterOptions, useHuntLocations, useHuntNames, useHuntSearch, useZoneMap } from '../api/queries';
 import { hasLocationBody } from '../marks/useMarks';
 import { BackToCalendar } from '../components/calendar/BackToCalendar';
@@ -19,7 +20,7 @@ import { OfflineUnavailableState } from '../components/OfflineUnavailableState';
 import { QueryErrorAlert } from '../components/QueryErrorAlert';
 import { ResultsPane } from '../components/results/ResultsPane';
 import { harvestFromSearch } from '../harvest/links';
-import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import { documentTitle, useWholeTitle } from '../hooks/useDocumentTitle';
 import { useAutoLocate, useGeolocation } from '../hooks/useGeolocation';
 import { countLabel } from '../search/format';
 import { landNameMap } from '../search/options';
@@ -88,7 +89,7 @@ export function SearchPage(): JSX.Element {
   // My hunts and Availability step the search's filters aside (no sidebar, drawer or quick filters):
   // My hunts ignores them, and Availability picks its animal beside the free days.
   const myHunts = calendar && search.cal !== undefined;
-  useDocumentTitle(calendar ? 'Season calendar' : null);
+  useWholeTitle(calendar ? documentTitle('Season calendar') : searchTitle(STATE_NAME, resolved.season));
   const showList = view === 'list' || view === 'split';
   const showMap = view === 'map' || view === 'split';
   const hasLocation = resolved.location !== null;

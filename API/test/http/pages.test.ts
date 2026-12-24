@@ -1,0 +1,266 @@
+import { copyFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { createApp } from '../../src/app.js';
+import { loadConfig } from '../../src/config/env.js';
+import { georgiaProfile } from '../../src/config/profiles/georgia.js';
+import type { SharePictures, SharePictureText } from '../../src/domain/share-picture.js';
+import { createLogger } from '../../src/lib/logger.js';
+import { seedHunts } from '../helpers/hunt-fixture.js';
+import { memoryStores } from '../helpers/stores.js';
+
+const SITE = 'https://hunts.example.org';
+const ACTOR = { userId: null, label: 'test', requestId: null };
+
+let dist = '';
+beforeAll(() => {
+  dist = mkdtempSync(join(tmpdir(), 'web-pages-'));
+  // The real page, so a mark or a tag the server fills in can't go missing from it unnoticed.
+  copyFileSync(resolve(import.meta.dirname, '../../../Web/index.html'), join(dist, 'index.html'));
+});
+afterAll(() => {
+  rmSync(dist, { recursive: true, force: true });
+});
+
+async function site(env: Record<string, string> = { APP_URL: SITE }) {
+  const stores = memoryStores();
+  await seedHunts(stores);
+  const drawn: SharePictureText[] = [];
+  const sharePictures: SharePictures = {
+    draw: (text) => {
+      drawn.push(text);
+      return Promise.resolve(Buffer.from('png'));
+    },
+  };
+  const app = createApp({
+    config: loadConfig({ LLM_PROVIDER: 'none', WEB_DIST: dist, ...env }),
+    logger: createLogger('error'),
+    profile: georgiaProfile,
+    llm: null,
+    stores,
+    sharePictures,
+  });
+  const land = async (name: string) => {
+    const found = (await stores.publicLands.listDetailed()).find((l) => l.name === name);
+    if (!found) throw new Error(`no ${name}`);
+    return found;
+  };
+  const html = async (path: string) => (await app.request(path)).text();
+  return { app, stores, drawn, land, html };
+}
+
+const one = (html: string, pattern: RegExp): string => {
+  const found = [...html.matchAll(new RegExp(pattern, 'g'))];
+  expect(found, String(pattern)).toHaveLength(1);
+  return found[0]?.[1] ?? '';
+};
+const headOf = (html: string) => ({
+  title: one(html, /<title>([^<]*)<\/title>/),
+  description: one(html, /<meta name="description" content="([^"]*)"/),
+  canonical: one(html, /<link rel="canonical" href="([^"]*)"/),
+  h1: one(html, /<h1>([^<]*)<\/h1>/),
+});
+
+describe('the public pages', () => {
+  it('have their own title, description, canonical address and heading', async () => {
+    const { html, land } = await site();
+    const { id } = await land('Near WMA');
+
+    expect(headOf(await html('/hunt/georgia?animal=Bear'))).toMatchObject({
+      title: 'Georgia Hunting Seasons 2026–27: Map and Dates',
+      canonical: `${SITE}/hunt/georgia`,
+      h1: 'Georgia hunting seasons 2026–27',
+    });
+    expect(headOf(await html('/hunt/georgia/harvest'))).toMatchObject({
+      title: 'Georgia WMA Harvest Results',
+      canonical: `${SITE}/hunt/georgia/harvest`,
+      h1: 'Georgia WMA harvest results',
+    });
+    const path = `/hunt/georgia/area/${String(id)}-near-wma`;
+    const area = await html(`${path}?season=2025`);
+    expect(headOf(area)).toEqual({
+      title: 'Near WMA Hunting Seasons 2026–27',
+      description:
+        '2026–27 hunt dates for Near WMA. First dates: deer archery Sep 12, turkey Apr 1. With a map and the rules for each hunt.',
+      canonical: `${SITE}${path}`,
+      h1: 'Near WMA hunting seasons 2026–27',
+    });
+    expect(one(area, /property="og:image" content="([^"]*)"/)).toBe(`${SITE}/og/area/${String(id)}.png`);
+    expect(area).toContain('<meta name="twitter:card" content="summary_large_image" />');
+    const data = JSON.parse(one(area, /<script type="application\/ld\+json">([^<]*)<\/script>/)) as object;
+    expect(data).toMatchObject({
+      '@type': 'BreadcrumbList',
+      itemListElement: [{ item: `${SITE}/hunt/georgia` }, { name: 'Near WMA', item: `${SITE}${path}` }],
+    });
+    // The header strip shown before the app stays.
+    expect(area).toContain('class="boot-bar"');
+  });
+
+  it("list each of the area's hunts, with its own rules, dates and part of the land", async () => {
+    const { html, land } = await site();
+    const area = await html(`/hunt/georgia/area/${String((await land('Near WMA')).id)}-near-wma`);
+    const rows = [...area.matchAll(/<tr><td>(.*?)<\/td><td>(.*?)<\/td><td>(.*?)<\/td><\/tr>/g)].map((m) => m.slice(1));
+    expect(rows).toEqual([
+      ['Deer · Archery', 'Sep 12 – Oct 16, 2026', expect.stringMatching(/^(?=.*Youth)(?=.*Quota: 30)(?!.*Quota;)/)],
+      ['Deer · Firearms', 'Oct 17 – Oct 31, 2026', 'Quota'],
+      ['Turkey', 'Apr 1 – May 15, 2027', 'Near WMA (Sub Area)'],
+    ]);
+    const other = await html(`/hunt/georgia/area/${String((await land('Other WMA')).id)}-other-wma`);
+    expect(other).toContain('<tr><td>Dove</td><td>Dates not published</td><td></td></tr>');
+  });
+
+  it('come out escaped, whatever a land is called', async () => {
+    const { app, stores, land } = await site();
+    const { id, version } = await land('Near WMA');
+    const name = `</script><script>alert("1")</script> $& 'WMA'`;
+    await stores.publicLands.update(
+      id,
+      { name, locationType: 'WMA', zones: [], counties: ['Bibb'], position: null },
+      version,
+      ACTOR,
+    );
+    const moved = await app.request(`/hunt/georgia/area/${String(id)}`);
+    const page = await (await app.request(moved.headers.get('location') ?? '')).text();
+    expect(page).not.toContain('<script>alert');
+    expect(headOf(page).title).toContain('&lt;/script&gt;&lt;script&gt;alert(&quot;1&quot;)&lt;/script&gt; $&amp;');
+    const data = one(page, /<script type="application\/ld\+json">([^<]*)<\/script>/);
+    expect(data).toContain(String.raw`\u003c/script>`);
+    expect((JSON.parse(data) as { itemListElement: { name: string }[] }).itemListElement[1]?.name).toBe(name);
+  });
+
+  it('follow a staff rename without a restart', async () => {
+    const { app, stores, land, html } = await site();
+    const { id, version } = await land('Far WMA');
+    const old = `/hunt/georgia/area/${String(id)}-far-wma`;
+    expect(headOf(await html(old)).title).toBe('Far WMA Hunting Seasons 2026–27');
+    await stores.publicLands.update(
+      id,
+      { name: 'Farther WMA', locationType: 'WMA', zones: [], counties: [], position: null },
+      version,
+      ACTOR,
+    );
+    const moved = await app.request(old);
+    expect([moved.status, moved.headers.get('location')]).toEqual([
+      301,
+      `/hunt/georgia/area/${String(id)}-farther-wma`,
+    ]);
+    expect(headOf(await html(`/hunt/georgia/area/${String(id)}-farther-wma`)).title).toBe(
+      'Farther WMA Hunting Seasons 2026–27',
+    );
+  });
+
+  it('are compressed and revalidated, and answer 304 to a browser that has them', async () => {
+    const { app } = await site();
+    const first = await app.request('/hunt/georgia', { headers: { 'Accept-Encoding': 'gzip' } });
+    expect(first.headers.get('content-encoding')).toBe('gzip');
+    expect(first.headers.get('cache-control')).toBe('no-cache');
+    expect(first.headers.get('content-type')).toContain('text/html');
+    expect(first.headers.get('content-security-policy')).toContain("script-src 'self' 'sha256-");
+    const etag = first.headers.get('etag') ?? '';
+    expect((await app.request('/hunt/georgia', { headers: { 'If-None-Match': etag } })).status).toBe(304);
+  });
+
+  it('answer 404 with the app’s page for addresses that lead nowhere, and keep private pages out of search results', async () => {
+    const { app, land } = await site();
+    const { id } = await land('Near WMA');
+    for (const path of [
+      '/nonsense',
+      '/hunt',
+      '/hunt/georgia/nonsense',
+      '/hunt/florida',
+      `/hunt/florida/area/${String(id)}-near-wma`,
+      '/hunt/georgia/area/999999',
+      '/hunt/georgia/area/abc',
+      '/admin/nonsense',
+    ]) {
+      const res = await app.request(path);
+      expect(res.status, path).toBe(404);
+      expect(await res.text(), path).toContain('<div id="root">');
+    }
+    for (const path of ['/login', '/account', '/friends', '/trips/5', '/admin', '/admin/hunts/12']) {
+      const res = await app.request(path);
+      expect([res.status, res.headers.get('x-robots-tag')], path).toEqual([200, 'noindex']);
+    }
+    expect((await app.request('/hunt/georgia')).headers.get('x-robots-tag')).toBeNull();
+  });
+});
+
+describe('robots.txt and sitemap.xml', () => {
+  it('open the site to every crawler and list every page worth finding, each of which answers', async () => {
+    const { app } = await site({ APP_URL: `${SITE}/` });
+    const robots = await app.request('/robots.txt');
+    expect(robots.headers.get('content-type')).toContain('text/plain');
+    const text = await robots.text();
+    expect(text).toContain(`Sitemap: ${SITE}/sitemap.xml`);
+    expect(text).not.toContain('Disallow');
+
+    const sitemap = await app.request('/sitemap.xml');
+    expect(sitemap.headers.get('content-type')).toContain('application/xml');
+    const paths = [...(await sitemap.text()).matchAll(/<loc>([^<]*)<\/loc>/g)].map(
+      (m) => m[1]?.replace(SITE, '') ?? '',
+    );
+    expect(paths.map((p) => p.replace(/\d+/, 'N')).sort()).toEqual([
+      '/hunt/georgia',
+      '/hunt/georgia/area/N-far-wma',
+      '/hunt/georgia/area/N-near-wma',
+      '/hunt/georgia/area/N-other-wma',
+      '/hunt/georgia/harvest',
+    ]);
+    for (const path of paths) expect((await app.request(path)).status, path).toBe(200);
+  });
+
+  it.each<Record<string, string>>([{}, { APP_URL: 'http://localhost:3000' }])(
+    'keep a site without a public address out of search results (%o)',
+    async (env) => {
+      const { app, html } = await site(env);
+      expect(await (await app.request('/robots.txt')).text()).toBe('User-agent: *\nDisallow: /\n');
+      expect((await app.request('/sitemap.xml')).status).toBe(404);
+      const page = await html('/hunt/georgia');
+      expect(page).not.toMatch(/canonical|og:url|og:image|ld\+json/);
+      expect(page).toContain('Map and Dates</title>');
+    },
+  );
+});
+
+describe('the pictures of shared links', () => {
+  it('are drawn once for each land we have', async () => {
+    const { app, drawn, land } = await site();
+    const { id } = await land('Near WMA');
+    for (let i = 0; i < 2; i++) {
+      const res = await app.request(`/og/area/${String(id)}.png`);
+      expect([res.status, res.headers.get('content-type')]).toEqual([200, 'image/png']);
+      expect(res.headers.get('cache-control')).toBe('public, max-age=86400');
+    }
+    expect((await app.request('/og/site.png')).status).toBe(200);
+    expect(drawn).toEqual([
+      { title: 'Near WMA', lines: ['2026–27 hunting seasons'] },
+      { title: 'Georgia Hunting Seasons', lines: ['2026–27: map and dates'] },
+    ]);
+  });
+
+  it('are refused for anything else, without drawing', async () => {
+    const { app, drawn, land } = await site();
+    const { id } = await land('Near WMA');
+    for (const file of [
+      '999999.png',
+      '0.png',
+      `0${String(id)}.png`,
+      `${String(id)}.jpg`,
+      String(id),
+      '-1.png',
+      '1e1.png',
+    ])
+      expect((await app.request(`/og/area/${file}`)).status, file).toBe(404);
+    expect((await app.request('/og/nonsense')).status).toBe(404);
+    expect(drawn).toEqual([]);
+  });
+
+  it('count towards a limit for each visitor', async () => {
+    const { app } = await site({ APP_URL: SITE, PUBLIC_REQUESTS_PER_MINUTE: '2' });
+    const codes: number[] = [];
+    for (let i = 0; i < 3; i++) codes.push((await app.request('/og/site.png')).status);
+    expect(codes).toEqual([200, 200, 429]);
+    expect((await app.request('/hunt/georgia')).status).toBe(200);
+  });
+});
