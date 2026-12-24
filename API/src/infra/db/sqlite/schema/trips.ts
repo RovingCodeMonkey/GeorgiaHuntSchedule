@@ -62,6 +62,10 @@ export const tripMembers = sqliteTable(
     joinedAt: text('joined_at'),
     /** When they expect to be home from the trip (ISO timestamp); null = not said. */
     homeBy: text('home_by'),
+    /** For the others once this person is 3 hours overdue: their number, what they drive and its tag ('' = not given). */
+    phone: text('phone').notNull().default(''),
+    vehicle: text('vehicle').notNull().default(''),
+    tag: text('tag').notNull().default(''),
   },
   (t) => [primaryKey({ columns: [t.tripId, t.userId] }), index('trip_members_user_idx').on(t.userId, t.status)],
 );
@@ -193,7 +197,7 @@ export const tripEvents = sqliteTable(
       .references(() => user.id, { onDelete: 'cascade' }),
     /** Who said it: usually the same person; null for the site, or once their account is gone. */
     byId: text('by_id').references(() => user.id, { onDelete: 'set null' }),
-    /** `TRIP_EVENT_KINDS`: leaving, arrived, home, or out ("Dale says Sam is OK"). */
+    /** `TRIP_EVENT_KINDS`: leaving, arrived, home, out ("Sam is OK"), not_going; and the site's asked, overdue and told. */
     kind: text('kind').notNull(),
     ...placeColumns,
     note: text('note').notNull().default(''),
@@ -221,7 +225,8 @@ export const tripEvents = sqliteTable(
 
 /**
  * Where a phone was at a check-in, saved for a search. A table of its own, so no query for the log can pick it up by
- * mistake; nothing reads it yet. Deleted an hour after everyone is home safe (`services/trips/clean-up.ts`).
+ * mistake: only `loadSearches` (`trip-due.ts`) reads it, for someone 3 hours overdue. Deleted an hour after everyone is
+ * home safe (`services/trips/due-timer.ts`).
  */
 export const tripPhonePlaces = sqliteTable('trip_phone_places', {
   eventId: integer('event_id')
@@ -230,6 +235,8 @@ export const tripPhonePlaces = sqliteTable('trip_phone_places', {
   lat: real('lat').notNull(),
   lon: real('lon').notNull(),
   accuracyM: integer('accuracy_m'),
+  /** The Georgia county it is in, to name to 911; null outside Georgia. */
+  county: text('county'),
   /** When the phone had it (ISO timestamp). */
   at: text('at').notNull(),
 });
@@ -262,5 +269,100 @@ export const tripVehicles = sqliteTable(
     index('trip_vehicles_user_idx').on(t.tripId, t.userId, t.since),
     index('trip_vehicles_event_idx').on(t.eventId),
     index('trip_vehicles_item_idx').on(t.itemId),
+  ],
+);
+
+// ----- late notices (domain/trip-due.ts, domain/trip-notices.ts) ----------------
+
+/** An alarm as it was before a tap ended it: Undo puts it back. */
+export interface DueBefore {
+  readonly what: 'back' | 'home';
+  readonly at: string;
+  readonly setAt: string;
+  readonly step: 1 | 2 | 3;
+  readonly nextAt: string | null;
+  readonly nonce: string;
+  readonly askedAt: string | null;
+  readonly overdueAt: string | null;
+  readonly toldAt: string | null;
+}
+
+/**
+ * The time being watched for someone on a trip: one row a person, so nobody is in two countdowns at once. The row stays
+ * with `due_at` null while nothing is watched. The timer (`services/trips/due-timer.ts`) takes the rows whose `next_at`
+ * has passed.
+ */
+export const tripDue = sqliteTable(
+  'trip_due',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    tripId: integer('trip_id')
+      .notNull()
+      .references(() => trips.id, { onDelete: 'cascade' }),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    what: text('what', { enum: ['back', 'home'] }).notNull(),
+    /** ISO timestamps, as are the rest. */
+    dueAt: text('due_at'),
+    setAt: text('set_at').notNull(),
+    /** `DUE_STEP`: 0 waiting, 1 asked, 2 overdue, 3 the others are told. */
+    step: integer('step').$type<0 | 1 | 2 | 3>().notNull().default(0),
+    nextAt: text('next_at'),
+    /** Random for each time watched: the question's email link holds only for this one (`domain/link-keys.ts`). */
+    nonce: text('nonce').notNull(),
+    askedAt: text('asked_at'),
+    overdueAt: text('overdue_at'),
+    toldAt: text('told_at'),
+    /** Steps that failed in a row (`retryAt`). */
+    failures: integer('failures').notNull().default(0),
+    before: text('before', { mode: 'json' }).$type<DueBefore>(),
+  },
+  (t) => [
+    uniqueIndex('trip_due_person_idx').on(t.tripId, t.userId),
+    index('trip_due_next_idx')
+      .on(t.nextAt)
+      .where(sql`${t.nextAt} IS NOT NULL`),
+  ],
+);
+
+/**
+ * Notices to send, each written in the transaction that caused it. No address and no words in it: both are looked up as it
+ * goes out. `key` is one per event, person and channel, so nothing is sent twice.
+ */
+export const outbox = sqliteTable(
+  'outbox',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    key: text('key').notNull(),
+    /** `NOTICE_CHANNELS`, and `NOTICE_KINDS`. */
+    channel: text('channel').notNull(),
+    kind: text('kind').notNull(),
+    tripId: integer('trip_id')
+      .notNull()
+      .references(() => trips.id, { onDelete: 'cascade' }),
+    aboutId: text('about_id').references(() => user.id, { onDelete: 'cascade' }),
+    toId: text('to_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    eventId: integer('event_id').references(() => tripEvents.id, { onDelete: 'cascade' }),
+    nonce: text('nonce'),
+    /** ISO timestamps. */
+    createdAt: text('created_at').notNull(),
+    /** Not before this: a notice a tap caused waits until the tap can't be undone. Null once it is done with. */
+    deliverAfter: text('deliver_after'),
+    attempts: integer('attempts').notNull().default(0),
+    /** How it ended: sent, dropped (no longer true) or failed. */
+    outcome: text('outcome', { enum: ['sent', 'dropped', 'failed'] }),
+  },
+  (t) => [
+    uniqueIndex('outbox_key_idx').on(t.key),
+    index('outbox_deliver_idx')
+      .on(t.deliverAfter)
+      .where(sql`${t.deliverAfter} IS NOT NULL`),
+    index('outbox_trip_idx').on(t.tripId, t.nonce),
+    index('outbox_about_idx').on(t.aboutId),
+    index('outbox_to_idx').on(t.toId),
+    index('outbox_event_idx').on(t.eventId),
   ],
 );

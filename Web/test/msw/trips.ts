@@ -2,9 +2,11 @@
 import type {
   TripDto,
   TripEventDto,
+  TripLateDto,
   TripPersonDto,
   TripPlaceDto,
   TripPlanDto,
+  TripQuestionDto,
   TripsResponse,
   TripStatusDto,
   TripSummaryDto,
@@ -115,6 +117,42 @@ export function status(user: typeof SAM, over: Partial<TripStatusDto> = {}): Tri
     back_by: null,
     heard: null,
     vehicle: null,
+    late: null,
+    ...over,
+  };
+}
+
+/** Someone who said back at camp by 6:30 PM on Dec 27 and is overdue; with `search`, the others are told (9:30 PM). */
+export function late(search: TripLateDto['search'] = null, over: Partial<TripLateDto> = {}): TripLateDto {
+  return {
+    what: 'back',
+    at: '2026-12-27T23:30:00.000Z',
+    place: place('Camp, site 14', 10),
+    asked_at: '2026-12-27T23:30:00.000Z',
+    overdue_at: '2026-12-28T00:30:00.000Z',
+    told_at: search ? '2026-12-28T02:30:00.000Z' : null,
+    search,
+    ...over,
+  };
+}
+
+/** What the others get about someone 3 hours overdue. */
+export const SEARCH: NonNullable<TripLateDto['search']> = {
+  phone: { lat: 30.7612, lon: -84.8701, accuracy_m: 12, at: '2026-12-27T19:48:00.000Z' },
+  counties: ['Seminole'],
+  contact: { phone: '+14045550142', vehicle: 'White Ford F-150', tag: 'ABC 1234' },
+};
+
+/** "Are you back?", asked at 6:30 PM on Dec 27. */
+export function question(over: Partial<TripQuestionDto> = {}): TripQuestionDto {
+  return {
+    what: 'back',
+    at: '2026-12-27T23:30:00.000Z',
+    place: place('Camp, site 14', 10),
+    step: 1,
+    next_at: '2026-12-28T00:30:00.000Z',
+    tells_at: '2026-12-28T02:30:00.000Z',
+    can_say_not_going: false,
     ...over,
   };
 }
@@ -143,6 +181,8 @@ export function samTrip(over: Partial<TripDto> = {}): TripDto {
     private_spots: [],
     now: [],
     home_by: null,
+    contact: { phone: '', vehicle: '', tag: '' },
+    question: null,
     ...over,
   };
 }
@@ -226,6 +266,7 @@ export function tripHandlers(
     http.post('*/api/trips/:id/people/:user/heard', async ({ request, params }) =>
       said(`POST heard ${String(params.user)}`, await request.json()),
     ),
+    http.post('*/api/trips/:id/due', async ({ request }) => said('POST due', await request.json())),
     http.put('*/api/trips/:id/me/vehicle', async ({ request }) => reply('PUT vehicle', await request.json())),
     http.delete('*/api/trips/:id/people/:user', ({ params }) => reply(`DELETE ${String(params.user)}`, null)),
   ];

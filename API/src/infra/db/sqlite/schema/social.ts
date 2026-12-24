@@ -66,10 +66,12 @@ export const userSettings = sqliteTable(
     findableByName: integer('findable_by_name', { mode: 'boolean' }).notNull().default(false),
     /** Friends see this user's marks. */
     shareMarks: integer('share_marks', { mode: 'boolean' }).notNull().default(true),
-    /** Email about friend requests and hunt invites. */
+    /** Email about friend requests, invites and trips' check-ins (never the ones about someone overdue). */
     emailNotices: integer('email_notices', { mode: 'boolean' }).notNull().default(true),
     /** Remember the user's last search (`saved_searches`); off also forgets it. */
     rememberSearch: integer('remember_search', { mode: 'boolean' }).notNull().default(true),
+    /** The number, vehicle and tag they gave on their last trip: a new one starts from these. Never used for friend search. */
+    tripContact: text('trip_contact', { mode: 'json' }).$type<{ phone: string; vehicle: string; tag: string }>(),
   },
   (t) => [index('user_settings_phone_idx').on(t.phone)],
 );

@@ -125,6 +125,7 @@ describe('SqliteTripStore', () => {
       state: null,
       place: null,
       backBy: null,
+      question: null,
     });
     expect((await stores.userBootstrap(bob, '2026-10-09')).tripNow).toBeNull();
   });

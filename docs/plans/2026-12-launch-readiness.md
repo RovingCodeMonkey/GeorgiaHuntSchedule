@@ -36,7 +36,14 @@ email addresses, phone numbers, hunting plans and friendships from strangers. To
    - **Terms:** the official booklet decides; no promise that a date is right; what gets an account closed.
    - **Trips** are being built now (the owner asked Dec 22), and change both pages in their own PRs
      ([plan](2026-12-trips/README.md)): what a trip stores, who sees it and for how long, and that the site isn't an
-     emergency service. Whichever lands second writes that part.
+     emergency service. Whichever lands second writes that part. Check-ins and late notices are built, so these pages say:
+     - where a phone was at a check-in is saved only when the user leaves "Save where my phone is" ticked, shown to nobody, and shown to
+       the others on the trip only while the user is 3 hours overdue. It is deleted an hour after everyone is home safe;
+     - the phone number, vehicle and tag under "If you're overdue" are shown the same way, and the last ones are kept on the account to fill in the next trip;
+     - check-ins, vehicles and times are deleted 90 days after everyone is home safe. A trip where someone never says so keeps them;
+     - an email about someone overdue holds their name, last place, vehicle, phone number and county, never coordinates or the tag, and can't
+       be turned off while on a trip;
+     - terms: not an emergency service. A notice can be late or never come (no signal, spam folder, site down): call 911, don't wait for the site.
    - Claude drafts the text from what the code does. **The owner reads and approves it.** It isn't legal advice, and a
      lawyer's look is worth it if the site ever takes money.
 2. **"Dates can be wrong" where people read dates.** One quiet line under the results and on the area page: "Not a

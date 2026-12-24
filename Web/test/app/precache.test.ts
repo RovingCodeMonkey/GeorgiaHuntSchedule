@@ -75,6 +75,7 @@ describe('files left out of the first visit’s offline download', () => {
       '/friends',
       '/trips',
       '/trips/7',
+      '/t/answer',
     ])
       expect(path).toMatch(ON_DEMAND_ADDRESSES);
     for (const path of ['/hunt/georgia', '/login', '/accounts', '/tripstand', '/hunt/georgia/area/8-admin'])
