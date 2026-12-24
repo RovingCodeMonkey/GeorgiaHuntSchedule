@@ -26,9 +26,9 @@ import {
   followAreas,
   followAsTrip,
   followNow,
+  followStops,
   privateWords,
   tellWords,
-  THEM,
   type FollowNow,
   type Said,
 } from '../../trips/core/follow';
@@ -38,7 +38,6 @@ import {
   pinWhat,
   stayNights,
   stopLabel,
-  stopsOf,
   tripDatesLabel,
   tripLandIds,
   type Stop,
@@ -161,7 +160,7 @@ export function FollowView({
       )}
       <Section title={`Where ${first} plans to be`}>
         <Stack gap="md">
-          {stopsOf(trip, THEM).map((stop) => (
+          {followStops(trip).map((stop) => (
             <StopPlans key={stop.from} trip={trip} stop={stop} />
           ))}
           {kept && (

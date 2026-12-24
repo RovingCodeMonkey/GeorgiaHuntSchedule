@@ -174,7 +174,7 @@ describe('the page behind the link', () => {
       'href',
       'https://www.google.com/maps/dir/?api=1&destination=30.77800,-84.90900',
     );
-    expect(within(plans).getAllByText('Nothing planned.')).toHaveLength(2);
+    expect(within(plans).getAllByText('Nothing planned.')).toHaveLength(1);
     const lines = within(screen.getByRole('region', { name: 'Check-ins' })).getAllByRole('listitem');
     expect(lines.map((l) => l.textContent)).toEqual([
       expect.stringContaining('Food plot stand') as string,

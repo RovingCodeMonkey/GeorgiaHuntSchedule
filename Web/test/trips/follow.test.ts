@@ -6,12 +6,11 @@ import {
   followAsTrip,
   followerAbout,
   followNow,
+  followStops,
   followersTold,
   privateWords,
   tellWords,
-  THEM,
 } from '../../src/trips/core/follow';
-import { stopsOf } from '../../src/trips/core/plan';
 import { DALE, followed, follower, late, place, SAM, samTrip, SEARCH } from '../msw/trips';
 
 const at = (time: string): Date => new Date(`2026-12-${time}:00Z`);
@@ -125,10 +124,10 @@ describe('what to tell 911', () => {
 describe('their part as a trip', () => {
   it('has every plan of theirs in its stops, and no one’s id', () => {
     const trip = followAsTrip(followed());
-    expect(stopsOf(trip, THEM).map((s) => [s.from, s.to, s.hunts.length, s.pins.length + s.stays.length])).toEqual([
+    // The last day has no night to plan, which means nothing to a follower: it isn't a stop of its own.
+    expect(followStops(trip).map((s) => [s.from, s.to, s.hunts.length, s.pins.length + s.stays.length])).toEqual([
       ['2026-12-26', '2026-12-28', 1, 1],
-      ['2026-12-29', '2026-12-29', 0, 0],
-      ['2026-12-30', '2026-12-30', 0, 0],
+      ['2026-12-29', '2026-12-30', 0, 0],
     ]);
     expect(JSON.stringify(trip)).not.toContain(`"${SAM.id}"`);
   });

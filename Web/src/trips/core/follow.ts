@@ -8,10 +8,10 @@ import type { FollowDto, TripDto, TripFollowerDto, TripPersonDto, TripStatusDto 
 import { countyWords, firstName, isBack, placeWords, tripClock, tripMoment } from '@ga-hunts/api/trip-events';
 import { overdueFor, personLine } from './checkIn';
 import { coordinates, dueBack, lastClue, type Clue } from './late';
-import { listNames, radiusLabel } from './plan';
+import { listNames, radiusLabel, stopsOf, type Stop } from './plan';
 
 /** Stands for whoever is followed in the trip made of their part. */
-export const THEM = 'them';
+const THEM = 'them';
 
 /** The followed person's part as a trip of theirs alone. */
 export function followAsTrip(follow: FollowDto): TripDto {
@@ -54,6 +54,17 @@ export function followAsTrip(follow: FollowDto): TripDto {
     question: null,
     followers: [],
   };
+}
+
+/** The runs of days with the same plans. The trip's own page also parts the last day, which has no night to plan. */
+export function followStops(trip: TripDto): readonly Stop[] {
+  const plansIn = (s: Stop): string =>
+    [...s.hunts.flatMap((h) => [h.plan, ...h.pins]), ...s.pins, ...s.stays].map((p) => p.id).join(',');
+  return stopsOf(trip, THEM).reduce<Stop[]>((merged, stop) => {
+    const before = merged.at(-1);
+    if (!before || plansIn(before) !== plansIn(stop)) return [...merged, stop];
+    return [...merged.slice(0, -1), { ...before, to: stop.to, days: [...before.days, ...stop.days] }];
+  }, []);
 }
 
 /** The areas of a followed trip, each once: "Lake Seminole WMA and Silver Lake WMA". */
