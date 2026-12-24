@@ -27,20 +27,31 @@ export function speciesOf(text: string, vocab: Listings): string[] | null {
   return animals.length > 0 ? animals : null;
 }
 
-/** Resolves a weapon sub-header ("ARCHERY", "SHOTGUN ONLY") to a canonical weapon type. */
-export function weaponOf(text: string, vocab: Listings): string | null {
-  return vocab.weaponHeaders[normalizeHeader(text).replace(/:$/, '')] ?? null;
+/**
+ * Resolves a weapon sub-header to canonical weapon types: one for "ARCHERY" or "SHOTGUN ONLY", each of them for a
+ * label naming several ("ARCHERY & PRIMITIVE").
+ */
+export function weaponsOf(text: string, vocab: Listings): readonly string[] | null {
+  const weapons = vocab.weaponHeaders[normalizeHeader(text).replace(/:$/, '')];
+  return weapons === undefined ? null : asList(weapons);
 }
 
-/** "RABBIT ARCHERY" → { animals: ['Rabbit'], weapon: 'Archery' } */
-export function speciesWithWeapon(text: string, vocab: Listings): { animals: string[]; weapon: string } | null {
+/** "RABBIT ARCHERY" → { animals: ['Rabbit'], weapons: ['Archery'] } */
+export function speciesWithWeapon(
+  text: string,
+  vocab: Listings,
+): { animals: string[]; weapons: readonly string[] } | null {
   const header = normalizeHeader(text).replace(/:$/, '');
-  for (const [weaponHeader, weapon] of Object.entries(vocab.weaponHeaders)) {
+  for (const [weaponHeader, weapons] of Object.entries(vocab.weaponHeaders)) {
     if (!header.endsWith(` ${weaponHeader}`)) continue;
     const animals = speciesOf(header.slice(0, -weaponHeader.length), vocab);
-    if (animals) return { animals, weapon };
+    if (animals) return { animals, weapons: asList(weapons) };
   }
   return null;
+}
+
+function asList(value: string | readonly string[]): readonly string[] {
+  return typeof value === 'string' ? [value] : value;
 }
 
 /** Full or abbreviated weekday names: "Saturdays", "Sat.", "Thurs.", "Wed". */

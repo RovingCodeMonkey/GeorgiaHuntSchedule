@@ -1,16 +1,24 @@
 # Plan: "Archery & Primitive" deer hunts stored as firearms hunts
 
-<!-- plan
-index: "Archery & Primitive" deer hunts stored as firearms hunts (2023 to 2025)
-status: Todo
-next: Read the label as weapons, not as part of the area's name, as `fix/archery-primitive-label`
-mockups: no
-build: Opus, high
-gemini: Neon, extra
--->
+Status: **Done** (Dec 24, 2026), in one PR (no migration). Found while checking the
+[hunt seed drift](2026-12-hunt-seed-drift.md) rows against the booklets.
 
-Status: **Todo** (Dec 24, 2026). Found while checking the [hunt seed drift](../history/2026-12-hunt-seed-drift.md) rows
-against the booklets. Claims no migration.
+> Historical record, kept for the reasoning. The current rules are in
+> [Booklet and import rules](../../.claude/rules/booklet-import.md).
+
+## How the build differed
+
+- **One draft per weapon.** The profile's label names both weapons (`weaponHeaders`), and the parser makes an Archery and a
+  Primitive Weapons draft of each line below it. Each takes only its own weapon's state dates (`own_weapon_season`).
+- **The rows below the label were wrong too.** The area's printed firearms hunts carried "(Archery & Primitive)" in their
+  name, since the label had opened a part of the area. They now have the area's own name, and kept their weapon and dates.
+- **Marks and trips move.** The re-import matches a row named after the label to the area's new rows (`earlierNames`,
+  `labelSeason` in `hunt-store.ts`), so it keeps its id. The state's firearms season the area doesn't have merges into the
+  hunt it overlaps. Loaded over the old seeds, no year inserted a row: every row left is an old one, updated.
+- **Rows:** 2023 went from 2,258 to 2,249, 2024 from 2,090 to 2,080 and 2025 from 2,179 to 2,175. Only the areas in the table below
+  changed, and 2026 is the same. A second load of the new seeds changes nothing.
+- **Left for later:** [a weapon's "State season" gives it the other weapons' dates](../plans/2026-12-one-weapon-state-seasons.md),
+  a mistake of the same kind under a label naming one weapon.
 
 ## What is wrong
 

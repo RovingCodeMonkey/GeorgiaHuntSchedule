@@ -27,7 +27,7 @@ which changed only the statewide notes and left everything below for this plan.
 - **Checked:** rebuilt twice with the same result; loaded over a database made from the old seeds (13,314 hunts to
   13,313, every other id kept, and a further start changes nothing).
 - **Left for later:** [lands whose counties disagree with their outline](../plans/2026-12-land-counties-check.md) and
-  ["Archery & Primitive" deer hunts stored as firearms hunts](../plans/2026-12-archery-primitive-label.md).
+  ["Archery & Primitive" deer hunts stored as firearms hunts](2026-12-archery-primitive-label.md).
 
 ## What differs
 

@@ -81,8 +81,8 @@ export interface BookletProfile {
     readonly speciesAliases: Readonly<Record<string, string>>;
     /** Header words stripped before species lookup ("SMALL GAME SEASONS" → "SMALL GAME"). */
     readonly headerNoise: RegExp;
-    /** Upper-case weapon sub-header → canonical weapon type. */
-    readonly weaponHeaders: Readonly<Record<string, string>>;
+    /** Upper-case weapon sub-header → canonical weapon type, or each of them when one label names several. */
+    readonly weaponHeaders: Readonly<Record<string, string | readonly string[]>>;
     readonly qualifiers: readonly Qualifier[];
     /** Box headers that contain no hunts (dog training etc.). */
     readonly nonHuntBoxes: RegExp;

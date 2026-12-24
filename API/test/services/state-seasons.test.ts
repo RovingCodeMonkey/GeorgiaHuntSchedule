@@ -87,6 +87,16 @@ describe('resolveStateSeasons', () => {
     expect(rows[0]?.specifications).toEqual(['Archery Only Area', 'State Season']);
   });
 
+  it('gives each weapon of an "ARCHERY & PRIMITIVE" label its own season, never the state\'s firearms season', () => {
+    const ofLabel = (weapon: string): DraftHunt =>
+      draft({ weapon_type: weapon, follows_state_season: true, own_weapon_season: true });
+    const rows = [...resolve(['Green'], ofLabel('Archery')), ...resolve(['Green'], ofLabel('Primitive Weapons'))];
+    expect(rows.map((r) => [r.weapon_type, days(r), r.specifications])).toEqual([
+      ['Archery', ['9/12-1/10'], ['State Season']],
+      ['Primitive Weapons', ['10/10-10/16'], ['State Season']],
+    ]);
+  });
+
   it('gives a split archery-only area one span per zone', () => {
     const rows = resolve(
       ['Green', 'Orange'],
