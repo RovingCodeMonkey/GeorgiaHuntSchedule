@@ -21,9 +21,10 @@ import MapGL, {
   ScaleControl,
   Source,
   type MapLayerMouseEvent,
+  type MapLayerTouchEvent,
   type MapRef,
 } from 'react-map-gl/maplibre';
-import type { GeoJSONSource, Map as MapInstance, MapGeoJSONFeature } from 'maplibre-gl';
+import type { GeoJSONSource, MapGeoJSONFeature } from 'maplibre-gl';
 import { areaPageLink } from '../../app/addresses';
 import type { HuntLocationFeature, HuntLocations } from '../../api/client';
 import { useLandOutlines } from '../../api/queries';
@@ -52,7 +53,15 @@ import {
   toFeatureCollection,
 } from '../../map/layers';
 import { typeBadgeProps } from '../../map/typeBadge';
-import { emphasisOf, LABEL_LAYER_IDS, labelFeatures, LABELS_SOURCE, visibleLabels } from '../../map/labels';
+import {
+  emphasisOf,
+  LABEL_LAYER_IDS,
+  labelFeatures,
+  LABELS_SOURCE,
+  namedOutlines,
+  OUTLINE_EDGE_LABEL_LAYER,
+  visibleLabels,
+} from '../../map/labels';
 import { useBasemapFallback } from '../../map/useBasemapFallback';
 import { useUiStore } from '../../state/ui';
 import { ButtonLink } from '../ButtonLink';
@@ -81,6 +90,8 @@ interface Readout {
   readonly 'data-rendered-outlines': number;
   /** Lands whose name shows, by id. */
   readonly 'data-visible-labels': string;
+  /** Lands named along their outline's edge, by id. */
+  readonly 'data-visible-edge-labels': string;
   readonly 'data-map-zoom': string;
   /** "lon,lat", to find a place on screen. */
   readonly 'data-map-center': string;
@@ -90,9 +101,13 @@ const NOTHING_DRAWN: Readout = {
   'data-rendered-points': 0,
   'data-rendered-outlines': 0,
   'data-visible-labels': '',
+  'data-visible-edge-labels': '',
   'data-map-zoom': '',
   'data-map-center': '',
 };
+
+/** How long after a touch the pointer may still move because of it: browsers follow a tap with mouse events. */
+const TAP_MS = 1000;
 
 export interface HuntMapProps {
   readonly locations: HuntLocations | undefined;
@@ -168,6 +183,9 @@ export default function HuntMap({
   /** The outlined land under the pointer: `LandNames` marks it, so pointer moves don't render this component. */
   const hovered = useRef<number | null>(null);
   const landNames = useRef<LandNamesHandle>(null);
+  /** When the map was last touched, and whether the pointer is where a touch left it. */
+  const touchedAt = useRef(-Infinity);
+  const byTouch = useRef(false);
   /** The land a card asked to see ("Show on map"), until the map is clicked elsewhere. */
   const [highlighted, setHighlighted] = useState<number | null>(null);
   /** The land whose card is under the mouse (`previewLand`). */
@@ -200,10 +218,7 @@ export default function HuntMap({
   const previewRing = previewedLand !== null && (!outlined.includes(previewedLand.id) || !pastDots);
   // One name per land in the results: inside its outline, else beside its dot.
   const labels = useMemo(() => labelFeatures(outlines?.features ?? [], features), [outlines, features]);
-  const outlineSource = useMemo(
-    () => (outlines ? { type: 'FeatureCollection' as const, features: [...outlines.features] } : null),
-    [outlines],
-  );
+  const outlineSource = useMemo(() => (outlines ? namedOutlines(outlines.features, byId) : null), [outlines, byId]);
   const ring = useMemo(
     () => (searchPoint && radiusMiles !== undefined ? radiusRing(searchPoint, radiusMiles) : null),
     [searchPoint, radiusMiles],
@@ -258,6 +273,9 @@ export default function HuntMap({
     // Only labels placed (not crowded out) come back.
     const labelLayerIds = LABEL_LAYER_IDS.filter((id) => map.getLayer(id));
     const names = labelLayerIds.length > 0 ? map.queryRenderedFeatures({ layers: labelLayerIds }) : [];
+    const edges = map.getLayer(OUTLINE_EDGE_LABEL_LAYER)
+      ? map.queryRenderedFeatures({ layers: [OUTLINE_EDGE_LABEL_LAYER] })
+      : [];
     const emphasised = emphasisOf(labels, hovered.current ?? marked);
     const center = map.getCenter();
     setReadout({
@@ -265,18 +283,29 @@ export default function HuntMap({
       // A land's outline comes back once per tile it crosses: count lands, not pieces.
       'data-rendered-outlines': new Set(shapes.map((f) => Number(f.properties.public_land_id))).size,
       'data-visible-labels': visibleLabels(names, map.getZoom(), emphasised).join(','),
+      'data-visible-edge-labels': [...new Set(edges.map((f) => Number(f.properties.public_land_id)))].join(','),
       'data-map-zoom': map.getZoom().toFixed(2),
       'data-map-center': `${center.lng.toFixed(5)},${center.lat.toFixed(5)}`,
     });
   };
 
-  const hover = (map: MapInstance, feature: MapGeoJSONFeature | undefined): void => {
+  const hover = (event: MapLayerMouseEvent, feature: MapGeoJSONFeature | undefined): void => {
     // Not through the `cursor` prop, which would render the map again. While picking, the prop's crosshair stays.
-    if (!picking) map.getCanvas().style.cursor = feature ? 'pointer' : '';
+    if (!picking) event.target.getCanvas().style.cursor = feature ? 'pointer' : '';
     const land = feature?.layer.id === OUTLINE_FILL_LAYER ? Number(feature.properties.public_land_id) : null;
-    if (land === hovered.current) return;
+    point(land, event.originalEvent.timeStamp - touchedAt.current < TAP_MS);
+  };
+
+  const point = (land: number | null, touch: boolean): void => {
+    if (land === hovered.current && touch === byTouch.current) return;
     hovered.current = land;
-    landNames.current?.hover(land);
+    byTouch.current = touch;
+    landNames.current?.hover(land, touch);
+  };
+
+  const handleTouch = (event: MapLayerTouchEvent): void => {
+    touchedAt.current = event.originalEvent.timeStamp;
+    point(hovered.current, true);
   };
 
   const handleClick = (event: MapLayerMouseEvent): void => {
@@ -341,12 +370,14 @@ export default function HuntMap({
         ]}
         onClick={handleClick}
         onMouseMove={(event) => {
-          hover(event.target, event.features?.[0]);
+          hover(event, event.features?.[0]);
         }}
         // Not `onMouseLeave`, which isn't sent when an outline lies under the legend or button the mouse left for.
         onMouseOut={(event) => {
-          hover(event.target, undefined);
+          hover(event, undefined);
         }}
+        onTouchStart={handleTouch}
+        onTouchEnd={handleTouch}
         cursor={picking ? 'crosshair' : undefined}
         attributionControl={{ compact: !isWide }}
         onIdle={(event) => {
@@ -409,7 +440,16 @@ export default function HuntMap({
           ))}
         </Source>
 
-        <LandNames ref={landNames} labels={labels} marked={marked} scheme={scheme} basemap={basemap} />
+        <LandNames
+          ref={landNames}
+          labels={labels}
+          lands={byId}
+          outlined={outlined}
+          readout={selection === null && !picking}
+          marked={marked}
+          scheme={scheme}
+          basemap={basemap}
+        />
 
         {/* A land without a drawn outline: a ring around its dot (an outlined one gets a thick edge). */}
         {focused && !focusedOutlined && (

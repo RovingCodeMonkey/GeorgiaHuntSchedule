@@ -27,6 +27,13 @@ Part of the [design brief](../../../DESIGN.md), which holds the product, the des
     next.
   - The hovered area, or the one a card focused in the Both view, keeps all its names one zoom step past its smallest
     named piece's.
+  - **Close in, the name follows the edge:** from zoom 11.5 to 12.5, as the biggest areas lose the name inside them,
+    each outline gets its area's name in small type along its edge, repeated about every 320 px. So a corner of a big
+    WMA still says whose it is, and the ground inside stays clear. Same colours and halo; the names inside win the room.
+    Screenshots: `map-edge-label-desktop.png`, `map-edge-label-phone.png`.
+  - **The area under the mouse** is also named at the bottom left of the map, with its type badge, level with the
+    legend's foot. Not on a phone or after a tap, and not while a popup is open or a location is being picked. It is
+    only for the eye (`aria-hidden`): the list and popup say the same. Screenshot: `map-readout-desktop.png`.
   - Areas drawn as a dot (no outline) get their name beside the dot, fading out between zoom 14 and 15.
   - Names take no clicks (a click reaches the shape below) and sit under the dots, clusters and popup. They repeat
     what the list and popup say, so nothing is only on the map. The street map's own park names stay.

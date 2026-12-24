@@ -8,12 +8,16 @@ import { InRouter } from '../router';
 
 interface PointerEvent {
   readonly target: unknown;
+  readonly originalEvent: { readonly timeStamp: number };
   readonly features?: readonly unknown[];
 }
 interface MapProps {
   readonly children?: ReactNode;
   readonly onMouseMove: (event: PointerEvent) => void;
   readonly onMouseOut: (event: PointerEvent) => void;
+  readonly onTouchStart: (event: PointerEvent) => void;
+  readonly onTouchEnd: (event: PointerEvent) => void;
+  readonly onClick: (event: PointerEvent & { readonly lngLat: { lng: number; lat: number } }) => void;
   readonly onIdle: (event: PointerEvent) => void;
 }
 
@@ -92,10 +96,14 @@ const props = (): MapProps => {
   if (!latest) throw new Error('no map drawn');
   return latest;
 };
-const over = (id: number | null, layer = OUTLINE_FILL_LAYER): void => {
+/** The name in the map's corner, or null. */
+const readout = (): string | null => document.querySelector('[data-hovered-land]')?.textContent ?? null;
+/** A map event, `at` ms into the visit. */
+const from = (at = 5_000) => ({ target: map, originalEvent: { timeStamp: at } });
+const over = (id: number | null, layer = OUTLINE_FILL_LAYER, at?: number): void => {
   const features = id === null ? [] : [{ layer: { id: layer }, properties: { public_land_id: id } }];
   act(() => {
-    props().onMouseMove({ target: map, features });
+    props().onMouseMove({ ...from(at), features });
   });
 };
 
@@ -130,11 +138,53 @@ describe('the search map under a mouse', () => {
     over(2);
     expect([...fake.edged]).toEqual([2]);
     act(() => {
-      props().onMouseOut({ target: map });
+      props().onMouseOut(from());
     });
     expect([...fake.edged]).toEqual([]);
     expect(fake.canvas.style.cursor).toBe('');
     expect(fake.renders).toBe(before);
+  });
+
+  it('names the outline under the mouse in the corner, for the eye only', () => {
+    expect(readout()).toBeNull();
+    over(1);
+    expect(readout()).toBe('Land 1WMA');
+    expect(document.querySelector('[data-hovered-land]')).toHaveAttribute('aria-hidden', 'true');
+    over(2);
+    expect(readout()).toBe('Land 2WMA');
+    over(3);
+    expect(readout()).toBeNull();
+    over(1);
+    over(null);
+    expect(readout()).toBeNull();
+  });
+
+  it('leaves the corner empty while a popup is open', () => {
+    over(1);
+    act(() => {
+      props().onClick({
+        ...from(),
+        features: [{ layer: { id: OUTLINE_FILL_LAYER }, properties: { public_land_id: 1 } }],
+        lngLat: { lng: -84, lat: 33 },
+      });
+    });
+    expect(readout()).toBeNull();
+    expect([...fake.edged]).toEqual([1]);
+  });
+
+  it('leaves no name behind after a tap, whose mouse events come after it, until a mouse moves', () => {
+    over(1);
+    expect(readout()).toBe('Land 1WMA');
+    act(() => {
+      props().onTouchStart(from(10_000));
+      props().onTouchEnd(from(10_100));
+    });
+    expect(readout()).toBeNull();
+    over(2, OUTLINE_FILL_LAYER, 10_300);
+    expect(readout()).toBeNull();
+    expect([...fake.edged]).toEqual([2]);
+    over(2, OUTLINE_FILL_LAYER, 15_000);
+    expect(readout()).toBe('Land 2WMA');
   });
 
   it('shows a dot is clickable, without marking an outline', () => {
@@ -154,7 +204,7 @@ describe('the search map under a mouse', () => {
 
   it('asks the map nothing about what it drew, which only the browser tests need', () => {
     act(() => {
-      props().onIdle({ target: map });
+      props().onIdle(from());
     });
     expect(fake.queryRenderedFeatures).not.toHaveBeenCalled();
     expect(document.querySelector('[data-rendered-points]')).toBeNull();

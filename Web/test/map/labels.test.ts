@@ -6,6 +6,8 @@ import {
   BARE_LABEL_LAYER,
   bucketLayerId,
   contrastRatio,
+  EDGE_LABEL_FADE,
+  edgeLabelLayer,
   EMPHASIS_BARE_LABEL_LAYER,
   EMPHASIS_LABEL_LAYER,
   emphasisOf,
@@ -19,9 +21,11 @@ import {
   labelLayers,
   labelName,
   labelOpacity,
+  namedOutlines,
+  OUTLINE_EDGE_LABEL_LAYER,
   visibleLabels,
 } from '../../src/map/labels';
-import { LOCATION_TYPE_COLORS } from '../../src/map/layers';
+import { LOCATION_TYPE_COLORS, OUTLINES_SOURCE } from '../../src/map/layers';
 
 const point = (id: number, name = `Land ${String(id)}`, type = 'WMA'): HuntLocationFeature => ({
   type: 'Feature',
@@ -185,6 +189,51 @@ describe('labelFeatures', () => {
     const bare = layerById(layers, BARE_LABEL_LAYER) as { layout: Record<string, unknown> };
     expect(bare.layout['text-anchor']).toBe('left');
     expect(layerById(layers, BARE_LABEL_LAYER).maxzoom).toBe(LABEL_FADE.bareFit);
+  });
+});
+
+describe('names along the edges', () => {
+  const layer = edgeLabelLayer([1, 2], 'light', 'streets') as ZoomedLayer & {
+    readonly source: string;
+    readonly filter: unknown;
+    readonly layout: Record<string, unknown>;
+    readonly paint: Record<string, unknown>;
+  };
+
+  it('follow the outlines of the lands in the results', () => {
+    expect(layer.source).toBe(OUTLINES_SOURCE);
+    expect(layer.layout['symbol-placement']).toBe('line');
+    expect(layer.layout['text-field']).toEqual(['get', 'name']);
+    expect(layer.filter).toEqual(['in', ['get', 'public_land_id'], ['literal', [1, 2]]]);
+  });
+
+  it('fade in as the biggest pieces lose the name inside them, and stay', () => {
+    expect(layer.minzoom).toBe(LABEL_FADE.minFit);
+    expect(layer.maxzoom).toBeUndefined();
+    expect(evaluateOpacity(layer, 11.5)).toBe(0);
+    expect(evaluateOpacity(layer, 12)).toBeCloseTo(EDGE_LABEL_FADE.opacity / 2);
+    expect(evaluateOpacity(layer, 12.5)).toBeCloseTo(EDGE_LABEL_FADE.opacity);
+    expect(evaluateOpacity(layer, 17)).toBeCloseTo(EDGE_LABEL_FADE.opacity);
+  });
+
+  it('are not counted with the names inside, and share their colours', () => {
+    expect(LABEL_LAYER_IDS).not.toContain(OUTLINE_EDGE_LABEL_LAYER);
+    for (const scheme of ['light', 'dark'] as const) {
+      for (const basemap of ['streets', 'topo', 'satellite'] as const) {
+        const inside = labelLayers({ emphasised: null, scheme, basemap })[0] as unknown as typeof layer;
+        const edge = edgeLabelLayer([1], scheme, basemap) as unknown as typeof layer;
+        expect(edge.paint['text-color']).toEqual(inside.paint['text-color']);
+        expect(edge.paint['text-halo-color']).toEqual(inside.paint['text-halo-color']);
+      }
+    }
+  });
+
+  it('come from the results, for the lands in them', () => {
+    const lands = [outline(1), outline(9)];
+    const named = namedOutlines(lands, new Map([[1, point(1, 'Lake Seminole WMA (Outside of WMAS)')]]));
+    expect(named.features[0]?.properties).toMatchObject({ public_land_id: 1, name: 'Lake Seminole WMA' });
+    expect(named.features[1]).toBe(lands[1]);
+    expect(lands[0]?.properties).not.toHaveProperty('name');
   });
 });
 
