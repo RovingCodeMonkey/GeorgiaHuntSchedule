@@ -639,7 +639,7 @@ describe('/api/hunts', () => {
     expect(res.headers.get('x-total-count')).toBe('6');
     const lines = (await res.text()).trim().split('\n');
     expect(lines[0]).toMatch(
-      /^Location Type,Location Name,.*,Distance \(mi\),Last season,Last hunters,Last harvest,Last success %,Avg success %,Avg seasons,Best buck \(inches\),Best buck type,County record \(county-wide\),Buck success %$/,
+      /^Location Type,Location Name,.*,Distance \(mi\),Last season,Last hunters,Last harvest,Last success %,Avg success %,Avg seasons,Best buck \(inches\),Best buck type,County record \(county-wide\),Buck success %,Peak rut \(est\.\),Notices,Area page$/,
     );
     expect(lines).toHaveLength(1 + 6); // header + every match, ignoring limit
     // Whole miles, as the site shows them: the Web sends a rounded point.
