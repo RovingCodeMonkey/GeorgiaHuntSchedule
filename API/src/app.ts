@@ -13,6 +13,7 @@ import {
 } from './http/middleware/api-defaults.js';
 import { errorHandler, notFoundHandler } from './http/middleware/error-handler.js';
 import { byAddress, rateLimit } from './http/middleware/rate-limit.js';
+import { requestLog } from './http/middleware/request-log.js';
 import { ResponseCache } from './http/response-cache.js';
 import { healthRoutes } from './http/routes/health.js';
 import type { AppDeps, AppEnv } from './http/types.js';
@@ -35,23 +36,18 @@ export function createApp(deps: AppDeps): Hono<AppEnv> {
     await next();
     c.header('Cross-Origin-Resource-Policy', 'cross-origin');
   });
-  app.use('*', secureHeaders());
+  // The site asks for the visitor's position itself; nothing else, and no frame, may ask for any of these.
+  app.use(
+    '*',
+    secureHeaders({ permissionsPolicy: { geolocation: ['self'], camera: [], microphone: [], payment: [], usb: [] } }),
+  );
   app.use('*', async (c, next) => {
-    const log = deps.logger.child({ requestId: c.var.requestId });
     c.set('deps', deps);
-    c.set('log', log);
+    c.set('log', deps.logger.child({ requestId: c.var.requestId }));
     c.set('responseCache', responseCache);
-    const started = performance.now();
     await next();
-    log.info('request', {
-      method: c.req.method,
-      path: c.req.path,
-      status: c.res.status,
-      durationMs: Math.round(performance.now() - started),
-      // Whether the cache answered; never which search it was.
-      ...(c.var.cacheState ? { cache: c.var.cacheState } : {}),
-    });
   });
+  app.use('*', requestLog());
 
   app.route('/health', healthRoutes);
 

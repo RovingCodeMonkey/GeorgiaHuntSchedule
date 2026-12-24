@@ -1,6 +1,6 @@
 import type { Context, MiddlewareHandler } from 'hono';
 import { RateLimitedError } from '../../domain/errors.js';
-import { clientAddress } from '../client-address.js';
+import { addressKey, clientAddress } from '../client-address.js';
 import type { AppEnv } from '../types.js';
 
 export interface RateLimitRule {
@@ -37,10 +37,14 @@ const READ_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 /** Requests that only read: GET and friends, plus POST searches (bodies too long for a URL). */
 export const isRead = (c: Context<AppEnv>): boolean => READ_METHODS.has(c.req.method) || c.req.path.endsWith('/search');
 
-/** The client's address as a limit key (never a header a client could forge; see `clientAddress`). */
+/**
+ * The client's address as a limit key (never a header a client could forge; see `clientAddress`), IPv6 by its network
+ * (`addressKey`).
+ */
 export const byAddress = (c: Context<AppEnv>): string => {
   const { header, trustedProxies } = c.var.deps.config.clientAddress;
-  return `ip:${clientAddress(c, header, trustedProxies) ?? 'unknown'}`;
+  const address = clientAddress(c, header, trustedProxies);
+  return `ip:${address === null ? 'unknown' : addressKey(address)}`;
 };
 
 const userOrAddress = (c: Context<AppEnv>): string => {

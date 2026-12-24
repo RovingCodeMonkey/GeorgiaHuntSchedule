@@ -181,7 +181,7 @@ A trip **ends** when every member is home safe. People who declined, left or "di
 - Who is typing or online right now is never saved.
 - A deleted row can stay in the server's backups for up to 90 days ([AWS deployment](../2026-12-aws-deployment.md)). The
   privacy page says so.
-- A daily job does the deleting, next to the one in [security follow-ups](../2026-12-security-hygiene.md) item 4.
+- A daily job does the deleting, next to the one in [security follow-ups](../../history/2026-12-security-hygiene.md) item 4.
 
 ## Data
 

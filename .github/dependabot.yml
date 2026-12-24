@@ -1,0 +1,72 @@
+# Pull requests for new versions of what the site is built from. Security fixes don't wait for these: GitHub opens those
+# by itself (repository settings). Reference:
+# https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference
+version: 2
+
+updates:
+  # API/ and Web/ share the lockfile at the root, so one entry updates both.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    # A bad or hijacked release is usually found and pulled within days.
+    cooldown:
+      default-days: 7
+    # `package.json` always names the version in use.
+    versioning-strategy: increase
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+      # Major versions come one by one, except packages that only work at the same one.
+      mantine:
+        patterns: ['@mantine/*']
+      react:
+        patterns: [react, react-dom, '@types/react', '@types/react-dom']
+      eslint:
+        patterns: [eslint, '@eslint/js']
+      tanstack-query:
+        patterns: ['@tanstack/react-query*']
+      vite:
+        patterns: [vite, vitest, '@vitejs/*', vite-plugin-pwa]
+    ignore:
+      # typescript-eslint supports TypeScript only below 6.1, so the workspaces ask for ~6.0. Change both together.
+      - dependency-name: typescript
+        versions: ['>=6.1']
+
+  # Caddy, Litestream and the AWS command line on the server. GitHub sends no security alerts for images, so these come every
+  # week with only Dependabot's usual 3 days of waiting. Node's image needs no entry: every build takes the newest 24.
+  - package-ecosystem: docker-compose
+    directory: /deploy
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore
+      include: scope
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: ci
+    groups:
+      actions:
+        patterns: ['*']
+
+  - package-ecosystem: terraform
+    directories: [/infra/terraform/base, /infra/terraform/box]
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      terraform:
+        patterns: ['*']

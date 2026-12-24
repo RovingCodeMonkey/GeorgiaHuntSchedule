@@ -1,0 +1,22 @@
+# Every Wednesday: does a package the live site uses have a known serious hole? A failure is emailed by GitHub.
+# Not part of `check`: npm being down, or a hole nobody has fixed yet, must not hold up an urgent fix.
+name: package audit
+
+on:
+  schedule:
+    - cron: '41 10 * * 3'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: Known holes in the packages of the live site
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: npm audit --package-lock-only --omit=dev --audit-level=high

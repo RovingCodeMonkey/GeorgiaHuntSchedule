@@ -135,6 +135,15 @@ describe('serving the built Web app', () => {
     expect((await app.request('/health')).status).toBe(200);
   });
 
+  it('lets the site ask for the position, and nothing for the camera, microphone, payments or USB', async () => {
+    const { app } = appWith({ WEB_DIST: fakeDist() });
+    for (const path of ['/', '/hunt/georgia', '/api/hunts/filters', '/api/nope', '/nonsense', '/health']) {
+      expect((await app.request(path)).headers.get('permissions-policy'), path).toBe(
+        'geolocation=(self), camera=(), microphone=(), payment=(), usb=()',
+      );
+    }
+  });
+
   it('sends a Content-Security-Policy that allows the inline theme script by hash', async () => {
     const root = fakeDist();
     const inline = "document.documentElement.dataset.theme = 'dark';";

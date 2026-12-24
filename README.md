@@ -172,6 +172,24 @@ Copies contain account data (password hashes, sessions): keep them private and o
 3. Delete `hunts.db-wal` and `hunts.db-shm` beside it, if present.
 4. Start the server.
 
+### Package updates
+
+Dependabot opens pull requests with new versions of the packages ([settings](.github/dependabot.yml)):
+
+- **Every week:** one with all small updates for `API/` and `Web/`, and one for each new major version, which may need changes to the
+  code. A version is at least a week old before it is offered.
+  - And one for each new version of Caddy, Litestream or the AWS command line on the server. GitHub sends no security alerts for these,
+    so don't leave them waiting.
+- **Every month:** one for the actions the workflows use, and one for Terraform's providers. Merging the second changes nothing in
+  AWS by itself.
+- **Any day:** a security fix for a package.
+
+Review and merge them like any other: the same checks run, and once there is a server, a merge deploys.
+
+**If GitHub emails that "package audit" failed** (it runs every Wednesday), its log names the package with a serious hole. Usually
+Dependabot has already opened the fix. If there is none yet, see "Dependencies" in
+[Local development](docs/architecture/local-development.md#dependencies); if the log only says that npm didn't answer, run it again.
+
 ## Importing a new year's booklet
 
 Georgia DNR publishes the new booklet each summer. Its regulations page says the booklet is made available in August.

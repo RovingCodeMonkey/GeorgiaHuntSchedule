@@ -1,3 +1,5 @@
+import type { AddressInfo } from 'node:net';
+import { serve, type ServerType } from '@hono/node-server';
 import { describe, expect, it } from 'vitest';
 import { createApp } from '../../src/app.js';
 import { PUBLIC_MAX_BODY_BYTES } from '../../src/http/middleware/api-defaults.js';
@@ -56,5 +58,31 @@ describe('public API limits', () => {
     expect((await limited.request('/api/hunts/filters')).status).toBe(429);
     // Health checks are outside the API limits.
     expect((await limited.request('/health')).status).toBe(200);
+  });
+
+  it('counts IPv6 visitors by network, so a new address each time buys nothing', async () => {
+    const limited = app({ PUBLIC_REQUESTS_PER_MINUTE: '1', TRUSTED_PROXIES: '127.0.0.1' });
+    let server: ServerType | undefined;
+    const { port } = await new Promise<AddressInfo>((resolve) => {
+      server = serve({ fetch: limited.fetch, port: 0, hostname: '127.0.0.1' }, resolve);
+    });
+    const statusFor = async (address: string): Promise<number> => {
+      const res = await fetch(`http://127.0.0.1:${String(port)}/api/hunts/filters`, {
+        headers: { 'X-Forwarded-For': address },
+      });
+      await res.arrayBuffer();
+      return res.status;
+    };
+    try {
+      expect(await statusFor('2001:db8:1:2::1')).toBe(200);
+      expect(await statusFor('2001:db8:1:2:a:b:c:d')).toBe(429);
+      expect(await statusFor('2001:db8:1:3::1')).toBe(200);
+      expect(await statusFor('203.0.113.9')).toBe(200);
+      expect(await statusFor('203.0.113.10')).toBe(200);
+      expect(await statusFor('::ffff:203.0.113.10')).toBe(429);
+      expect(await statusFor('::ffff:cb00:710a')).toBe(429); // the same address again
+    } finally {
+      server?.close();
+    }
   });
 });

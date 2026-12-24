@@ -19,7 +19,7 @@ Status: **Done** (Dec 23, 2026), in one PR (migration `0044`). Phase 0 #2.
   be answered isn't run.
 - **A stopped data check counts as nothing**: no failure, no back-off, and the source stays due. "Check now" isn't
   stopped, only cut off with the other requests.
-- **Sign-in limit counts are kept for a day.** The [security plan](../plans/2026-12-security-hygiene.md) said 15 minutes, but the
+- **Sign-in limit counts are kept for a day.** The [security plan](2026-12-security-hygiene.md) said 15 minutes, but the
   sign-up limit counts back an hour, so deleting sooner would have reset it.
 - **`NODE_OPTIONS=--max-old-space-size=1024`** came with the app's memory limit. Node sizes its heap by the container's
   limit, so 1200 MB alone would have halved the memory a booklet import can use. The number counts for each thread, so export

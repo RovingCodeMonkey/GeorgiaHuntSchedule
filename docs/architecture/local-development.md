@@ -84,6 +84,11 @@ timed out on the owner's computer.
 - `overrides` in root `package.json` pin patched versions of transitive dependencies (`unzipper` and `uuid` under
   `exceljs`, `glob` under `archiver-utils` and `workbox-build`, `esbuild` under `@esbuild-kit/core-utils`). Drop an entry
   once its parent ships the fix; run `npm update <package>` after changing one.
+- **Dependabot** (`.github/dependabot.yml`) opens the pull requests for new versions
+  ([what the owner sees](../../README.md#package-updates)). A package that must stay on its major version is named under
+  `ignore` there; packages that only work at the same major version share a group.
+- **`audit.yml`** checks the live site's packages for known serious holes every Wednesday. It isn't part of `check.yml`, so npm being
+  down or a hole without a fix holds up no pull request.
 
 ## Ports and servers
 

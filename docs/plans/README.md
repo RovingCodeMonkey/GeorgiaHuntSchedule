@@ -26,7 +26,7 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 | [Boundary edge labels and desktop hover readout on the map](2026-12-map-edge-labels-and-hover.md)                                                               | Todo        | Build as `feat/map-edge-labels-and-hover` (no migration)                                                                                                          | No      | Opus, medium   | Orchestrator (Neon)  |
 | [Open registration and a Sign in button in the header](2026-12-open-registration/README.md)                                                                     | Todo        | Owner approves the auth screens in the mockups, then build as `feat/open-registration` (no migration)                                                             | Yes     | Opus, high     | Neon, extra          |
 | [Places still without a map of their own](2026-12-places-without-maps.md)                                                                                       | Todo        | Staff add Hensen and Wayne State Farm VPAs as lands; owner checks the eight access points                                                                         | No      | —              | —                    |
-| [Security and housekeeping follow-ups](2026-12-security-hygiene.md)                                                                                             | Todo        | Build as `chore/security-hygiene` (no migration); item 6 needs the owner's answer                                                                                 | No      | Opus, high     | Neon, high           |
+| [What `/health` tells the public (the last of the security follow-ups)](2026-12-security-hygiene.md)                                                            | Todo        | Owner chooses: keep it (the default), or show less and build `chore/health-detail` (Sonnet, medium)                                                               | No      | —              | —                    |
 | [Raw source files in S3](2026-12-source-archive-s3.md)                                                                                                          | Todo        | The S3 adapter, seeds written on apply, `seed-sync.yml` (the bucket, key and role are in Terraform)                                                               | No      | Opus, medium   | Orchestrator (Neon)  |
 | [Staff imports as background jobs](2026-12-staff-background-jobs.md)                                                                                            | Todo        | Build as `feat/staff-jobs` with the next free migration, before the August 2027 booklet                                                                           | No      | Opus, high     | Neon, extra          |
 | [Trips, stage 3: the trip's conversation, live both ways over WebSockets, with photos](2026-12-trips-3-messages.md)                                             | Todo        | After stage 2, build as four PRs, `feat/trip-messages` first (next free migration); the photo bucket needs the AWS deployment                                     | Yes     | Opus, medium   | Orchestrator (Neon)  |
@@ -60,7 +60,7 @@ names one.
 - **Approve the sign-in screens** in the [open registration](2026-12-open-registration/README.md) mockups.
 - **Say whether the About page names you** ([launch readiness](2026-12-launch-readiness.md)). The default is no.
 - **Request AWS SES production access & Route 53 NS delegation** ([AWS deployment](2026-12-aws-deployment.md)).
-- **Answer item 6** of [security follow-ups](2026-12-security-hygiene.md) (`/health` detail) and **check trophy sort weights**
+- **Say how much `/health` shows the public** ([plan](2026-12-security-hygiene.md); the default keeps it as it is) and **check trophy sort weights**
   ([launch readiness](2026-12-launch-readiness.md)).
 
 ### Phase 0: immediate efficiency, security, and reliability (do first)
@@ -135,7 +135,8 @@ the season.
 6. [Public launch readiness](2026-12-launch-readiness.md): privacy, terms, contact, email health.
 7. [A useful front page between seasons](2026-12-between-seasons.md) — design together with item 8 of
    [open design questions](2026-12-design-open-questions.md).
-8. [Security and housekeeping follow-ups](2026-12-security-hygiene.md) (item 4 auth cleanup is handled in Phase 0).
+8. **Done:** [Security and housekeeping follow-ups](../history/2026-12-security-hygiene.md). Only the owner's choice about
+   [`/health`](2026-12-security-hygiene.md) is left.
 9. [Caching on the server and in the browser](2026-12-caching.md): PR 1 (`feat/server-cache`, #192) and PR 2
    (`feat/near-lists`, #196) are **done**; next is PR 3 `feat/browser-cache`. Before the August import, or phones keep
    last year's dates for up to a week.
@@ -178,7 +179,7 @@ optional: each step removes hand work from that week.
   migration.
   - The first three need nothing first, so they can start earlier if Phase 1 finishes early.
   - Announcing it needs the live site, open registration, the IPv6 item of the
-    [security follow-ups](2026-12-security-hygiene.md), and the privacy page from
+    [security follow-ups](../history/2026-12-security-hygiene.md) (done), and the privacy page from
     [launch readiness](2026-12-launch-readiness.md) for assistants' directories.
   - It plans around the free dates of the [Availability tab](../history/2026-12-calendar-availability/README.md) from Phase 1.
   - Announce soon after the July launch, before deer quota applications close on September 1.
