@@ -1,0 +1,58 @@
+# Pull requests for new versions of what the site is built from. Security fixes don't wait for these: GitHub opens those
+# by itself (repository settings). Reference:
+# https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference
+version: 2
+
+updates:
+  # API/ and Web/ share the lockfile at the root, so one entry updates both.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    # A bad or hijacked release is usually found and pulled within days.
+    cooldown:
+      default-days: 7
+    # `package.json` always names the version in use.
+    versioning-strategy: increase
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+      # Major versions come one by one, except packages that only work at the same one.
+      mantine:
+        patterns: ['@mantine/*']
+      react:
+        patterns: [react, react-dom, '@types/react', '@types/react-dom']
+      eslint:
+        patterns: [eslint, '@eslint/js']
+    ignore:
+      # typescript-eslint doesn't support TypeScript 7 (AGENTS.md). Remove this when it does.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: ci
+    groups:
+      actions:
+        patterns: ['*']
+
+  - package-ecosystem: terraform
+    directories: [/infra/terraform/base, /infra/terraform/box]
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      terraform:
+        patterns: ['*']
