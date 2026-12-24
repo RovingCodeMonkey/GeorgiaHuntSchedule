@@ -2,6 +2,8 @@ import { Button } from '@mantine/core';
 import { IconDirections, IconMap } from '@tabler/icons-react';
 import type { JSX } from 'react';
 import { googleMapsUrl, onxUrl, type LandMapTarget } from '../../map/quicklinks';
+import { ACTIONS } from '../../stats/names';
+import { countUse } from '../../stats/track';
 
 /**
  * A hunt card's links to outside map apps, in its bottom button row: driving directions in Google
@@ -22,6 +24,9 @@ export function MapLinks({ target }: { readonly target: LandMapTarget | null }):
         size="compact-sm"
         leftSection={<IconDirections size={16} aria-hidden />}
         aria-label="Directions in Google Maps"
+        onClick={() => {
+          countUse(ACTIONS.directions);
+        }}
       >
         Directions
       </Button>

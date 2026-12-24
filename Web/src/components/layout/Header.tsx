@@ -1,7 +1,7 @@
 import { Box, Group, SegmentedControl, Text, Title, VisuallyHidden } from '@mantine/core';
 import { IconCalendarEvent, IconLayoutColumns, IconList, IconMap } from '@tabler/icons-react';
 import type { JSX, ReactNode } from 'react';
-import type { View } from '../../search/schema';
+import { VIEW_LABELS, type View } from '../../search/schema';
 import { AccountMenu } from './AccountMenu';
 import classes from './Header.module.css';
 import { FiltersButton } from './FiltersButton';
@@ -29,11 +29,11 @@ export interface HeaderProps {
   readonly share?: ShareKind;
 }
 
-const VIEW_LABELS: Readonly<Record<View, { label: string; icon: JSX.Element }>> = {
-  list: { label: 'List', icon: <IconList size={16} aria-hidden /> },
-  map: { label: 'Map', icon: <IconMap size={16} aria-hidden /> },
-  split: { label: 'Both', icon: <IconLayoutColumns size={16} aria-hidden /> },
-  calendar: { label: 'Calendar', icon: <IconCalendarEvent size={16} aria-hidden /> },
+const VIEW_ICONS: Readonly<Record<View, JSX.Element>> = {
+  list: <IconList size={16} aria-hidden />,
+  map: <IconMap size={16} aria-hidden />,
+  split: <IconLayoutColumns size={16} aria-hidden />,
+  calendar: <IconCalendarEvent size={16} aria-hidden />,
 };
 
 /**
@@ -84,11 +84,11 @@ export function Header(props: HeaderProps): JSX.Element {
               value: v,
               label: (
                 <Group gap={4} wrap="nowrap">
-                  {VIEW_LABELS[v].icon}
+                  {VIEW_ICONS[v]}
                   <Text component="span" size="sm" visibleFrom="md">
-                    {VIEW_LABELS[v].label}
+                    {VIEW_LABELS[v]}
                   </Text>
-                  <VisuallyHidden hiddenFrom="md">{VIEW_LABELS[v].label}</VisuallyHidden>
+                  <VisuallyHidden hiddenFrom="md">{VIEW_LABELS[v]}</VisuallyHidden>
                 </Group>
               ),
             }))}

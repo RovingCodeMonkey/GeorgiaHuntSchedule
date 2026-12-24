@@ -1,13 +1,15 @@
 import { LATEST_SEASON } from '@ga-hunts/api/vocabulary';
 import { getRouteApi } from '@tanstack/react-router';
 import { useQueryClient, type QueryClient } from '@tanstack/react-query';
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import type { AnimalGroup, FilterOptions, SearchScope } from '../api/client';
-import { useAllFilterOptions, useSeasons } from '../api/queries';
+import { cachedAllFilterOptions, useAllFilterOptions, useSeasons } from '../api/queries';
 import { isPausedWithoutData } from '../api/queryState';
 import { useMarksParam } from '../marks/useMarks';
 import { clearCalendarReturn } from '../state/calendarReturn';
 import { useUiStore, type LocationSource } from '../state/ui';
+import { pickedNames } from '../stats/names';
+import { countUse } from '../stats/track';
 import { toApiBody, type ApiSearchBody, type RequestContext } from './request';
 import type { RecommendOptions } from './sort';
 import { compactSearch, withPatch } from './url';
@@ -32,11 +34,19 @@ export function useSearchController(): SearchController {
   const navigate = route.useNavigate();
   const queryClient = useQueryClient();
   const seasons = useSeasons().data;
+  // For the visit counts below, without making `update` a new function after every search.
+  const shown = useRef<SearchState>(search);
+  useEffect(() => {
+    shown.current = search;
+  }, [search]);
 
   const update = useCallback(
     (patch: Partial<SearchState>, options: { replace?: boolean } = {}) => {
       // `replace` is the page's own correction (year reconcile, stale rut), not the user's choice.
-      if (!options.replace) noteUserSearchChange();
+      if (!options.replace) {
+        noteUserSearchChange();
+        pickedNames(shown.current, patch, cachedAllFilterOptions(queryClient)).forEach(countUse);
+      }
       void navigate({
         // Removing Deer or switching side drops a rut filter and deer-only hunt specifics that no
         // longer apply, and removing the last specialty kind drops "Only these". The groups come

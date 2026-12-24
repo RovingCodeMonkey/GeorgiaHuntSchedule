@@ -3,7 +3,7 @@ import { searchTitle } from '@ga-hunts/api/addresses';
 import { useQueryClient } from '@tanstack/react-query';
 import { CatchBoundary, lazyRouteComponent, useNavigate } from '@tanstack/react-router';
 import { lazy, Suspense, useEffect, useMemo, useRef, type JSX } from 'react';
-import { HARVEST_LINK, STATE_NAME } from '../app/addresses';
+import { HARVEST_LINK, SEARCH_PATH, STATE_NAME } from '../app/addresses';
 import { useFilterOptions, useHuntLocations, useHuntNames, useHuntSearch, useZoneMap } from '../api/queries';
 import { hasLocationBody } from '../marks/useMarks';
 import { BackToCalendar } from '../components/calendar/BackToCalendar';
@@ -34,6 +34,9 @@ import { useRememberedSearch } from '../search/useSavedSearch';
 import { activeFilterCount, useResolvedSearch, useSearchController } from '../search/useSearchState';
 import { clearCalendarReturn } from '../state/calendarReturn';
 import { useUiStore } from '../state/ui';
+import { huntYearName, scopeName, viewName } from '../stats/names';
+import { countUse } from '../stats/track';
+import { useCountPage } from '../stats/useCountPage';
 import classes from './SearchPage.module.css';
 
 // MapLibre is large: load it only when a map is actually shown.
@@ -69,6 +72,7 @@ const NO_WEAPON_ORDER: readonly string[] = [];
 export function SearchPage(): JSX.Element {
   const { search, update, reset } = useSearchController();
   useRememberedSearch(search);
+  useCountPage(SEARCH_PATH);
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const resolved = useResolvedSearch(search);
@@ -298,11 +302,13 @@ export function SearchPage(): JSX.Element {
           season={resolved.season}
           onSeasonChange={(season) => {
             setRemoved([]);
+            countUse(huntYearName(season === latest));
             update({ season: season === latest ? undefined : season });
           }}
           view={view}
           views={views}
           onViewChange={(next) => {
+            countUse(viewName(next));
             update({ view: next }, { replace: true });
           }}
           showFilterButton={!myHunts}
@@ -323,6 +329,7 @@ export function SearchPage(): JSX.Element {
             }
             // The two sides share animals, weapons, specifications and dates; locations and land flags don't carry over.
             setRemoved([]);
+            countUse(scopeName(next));
             update({
               scope: next === 'public' ? undefined : next,
               location_type: undefined,

@@ -1,10 +1,12 @@
 import {
   ActionIcon,
+  Box,
   ColorSwatch,
   Group,
   Menu,
   SegmentedControl,
   Stack,
+  Switch,
   Text,
   Tooltip,
   UnstyledButton,
@@ -17,7 +19,10 @@ import { IconCheck, IconDeviceDesktop, IconDotsVertical, IconMoon, IconShare, Ic
 import type { JSX } from 'react';
 import { ACCENT_IDS, ACCENTS, accentSwatch, PAGE_BACKGROUND } from '../../app/themes';
 import { shareableUrl } from '../../search/share';
+import { useMe } from '../../auth/session';
 import { useUiStore } from '../../state/ui';
+import { ACTIONS } from '../../stats/names';
+import { countUse } from '../../stats/track';
 
 const SCHEMES: readonly { value: MantineColorScheme; label: string; icon: JSX.Element }[] = [
   { value: 'light', label: 'Light', icon: <IconSun size={14} /> },
@@ -46,9 +51,13 @@ export function SettingsMenu({ share: shareKind = 'search' }: { readonly share?:
   const setAccent = useUiStore((s) => s.setAccent);
   const shareWithLocation = useUiStore((s) => s.shareWithLocation);
   const userLocation = useUiStore((s) => s.userLocation);
+  const notCounted = useUiStore((s) => s.notCounted);
+  const setNotCounted = useUiStore((s) => s.setNotCounted);
+  const staff = useMe().data?.user?.staff === true;
   const name = shareKind ? 'Share and settings' : 'Settings';
 
   const share = (): void => {
+    countUse(ACTIONS.share);
     const href = shareableUrl(window.location.href, { location: userLocation, includeLocation: shareWithLocation });
     if (typeof navigator.share === 'function' && window.matchMedia('(pointer: coarse)').matches) {
       void navigator.share({ title: 'Georgia hunting seasons', url: href }).catch(() => undefined);
@@ -124,6 +133,21 @@ export function SettingsMenu({ share: shareKind = 'search' }: { readonly share?:
             </Group>
           </div>
         </Stack>
+        {staff && (
+          <>
+            <Menu.Divider />
+            <Menu.Label>Visit counts</Menu.Label>
+            <Box px="xs" pb="xs">
+              <Switch
+                label="Don’t count this device"
+                checked={notCounted}
+                onChange={(e) => {
+                  setNotCounted(e.currentTarget.checked);
+                }}
+              />
+            </Box>
+          </>
+        )}
       </Menu.Dropdown>
     </Menu>
   );

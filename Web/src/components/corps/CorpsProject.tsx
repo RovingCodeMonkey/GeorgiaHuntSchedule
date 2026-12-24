@@ -3,16 +3,39 @@ import { IconExternalLink, IconLicense } from '@tabler/icons-react';
 import { useId, type JSX } from 'react';
 import type { HuntCorpsDto, LandCorpsDto } from '@ga-hunts/api/rpc';
 import { asOfLabel, CORPS_RULE_NOTE, corpsHuntLabel, corpsLine, permitSentence } from '../../corps/corps';
+import { ACTIONS } from '../../stats/names';
+import { countUse } from '../../stats/track';
 
 /** A link off the site (new tab), marked as leaving it. */
-function OutLink({ href, children }: { readonly href: string; readonly children: string }): JSX.Element {
+function OutLink({
+  href,
+  onClick,
+  children,
+}: {
+  readonly href: string;
+  readonly onClick?: () => void;
+  readonly children: string;
+}): JSX.Element {
   return (
-    <Anchor href={href} target="_blank" rel="noreferrer" size="sm" inline>
+    <Anchor href={href} target="_blank" rel="noreferrer" size="sm" inline onClick={onClick}>
       <Group component="span" gap={4} wrap="nowrap" display="inline-flex">
         {children}
         <IconExternalLink size={14} aria-hidden />
       </Group>
     </Anchor>
+  );
+}
+
+function PermitLink({ href }: { readonly href: string }): JSX.Element {
+  return (
+    <OutLink
+      href={href}
+      onClick={() => {
+        countUse(ACTIONS.corpsPermit);
+      }}
+    >
+      Get the permit
+    </OutLink>
   );
 }
 
@@ -45,7 +68,7 @@ export function CorpsDetails({ corps }: { readonly corps: HuntCorpsDto }): JSX.E
         {corps.rules.length > 0 && ` ${corps.rules.join(' ')}`}
       </Text>
       <Group gap="md">
-        {corps.permit.url && <OutLink href={corps.permit.url}>Get the permit</OutLink>}
+        {corps.permit.url && <PermitLink href={corps.permit.url} />}
         {corps.url && <OutLink href={corps.url}>Project page</OutLink>}
         {corps.phone && (
           <Anchor href={`tel:${corps.phone}`} size="sm">
@@ -103,7 +126,7 @@ export function AreaCorps({ corps }: { readonly corps: LandCorpsDto }): JSX.Elem
           </List>
         )}
         <Group gap="md">
-          {corps.permit.url && <OutLink href={corps.permit.url}>Get the permit</OutLink>}
+          {corps.permit.url && <PermitLink href={corps.permit.url} />}
           {corps.url && <OutLink href={corps.url}>Project page</OutLink>}
           {corps.phone && (
             <Anchor href={`tel:${corps.phone}`} size="sm">

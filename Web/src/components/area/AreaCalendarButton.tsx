@@ -5,6 +5,8 @@ import type { HuntDto } from '../../api/client';
 import { saveBlob } from '../../api/download';
 import { areaOpenings, buildCalendar, icsFileName } from '../../calendar/ics';
 import { countLabel, seasonLabelShort } from '../../search/format';
+import { ACTIONS } from '../../stats/names';
+import { countUse } from '../../stats/track';
 
 /**
  * "Add to my calendar": an `.ics` with one all-day event per opening of the seasons the page shows
@@ -31,6 +33,7 @@ export function AreaCalendarButton({
         onClick={() => {
           const file = buildCalendar(events, title, new Date());
           saveBlob(new Blob([file], { type: 'text/calendar;charset=utf-8' }), icsFileName(title));
+          countUse(ACTIONS.calendarFile);
         }}
       >
         Add to my calendar
