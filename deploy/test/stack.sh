@@ -151,6 +151,7 @@ must_fail ./restore.sh yesterday
 must_fail ./restore.sh undo
 must_fail ./restore.sh pre-nothing.db
 expect 'nothing changed' '[{"n":13}]' "$(rows)"
+expect 'nothing left behind' '' "$(in_app sh -c 'ls -d /data/restore 2>/dev/null || true')"
 ./restore.sh "$moment"
 expect 'running release' r2 "$(running)"
 expect 'before the mistake' '[{"n":42}]' "$(rows)"

@@ -51,7 +51,7 @@ case $WANTED in
     moment=$(date --date="$WANTED" +%s) || die "no such moment: $WANTED"
     # Litestream would quietly take the newest state.
     ((moment < $(date +%s))) || die "$WANTED is still to come"
-    echo "restore: fetching the database of $(TZ=America/New_York date --date="$WANTED" '+%A %B %-d, %-I:%M:%S %p') in Georgia"
+    echo "restore: fetching the database of $(TZ=America/New_York date --date="$WANTED" '+%A %B %-d %Y, %-I:%M:%S %p') in Georgia"
     fetch() {
       docker compose run --rm --no-deps -T litestream restore -timestamp "$WANTED" -o "$NEW/hunts.db" /data/hunts.db </dev/null
     }
@@ -60,10 +60,16 @@ esac
 
 # shellcheck disable=SC2016
 in_new_app app sh -c 'rm -rf "$NEW" && mkdir "$NEW"' </dev/null
-fetch || die 'could not fetch it; nothing changed'
+# It holds accounts, so it doesn't stay behind.
+give_up() {
+  # shellcheck disable=SC2016
+  in_new_app app sh -c 'rm -rf "$NEW"' </dev/null || true
+  die "$*; nothing changed"
+}
+fetch || give_up 'could not fetch it'
 
 echo 'restore: checking it'
-in_new_app app node - <<'JS' || die 'it is not a whole database; nothing changed'
+in_new_app app node - <<'JS' || give_up 'it is not a whole database'
 const db = new (require('better-sqlite3'))(`${process.env.NEW}/hunts.db`);
 const problems = db.pragma('integrity_check', { simple: true }) !== 'ok' || db.pragma('foreign_key_check').length > 0;
 const count = (table) => db.prepare(`SELECT COUNT(*) FROM "${table}"`).pluck().get();
