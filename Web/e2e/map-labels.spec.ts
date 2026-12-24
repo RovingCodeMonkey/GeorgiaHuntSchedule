@@ -100,17 +100,33 @@ test('names an area along its edge once the name inside has faded', async ({ pag
   const map = page.locator('[data-visible-labels]');
   await expect(map).toHaveAttribute('data-rendered-outlines', '1', { timeout: 60_000 });
 
-  // A corner of the area: the northernmost point of its outline, kept under the pointer while zooming in.
+  // The middle of the outline's longest straight side, kept under the pointer while zooming in: room for the name.
+  // (Between the bends of a shoreline there may be none.)
+  type Rings = [number, number][][];
   const outlines = (await (await request.get('/api/public-lands/outlines')).json()) as {
-    features: { id: number; geometry: { type: string; coordinates: unknown } }[];
+    features: {
+      id: number;
+      geometry: { type: 'Polygon'; coordinates: Rings } | { type: 'MultiPolygon'; coordinates: Rings[] };
+    }[];
   };
-  const corner = (outlines.features.find((f) => f.id === id)?.geometry.coordinates as unknown[])
-    .flat(4)
-    .reduce<number[][]>((points, n, i, all) => (i % 2 ? [...points, [Number(all[i - 1]), Number(n)]] : points), [])
-    .reduce((a, b) => ((b[1] ?? 0) > (a[1] ?? 0) ? b : a));
-  const goal = Math.max(fadeBucket(fitZoom), 12.5);
+  const geometry = outlines.features.find((f) => f.id === id)?.geometry;
+  if (!geometry) throw new Error('no outline');
+  let side: [number, number] = [0, 0];
+  let longest = 0;
+  for (const ring of geometry.type === 'Polygon' ? geometry.coordinates : geometry.coordinates.flat()) {
+    for (const [i, [lon, lat]] of ring.entries()) {
+      const next = ring[i + 1];
+      if (!next) continue;
+      const length = Math.hypot(next[0] - lon, next[1] - lat);
+      if (length <= longest) continue;
+      longest = length;
+      side = [(lon + next[0]) / 2, (lat + next[1]) / 2];
+    }
+  }
+  // At 13 the map lays the names out anew; at 12.5 its fixed tries along this outline all fall on bends.
+  const goal = Math.max(fadeBucket(fitZoom), 13);
   for (let i = 0; i < 20 && Number(await map.getAttribute('data-map-zoom')) < goal; i++) {
-    const { x, y } = await onCanvas(map, canvas, corner);
+    const { x, y } = await onCanvas(map, canvas, side);
     const box = await canvas.boundingBox();
     if (!box) throw new Error('no canvas');
     const before = await map.getAttribute('data-map-zoom');
@@ -120,7 +136,7 @@ test('names an area along its edge once the name inside has faded', async ({ pag
   }
   await page.mouse.move(1, 1);
   await expect.poll(() => edgeLabelsOf(map), { timeout: 20_000 }).toContain(id);
-  expect(await labelsOf(map)).not.toContain(id);
+  await expect.poll(() => labelsOf(map), { timeout: 20_000 }).not.toContain(id);
   await page.screenshot({ path: `test-results/map-edge-label-${test.info().project.name}.png` });
 });
 

@@ -4,6 +4,7 @@ import type { LayerProps } from 'react-map-gl/maplibre';
 import type { HuntLocationFeature, LandMapFeature } from '../api/client';
 import type { Basemap } from '../state/ui';
 import type { ColorScheme } from './basemaps';
+import { darkenToContrast, LABEL_CONTRAST } from './contrast';
 import { landIn, LOCATION_TYPE_COLORS, OTHER_COLOR, OUTLINES_SOURCE } from './layers';
 
 /**
@@ -150,49 +151,6 @@ function opacityExpression(fadeZoom: number): unknown[] {
 
 // --- Colour ---
 
-function channels(hex: string): [number, number, number] {
-  const n = Number.parseInt(hex.slice(1), 16);
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-}
-
-function toHex([r, g, b]: readonly number[]): string {
-  return `#${[r, g, b]
-    .map((c) =>
-      Math.round(c ?? 0)
-        .toString(16)
-        .padStart(2, '0'),
-    )
-    .join('')}`;
-}
-
-/** WCAG relative luminance of a #rrggbb colour. */
-function luminance(hex: string): number {
-  const [r, g, b] = channels(hex).map((c) => {
-    const s = c / 255;
-    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * (r ?? 0) + 0.7152 * (g ?? 0) + 0.0722 * (b ?? 0);
-}
-
-/** WCAG contrast ratio of two #rrggbb colours. */
-export function contrastRatio(a: string, b: string): number {
-  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return ((hi ?? 0) + 0.05) / ((lo ?? 0) + 0.05);
-}
-
-/** Text must reach this against its halo (WCAG AA). */
-export const LABEL_CONTRAST = 4.5;
-
-/** `hex` darkened towards black until it reaches `min` contrast against `background` (unchanged if it already does). */
-export function darkenToContrast(hex: string, background: string, min = LABEL_CONTRAST): string {
-  const base = channels(hex);
-  for (let keep = 1; keep > 0; keep -= 0.02) {
-    const color = toHex(base.map((c) => c * keep));
-    if (contrastRatio(color, background) >= min) return color;
-  }
-  return '#000000';
-}
-
 /** A type colour darkened towards black until white reaches `LABEL_CONTRAST` against it. */
 function darkened(hex: string): string {
   return darkenToContrast(hex, '#ffffff', LABEL_CONTRAST + 0.1);
@@ -333,11 +291,14 @@ export function edgeLabelLayer(shown: readonly number[], scheme: ColorScheme, ba
     filter: landIn(shown) as never,
     layout: {
       'symbol-placement': 'line',
-      'symbol-spacing': 320,
+      // How often a place is tried: a shoreline bends too much (`text-max-angle`) at many of them.
+      'symbol-spacing': 100,
       'text-field': ['get', 'name'],
       'text-font': LABEL_FONT_BOLD,
       'text-size': 11,
-      'text-max-angle': 30,
+      'text-max-angle': 45,
+      // Beside the edge, which would otherwise run through the letters.
+      'text-offset': [0, 0.9],
       'text-letter-spacing': 0.02,
     },
     paint: {

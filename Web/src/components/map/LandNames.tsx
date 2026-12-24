@@ -1,6 +1,6 @@
 import { Badge, Paper, Text } from '@mantine/core';
 import { useEffect, useImperativeHandle, useMemo, useState, type JSX, type Ref } from 'react';
-import { Layer, Source, useMap } from 'react-map-gl/maplibre';
+import { Layer, Source, useMap, type LayerProps } from 'react-map-gl/maplibre';
 import type { HuntLocationFeature } from '../../api/client';
 import type { ColorScheme } from '../../map/basemaps';
 import {
@@ -15,6 +15,8 @@ import { CLUSTER_LAYER, EDGED_STATE, OUTLINES_SOURCE } from '../../map/layers';
 import { typeBadgeProps } from '../../map/typeBadge';
 import type { Basemap } from '../../state/ui';
 import classes from './HuntMap.module.css';
+
+const FIRST_NAMES = LABEL_LAYER_IDS[0];
 
 export interface LandNamesHandle {
   /** The outlined land under the pointer, or null, and whether a finger put it there (a tap also moves the pointer). */
@@ -78,8 +80,7 @@ export function LandNames({
           <Layer key={layer.id} {...layer} beforeId={CLUSTER_LAYER} />
         ))}
       </Source>
-      {/* Here, not beside the shapes: it goes under the names inside, which are placed first and win the room. */}
-      <Layer {...edges} beforeId={LABEL_LAYER_IDS[0]} />
+      <EdgeNames layer={edges} />
       {/* Only for the eye: the list, the filters and the popup name every area too. */}
       {named && (
         <Paper className={classes.hovered} shadow="sm" px="xs" py={4} withBorder aria-hidden data-hovered-land>
@@ -93,6 +94,28 @@ export function LandNames({
       )}
     </>
   );
+}
+
+/**
+ * The names along the outlines' edges, under the names inside, which are placed first and win the room. Mounted only
+ * while those layers exist (another base map builds them anew): adding a layer before a missing one is an error, which
+ * the map takes for a base map that won't load.
+ */
+function EdgeNames({ layer }: { readonly layer: LayerProps }): JSX.Element | null {
+  const map = useMap().current?.getMap();
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    if (!map) return;
+    const check = (): void => {
+      setReady(FIRST_NAMES !== undefined && map.getLayer(FIRST_NAMES) !== undefined);
+    };
+    check();
+    map.on('styledata', check);
+    return () => {
+      map.off('styledata', check);
+    };
+  }, [map]);
+  return ready ? <Layer {...layer} beforeId={FIRST_NAMES} /> : null;
 }
 
 /** Draws one land's outline with a thick edge (`EDGED_STATE`). */

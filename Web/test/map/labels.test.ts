@@ -2,10 +2,10 @@ import { createExpression, type StylePropertySpecification } from '@maplibre/map
 import type { LayerProps } from 'react-map-gl/maplibre';
 import { describe, expect, it } from 'vitest';
 import type { HuntLocationFeature, LandMapFeature } from '../../src/api/client';
+import { contrastRatio, LABEL_CONTRAST } from '../../src/map/contrast';
 import {
   BARE_LABEL_LAYER,
   bucketLayerId,
-  contrastRatio,
   EDGE_LABEL_FADE,
   edgeLabelLayer,
   EMPHASIS_BARE_LABEL_LAYER,
@@ -13,7 +13,6 @@ import {
   emphasisOf,
   FADE_BUCKETS,
   fadeBucket,
-  LABEL_CONTRAST,
   LABEL_FADE,
   LABEL_LAYER_IDS,
   labelColor,

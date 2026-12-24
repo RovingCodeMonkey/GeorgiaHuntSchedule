@@ -9,8 +9,13 @@ Status: **Done** (Dec 24, 2026), in one PR (no migration, Web only).
 
 - **The edge names start at zoom 11.5, not 11.** They are invisible until 11.5 either way, and an invisible name still
   pushes the base map's road and town names away.
+- **The names sit beside the edge, a place is tried every 100 px, not 320, and may bend by 45°, not 30.** On the edge, the line ran through the
+  letters. At 320 px, Allatoona WMA's shoreline often got no name at all, because MapLibre skips a place that bends too much.
+  An outline can still have none at some zooms: [a name on every straight side](../plans/2026-12-map-edge-names-on-every-side.md).
 - **`LandNames` mounts the edge names**, not the outlines' source: they go under the names inside the areas, which must
   exist first, or MapLibre reports an error that the map takes for a base map that won't load.
+- **A map that moves under a still mouse** (arrow keys, new results) looks up the area there again, or the readout would
+  name one that has moved away.
 - **The readout sits level with the legend's foot**, above the height of the attribution in the other corner, because the
   publishers' names can reach across a narrow map (the Both view).
 - **Taps are told apart from the mouse** by time as well as by the media query: a laptop with a touchscreen has a fine

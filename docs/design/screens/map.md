@@ -28,7 +28,8 @@ Part of the [design brief](../../../DESIGN.md), which holds the product, the des
   - The hovered area, or the one a card focused in the Both view, keeps all its names one zoom step past its smallest
     named piece's.
   - **Close in, the name follows the edge:** from zoom 11.5 to 12.5, as the biggest areas lose the name inside them,
-    each outline gets its area's name in small type along its edge, repeated about every 320 px. So a corner of a big
+    each outline gets its area's name in small type beside its edge, repeated where
+    the edge is straight enough to read it (at some zooms a jagged edge has none). So a corner of a big
     WMA still says whose it is, and the ground inside stays clear. Same colours and halo; the names inside win the room.
     Screenshots: `map-edge-label-desktop.png`, `map-edge-label-phone.png`.
   - **The area under the mouse** is also named at the bottom left of the map, with its type badge, level with the
