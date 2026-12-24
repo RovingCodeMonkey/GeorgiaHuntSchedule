@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import type { Server } from 'node:http';
 import { serve } from '@hono/node-server';
 import { createApp } from './app.js';
 import { loadConfig } from './config/env.js';
@@ -19,8 +20,10 @@ import { createLlmProvider } from './infra/llm/index.js';
 import { ExportPool } from './infra/workers/export-pool.js';
 import { createLogger } from './lib/logger.js';
 import { watchParent } from './lib/parent-watch.js';
+import { createShutdown } from './lib/shutdown.js';
 import { startCheckTimer } from './services/data-sources/check-timer.js';
 import { startHeartbeat } from './services/heartbeat.js';
+import { housekeepingTasks, startHousekeeping } from './services/housekeeping.js';
 
 async function main(): Promise<void> {
   let config;
@@ -87,22 +90,27 @@ async function main(): Promise<void> {
     );
 
   const heartbeat = config.nodeEnv === 'production' ? startHeartbeat(stores, logger) : null;
+  const housekeeping = startHousekeeping(housekeepingTasks(stores), logger);
 
   const server = serve({ fetch: app.fetch, port: config.port }, (info) => {
     logger.info('server listening', { port: info.port, llm: config.llm.provider });
   });
 
+  const stopServer = createShutdown({
+    // `serve` makes a plain HTTP server unless told otherwise.
+    server: server as Server,
+    stop: [
+      () => checkTimer?.stop(),
+      () => housekeeping.stop(),
+      () => heartbeat?.stop(),
+      // Downloads still being built would hold up their requests.
+      () => huntExporter.close(),
+    ],
+    closeDatabase: () => stores.close(),
+    logger,
+  });
   const shutdown = (signal: NodeJS.Signals): void => {
-    logger.info('shutting down', { signal });
-    checkTimer?.stop();
-    heartbeat?.stop();
-    server.close(() => {
-      // Closing checkpoints the WAL into the main database file.
-      void stores.close().finally(() => process.exit(0));
-    });
-    // The server waits for open requests: don't let downloads still being built hold it up.
-    void huntExporter.close();
-    setTimeout(() => process.exit(1), 10_000).unref();
+    void stopServer(signal);
   };
   process.once('SIGINT', shutdown);
   process.once('SIGTERM', shutdown);

@@ -25,6 +25,8 @@ x-litestream: &litestream
     - ./litestream.yml:/etc/litestream.yml:ro
   logging: *logging
 
+# The server has 2 GB. Without mem_limit, one that grows takes memory from all of them, and Linux picks which to end. Each may
+# also use as much swap as its limit. The rest is for Ubuntu, Docker and the one-off containers of a deploy.
 services:
   # A new volume belongs to root, and nothing below runs as root.
   volume-owner:
@@ -49,6 +51,7 @@ services:
     <<: *litestream
     command: ['replicate']
     restart: unless-stopped
+    mem_limit: 256m
     # Litestream itself tries for up to 30 seconds to copy the last writes.
     stop_grace_period: 45s
     depends_on:
@@ -58,11 +61,15 @@ services:
   app:
     image: *app-image
     restart: unless-stopped
-    # The app gives open requests 10 seconds.
+    mem_limit: 1200m
+    # The app gives open requests 7.5 seconds and ends within about 10 (API/src/lib/shutdown.ts).
     stop_grace_period: 15s
     # Named one by one, not env_file: the app must not hold the key to the database copies. A new setting that production
     # changes is added here too. Blank means unset.
     environment:
+      # Node sizes its heap by the container's limit, and half of 1200 MB is too little for importing a booklet.
+      # It would count for every thread, so export threads get a smaller limit of their own (export-pool.ts).
+      NODE_OPTIONS: --max-old-space-size=1024
       DATABASE_URL: sqlite:/data/hunts.db
       REQUIRE_EXISTING_DB: ${REQUIRE_EXISTING_DB:-true}
       BACKUP_DIR: /data/backups
@@ -82,6 +89,9 @@ services:
       MICROSOFT_CLIENT_ID: ${MICROSOFT_CLIENT_ID:-}
       MICROSOFT_CLIENT_SECRET: ${MICROSOFT_CLIENT_SECRET:-}
       MICROSOFT_TENANT_ID: ${MICROSOFT_TENANT_ID:-}
+      SEARCH_CACHE_MB: ${SEARCH_CACHE_MB:-}
+      EXPORT_WORKERS: ${EXPORT_WORKERS:-}
+      PUBLIC_REQUESTS_PER_MINUTE: ${PUBLIC_REQUESTS_PER_MINUTE:-}
     volumes:
       - data:/data
     healthcheck:
@@ -101,6 +111,7 @@ services:
   caddy:
     image: caddy:2.11.9-alpine
     restart: unless-stopped
+    mem_limit: 256m
     environment:
       SITE_HOST: ${SITE_HOST:?}
     ports:

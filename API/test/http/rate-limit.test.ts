@@ -98,6 +98,16 @@ describe('rateLimit', () => {
     expect((await post(restarted, 'a')).status).toBe(200);
   });
 
+  it('forgets the caller seen longest ago when too many are counted', async () => {
+    const app = limitedApp({ now: 0 }, { max: 1, windowMs: 60_000, maxKeys: 2 });
+    expect((await post(app, 'a')).status).toBe(200);
+    expect((await post(app, 'b')).status).toBe(200);
+    expect((await post(app, 'a')).status).toBe(429); // seen again, so b is now the oldest
+    expect((await post(app, 'c')).status).toBe(200);
+    expect((await post(app, 'a')).status).toBe(429);
+    expect((await post(app, 'b')).status).toBe(200); // forgotten, so counted from nothing
+  });
+
   it('refuses to build a long limit without a name', () => {
     expect(() => rateLimit({ max: 5, windowMs: HOUR })).toThrow(/needs a name/);
   });

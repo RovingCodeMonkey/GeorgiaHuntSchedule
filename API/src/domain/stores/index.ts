@@ -41,6 +41,14 @@ export * from './lands.js';
 export * from './social.js';
 export * from './trips.js';
 
+/** How many rows `clearExpiredSignIns` deleted. */
+export interface ExpiredSignIns {
+  readonly sessions: number;
+  /** One-time links and codes, and trusted devices. */
+  readonly verifications: number;
+  readonly rateLimits: number;
+}
+
 /** All stores over one database connection. */
 export interface Stores {
   readonly landChanges: LandChangeStore;
@@ -93,5 +101,7 @@ export interface Stores {
    * Not a change to the data: `dataVersion` stays as it is.
    */
   markAlive(at: Date): Promise<void>;
+  /** Deletes sign-ins, links and codes that ran out before `now`, and sign-in limit counts nobody needs any more. */
+  clearExpiredSignIns(now: Date): Promise<ExpiredSignIns>;
   close(): Promise<void>;
 }

@@ -31,6 +31,8 @@ A TypeScript REST API (Node 24, Hono, Zod 4) that extracts hunting seasons from 
 - Services use async `stores.ts` interfaces only; dialect SQL stays inside `src/infra/db/sqlite/`. Dates are ISO `YYYY-MM-DD` text.
 - NEVER edit an applied migration, hand-edit parser output, or add a setting that skips staff MFA.
 - CPU-heavy work runs in a worker thread, NEVER in a request handler.
+- **Daily clean-ups** are tasks in `housekeepingTasks` (`src/services/housekeeping.ts`, 1 to 2 AM Georgia time), NEVER a timer of their own. A task logs counts only; one that takes long checks its `signal`.
+- **Shutdown** (`src/lib/shutdown.ts`): open requests get 7.5 s, then the database closes whatever happens. A new timer, long job or connection that stays open (WebSocket) says goodbye in the `stop` list in `src/index.ts`.
 - **Hunters' names from the Deer Registry are NEVER stored, logged, previewed or archived:** only county, score, typical or not, method and year leave `parseRegistryHtml` (`test/services/antler-sources.test.ts` checks every place).
 - A blank env value means unset. `DATA_CHECKS=on` only in production. `GEMINI_API_KEY` is optional for serving (required without `--no-llm` for extraction).
 - NEVER read or commit `.env`, `data/*.pdf`, `data/*.db*`, `data/*-output*`, or `data/source-archive/`.

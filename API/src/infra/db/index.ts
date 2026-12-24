@@ -34,6 +34,7 @@ import { SqliteRutStore } from './sqlite/rut-store.js';
 import { SqliteAntlerStore } from './sqlite/antler-store.js';
 import { SqliteZoneMapStore } from './sqlite/zone-map-store.js';
 import { DataVersion } from './sqlite/data-version.js';
+import { clearExpiredSignIns } from './sqlite/expired-sign-ins.js';
 import { databaseHealth, markAlive } from './sqlite/health.js';
 import { settle } from './sqlite/lookups.js';
 import { userBootstrap } from './sqlite/user-bootstrap.js';
@@ -114,6 +115,7 @@ export function openDatabase(
       lookups: new SqliteLookupStore(connection.db),
       audit: new SqliteAuditStore(connection.db),
       userBootstrap: (userId, today) => settle(() => userBootstrap(connection.db, userId, today)),
+      clearExpiredSignIns: (now) => settle(() => clearExpiredSignIns(connection.db, now)),
       backup: (reason) => backupSqlite(connection.sqlite, { databasePath, ...backup }, reason),
       dataVersion: () => settle(() => dataVersion.read()),
       health: () => settle(() => databaseHealth(connection.sqlite)),

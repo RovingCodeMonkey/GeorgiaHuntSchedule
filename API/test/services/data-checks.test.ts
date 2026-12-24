@@ -13,6 +13,7 @@ import { landOutlines } from '../../src/services/data-sources/land-outlines.js';
 import { applyLoad, listSources, stageFetch, stageForm } from '../../src/services/data-sources/loads.js';
 import type { DataSourceDeps } from '../../src/services/data-sources/types.js';
 import { seedHunts } from '../helpers/hunt-fixture.js';
+import { once } from '../helpers/signal.js';
 import { memoryStores } from '../helpers/stores.js';
 
 const STAFF = { userId: 'u1', label: 'staff@example.org', requestId: null };
@@ -192,6 +193,35 @@ describe('the daily check', () => {
     await check(['wma-summaries']);
     expect(await stores.sourceChecks.get('wma-summaries')).toMatchObject({ failures: 0, lastError: null });
     expect((await listSources(deps, NOW))[0]?.badge.kind).toBe('current');
+  });
+
+  it('ends at once at shutdown, without waiting for an answer or counting a failure', async () => {
+    const stopping = new AbortController();
+    const asked = once();
+    deps = {
+      ...deps,
+      probes: {
+        ...fake.probes,
+        layerEdited: () => {
+          asked.now();
+          return new Promise(() => undefined);
+        },
+      },
+    };
+    const run = runChecks(deps, {
+      keys: ['wma-summaries', 'cwd'],
+      force: true,
+      maxRequests: 40,
+      now: () => NOW,
+      signal: stopping.signal,
+    });
+    await asked.happened;
+    stopping.abort();
+    expect(await run).toEqual([]);
+    expect(await stores.sourceChecks.get('wma-summaries')).toBeNull();
+    // The next source was never asked, and the next run isn't held up.
+    expect(fake.state.calls).toEqual([]);
+    expect(await check(['cwd'])).toHaveLength(1);
   });
 
   describe('the CWD page', () => {

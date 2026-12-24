@@ -41,6 +41,30 @@ export interface CheckRunOptions {
   readonly maxRequests: number;
   readonly actor?: AuditActor;
   readonly now?: () => Date;
+  /** Aborted at shutdown: the run ends without waiting for an answer, and the source it was on stays due. */
+  readonly signal?: AbortSignal;
+}
+
+/** The server is shutting down. Not a failure of the source. */
+class CheckStopped extends Error {
+  constructor() {
+    super('The server is shutting down');
+  }
+}
+
+/** `work`, given up as soon as `signal` aborts (what it was doing ends with the process). */
+function unlessStopped<T>(work: Promise<T>, signal: AbortSignal | undefined): Promise<T> {
+  if (!signal) return work;
+  return new Promise((resolve, reject) => {
+    const stop = (): void => {
+      reject(new CheckStopped());
+    };
+    if (signal.aborted) stop();
+    signal.addEventListener('abort', stop, { once: true });
+    work.then(resolve, reject).finally(() => {
+      signal.removeEventListener('abort', stop);
+    });
+  });
 }
 
 let running: Promise<unknown> = Promise.resolve();
@@ -61,7 +85,9 @@ async function runOnce(deps: DataSourceDeps, options: CheckRunOptions): Promise<
   const now = options.now ?? (() => new Date());
   const actor = options.actor ?? CHECK_ACTOR;
   let used = 0;
+  const stopped = (): boolean => options.signal?.aborted === true;
   const spend = (): void => {
+    if (stopped()) throw new CheckStopped();
     if (used >= options.maxRequests) throw new CheckBudgetExceeded();
     used++;
   };
@@ -95,6 +121,7 @@ async function runOnce(deps: DataSourceDeps, options: CheckRunOptions): Promise<
   const reports: CheckReport[] = [];
   let outOfBudget = false;
   for (const key of options.keys ?? SOURCE_KEYS) {
+    if (stopped()) break;
     const adapter = adapterOf(key);
     const spec = adapter.check;
     if (!spec || !checksSource(adapter, deps)) {
@@ -112,7 +139,10 @@ async function runOnce(deps: DataSourceDeps, options: CheckRunOptions): Promise<
       continue;
     }
     try {
-      const result = await spec.run({ deps, probes: metered, previous: previous?.probes ?? {}, now: at, spend });
+      const result = await unlessStopped(
+        spec.run({ deps, probes: metered, previous: previous?.probes ?? {}, now: at, spend }),
+        options.signal,
+      );
       const staged: number[] = [];
       for (const found of result.found) {
         const load = await stageChecked(key, found.season, found.fetched, deps, actor);
@@ -135,6 +165,10 @@ async function runOnce(deps: DataSourceDeps, options: CheckRunOptions): Promise<
       const message = staged.length > 0 ? `${result.message}: staged for review` : result.message;
       reports.push({ sourceKey: key, outcome, staged, message });
     } catch (err) {
+      if (err instanceof CheckStopped) {
+        deps.logger.info('data check stopped: the server is shutting down', { source: key });
+        break;
+      }
       if (err instanceof CheckBudgetExceeded) {
         // Not a failure: nothing is saved, so the source is due again next time.
         outOfBudget = true;

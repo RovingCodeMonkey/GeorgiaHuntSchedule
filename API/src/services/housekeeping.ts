@@ -1,0 +1,85 @@
+/**
+ * The one daily clean-up run. Anything that deletes old rows once a day registers a task here instead of starting a timer
+ * of its own: add it to `housekeepingTasks`. One app instance runs it (Lightsail), so no lock is needed.
+ */
+import { nextTimeInWindow } from '../domain/data-checks.js';
+import type { Stores } from '../domain/stores.js';
+import type { Logger } from '../lib/logger.js';
+
+export interface HousekeepingTask {
+  /** Names it in the log. */
+  readonly name: string;
+  /**
+   * Does the work and returns counts for the log (never whose rows they were). One that works in batches or waits checks
+   * `signal` between steps: after a stop the database closes within seconds.
+   */
+  run(context: { readonly now: Date; readonly signal: AbortSignal }): Promise<Readonly<Record<string, number>>>;
+}
+
+/** The hours (Georgia time) a run starts in, before the daily check for new data. */
+export const HOUSEKEEPING_WINDOW = { fromHour: 1, toHour: 2 } as const;
+
+/** Every task of the daily run, in order. */
+export function housekeepingTasks(stores: Pick<Stores, 'clearExpiredSignIns'>): HousekeepingTask[] {
+  return [
+    {
+      name: 'expired-sign-ins',
+      run: async ({ now }) => ({ ...(await stores.clearExpiredSignIns(now)) }),
+    },
+  ];
+}
+
+/** Runs the tasks one after another. One that fails is logged and doesn't stop the others. */
+export async function runHousekeeping(
+  tasks: readonly HousekeepingTask[],
+  logger: Logger,
+  context: { readonly now: Date; readonly signal: AbortSignal },
+): Promise<void> {
+  for (const task of tasks) {
+    if (context.signal.aborted) return;
+    try {
+      logger.info('housekeeping', { task: task.name, ...(await task.run(context)) });
+    } catch (err) {
+      logger.error('housekeeping failed', { task: task.name, error: err instanceof Error ? err.message : String(err) });
+    }
+  }
+}
+
+export interface Housekeeping {
+  /** Starts nothing more; resolves once a task that was running has ended. */
+  stop(): Promise<void>;
+}
+
+export function startHousekeeping(
+  tasks: readonly HousekeepingTask[],
+  logger: Logger,
+  clock: { readonly now?: () => Date; readonly random?: () => number } = {},
+): Housekeeping {
+  const now = clock.now ?? (() => new Date());
+  const random = clock.random ?? Math.random;
+  const stopping = new AbortController();
+  let timer: NodeJS.Timeout | undefined;
+  let running: Promise<void> = Promise.resolve();
+
+  const schedule = (): void => {
+    if (stopping.signal.aborted) return;
+    const at = nextTimeInWindow(now(), random, HOUSEKEEPING_WINDOW);
+    timer = setTimeout(
+      () => {
+        running = runHousekeeping(tasks, logger, { now: now(), signal: stopping.signal }).finally(schedule);
+      },
+      Math.max(at.getTime() - now().getTime(), 1_000),
+    );
+    // The timer never keeps the process alive on its own.
+    timer.unref();
+  };
+  schedule();
+
+  return {
+    stop: () => {
+      stopping.abort();
+      clearTimeout(timer);
+      return running;
+    },
+  };
+}
