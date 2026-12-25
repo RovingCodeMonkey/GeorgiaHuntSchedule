@@ -18,6 +18,10 @@ What to do with the production server, step by step. How it is built is in the
 | A key or secret leaked                              | [Change a key](#change-a-key-or-secret)                     |
 | The phone with the authenticator app is lost        | [Lost phone](#the-phone-with-the-authenticator-app-is-lost) |
 | How many people visit, and what do they use?        | [Visit counts](#visit-counts)                               |
+| Amazon says that emails bounce, or are spam         | [Too many emails bounce](#too-many-emails-bounce)           |
+| Someone reports a wrong date                        | [The contact address](#the-contact-address)                 |
+| Someone wants their data, or their account gone     | [Requests about an account](#requests-about-an-account)     |
+| An account belongs to a child under 13              | [A child's account](#a-childs-account)                      |
 
 The commands are for a Unix shell; on Windows, use Git Bash. The examples use the address `huntgeorgia.rovingcodemonkey.io`.
 
@@ -87,7 +91,7 @@ About an hour, plus a day or so of waiting for DNS and for Amazon's answer about
 
 Before the site opens to the public, practise each of these once on the real server: going [back to an earlier
 moment](#back-to-an-earlier-moment) (and `undo`), a [rebuild](#rebuild-the-server), and going [back to an earlier
-release](#back-to-an-earlier-release). The whole list is in the [build order](../plans/README.md#before-the-site-opens-july).
+release](#back-to-an-earlier-release). The whole list is the [launch checklist](launch-checklist.md).
 
 ## Uptime check
 

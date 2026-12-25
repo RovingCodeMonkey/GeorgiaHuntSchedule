@@ -57,7 +57,8 @@ names one.
 
 - **Set up mail for `huntgeorgia@rovingcodemonkey.io`** at Namecheap. The address is chosen but doesn't exist yet. About ten
   minutes; the steps are in [launch readiness](2026-12-launch-readiness.md).
-- **Say whether the About page names you** ([launch readiness](2026-12-launch-readiness.md)). The default is no.
+- **Read and approve the About, Privacy and Terms pages,** and say whether About names you ([launch readiness](2026-12-launch-readiness.md)).
+  It says "run by a Georgia hunter" until then.
 - **Request AWS SES production access & Route 53 NS delegation** ([AWS deployment](2026-12-aws-deployment.md)).
 - **Say how much `/health` shows the public** ([plan](2026-12-security-hygiene.md); the default keeps it as it is) and **check trophy sort weights**
   ([launch readiness](2026-12-launch-readiness.md)).
@@ -139,7 +140,8 @@ the season.
 5. The rest of [analytics and SEO](2026-12-analytics-and-seo/README.md). `feat/server-page-heads` and
    `feat/visit-counts` are **done**; the owner turns counting on by the [runbook](../ops/runbook.md#visit-counts).
    `feat/season-pages` is **done** too. What is left is the owner's, after launch.
-6. [Public launch readiness](2026-12-launch-readiness.md): privacy, terms, contact, email health.
+6. **Built:** [public launch readiness](2026-12-launch-readiness.md): privacy, terms, contact, email health. What is left is the owner's:
+   mail for the contact address (before the pull request is merged), and the [launch checklist](../ops/launch-checklist.md).
 7. [A useful front page between seasons](2026-12-between-seasons/README.md). The owner chose the designs on Dec 24. Two PRs:
    `feat/between-seasons` before the launch, then `feat/area-cards` before the first opening in August.
 8. **Done:** [Security and housekeeping follow-ups](../history/2026-12-security-hygiene.md). Only the owner's choice about
@@ -157,19 +159,7 @@ the season.
 
 ### Before the site opens (July)
 
-All of these are true, or the launch waits:
-
-- [x] Exports off the request thread (Phase 2 item 1).
-- [ ] Phase 0 plans, open registration's section 5, launch readiness, between seasons, caching, hunt-seed drift, and
-      the security follow-ups are merged.
-- [ ] A restore, a rebuild and a rollback have each been done once on the real server.
-- [ ] The [uptime check](../ops/runbook.md#uptime-check) alerts the owner.
-- [ ] The [load test](2026-12-load-test.md) has been run once on the real server.
-- [ ] A test message to `huntgeorgia@rovingcodemonkey.io`, sent from another address, reaches the owner's inbox.
-- [ ] A sign-up email reaches a Gmail and an Outlook inbox from the site's own domain, outside the SES sandbox.
-- [ ] The first admin can sign in with the authenticator app on the live site, and its backup codes are stored somewhere
-      other than the phone. The owner is the only person running the site (Dec 22), so nobody else can let them back in.
-- [ ] The site has been used on a real iPhone and a real Android phone, on mobile data.
+Everything on the [launch checklist](../ops/launch-checklist.md) is true, or the launch waits. Who checked each item, and when, is written there.
 
 ### Phase 3: before the August 2027 booklet
 
