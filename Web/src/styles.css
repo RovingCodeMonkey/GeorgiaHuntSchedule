@@ -68,6 +68,8 @@ body {
  * Reduced motion (the system setting): no smooth scrolling and no decorative transitions or
  * animations. Mantine's own transitions follow `respectReducedMotion` in the theme, and MapLibre
  * already jumps instead of flying the camera.
+ * Transitions take 0s, not a tiny time: `*` gives every element a transition of every property, and any time at
+ * all makes each colour start from its old value until the next frames, however long the page is busy.
  */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -79,7 +81,7 @@ body {
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: 0s !important;
     scroll-behavior: auto !important;
   }
 }
