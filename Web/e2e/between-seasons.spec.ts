@@ -71,6 +71,7 @@ test('in August the front page says what opens first', async ({ page }) => {
   await expect(rows).toHaveCount(6);
   await expect(rows.first()).toContainText('Squirrel, raccoon, opossum · 137 areas');
   await expect(page.getByRole('link', { name: /^Deer/ })).toContainText('in 33 days');
+  await expect(page.getByRole('link', { name: /^Migratory birds/ })).toContainText('Canada goose, dove · 123 areas');
   // Most areas name no weapon for turkey, so none is named.
   await expect(page.getByRole('link', { name: /^Turkey/ })).toContainText(/2027\s*93 areas/);
   await expectAccessible(page);

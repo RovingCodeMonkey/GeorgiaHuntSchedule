@@ -37,8 +37,8 @@ export interface SeasonOverviewRow {
   readonly from: string;
   readonly to: string;
   /**
-   * What opens on `from`, at most areas first: weapons for one animal, animals for a group. Only
-   * names at half of those areas or more, so "Archery · 93 areas" is never said of a few; at most `MAX_NAMES`.
+   * What opens on `from`, at most areas first: weapons for one animal, animals for a group. At
+   * most `MAX_NAMES`. A weapon only at half of those areas or more, so "Archery · 93 areas" is never said of a few.
    */
   readonly opening: { readonly names: readonly string[]; readonly areas: number };
 }
@@ -98,15 +98,14 @@ function overviewRow(entry: QuickFilter, hunts: readonly DatedHunt[]): SeasonOve
   if (!firstRun || !lastRun) return null;
   const opening = hunts.filter((h) => h.startDate === firstRun.from);
   const openingAreas = countAreas(opening);
-  const most = openingAreas / 2;
   const names =
     'animal' in entry
       ? namesByAreas(
           opening.filter((h) => h.weaponType !== NOT_SPECIFIED),
           (h) => h.weaponType,
-          most,
+          openingAreas / 2,
         )
-      : namesByAreas(opening, (h) => h.animal, most);
+      : namesByAreas(opening, (h) => h.animal);
   return {
     entry,
     areas,

@@ -79,6 +79,7 @@ describe('the season overview', () => {
       areas: 142,
       opening: { names: ['Squirrel', 'Opossum', 'Raccoon'], areas: 134 },
     });
+    expect(row('migratory-birds').opening.names).toEqual(['Canada Goose', 'Dove']);
     // Most areas name no weapon for turkey, and few open hogs to more than small game weapons.
     expect(row('turkey')).toMatchObject({ areas: 118, opening: { names: [], areas: 89 } });
     expect(row('feral-hog').opening.names).toEqual(['Small Game Weapons']);

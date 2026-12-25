@@ -161,7 +161,7 @@ so does **Statewide**, which isn't empty in July (raccoon and opossum run from J
      5% of the button's areas. Otherwise Turkey would read "Opens Nov 18" for two short hunts at Cochrans Creek WMA, when 122 areas open
      from April 3. On the four years held, the rule changes only that row.
    - **What opens** is the weapon for one animal (left out when the booklet names none) and up to three animals for a group, most areas
-     first. As built, only what opens at half of the areas or more is named: few areas name a weapon for turkey.
+     first. As built, a weapon is named only when half of the areas or more have it: few areas name one for turkey.
 3. **No flash of "0 hunts":** the first search starts before the filter options arrive (`useResolvedSearch`), with "Open now". Keep that, because it is
    right for ten months of the year. But while the phase is unknown, an empty answer to a search with nothing set keeps the loading
    skeleton. `resolveWhen` then takes the phase beside `isLatestSeason`.
