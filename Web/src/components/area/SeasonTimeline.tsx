@@ -1,9 +1,12 @@
+import { GEORGIA_SEASON_ANIMALS } from '@ga-hunts/api/season-animals';
 import { Box, Button, Group, Paper, Stack, Text, Title } from '@mantine/core';
 import dayjs from 'dayjs';
 import { useId, useState, type JSX, type ReactNode } from 'react';
 import type { HuntDto } from '../../api/client';
+import { seasonPageLink } from '../../app/addresses';
 import { buildTimeline } from '../../area/timeline';
 import { dateRangeLabel, weekdayLabel } from '../../search/format';
+import { AnchorLink } from '../AnchorLink';
 import { useBreakpoints } from '../layout/useBreakpoints';
 import { BarTip } from './BarTip';
 import classes from './SeasonTimeline.module.css';
@@ -20,10 +23,13 @@ export function SeasonTimeline({
   season,
   hunts,
   today,
+  linkSeason,
 }: {
   readonly season: number;
   readonly hunts: readonly HuntDto[];
   readonly today: string;
+  /** The hunt year for the links, when it isn't the latest. */
+  readonly linkSeason?: number | undefined;
 }): JSX.Element {
   const timeline = buildTimeline(season, hunts, today);
   const { window } = timeline;
@@ -61,7 +67,7 @@ export function SeasonTimeline({
                 ))}
               </div>
               {rows.map((row) => (
-                <Row key={row.label} label={row.label}>
+                <Row key={row.label} label={row.label} animal={row.bars[0]?.hunt.animal} season={linkSeason}>
                   {row.bars.map(({ hunt, left, width }) => {
                     const label = `${row.label}: ${dateRangeLabel(hunt.start_date, hunt.end_date) ?? ''}${
                       hunt.specifications.length > 0 ? ` (${hunt.specifications.join(', ')})` : ''
@@ -113,11 +119,29 @@ export function SeasonTimeline({
   );
 }
 
-function Row({ label, children }: { readonly label: string; readonly children: ReactNode }): JSX.Element {
+/** The row's name leads to its animal's season page, when it has one. */
+function Row({
+  label,
+  animal,
+  season,
+  children,
+}: {
+  readonly label: string;
+  readonly animal: string | undefined;
+  readonly season: number | undefined;
+  readonly children: ReactNode;
+}): JSX.Element {
+  const page = GEORGIA_SEASON_ANIMALS.find((a) => animal !== undefined && a.animals.includes(animal));
   return (
     <>
       <Text size="sm" truncate title={label} className={classes.label}>
-        {label}
+        {page ? (
+          <AnchorLink {...seasonPageLink(page.key)} search={{ season }} size="sm">
+            {label}
+          </AnchorLink>
+        ) : (
+          label
+        )}
       </Text>
       <div className={classes.track}>{children}</div>
     </>

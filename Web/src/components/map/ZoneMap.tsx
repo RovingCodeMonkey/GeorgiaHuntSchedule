@@ -62,6 +62,7 @@ import { cwdCounties, cwdLayer, showsCwdOn } from '../../map/notices';
 import { CWD_RULES_URL } from '../../notices/notices';
 import { countLabel } from '../../search/format';
 import { QueryErrorAlert } from '../QueryErrorAlert';
+import { takeCountyMapChoice } from '../../state/countyMap';
 import { RutCountyPopup } from './RutCountyPopup';
 import classes2 from './ZoneMap.module.css';
 import type { ApiSearchBody } from '../../search/request';
@@ -128,7 +129,7 @@ export default function ZoneMap(props: ZoneMapProps): JSX.Element {
   const { basemap, onError, resetFallback } = useBasemapFallback(mapRef);
   const [hovered, setHovered] = useState<string | null>(null);
   const [picked, setPicked] = useState<Picked | null>(null);
-  const [chosen, setChosen] = useState<string | null>(null);
+  const [chosen, setChosen] = useState<string | null>(takeCountyMapChoice);
   // True once the map has drawn everything it has (tests and screenshots wait on it).
   const [idle, setIdle] = useState(false);
 

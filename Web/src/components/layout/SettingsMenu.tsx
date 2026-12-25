@@ -14,6 +14,7 @@ import {
 } from '@mantine/core';
 import { useClipboard } from '@mantine/hooks';
 import {
+  IconCalendarEvent,
   IconCheck,
   IconDeviceDesktop,
   IconDotsVertical,
@@ -25,11 +26,13 @@ import {
 import { Link } from '@tanstack/react-router';
 import { lazy, Suspense, type JSX } from 'react';
 import { useAllFilterOptions } from '../../api/queries';
+import { SEASONS_LINK } from '../../app/addresses';
 import { ACCENT_IDS, ACCENTS, accentSwatch, PAGE_BACKGROUND } from '../../app/themes';
 import { shareableUrl } from '../../search/share';
 import { useMe } from '../../auth/session';
 import { useUiStore } from '../../state/ui';
 import { countUse } from '../../stats/count';
+import { MenuItemLink } from '../MenuItemLink';
 
 const CountSwitch = lazy(() => import('./CountSwitch').then((m) => ({ default: m.CountSwitch })));
 
@@ -97,14 +100,13 @@ export function SettingsMenu({ share: shareKind = 'search' }: { readonly share?:
             <Menu.Divider />
           </>
         )}
+        <MenuItemLink {...SEASONS_LINK} leftSection={<IconCalendarEvent size={16} />} closeMenuOnClick>
+          Seasons
+        </MenuItemLink>
+        {assistantUrl === null && <Menu.Divider />}
         {assistantUrl !== null && (
           <>
-            <Menu.Item
-              component={Link}
-              to="/ai-assistant"
-              leftSection={<IconSparkles size={16} />}
-              closeMenuOnClick
-            >
+            <Menu.Item component={Link} to="/ai-assistant" leftSection={<IconSparkles size={16} />} closeMenuOnClick>
               Plan with an AI assistant
             </Menu.Item>
             <Menu.Divider />

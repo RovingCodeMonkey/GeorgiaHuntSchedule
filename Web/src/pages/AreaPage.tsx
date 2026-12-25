@@ -300,7 +300,12 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
             <Skeleton h={160} />
           ) : (
             <Stack gap="md">
-              <SeasonTimeline season={season} hunts={huntList} today={today} />
+              <SeasonTimeline
+                season={season}
+                hunts={huntList}
+                today={today}
+                linkSeason={season === latest ? undefined : season}
+              />
               {huntList.some((h) => trophyAnimals.includes(h.animal)) && (
                 <AreaTrophy trophy={land.data.trophy} hunts={huntList} />
               )}

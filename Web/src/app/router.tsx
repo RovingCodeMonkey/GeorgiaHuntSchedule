@@ -83,6 +83,24 @@ const areaRoute = createRoute({
   component: lazyRouteComponent(() => import('../pages/AreaPage'), 'AreaPage'),
 });
 
+/** The animals with a season page, and every area A to Z (lazy). */
+const seasonsRoute = createRoute({
+  getParentRoute: () => stateRoute,
+  path: '/seasons',
+  component: lazyRouteComponent(() => import('../pages/SeasonsPage'), 'SeasonsPage'),
+});
+
+/** One animal's season (lazy): statewide or zone dates, and every public area's. */
+const seasonRoute = createRoute({
+  getParentRoute: () => stateRoute,
+  path: '/seasons/$animal',
+  validateSearch: z.object({
+    /** Hunt year; absent = the latest. */
+    season: z.number().int().min(1900).max(2200).optional().catch(undefined),
+  }),
+  component: lazyRouteComponent(() => import('../pages/SeasonPage'), 'SeasonPage'),
+});
+
 // ----- Old addresses ----------------------------------------------------------------------------
 
 // The addresses from before `/hunt/<state>`. The server redirects them too (`API/src/http/web.ts`), but the installed
@@ -438,7 +456,7 @@ const assistantGuideRoute = createRoute({
 
 const routeTree = rootRoute.addChildren([
   homeRoute,
-  stateRoute.addChildren([searchRoute, harvestRoute, areaRoute]),
+  stateRoute.addChildren([searchRoute, harvestRoute, seasonsRoute, seasonRoute, areaRoute]),
   oldHarvestRoute,
   oldAreaRoute,
   assistantGuideRoute,
