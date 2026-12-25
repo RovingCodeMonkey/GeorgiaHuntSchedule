@@ -130,11 +130,13 @@ export type { AuthPublicConfig, ManagedSession, ManagedUser, SignInProvider, Use
 export type { UserListResponse, UserSessionsResponse } from './routes/admin/users.js';
 export type { MeNotices, MeResponse, MeUser, TripNowDto } from './routes/auth.js';
 export type {
+  BulkMarksResponse,
   FreeDaysResponse,
   HuntMarkDto,
   MyMarksResponse,
   MyProfileResponse,
   MySettingsResponse,
+  PreviousMarkDto,
   SavedSearchResponse,
 } from './routes/me.js';
 export type { SavedSearch, SavedSearchPage } from '../domain/saved-search.js';

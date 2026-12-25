@@ -175,6 +175,8 @@ const EnvSchema = z.object({
   EXPORT_WORKERS: z.coerce.number().int().min(1).max(4).default(1),
   /** Memory for finished answers to common searches (http/response-cache.ts), in megabytes; 0 keeps none. */
   SEARCH_CACHE_MB: z.coerce.number().min(0).max(1024).default(32),
+  /** "on": mounts the public /mcp endpoint for AI assistants (`http/mcp/`). Off by default. */
+  ASSISTANTS: z.enum(['on', 'off']).default('off'),
 });
 
 export type TriageMode = 'heuristic' | 'llm' | 'auto';
@@ -265,6 +267,8 @@ export interface AppConfig {
   readonly exportWorkers: number;
   /** Room for answers to common searches; 0: none are kept. */
   readonly searchCacheBytes: number;
+  /** True when `ASSISTANTS=on` (mounts `/mcp`). */
+  readonly assistants: boolean;
 }
 
 export interface BackupConfig {
@@ -328,6 +332,7 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): AppConfig {
     publicLimits: { requestsPerMinute: env.PUBLIC_REQUESTS_PER_MINUTE, exportsPerMinute: env.EXPORTS_PER_MINUTE },
     exportWorkers: env.EXPORT_WORKERS,
     searchCacheBytes: Math.round(env.SEARCH_CACHE_MB * 1024 * 1024),
+    assistants: env.ASSISTANTS === 'on',
   };
 }
 
