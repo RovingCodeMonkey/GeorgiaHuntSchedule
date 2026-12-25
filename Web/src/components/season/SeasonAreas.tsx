@@ -33,7 +33,7 @@ export function SeasonAreas({
   return (
     <Stack gap="xs" component="section" aria-labelledby={headingId}>
       <Title order={3} size="h4" id={headingId}>
-        {animal.label} dates by area
+        Dates by area
       </Title>
       <Text size="sm" c="dimmed">
         {areas.length === 0

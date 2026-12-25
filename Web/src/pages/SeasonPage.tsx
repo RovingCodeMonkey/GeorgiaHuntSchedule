@@ -1,6 +1,6 @@
-import { seasonPath, seasonTitle } from '@ga-hunts/api/addresses';
+import { seasonPath } from '@ga-hunts/api/addresses';
 import { GEORGIA_SEASON_ANIMALS } from '@ga-hunts/api/season-animals';
-import { endedText, seasonHeading } from '@ga-hunts/api/season-words';
+import { endedText, seasonHeading, seasonName, seasonTitle } from '@ga-hunts/api/season-words';
 import { Anchor, Container, Group, Paper, Skeleton, Stack, Text, Title } from '@mantine/core';
 import { IconCurrentLocation, IconExternalLink, IconMap2 } from '@tabler/icons-react';
 import { getRouteApi } from '@tanstack/react-router';
@@ -71,7 +71,7 @@ function AnimalSeason({ animal }: { readonly animal: SeasonAnimal }): JSX.Elemen
 
   return (
     <BackShell
-      title={`${animal.label} season`}
+      title={seasonName(animal.word)}
       actions={
         <SeasonSelect
           seasons={seasons.data ?? []}

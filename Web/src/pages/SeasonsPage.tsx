@@ -1,5 +1,6 @@
-import { seasonsPath, seasonsTitle } from '@ga-hunts/api/addresses';
+import { seasonsPath } from '@ga-hunts/api/addresses';
 import { GEORGIA_SEASON_ANIMALS } from '@ga-hunts/api/season-animals';
+import { seasonsTitle } from '@ga-hunts/api/season-words';
 import { Container, Group, Skeleton, Stack, Text, Title } from '@mantine/core';
 import { useId, type JSX } from 'react';
 import { useSeasonAreas, useSeasons } from '../api/queries';

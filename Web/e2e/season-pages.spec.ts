@@ -36,7 +36,7 @@ test('the turkey page answers when the season is, and leads to its hunts', async
     page.getByText('Turkey season runs March 27 to May 15, 2027 on private lands and April 3 to May 15 on WMAs'),
   ).toBeVisible();
   // Each hunt with its own rules, never one long season.
-  const areas = page.getByRole('region', { name: 'Turkey dates by area' });
+  const areas = page.getByRole('region', { name: 'Dates by area' });
   await expect(areas.getByRole('link', { name: 'Alapaha River WMA' })).toBeVisible();
   await expect(areas.getByText('Apr 3–9').first()).toBeVisible();
   await expect(areas.getByText('Quota: 15')).toBeVisible();
@@ -67,7 +67,7 @@ test('the deer page gives each zone, and opens the rut on the county map', async
 
   await page.getByRole('link', { name: 'Rut dates by county' }).click();
   await expect(page).toHaveURL(/scope=statewide/);
-  await expect(page.getByLabel('Map shows')).toHaveValue('rut', { timeout: 30_000 });
+  await expect(page.getByRole('combobox', { name: 'Map shows' })).toHaveValue('rut', { timeout: 30_000 });
 });
 
 test('after the season the page keeps its dates and says it is over', async ({ page }) => {

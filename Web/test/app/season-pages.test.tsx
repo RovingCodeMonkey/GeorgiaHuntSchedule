@@ -8,7 +8,7 @@ import type { FilterOptions, SeasonArea, SeasonDays, SeasonPageDto } from '../..
 import { App } from '../../src/app/App';
 import { createQueryClient } from '../../src/app/providers';
 import { createAppRouter } from '../../src/app/router';
-import { takeCountyMapChoice } from '../../src/state/countyMap';
+import { nextCountyMapChoice } from '../../src/state/countyMap';
 import { meHandler } from '../msw/auth';
 import { animalGroupsOf } from '../msw/hunts';
 import { QUICK_FILTERS, quickFiltersHandler } from '../msw/quickFilters';
@@ -150,7 +150,7 @@ describe('an animal’s season page', () => {
     const rut = await screen.findByRole('link', { name: 'Rut dates by county' });
     expect(searchOf(rut).get('scope')).toBe('statewide');
     await userEvent.setup({ advanceTimers: vi.advanceTimersByTime.bind(vi) }).click(rut);
-    expect(takeCountyMapChoice()).toBe('rut');
+    expect(nextCountyMapChoice()).toBe('rut');
   });
 
   it('gives each zone its days, and says where rules differ instead of merging them', async () => {
@@ -164,7 +164,7 @@ describe('an animal’s season page', () => {
 
   it('lists the areas, the first ones until asked for all, and links rules that differ to the hunts', async () => {
     renderAt('/hunt/georgia/seasons/deer');
-    const areas = within(await screen.findByRole('region', { name: 'Deer dates by area' }));
+    const areas = within(await screen.findByRole('region', { name: 'Dates by area' }));
     expect(areas.getByRole('link', { name: 'Allatoona WMA' })).toHaveAttribute(
       'href',
       '/hunt/georgia/area/7-allatoona-wma',
