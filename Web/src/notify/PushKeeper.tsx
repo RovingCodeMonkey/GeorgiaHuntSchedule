@@ -1,7 +1,8 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
-import { setPushOn, useMe } from '../auth/session';
+import { useMe } from '../auth/session';
 import { keepOn } from './browserPush';
+import { setPushOn } from './pushOn';
 
 /** Keeps notifications working on a phone where they were turned on (`keepOn`). Shows nothing. */
 export default function PushKeeper(): null {

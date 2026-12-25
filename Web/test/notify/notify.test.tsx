@@ -9,6 +9,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { App } from '../../src/app/App';
 import { createQueryClient } from '../../src/app/providers';
 import { createAppRouter } from '../../src/app/router';
+import { useNotNow } from '../../src/notify/notNow';
 import { useUiStore } from '../../src/state/ui';
 import {
   accountHandlers,
@@ -45,6 +46,7 @@ afterEach(() => {
   act(() => {
     notifications.clean();
   });
+  useNotNow.setState({ trips: [] });
   noNotifications();
   vi.restoreAllMocks();
   server.resetHandlers();
@@ -131,7 +133,7 @@ describe('on a trip', () => {
     open('/trips/5');
     await userEvent.click(within(await card()).getByRole('button', { name: 'Not now' }));
     await noCard();
-    expect(useUiStore.getState().notifyNotNow).toEqual([5]);
+    expect(useNotNow.getState().trips).toEqual([5]);
   });
 
   it.each<[string, () => void, Parameters<typeof open>[1]]>([

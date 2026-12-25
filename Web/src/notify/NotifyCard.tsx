@@ -1,9 +1,9 @@
 import { Button, Group, Paper, Stack, Text, Title } from '@mantine/core';
 import { IconBell } from '@tabler/icons-react';
 import { useId, type JSX } from 'react';
-import { useUiStore } from '../state/ui';
 import { useTouch } from '../trips/useTouch';
 import { thisDevice } from './browserPush';
+import { useNotNow } from './notNow';
 import { usePush } from './usePush';
 
 /**
@@ -21,8 +21,8 @@ export function NotifyCard({
   const push = usePush();
   const { touch } = useTouch();
   const title = useId();
-  const notNow = useUiStore((s) => s.notifyNotNow.includes(tripId));
-  const sayNotNow = useUiStore((s) => s.sayNotifyNotNow);
+  const notNow = useNotNow((s) => s.trips.includes(tripId));
+  const sayNotNow = useNotNow((s) => s.say);
   if (notNow || (push.state !== 'off' && push.state !== 'home-screen')) return null;
   return (
     <Paper component="section" aria-labelledby={title} withBorder radius="md" p="md">

@@ -1,10 +1,11 @@
 import { notifications } from '@mantine/notifications';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState, type JSX } from 'react';
-import { setPushOn, useMe } from '../auth/session';
+import { useMe } from '../auth/session';
 import { useUiStore } from '../state/ui';
 import { canNotify, thisDevice, turnOff, turnOn, type CanNotify } from './browserPush';
 import { HomeScreenSheet } from './HomeScreenSheet';
+import { setPushOn } from './pushOn';
 
 export const NOTIFICATIONS_KEY = ['account', 'notifications'] as const;
 

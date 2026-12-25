@@ -19,7 +19,6 @@ afterEach(async () => {
     wasSignedIn: false,
     tripsOnPhone: false,
     pushFor: null,
-    notifyNotNow: [],
   });
   // Bars opened in place are kept in memory for the browser's Back: each test starts with all closed.
   resetCalendarOpen();
