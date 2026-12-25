@@ -454,12 +454,32 @@ const assistantGuideRoute = createRoute({
   component: lazyRouteComponent(() => import('../pages/AssistantGuidePage'), 'AssistantGuidePage'),
 });
 
+// What the site is, what it keeps about people, and its rules (lazy, one file for the three).
+const aboutRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/about',
+  component: lazyRouteComponent(() => import('../pages/SitePages'), 'AboutPage'),
+});
+const privacyRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/privacy',
+  component: lazyRouteComponent(() => import('../pages/SitePages'), 'PrivacyPage'),
+});
+const termsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/terms',
+  component: lazyRouteComponent(() => import('../pages/SitePages'), 'TermsPage'),
+});
+
 const routeTree = rootRoute.addChildren([
   homeRoute,
   stateRoute.addChildren([searchRoute, harvestRoute, seasonsRoute, seasonRoute, areaRoute]),
   oldHarvestRoute,
   oldAreaRoute,
   assistantGuideRoute,
+  aboutRoute,
+  privacyRoute,
+  termsRoute,
   loginRoute,
   forgotPasswordRoute,
   resetPasswordRoute,

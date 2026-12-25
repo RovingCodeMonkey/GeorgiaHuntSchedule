@@ -147,6 +147,18 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await expectNoSeriousProblems(page);
     });
 
+    test('About, Privacy and Terms', async ({ page }) => {
+      for (const [path, name] of [
+        ['/about', 'About this site'],
+        ['/privacy', 'Privacy'],
+        ['/terms', 'Terms'],
+      ] as const) {
+        await page.goto(path);
+        await expect(page.getByRole('heading', { level: 1, name, exact: true })).toBeVisible();
+        await expectNoSeriousProblems(page);
+      }
+    });
+
     test('statewide hunts', async ({ page }) => {
       await page.goto('/hunt/georgia?view=list&scope=statewide&when=any');
       await expect(page.getByText(/hunts? in 2026–2027$/)).toBeVisible();

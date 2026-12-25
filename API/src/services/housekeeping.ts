@@ -27,12 +27,21 @@ export interface UnverifiedAccounts {
   deleteUnverified(now: Date, signal: AbortSignal): Promise<number>;
 }
 
+/** How long the sign-ins of people who aren't staff stay in the change history. The privacy page says so. */
+export const SIGN_INS_KEEP_MONTHS = 12;
+
+function monthsBefore(now: Date, months: number): Date {
+  const before = new Date(now);
+  before.setUTCMonth(before.getUTCMonth() - months);
+  return before;
+}
+
 /**
  * Every task of the daily run, in order. `sourceDeps` (the server gives it): seed files are saved again too. `accounts`
  * is null with sign-in off.
  */
 export function housekeepingTasks(
-  stores: Pick<Stores, 'clearExpiredSignIns' | 'outbox' | 'assistants'>,
+  stores: Pick<Stores, 'clearExpiredSignIns' | 'outbox' | 'assistants' | 'audit'>,
   sourceDeps: DataSourceDeps | null = null,
   accounts: UnverifiedAccounts | null = null,
 ): HousekeepingTask[] {
@@ -40,6 +49,12 @@ export function housekeepingTasks(
     {
       name: 'expired-sign-ins',
       run: async ({ now }) => ({ ...(await stores.clearExpiredSignIns(now)) }),
+    },
+    {
+      name: 'old-sign-ins',
+      run: async ({ now }) => ({
+        signIns: await stores.audit.deleteOldSignIns(monthsBefore(now, SIGN_INS_KEEP_MONTHS)),
+      }),
     },
     ...(accounts
       ? [

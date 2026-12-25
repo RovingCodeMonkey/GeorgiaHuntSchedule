@@ -53,6 +53,7 @@ jobs:
           VAPID_PUBLIC_KEY: ${{ vars.VAPID_PUBLIC_KEY }}
           VAPID_SUBJECT: ${{ vars.VAPID_SUBJECT }}
           ASSISTANTS: ${{ vars.ASSISTANTS }}
+          CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL }}
           BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
           BETTER_AUTH_SECRETS: ${{ secrets.BETTER_AUTH_SECRETS }}
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}

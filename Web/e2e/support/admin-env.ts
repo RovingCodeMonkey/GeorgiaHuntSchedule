@@ -55,6 +55,7 @@ export const ADMIN_E2E_ENV: Readonly<Record<string, string>> = {
   BETTER_AUTH_SECRET: 'e2e-only-secret-0123456789-abcdefghij',
   APP_URL: ADMIN_E2E_URL,
   ASSISTANTS: 'on',
+  CONTACT_EMAIL: 'help@hunts.example.org',
   TRUSTED_ORIGINS: '',
   SIGNUP_MODE: 'open',
   SMTP_URL: '', // emails go to the log, and to files

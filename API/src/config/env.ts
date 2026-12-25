@@ -167,6 +167,11 @@ const EnvSchema = z.object({
   VAPID_SUBJECT: z.string().optional(),
   /** Each notification becomes a JSON file in this folder instead of going out (the browser tests read them). */
   PUSH_OUTBOX_DIR: z.string().min(1).optional(),
+  /**
+   * Where visitors write to: on the About, Privacy and Terms pages, and in "Report a problem". Unset: the site shows no
+   * address. Set it only once mail to it arrives (docs/ops/launch-checklist.md).
+   */
+  CONTACT_EMAIL: z.email().optional(),
   /** Reject passwords found in breaches (Have I Been Pwned range API; only a hash prefix is sent). */
   PWNED_PASSWORD_CHECK: z.enum(['true', 'false']).default('true'),
   /** Header carrying the client IP, set by the reverse proxy (for sign-in rate limits). */
@@ -278,6 +283,8 @@ export interface AppConfig {
   readonly siteUrl: string | null;
   /** The visit counter's origin (STATS_URL), which pages may send counts to. null: nothing is counted. */
   readonly statsUrl: string | null;
+  /** Where visitors write to (CONTACT_EMAIL). null: the site shows no address. */
+  readonly contactEmail: string | null;
   /** null: sign-in and the admin area are off (their endpoints return 404). */
   readonly auth: AuthConfig | null;
   /** null: no notifications on phones (no VAPID keys, or sign-in is off). */
@@ -346,6 +353,7 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): AppConfig {
     nodeEnv: env.NODE_ENV,
     siteUrl: publicOrigin(env.APP_URL),
     statsUrl: env.STATS_URL === undefined ? null : new URL(env.STATS_URL).origin,
+    contactEmail: env.CONTACT_EMAIL ?? null,
     auth: authConfig(env),
     push: env.BETTER_AUTH_SECRET ? pushConfig(env) : null,
     webDistPath: env.WEB_DIST,

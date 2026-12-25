@@ -23,7 +23,10 @@ const ENTITIES = [
 
 type Entry = AuditPageData['entries'][number];
 
-/** Who changed what, newest first. Entries are never edited or removed. */
+/**
+ * Who changed what, newest first. Nobody can edit or remove an entry here. The API does two things by itself: a deleted
+ * account's name and email address leave it, and plain users' sign-ins go after 12 months.
+ */
 export function AuditPage(): JSX.Element {
   const search = route.useSearch();
   const navigate = route.useNavigate();

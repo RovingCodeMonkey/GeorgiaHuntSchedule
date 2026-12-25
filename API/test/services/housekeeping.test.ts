@@ -48,12 +48,16 @@ describe('a housekeeping run', () => {
     const remindNotHome = vi.fn(() => Promise.resolve(2));
     const outbox = { clearOldTrips, remindNotHome } as unknown as Stores['outbox'];
     const assistants = { pruneExpired } as unknown as Stores['assistants'];
+    const deleteOldSignIns = vi.fn(() => Promise.resolve(7));
+    const audit = { deleteOldSignIns } as unknown as Stores['audit'];
     const signal = new AbortController().signal;
-    await runHousekeeping(housekeepingTasks({ clearExpiredSignIns, outbox, assistants }), logger, {
+    await runHousekeeping(housekeepingTasks({ clearExpiredSignIns, outbox, assistants, audit }), logger, {
       now: MIDNIGHT,
       signal,
     });
     expect(clearExpiredSignIns).toHaveBeenCalledExactlyOnceWith(MIDNIGHT);
+    // A year back.
+    expect(deleteOldSignIns).toHaveBeenCalledExactlyOnceWith(new Date('2025-12-05T05:00:00.000Z'));
     expect(pruneExpired).toHaveBeenCalledExactlyOnceWith(MIDNIGHT);
     expect(clearOldTrips).toHaveBeenCalledExactlyOnceWith(MIDNIGHT);
     expect(remindNotHome).toHaveBeenCalledExactlyOnceWith(georgiaToday(MIDNIGHT));
@@ -61,7 +65,7 @@ describe('a housekeeping run', () => {
 });
 
 describe('accounts whose email was never confirmed', () => {
-  const stores = {} as Pick<Stores, 'clearExpiredSignIns' | 'outbox' | 'assistants'>;
+  const stores = {} as Parameters<typeof housekeepingTasks>[0];
 
   it('are deleted in the daily run, and only with sign-in on', async () => {
     const deleteUnverified = vi.fn(() => Promise.resolve(3));

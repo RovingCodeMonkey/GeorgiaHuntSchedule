@@ -16,6 +16,7 @@ setting (`SIGNUP_MODE`) can close registration, or have an admin approve each ne
   - **Create an account** (`/register`, from "New here? Create an account" on Sign in): one line on what an account is
     for ("Mark hunts, plan with friends and keep your search on every device."), Google/Microsoft, then name, email and
     password twice. A name is at most 60 characters with no web address: it stands in the emails its owner sends.
+    Under the button, a small line links the [Terms and Privacy pages](about-pages.md). No age is asked.
     Screenshot: `register-phone.png`.
   - **Check your email** follows, the same whether or not the address already had an account, with "Didn’t get it? **Send it
     again**" and "Wrong email? **Start again**" (an empty form).

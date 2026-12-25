@@ -47,6 +47,7 @@ const OPTIONS: FilterOptions = {
   landChanges: [],
   statsUrl: null,
   assistantUrl: null,
+  contactEmail: null,
   ...IN_SEASON,
   quickFilters: [],
   publicLands: [

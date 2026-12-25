@@ -130,6 +130,8 @@ One public land: where it is, its seasons this hunt year, and what DNR reported 
   under "As printed in the 2025–2026 booklet of hunting regulations, pages 30–31." A year without stored listings
   shows the booklet pages, then the hunts' notes, each once, with the hunts it applies to.
 - **Season rows** carry the same small **Booklet** button as the desktop table.
+- **At the end of every tab:** "Not a Georgia DNR site. Check the **official regulations** before you hunt.", then **Report a problem**, a link
+  that starts an email about this area ([how](about-pages.md#where-people-read-dates)).
 - **Booklet page** is text: the DNR booklet PDF isn't hosted anywhere we can link to.
 - **Unknown area:** "We don't know this area", with a way back to the search.
 
