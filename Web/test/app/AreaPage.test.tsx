@@ -119,6 +119,7 @@ const options: FilterOptions = {
   trophyAnimals: ['Deer'],
   landChanges: [],
   statsUrl: null,
+  assistantUrl: null,
   quickFilters: [],
   publicLands: [{ id: 1, name: 'Cedar Creek WMA' }],
   animalGroups: animalGroupsOf(['Deer']),

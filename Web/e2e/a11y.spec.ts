@@ -113,11 +113,20 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await page.goto('/hunt/georgia?view=list&when=any&animal=%5B%22Deer%22%5D');
       await expect(page.getByText(/hunts? in 2026–2027$/)).toBeVisible();
       await expectNoSeriousProblems(page);
-      // Over 500 hunts: the panel with its "narrow the search" note.
+      // Over 500 hunts: the panel in connected mode, then spreadsheet mode with its "narrow the search" note.
       await page.goto('/hunt/georgia?view=list&when=any&animal=%5B%22Deer%22%2C%22Bear%22%2C%22Turkey%22%5D');
       await page.getByRole('button', { name: 'Export or ask AI' }).click();
       await page.getByRole('menuitem', { name: 'Ask an AI about these hunts' }).click();
+      await expect(page.getByRole('dialog').getByText('Is your assistant connected to this site?')).toBeVisible();
+      await expectNoSeriousProblems(page);
+      await page.getByRole('dialog').getByText('No, or not sure').click();
       await expect(page.getByRole('dialog').getByText(/Narrow the search first/)).toBeVisible();
+      await expectNoSeriousProblems(page);
+    });
+
+    test('AI assistant guide', async ({ page }) => {
+      await page.goto('/ai-assistant');
+      await expect(page.getByRole('heading', { level: 1, name: 'Plan your season with an AI assistant' })).toBeVisible();
       await expectNoSeriousProblems(page);
     });
 

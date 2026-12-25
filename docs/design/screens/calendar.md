@@ -179,7 +179,8 @@ The days the user can hunt, less the days their Going hunts book, and the hunts 
     filters as the List's chips with **Clear all** (the animal stays);
   - a yellow card for each Going hunt longer than a week marked for the whole hunt that books free days ("Northern
     Zone takes 9 free days"), with **Pick days** (the plan sheet);
-  - **Hunts on your free days:** a row per run, its label and **Show 129 hunts** (or "No hunts");
+  - **Hunts on your free days:** a row per run, its label and **Show 129 hunts** (or "No hunts"), plus **Plan these days
+    with an AI assistant** when `ASSISTANTS=on` (opens `/ai-assistant` with those days pre-filled);
   - empty: "Mark your free days on the calendar to see the hunts open on them."
 - **Saving:** a change shows at once and is sent in order; a failed save puts the days back and says "Could not save
   your free days. Try again." Screen readers hear "Free December 24 to January 3, 129 hunts" after the second tap.

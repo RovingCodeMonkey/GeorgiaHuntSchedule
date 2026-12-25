@@ -44,6 +44,8 @@ Part of the [design brief](../../../DESIGN.md), which holds the product, the des
     it; with one set, the dialog says that the file has each hunt's distance.
   - The dialog says that a plan can't come back this way, so hunters mark hunts themselves. Over 500 hunts it suggests
     narrowing the search first. If copying fails, the prompt is selected.
+  - When `ASSISTANTS=on` (`assistantUrl` is set), the dialog starts with **"Is your assistant connected to this site?"**
+    (**Yes** / **No, or not sure**, defaulting to **Yes** for the connected prompt) and links to `/ai-assistant`.
   - Screenshots: `ask-ai-phone.png`, `ask-ai-desktop.png`.
 - **Active filter chips**, each removable, plus "Clear all".
 - **Best buck in the table:** a **Best buck** column (sortable) when a hunt on the page has a score: "162 4/8″ NT"

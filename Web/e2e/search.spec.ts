@@ -97,6 +97,14 @@ test('Ask an AI: the hunts as a file and a prompt about them', async ({ page, co
   await page.getByRole('menuitem', { name: 'Ask an AI about these hunts' }).click();
 
   const panel = page.getByRole('dialog', { name: 'Ask an AI about these hunts' });
+  await expect(panel.getByRole('link', { name: 'How to plan with an AI assistant' })).toBeVisible();
+  await panel.getByRole('button', { name: 'Copy prompt' }).click();
+  await expect(panel.getByRole('button', { name: 'Copied. Paste it in your chat' })).toBeVisible();
+  const connectedPrompt = await page.evaluate(() => navigator.clipboard.readText());
+  expect(connectedPrompt).toContain('Use Georgia Hunting Seasons to look at public land deer hunts open November 7 to 15, 2026.');
+  expect(connectedPrompt).toContain('Weapon: Archery');
+
+  await panel.getByText('No, or not sure').click();
   const download = page.waitForEvent('download');
   await panel.getByRole('button', { name: 'Download spreadsheet' }).click();
   const csv = await readFile(await (await download).path(), 'utf8');

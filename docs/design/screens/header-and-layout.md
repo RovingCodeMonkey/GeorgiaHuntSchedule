@@ -46,8 +46,8 @@ scrolling row (48 px, scrolls sideways with a subtle right-edge fade) at the top
   visitor back to the page they pressed it on.
   - It is the only sign-in entry (rule 8). A site whose accounts are invite-only (`SIGNUP_MODE=invite`), or with sign-in off,
     doesn't show it; staff go to `/admin` or `/login` there.
-- **⋮ menu**, containing the share item, Light/Dark/System, and accent colour swatches. The share item reads "Share
-  this search" on the search page and "Share this page" on the harvest results and area pages. Account, friends,
+- **⋮ menu**, containing **Plan with an AI assistant** (when `ASSISTANTS=on`), the share item, Light/Dark/System, and accent colour swatches. The share item reads "Share
+  this search" on the search page and "Share this page" on the harvest results, area, and AI assistant guide pages. Account, friends,
   sign-in and admin pages leave it out, and the button is named "Settings" there: their links help no one else, and
   invitation and reset links carry one-time tokens.
   - **Staff** also get a switch at its end, "Don’t count this device", under the label "Visit counts": their own visits then

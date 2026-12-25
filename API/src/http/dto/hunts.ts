@@ -269,6 +269,8 @@ export interface FilterOptionsResponse extends FilterOptions {
   readonly landChanges: readonly LandChangeKind[];
   /** The visit counter's origin (`Web/src/stats/`); null when nothing is counted. */
   readonly statsUrl: string | null;
+  /** The public `/mcp` endpoint URL for AI assistants; null while `ASSISTANTS` is off. */
+  readonly assistantUrl: string | null;
 }
 
 export interface HuntSearchResponse {

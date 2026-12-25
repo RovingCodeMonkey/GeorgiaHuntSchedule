@@ -8,20 +8,28 @@
  */
 import { every } from 'hono/combine';
 import type { Context, Hono, MiddlewareHandler } from 'hono';
-import { areaParam, areaPath, harvestPath, parseLandId, searchPath, type PageMatch } from '../../domain/addresses.js';
+import { ASSISTANT_GUIDE_PATH, areaParam, areaPath, harvestPath, parseLandId, searchPath, type PageMatch } from '../../domain/addresses.js';
 import type { SharePictureText } from '../../domain/share-picture.js';
 import { areaFacts, latestSeason, listedAreas } from '../../services/public-pages.js';
 import { EncodedJson } from '../encoded-json.js';
 import { apiSecurityHeaders, publicBodyAndTimeout } from '../middleware/api-defaults.js';
 import type { AppEnv } from '../types.js';
-import { areaContent, areaPictureText, harvestContent, searchContent, siteName, sitePictureText } from './content.js';
+import {
+  areaContent,
+  areaPictureText,
+  assistantGuideContent,
+  harvestContent,
+  searchContent,
+  siteName,
+  sitePictureText,
+} from './content.js';
 import { fillPage, type PageContent } from './html.js';
 
 /** The page filled in for its address; null when there is no such state or land. */
 export async function publicPage(c: Context<AppEnv>, template: string, match: PageMatch): Promise<EncodedJson | null> {
   const { deps, responseCache } = c.var;
   const { stores, profile, config } = deps;
-  if (match.params.state?.toLowerCase() !== profile.webName) return null;
+  if (match.params.state !== undefined && match.params.state.toLowerCase() !== profile.webName) return null;
 
   const kept = (key: string, build: () => Promise<PageContent>): Promise<EncodedJson> =>
     responseCache.keepWhileUsed(
@@ -36,6 +44,8 @@ export async function publicPage(c: Context<AppEnv>, template: string, match: Pa
     );
 
   switch (match.route) {
+    case '/ai-assistant':
+      return kept('assistant-guide', async () => assistantGuideContent(profile, await latestSeason(stores)));
     case '/hunt/$state':
       return kept('search', async () => searchContent(profile, await latestSeason(stores)));
     case '/hunt/$state/harvest':
@@ -84,6 +94,7 @@ export function mountSiteFiles(app: Hono<AppEnv>, limit: MiddlewareHandler<AppEn
       const paths = [
         searchPath(state),
         harvestPath(state),
+        ...(config.assistants ? [ASSISTANT_GUIDE_PATH] : []),
         ...areas.map(({ id, name }) => areaPath(state, areaParam(id, name))),
       ];
       // Addresses are lower-case letters, digits, "-" and "/", so there is nothing to escape.
