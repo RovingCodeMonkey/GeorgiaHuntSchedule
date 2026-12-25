@@ -62,12 +62,8 @@ Add an Antigravity counterpart to [`docs/architecture/claude-code-sessions.md`](
 clean `## ` sections (so `docs/architecture/README.md` indexes them directly):
 
 - **## Model and tier selection**
-  - Follow the `gemini:` column in [`docs/plans/README.md`](README.md):
-    - `Helium, high`: routine edits, docs, config, and small mechanical fixes.
-    - `Orchestrator (Neon)`: default for standard multi-file features.
-    - `Neon, high`: complex architecture, cross-cutting refactors, and tricky debugging.
-    - `Neon, extra`: high-risk migrations, auth/security, parser edge cases, or subtle concurrency/data bugs.
-    - `none`: manual, ops, or owner-decision items with no build work.
+  - Follow the `gemini:` column in [`docs/plans/README.md`](README.md). Link to
+    [Choosing a model and effort](../architecture/model-choice.md) for what each setting is for; don't repeat its table.
   - Pick the tier at the start of the conversation instead of switching mid-thread.
 - **## Session lifecycle and isolation**
   - One conversation per PR (including between stacked PRs of one plan). Record anything the next PR needs inside the plan file

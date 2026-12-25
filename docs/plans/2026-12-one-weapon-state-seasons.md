@@ -5,7 +5,7 @@ index: A weapon's "State season" gives it the other weapons' dates too (2023 and
 status: Todo
 next: Give a weapon that says "State season" only its own weapon's dates, as `fix/one-weapon-state-seasons`
 mockups: no
-build: Opus, medium
+build: Opus, high
 gemini: Neon, extra
 -->
 

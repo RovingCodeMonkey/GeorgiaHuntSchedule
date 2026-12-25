@@ -42,4 +42,6 @@ change touches. Report only what you confirmed in the code, with the file, the l
 
 - What the change made untrue in `AGENTS.md`, `API/AGENTS.md`, `Web/AGENTS.md`, `.claude/rules/` or `docs/architecture/` is fixed.
 - The plan's `plan` block is current, `npm run plans` was run, and anything left for later has its own plan.
+- A PR that struggled for want of a stronger model has its lesson in `docs/architecture/model-choice.md`, with the guide changed or a reason
+  why not. A serious mistake found in this review counts, if a stronger setting would likely have avoided it: say so in the review.
 - New behaviour has a test that fails without the change.

@@ -13,5 +13,6 @@ never here. This file doesn't import it, or it would be loaded twice.
 - **Claude Code's hook doesn't run here.** `git config core.hooksPath .githooks` (the owner's choice, once per clone) has git itself refuse
   commits on `main`, pushes to it and forced pushes.
 - **Model:** a plan's `gemini:` line (the Antigravity column in [`docs/plans/README.md`](docs/plans/README.md)) is the recommendation
-  for its next PR. Say what it asks for, then go on; the `build:` line is for Claude Code.
+  for its next PR. Say what it asks for, then go on; the `build:` line is for Claude Code. When it names none, or the setting proves too
+  weak, follow [Choosing a model and effort](docs/architecture/model-choice.md), and write its lessons as Claude Code does.
 - **Skills:** `build-plan`, `ship-pr` and `review-checklist` are in `.agents/skills/`.

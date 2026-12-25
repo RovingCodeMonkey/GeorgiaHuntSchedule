@@ -13,6 +13,8 @@
  *   gemini: The next PR's Antigravity model ("Helium, high", "Orchestrator (Neon)", "Neon, high", "Neon, extra"), or none
  *   -->
  *
+ * Both start with "later: " when a PR may follow but can't start now. How to choose: docs/architecture/model-choice.md.
+ *
  * Usage: node scripts/plans-index.mjs          writes the table
  *        node scripts/plans-index.mjs --check  fails when the table is out of date (npm run check)
  */
@@ -29,11 +31,51 @@ export const END = '<!-- plans-index:end -->';
 
 /** Statuses a plan in docs/plans may have, in table order. A done plan moves to docs/history. */
 export const STATUSES = ['In progress', 'Todo', 'Parked'];
-/** What the next PR may be built with in Claude Code. `none`: no PR comes next (parked, only for the owner or staff, or a shared design). */
-export const BUILDS = ['Opus, medium', 'Opus, high', 'Sonnet, medium', 'Sonnet, high', 'none'];
-/** What the next PR may be built with in Antigravity (Gemini 4 / Orchestrator). `none`: no PR comes next. */
-export const GEMINI_BUILDS = ['Helium, high', 'Orchestrator (Neon)', 'Neon, high', 'Neon, extra', 'none'];
+/**
+ * The levels of docs/architecture/model-choice.md: what a PR may be built with in Claude Code, and the Antigravity (Gemini 4)
+ * settings for the same work. `none`: no PR comes from this plan (only for the owner or staff, or a shared design).
+ */
+export const LEVELS = {
+  'Sonnet, medium': ['Helium, high'],
+  'Sonnet, high': ['Helium, high'],
+  'Opus, medium': ['Orchestrator (Neon)'],
+  'Opus, high': ['Neon, high', 'Neon, extra'],
+  none: ['none'],
+};
+export const BUILDS = Object.keys(LEVELS);
+export const GEMINI_BUILDS = [...new Set(Object.values(LEVELS).flat())];
+/** Before a setting: a PR may follow, but it can't start now. */
+export const LATER = 'later: ';
 const FIELDS = ['index', 'status', 'next', 'mockups', 'build', 'gemini'];
+const GUIDE = 'see docs/architecture/model-choice.md';
+
+/** Throws unless the `build` and `gemini` lines are settings of one level, and agree with the status and the build order. */
+function checkSettings({ next, build, gemini }, status, text, file) {
+  const later = build.startsWith(LATER);
+  const claude = later ? build.slice(LATER.length) : build;
+  const antigravity = gemini.startsWith(LATER) ? gemini.slice(LATER.length) : gemini;
+  const quoted = (names) => names.map((name) => `"${name}"`).join(', ');
+  if (!BUILDS.includes(claude)) throw new Error(`${file}: build "${build}" is not one of ${quoted(BUILDS)} (${GUIDE})`);
+  if (!GEMINI_BUILDS.includes(antigravity)) {
+    throw new Error(`${file}: gemini "${gemini}" is not one of ${quoted(GEMINI_BUILDS)} (${GUIDE})`);
+  }
+  if (later !== gemini.startsWith(LATER) || !LEVELS[claude].includes(antigravity)) {
+    throw new Error(`${file}: build "${build}" and gemini "${gemini}" are not the same level (${GUIDE})`);
+  }
+  if (later && claude === 'none') throw new Error(`${file}: "${LATER}none" says nothing: use "none"`);
+  if (status === 'Parked' && !later && claude !== 'none') {
+    throw new Error(`${file}: a parked plan can't be built now: write "${LATER}${claude}"`);
+  }
+  // The build order names each PR as "`feat/x` (Opus, high / Neon, extra)": the one in `next` must have the block's setting.
+  const branch = /`((?:feat|fix|chore|docs|refactor)\/[^`]+)`/.exec(next)?.[1];
+  const order = branch === undefined ? -1 : text.indexOf(`\`${branch}\` (`);
+  if (order < 0) return;
+  const named = text.slice(order + branch.length + 4).split('\n')[0];
+  const isSetting = BUILDS.some((name) => name !== 'none' && named.startsWith(`${name} / `));
+  if (isSetting && !named.startsWith(`${claude} / ${antigravity})`)) {
+    throw new Error(`${file}: the build order gives ${branch} another setting than the plan block (${GUIDE})`);
+  }
+}
 
 /** The plan block of one plan file: `{ index, status, next, mockups, build, gemini }`. Throws with the file's name when it is wrong. */
 export function parsePlan(text, file) {
@@ -57,14 +99,7 @@ export function parsePlan(text, file) {
     );
   }
   if (!['yes', 'no'].includes(fields.mockups.toLowerCase())) throw new Error(`${file}: mockups must be yes or no`);
-  if (!BUILDS.includes(fields.build)) {
-    throw new Error(`${file}: build "${fields.build}" is not one of ${BUILDS.map((b) => `"${b}"`).join(', ')}`);
-  }
-  if (!GEMINI_BUILDS.includes(fields.gemini)) {
-    throw new Error(
-      `${file}: gemini "${fields.gemini}" is not one of ${GEMINI_BUILDS.map((b) => `"${b}"`).join(', ')}`,
-    );
-  }
+  checkSettings(fields, status, text, file);
   // The prose status line, when there is one, must say the same.
   const prose = /^Status: \*\*([^*]+)\*\*/m.exec(text);
   if (prose && prose[1].trim().toLowerCase() !== status.toLowerCase()) {
@@ -82,13 +117,14 @@ export function renderTable(plans) {
   const rank = (p) => STATUSES.indexOf(p.status);
   const rows = [...plans].sort((a, b) => rank(a) - rank(b) || a.path.localeCompare(b.path));
   const cell = (text) => text.replaceAll('|', '\\|');
+  const setting = (value) => (value === 'none' ? 'No PR' : value.replace(LATER, 'Later: '));
   return [
     '| Plan | Status | Next step | Mockups | Claude | Antigravity (Gemini) |',
     '| --- | --- | --- | --- | --- | --- |',
     ...rows.map(
       (p) =>
         `| [${cell(p.index)}](${p.path}) | ${p.status} | ${cell(p.next)} | ${p.mockups ? 'Yes' : 'No'} | ` +
-        `${p.build === 'none' ? '—' : p.build} | ${p.gemini === 'none' ? '—' : p.gemini} |`,
+        `${setting(p.build)} | ${setting(p.gemini)} |`,
     ),
   ].join('\n');
 }
