@@ -1,3 +1,4 @@
+import { createECDH } from 'node:crypto';
 import { z } from 'zod';
 import { ConfigError } from '../domain/errors.js';
 import type { LogLevel } from '../lib/logger.js';
@@ -157,6 +158,15 @@ const EnvSchema = z.object({
   /** With no SMTP_URL, each email is also written to this folder as a JSON file (the browser tests read them). */
   MAIL_OUTBOX_DIR: z.string().min(1).optional(),
   MAIL_FROM: z.string().min(3).default('Georgia Hunts <no-reply@localhost>'),
+  /**
+   * This site's own keys for notifications on phones (`npx web-push generate-vapid-keys`), and who a push service writes to
+   * about them (`mailto:` or `https:`). All three or none: without them the site offers no notifications.
+   */
+  VAPID_PUBLIC_KEY: z.string().optional(),
+  VAPID_PRIVATE_KEY: z.string().optional(),
+  VAPID_SUBJECT: z.string().optional(),
+  /** Each notification becomes a JSON file in this folder instead of going out (the browser tests read them). */
+  PUSH_OUTBOX_DIR: z.string().min(1).optional(),
   /** Reject passwords found in breaches (Have I Been Pwned range API; only a hash prefix is sent). */
   PWNED_PASSWORD_CHECK: z.enum(['true', 'false']).default('true'),
   /** Header carrying the client IP, set by the reverse proxy (for sign-in rate limits). */
@@ -212,6 +222,16 @@ export interface AuthConfig {
   readonly secureCookies: boolean;
 }
 
+/** Notifications on phones (`infra/push`). */
+export interface PushConfig {
+  /** Browsers are given this one: a notification from anyone without the private one is refused. */
+  readonly publicKey: string;
+  readonly privateKey: string;
+  readonly subject: string;
+  /** Where each one is written instead of sent; null: they are sent (always in production). */
+  readonly outboxDir: string | null;
+}
+
 export interface AppConfig {
   readonly port: number;
   /** The launcher to watch (GA_PARENT_PID): the server stops when it is gone. Always null in production. */
@@ -260,6 +280,8 @@ export interface AppConfig {
   readonly statsUrl: string | null;
   /** null: sign-in and the admin area are off (their endpoints return 404). */
   readonly auth: AuthConfig | null;
+  /** null: no notifications on phones (no VAPID keys, or sign-in is off). */
+  readonly push: PushConfig | null;
   readonly webDistPath: string;
   /** null: harvest imports are off (HARVEST_STATS_URL=off). */
   readonly harvestStats: { readonly url: string; readonly rpm: number } | null;
@@ -325,6 +347,7 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): AppConfig {
     siteUrl: publicOrigin(env.APP_URL),
     statsUrl: env.STATS_URL === undefined ? null : new URL(env.STATS_URL).origin,
     auth: authConfig(env),
+    push: env.BETTER_AUTH_SECRET ? pushConfig(env) : null,
     webDistPath: env.WEB_DIST,
     harvestStats: env.HARVEST_STATS_URL === 'off' ? null : { url: env.HARVEST_STATS_URL, rpm: env.HARVEST_STATS_RPM },
     dataChecks: {
@@ -351,6 +374,37 @@ function sourceBucket(env: Env): AppConfig['sourceBucket'] {
     );
   }
   return { bucket, accessKeyId: id, secretAccessKey: secret };
+}
+
+/** Checked at start-up: with a wrong key every notification would fail, and nobody would see why. */
+function pushConfig(env: Env): PushConfig | null {
+  const { VAPID_PUBLIC_KEY: publicKey, VAPID_PRIVATE_KEY: privateKey, VAPID_SUBJECT: subject } = env;
+  if (!publicKey && !privateKey && !subject) return null;
+  if (!publicKey || !privateKey || !subject) {
+    throw new ConfigError('Set all of VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY and VAPID_SUBJECT, or none');
+  }
+  if (!/^(?:mailto:[^\s@]+@[^\s@]+|https:\/\/\S+)$/.test(subject)) {
+    throw new ConfigError('VAPID_SUBJECT is mailto:<address> or an https address');
+  }
+  if (!isKeyPair(publicKey, privateKey)) {
+    throw new ConfigError('VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY are not a pair: make both with one command');
+  }
+  if (env.NODE_ENV === 'production' && env.PUSH_OUTBOX_DIR) {
+    throw new ConfigError('PUSH_OUTBOX_DIR is for tests: notifications would go into files instead of out');
+  }
+  return { publicKey, privateKey, subject, outboxDir: env.PUSH_OUTBOX_DIR ?? null };
+}
+
+function isKeyPair(publicKey: string, privateKey: string): boolean {
+  const secret = Buffer.from(privateKey, 'base64url');
+  if (secret.length !== 32) return false;
+  const pair = createECDH('prime256v1');
+  try {
+    pair.setPrivateKey(secret);
+  } catch {
+    return false;
+  }
+  return pair.getPublicKey().equals(Buffer.from(publicKey, 'base64url'));
 }
 
 function publicOrigin(appUrl: string | undefined): string | null {

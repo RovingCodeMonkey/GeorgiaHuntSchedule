@@ -10,6 +10,7 @@ import type { LandOutlineSource } from '../domain/land-outlines.js';
 import type { WmaInfoSource } from '../domain/wma-info.js';
 import type { HarvestSource } from '../domain/harvest.js';
 import type { HuntExporter } from '../domain/hunt-export.js';
+import type { Pusher } from '../domain/push.js';
 import type { SharePictures } from '../domain/share-picture.js';
 import type { LlmProvider } from '../infra/llm/index.js';
 import type { Logger } from '../lib/logger.js';
@@ -45,6 +46,8 @@ export interface AppDeps {
   readonly huntExporter?: HuntExporter | null;
   /** Draws the pictures shared links show; absent or null: links have none (tests). */
   readonly sharePictures?: SharePictures | null;
+  /** Sends notifications to phones; absent or null: the site offers none (no VAPID keys). */
+  readonly pusher?: Pusher | null;
   /** Watches for people overdue on trips; `/health` fails when it stopped. Absent or null: not watched here (tests). */
   readonly dueTimer?: Pick<DueTimer, 'healthy'> | null;
 }

@@ -14,6 +14,7 @@ import {
   type TripMemberState,
   type TripState,
 } from '../../../domain/trips.js';
+import { devicesOf } from './device-store.js';
 import { friendsNow, usable } from './friend-store.js';
 import { markDayRows, markKey } from './hunt-mark-store.js';
 import type { SqliteTx } from './lookups.js';
@@ -115,6 +116,7 @@ function loadFollowers(db: TripDb, tripId: number): TripFollowerState[] {
       nonce: f.nonce,
       email: f.email,
       emailsStopped: f.emailsStoppedAt !== null,
+      byPhone: friend !== null && devicesOf(db, friend.id).length > 0,
       lastOpenedAt: f.lastOpenedAt,
       works: friend === null || (Boolean(ok) && friendsNow(db, f.userId, friend.id)),
     }));

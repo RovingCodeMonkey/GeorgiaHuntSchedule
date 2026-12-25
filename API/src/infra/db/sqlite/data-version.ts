@@ -71,6 +71,7 @@ export const PRIVATE_TABLES = [
   'booklet_pages',
   'data_loads',
   'data_version',
+  'devices',
   'free_days',
   'friendships',
   'hunt_invite_days',

@@ -53,7 +53,7 @@ describe('how they are', () => {
       'Sam expected to be back at Camp, site 14 by 6:30 PM and hasn’t checked in. We’ve asked Sam twice. If there’s still no answer at 9:30 PM, we’ll tell you.',
     );
     // Nobody is promised an email who gets none.
-    expect(followNow({ ...overdue, gets_emails: false }, PM_7_40).lines[0]).toContain(
+    expect(followNow({ ...overdue, gets_notices: false }, PM_7_40).lines[0]).toContain(
       'at 9:30 PM, this page will say so.',
     );
   });

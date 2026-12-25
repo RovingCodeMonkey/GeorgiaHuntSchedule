@@ -271,7 +271,7 @@ export function followed(over: Partial<FollowDto> = {}): FollowDto {
       line(3, 'arrived', 'Sam has arrived at Food plot stand.', '2026-12-27T19:48:00.000Z'),
     ],
     can_say_heard: false,
-    gets_emails: true,
+    gets_notices: true,
     ...over,
   };
 }
