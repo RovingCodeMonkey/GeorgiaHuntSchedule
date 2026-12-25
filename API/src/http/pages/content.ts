@@ -10,9 +10,13 @@ import {
   huntYearLabel,
   searchPath,
   searchTitle,
+  seasonPath,
+  seasonsPath,
 } from '../../domain/addresses.js';
+import { monthDay } from '../../domain/day-words.js';
+import type { SeasonAnimal } from '../../domain/season-pages.js';
 import type { SharePictureText } from '../../domain/share-picture.js';
-import { monthDay, type AreaFacts, type PageHunt } from '../../services/public-pages.js';
+import type { AreaFacts, PageHunt } from '../../services/public-pages.js';
 import { escapeHtml, type PageContent } from './html.js';
 
 /** The state's names: `webName` in addresses, `stateName` in text (`BookletProfile`). */
@@ -23,16 +27,16 @@ export interface StateNames {
 
 export const siteName = ({ stateName }: StateNames): string => `${stateName} Hunting Seasons`;
 
-const SITE_PICTURE = '/og/site.png';
+export const SITE_PICTURE = '/og/site.png';
 const areaPicture = (id: number): string => `/og/area/${String(id)}.png`;
 
 /** In a description and a picture there is room for the first of these only. */
 const MAX_COUNTIES = 3;
 const MAX_FIRST_DATES = 3;
 
-const link = (path: string, text: string): string => `<a href="${escapeHtml(path)}">${escapeHtml(text)}</a>`;
-const paragraph = (text: string): string => `<p>${escapeHtml(text)}</p>`;
-const page = (...parts: readonly string[]): string => `<main class="boot-page">${parts.join('\n')}</main>`;
+export const link = (path: string, text: string): string => `<a href="${escapeHtml(path)}">${escapeHtml(text)}</a>`;
+export const paragraph = (text: string): string => `<p>${escapeHtml(text)}</p>`;
+export const page = (...parts: readonly string[]): string => `<main class="boot-page">${parts.join('\n')}</main>`;
 
 /** What the search page says first while no season is open (`domain/season-words.ts`). */
 export interface SeasonNotice {
@@ -43,7 +47,8 @@ export interface SeasonNotice {
 export function searchContent(
   state: StateNames,
   season: number | null,
-  notice: SeasonNotice | null = null,
+  notice: SeasonNotice | null,
+  animals: readonly SeasonAnimal[],
 ): PageContent {
   const { stateName, webName } = state;
   const year = season === null ? '' : ` ${huntYearLabel(season)}`;
@@ -63,6 +68,10 @@ export function searchContent(
         `The dates come from the ${stateName} DNR’s booklet of hunting regulations, which is the authority. ` +
           'This site isn’t DNR’s.',
       ),
+      `<p>${[
+        link(seasonsPath(webName), 'Seasons by animal, and every area'),
+        ...animals.map((a) => link(seasonPath(webName, a.key), `${a.label} season`)),
+      ].join(', ')}</p>`,
       `<p>${link(harvestPath(webName), `${stateName} WMA harvest results`)}</p>`,
     ),
     data: (siteUrl) => ({
@@ -97,11 +106,11 @@ export function harvestContent(state: StateNames, seasons: readonly number[]): P
       ...(seasons.length === 0 ? [] : [paragraph(`Seasons covered: ${seasons.map(huntYearLabel).join(', ')}.`)]),
       `<p>${link(searchPath(webName), `${stateName} hunting seasons`)}</p>`,
     ),
-    data: (siteUrl) => breadcrumbs(siteUrl, state, `${stateName} WMA harvest results`, harvestPath(webName)),
+    data: (siteUrl) => breadcrumbs(siteUrl, state, [[`${stateName} WMA harvest results`, harvestPath(webName)]]),
   };
 }
 
-export function areaContent(state: StateNames, area: AreaFacts): PageContent {
+export function areaContent(state: StateNames, area: AreaFacts, animals: readonly SeasonAnimal[]): PageContent {
   const { stateName, webName } = state;
   const path = areaPath(webName, areaParam(area.id, area.name));
   const year = area.season === null ? '' : `${huntYearLabel(area.season)} `;
@@ -129,10 +138,12 @@ export function areaContent(state: StateNames, area: AreaFacts): PageContent {
                 `Read the rules in the ${stateName} DNR’s booklet, which is the authority, before you hunt.`,
             ),
             datesTable(area.hunts),
+            ...seasonLinksOf(webName, area.hunts, animals),
           ]),
+      `<p>${link(seasonsPath(webName), 'Seasons by animal, and every area')}</p>`,
       `<p>${link(harvestPath(webName), `${stateName} WMA harvest results`)}</p>`,
     ),
-    data: (siteUrl) => breadcrumbs(siteUrl, state, area.name, path),
+    data: (siteUrl) => breadcrumbs(siteUrl, state, [[area.name, path]]),
   };
 }
 
@@ -152,7 +163,7 @@ export function assistantGuideContent(state: StateNames, season: number | null):
       paragraph(description),
       `<p>${link(searchPath(webName), `${stateName} hunting seasons`)}</p>`,
     ),
-    data: (siteUrl) => breadcrumbs(siteUrl, state, 'Plan with an AI assistant', ASSISTANT_GUIDE_PATH),
+    data: (siteUrl) => breadcrumbs(siteUrl, state, [['Plan with an AI assistant', ASSISTANT_GUIDE_PATH]]),
   };
 }
 
@@ -169,6 +180,15 @@ export function areaPictureText(area: AreaFacts): SharePictureText {
 
 export function sitePictureText(state: StateNames, season: number | null): SharePictureText {
   return { title: siteName(state), lines: [`${season === null ? '' : `${huntYearLabel(season)}: `}map and dates`] };
+}
+
+/** The season pages of the animals hunted here. */
+function seasonLinksOf(webName: string, hunts: readonly PageHunt[], animals: readonly SeasonAnimal[]): string[] {
+  const here = new Set(hunts.map((h) => h.animal));
+  const links = animals
+    .filter((a) => a.animals.some((name) => here.has(name)))
+    .map((a) => link(seasonPath(webName, a.key), `${a.label} season`));
+  return links.length === 0 ? [] : [`<p>Statewide dates and other areas: ${links.join(', ')}.</p>`];
 }
 
 function datesTable(hunts: readonly PageHunt[]): string {
@@ -203,7 +223,12 @@ function firstDates(hunts: readonly PageHunt[]): string | null {
   return first.size === 0 ? null : [...first.values()].slice(0, MAX_FIRST_DATES).join(', ');
 }
 
-function breadcrumbs(siteUrl: string, state: StateNames, name: string, path: string): object {
+/** The search page, then `pages` in order. */
+export function breadcrumbs(
+  siteUrl: string,
+  state: StateNames,
+  pages: readonly (readonly [name: string, path: string])[],
+): object {
   const item = (position: number, itemName: string, itemPath: string): object => ({
     '@type': 'ListItem',
     position,
@@ -213,7 +238,10 @@ function breadcrumbs(siteUrl: string, state: StateNames, name: string, path: str
   return {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
-    itemListElement: [item(1, siteName(state), searchPath(state.webName)), item(2, name, path)],
+    itemListElement: [
+      item(1, siteName(state), searchPath(state.webName)),
+      ...pages.map(([name, path], i) => item(i + 2, name, path)),
+    ],
   };
 }
 
