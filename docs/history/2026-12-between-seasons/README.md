@@ -1,6 +1,6 @@
 # Plan: a useful front page between seasons, and one card for each area in season
 
-Status: **Done** (Dec 25, 2026), in two PRs: #249 (`feat/between-seasons`) and #PRNUM (`feat/area-cards`). Found by the
+Status: **Done** (Dec 25, 2026), in two PRs: #249 (`feat/between-seasons`) and #253 (`feat/area-cards`). Found by the
 [site review](../2026-12-site-review.md). The owner chose the designs on Dec 24, 2026.
 
 > Historical record, kept for the reasons behind the design. The current rules are in
