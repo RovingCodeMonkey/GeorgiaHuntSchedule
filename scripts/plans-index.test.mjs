@@ -42,7 +42,6 @@ test('a plan block must say what the next PR is built with for Claude and Gemini
   assert.throws(() => parsePlan(plan(BLOCK.replace('\nbuild: Opus, medium', '')), 'a.md'), /a\.md: .*no build/);
   assert.throws(() => parsePlan(plan(BLOCK.replace('Opus, medium', 'Opus')), 'a.md'), /build "Opus" is not one of/);
   assert.throws(() => parsePlan(plan(BLOCK.replace('Opus, medium', 'Haiku, high')), 'a.md'), /not one of/);
-  assert.equal(parsePlan(plan(BLOCK.replace('Opus, medium', 'none')), 'a.md').build, 'none');
   assert.throws(
     () => parsePlan(plan(BLOCK.replace('\ngemini: Orchestrator (Neon)', '')), 'a.md'),
     /a\.md: .*no gemini/,
@@ -55,10 +54,59 @@ test('a plan block must say what the next PR is built with for Claude and Gemini
     () => parsePlan(plan(BLOCK.replace('Orchestrator (Neon)', 'Gemini')), 'a.md'),
     /gemini "Gemini" is not one of/,
   );
-  assert.equal(parsePlan(plan(BLOCK.replace('Orchestrator (Neon)', 'Helium, high')), 'a.md').gemini, 'Helium, high');
-  assert.equal(parsePlan(plan(BLOCK.replace('Orchestrator (Neon)', 'Neon, high')), 'a.md').gemini, 'Neon, high');
-  assert.equal(parsePlan(plan(BLOCK.replace('Orchestrator (Neon)', 'Neon, extra')), 'a.md').gemini, 'Neon, extra');
-  assert.equal(parsePlan(plan(BLOCK.replace('Orchestrator (Neon)', 'none')), 'a.md').gemini, 'none');
+});
+
+/** The plan block with other `build` and `gemini` lines (and, when given, another status). */
+const built = (build, gemini, status = 'todo') =>
+  BLOCK.replace('Opus, medium', build).replace('Orchestrator (Neon)', gemini).replace('todo', status);
+
+test('build and gemini are settings of the same level, now, later or never', () => {
+  for (const [build, gemini] of [
+    ['Sonnet, medium', 'Helium, high'],
+    ['Sonnet, high', 'Helium, high'],
+    ['Opus, high', 'Neon, high'],
+    ['Opus, high', 'Neon, extra'],
+    ['later: Opus, high', 'later: Neon, extra'],
+    ['none', 'none'],
+  ]) {
+    const parsed = parsePlan(plan(built(build, gemini)), 'a.md');
+    assert.deepEqual([parsed.build, parsed.gemini], [build, gemini]);
+  }
+  for (const [build, gemini] of [
+    ['Opus, medium', 'Neon, extra'],
+    ['Opus, high', 'Orchestrator (Neon)'],
+    ['Opus, high', 'none'],
+    ['later: Opus, high', 'Neon, extra'],
+    ['Opus, high', 'later: Neon, extra'],
+  ]) {
+    assert.throws(() => parsePlan(plan(built(build, gemini)), 'a.md'), /not the same level .*model-choice\.md/);
+  }
+  assert.throws(() => parsePlan(plan(built('later: none', 'later: none')), 'a.md'), /use "none"/);
+  assert.throws(
+    () => parsePlan(plan(built('later: Opus', 'later: Neon, high')), 'a.md'),
+    /"later: Opus" is not one of/,
+  );
+});
+
+test('a parked plan names what it would be built with later, or none', () => {
+  assert.throws(
+    () => parsePlan(plan(built('Opus, medium', 'Orchestrator (Neon)', 'parked')), 'a.md'),
+    /write "later: Opus, medium"/,
+  );
+  for (const [build, gemini] of [
+    ['later: Opus, medium', 'later: Orchestrator (Neon)'],
+    ['none', 'none'],
+  ]) {
+    assert.equal(parsePlan(plan(built(build, gemini, 'parked')), 'a.md').build, build);
+  }
+});
+
+test('the plan block says the same as the build order for the PR that comes next', () => {
+  const order = (setting) => `1. \`feat/w\` (Opus, high / Neon, extra): first.\n2. \`feat/x\` (${setting}): next.\n`;
+  assert.throws(() => parsePlan(plan(BLOCK, order('Opus, high / Neon, extra')), 'a.md'), /build order gives feat\/x/);
+  assert.equal(parsePlan(plan(BLOCK, order('Opus, medium / Orchestrator (Neon)')), 'a.md').build, 'Opus, medium');
+  // Brackets after a branch that hold something else say nothing about the model.
+  assert.equal(parsePlan(plan(BLOCK, order('API only')), 'a.md').build, 'Opus, medium');
 });
 
 test('the table lists plans in progress first, then todo, then parked, each by file name', () => {
@@ -74,6 +122,7 @@ test('the table lists plans in progress first, then todo, then parked, each by f
   const table = renderTable([
     row('b.md', 'Todo'),
     row('p.md', 'Parked'),
+    { ...row('q.md', 'Parked'), build: 'later: Opus, high', gemini: 'later: Neon, high' },
     row('a.md', 'Todo'),
     row('i.md', 'In progress'),
   ]);
@@ -83,7 +132,8 @@ test('the table lists plans in progress first, then todo, then parked, each by f
     '| [i.md](i.md) | In progress | n \\| m | No | Opus, high | Neon, extra |',
     '| [a.md](a.md) | Todo | n \\| m | No | Opus, high | Neon, extra |',
     '| [b.md](b.md) | Todo | n \\| m | No | Opus, high | Neon, extra |',
-    '| [p.md](p.md) | Parked | n \\| m | Yes | — | — |',
+    '| [p.md](p.md) | Parked | n \\| m | Yes | No PR | No PR |',
+    '| [q.md](q.md) | Parked | n \\| m | Yes | Later: Opus, high | Later: Neon, high |',
   ]);
 });
 

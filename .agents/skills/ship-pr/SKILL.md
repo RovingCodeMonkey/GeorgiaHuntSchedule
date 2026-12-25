@@ -15,11 +15,15 @@ Never merge, push to `main`, or force-push. The owner reviews and merges.
   (`scripts/screenshots.test.mjs`): git keeps every committed picture for good.
 - Anything knowingly left undone gets a plan in `docs/plans/` ("Work left for later" in
   [`docs/plans/README.md`](../../../docs/plans/README.md)).
-- If the PR builds a plan, update its `plan` block (`status`, `next`, `build`, and `gemini` for the PR after this one). If it finishes the plan,
+- If the PR builds a plan, update its `plan` block (`status`, `next`, and `build` and `gemini` for the PR after this one, as
+  its build order names them). If it finishes the plan,
   follow "When a plan's PR merges" in `docs/plans/README.md`, which moves it to `docs/history/`.
 - If the PR changes agent-tooling files (`CLAUDE.md`, `GEMINI.md`, `.claude/`, `.agents/`, `.gemini/`, `*-sessions.md`, or
   `scripts/agent-*`), run the dual-agent parity check in `.claude/rules/agent-tooling.md` before pushing.
 - Run `npm run plans` after any change to a `plan` block.
+- **Was the model strong enough?** If the work struggled and a stronger setting would likely have avoided it, the lesson, the change to
+  the guide and the raised plans go in this PR
+  ([When the choice was wrong](../../../docs/architecture/model-choice.md#when-the-choice-was-wrong)).
 
 ## 2. Sync, before every push
 
@@ -44,8 +48,10 @@ branch still open, the sync command is always `npm run sync -- --onto origin/<br
 ## 4. Push and open
 
 - Rename a `worktree-…` branch first (`git branch -m feat/…`), then `git push -u origin <branch>`.
-- `gh pr create`, with a summary, the reason, how it was verified, and links to the plans of any follow-ups. A stacked PR takes
+- `gh pr create`, with a summary, the reason, how it was verified, links to the plans of any follow-ups, and a line such as
+  `Built with: Claude Code, Opus, high (the plan asked for Opus, high). Strong enough: yes.` A "no" links to the lesson. A stacked PR takes
   the branch below as its base (`--base <branch below>`).
 - Right after `gh pr create`, sync again, because `main` may have moved while the checks ran. If that changed anything, repeat
   step 3, then push. Don't trust GitHub's `mergeable` flag; it lags.
-- When picking up an open PR later, sync first.
+- When picking up an open PR later, sync first. If its fixes show that the model was too weak, correct the `Built with` line and add the
+  lesson.

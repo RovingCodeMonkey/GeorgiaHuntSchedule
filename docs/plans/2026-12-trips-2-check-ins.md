@@ -50,7 +50,7 @@ Five PRs in this order. Each is safe to merge alone.
    What it left: "Left from the second PR" below.
 3. **Built:** `feat/trip-followers` (Opus, high / Neon, extra): section 6 (migration `0047_trip_followers`). How it works:
    [Following from home](../architecture/trips.md#following-from-home-apisrcdomaintrip-followersts-pure). What it left: "Left from the third PR" below.
-4. `feat/push-notifications` (Opus, high / Neon, high): section 7 (migration).
+4. `feat/push-notifications` (Opus, high / Neon, extra): section 7 (migration).
 5. `feat/trip-offline` (Opus, high / Neon, extra): section 8.
 
 **Don't announce trips until all five are in.** A check-in button that looks like a safety net and tells nobody is worse

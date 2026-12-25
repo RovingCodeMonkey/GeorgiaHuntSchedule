@@ -5,6 +5,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { LEVELS } from './plans-index.mjs';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const MAX_LINE = 800;
@@ -162,6 +163,50 @@ test('each shared skill has a Claude Code file with the same name and descriptio
     assert.equal(frontmatter(claude).name, name);
     assert.equal(frontmatter(claude).description, frontmatter(shared).description, name);
     assert.ok(read(claude).includes(`\`${shared}\``), `${claude} does not point to ${shared}`);
+  }
+});
+
+const MODEL_CHOICE = `${ARCHITECTURE}/model-choice.md`;
+const LESSON_LINES = ['Built with', 'What went wrong', 'Earlier sign', 'Guide change', 'Other plans'];
+
+/** What is wrong with the lessons at the end of the model guide: a title without date and PR, a missing or empty line. */
+function lessonProblems(text) {
+  const section = text.slice(text.indexOf('\n## Lessons\n')).replace(/^```[\s\S]*?^```$/gm, '');
+  const [intro, ...lessons] = section.split(/^### /m);
+  if (lessons.length === 0) return /^None yet\.$/m.test(intro) ? [] : ['no lessons, and no "None yet."'];
+  const problems = /^None yet\.$/m.test(intro) ? ['"None yet." above a lesson'] : [];
+  for (const lesson of lessons) {
+    const title = lesson.split('\n')[0];
+    if (!/^\d{4}-\d{2}-\d{2}: .+ \(#\d+\)$/.test(title)) problems.push(`${title}: not "YYYY-MM-DD: title (#PR)"`);
+    for (const name of LESSON_LINES) {
+      if (!new RegExp(`^- \\*\\*${name}:\\*\\* \\S`, 'm').test(lesson)) problems.push(`${title}: no "${name}"`);
+    }
+  }
+  return problems;
+}
+
+test('every lesson about a wrong model says what happened and what changed in the guide', () => {
+  assert.deepEqual(lessonProblems(read(MODEL_CHOICE)), []);
+  const lesson = (lines) => `\n## Lessons\n\n### 2027-01-15: Too little (#12)\n\n${lines.join('\n')}\n`;
+  const lines = LESSON_LINES.map((name) => `- **${name}:** text`);
+  assert.deepEqual(lessonProblems(lesson(lines)), []);
+  assert.deepEqual(lessonProblems(lesson(lines.filter((line) => !line.includes('Guide change')))), [
+    '2027-01-15: Too little (#12): no "Guide change"',
+  ]);
+  assert.equal(lessonProblems('\n## Lessons\n\n### Too little\n\n' + lines.join('\n')).length, 1);
+  assert.equal(lessonProblems('\n## Lessons\n\nNone yet.\n\n### 2027-01-15: X (#1)\n\n' + lines.join('\n')).length, 1);
+});
+
+test('the levels in the model guide are the ones a plan may name', () => {
+  const rows = [...read(MODEL_CHOICE).matchAll(/^\| \*\*[^*]+\*\*\s*\| ([^|]+?)\s*\| ([^|]+?)\s*\|/gm)];
+  const guide = rows.map(([, claude, antigravity]) => `${claude} / ${antigravity}`);
+  const allowed = Object.entries(LEVELS).flatMap(([claude, names]) => names.map((name) => `${claude} / ${name}`));
+  assert.deepEqual(guide.sort(), allowed.filter((pair) => pair !== 'none / none').sort());
+});
+
+test('every tool is sent to the model guide: before a build, during it, and when it ships', () => {
+  for (const path of ['AGENTS.md', 'GEMINI.md', ...SKILLS.map((name) => `.agents/skills/${name}/SKILL.md`)]) {
+    assert.ok(read(path).includes(MODEL_CHOICE), path);
   }
 });
 

@@ -26,6 +26,9 @@ npm-workspaces monorepo, one git repository. Run `npm install` once at the root.
   NEVER edit it by hand.
   - **Nothing is left for later without a plan.** Any follow-up a change knowingly leaves undone gets a plan in `docs/plans/`, in the
     same PR ("Work left for later" in `docs/plans/README.md`).
+- **Model and effort:** [Choosing a model and effort](docs/architecture/model-choice.md), for every tool. Read it before naming a model in
+  a plan and before building a PR whose plan names none. When the work struggles because the model or effort was too weak, say so,
+  and write the lesson there in the same PR.
 
 ## Rules by path
 

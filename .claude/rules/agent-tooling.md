@@ -32,12 +32,12 @@ paths:
 
 ## Dual-agent capability matrix
 
-| Capability             | Shared layer                                       | Claude Code                                         | Antigravity / Gemini CLI                                       |
-| ---------------------- | -------------------------------------------------- | --------------------------------------------------- | -------------------------------------------------------------- |
-| Core & workspace rules | `AGENTS.md`, `API/AGENTS.md`, `Web/AGENTS.md`      | `CLAUDE.md` (`@AGENTS.md`) + subfolder auto-load    | `GEMINI.md` + `.agents/rules/{api,web}.md`                     |
-| Path-scoped rules      | Canonical prose in `.claude/rules/*.md`            | Auto-loaded via `paths:`                            | Auto-loaded via `.agents/rules/*.md` (`trigger: glob` + `@[]`) |
-| Reusable skills        | `.agents/skills/*/SKILL.md`                        | `.claude/skills/*/SKILL.md` shims                   | Native `.agents/skills/`                                       |
-| Guardrails             | `.githooks/` + `npm run check:docs`                | `PreToolUse` hook (`scripts/agent-guard.mjs`)       | `.githooks/` (N/A for `PreToolUse`)                            |
-| Parallel isolation     | `scripts/worktree.mjs` + per-worktree ports        | `EnterWorktree` / `remote-control --spawn worktree` | `New worktree mode` / subagents / `/swarm`                     |
-| Session & token guides | `docs/architecture/README.md`                      | `docs/architecture/claude-code-sessions.md`         | `docs/architecture/antigravity-sessions.md`                    |
-| Plan model tiers       | `docs/plans/README.md` (`scripts/plans-index.mjs`) | `build:`                                            | `gemini:`                                                      |
+| Capability             | Shared layer                                                   | Claude Code                                         | Antigravity / Gemini CLI                                       |
+| ---------------------- | -------------------------------------------------------------- | --------------------------------------------------- | -------------------------------------------------------------- |
+| Core & workspace rules | `AGENTS.md`, `API/AGENTS.md`, `Web/AGENTS.md`                  | `CLAUDE.md` (`@AGENTS.md`) + subfolder auto-load    | `GEMINI.md` + `.agents/rules/{api,web}.md`                     |
+| Path-scoped rules      | Canonical prose in `.claude/rules/*.md`                        | Auto-loaded via `paths:`                            | Auto-loaded via `.agents/rules/*.md` (`trigger: glob` + `@[]`) |
+| Reusable skills        | `.agents/skills/*/SKILL.md`                                    | `.claude/skills/*/SKILL.md` shims                   | Native `.agents/skills/`                                       |
+| Guardrails             | `.githooks/` + `npm run check:docs`                            | `PreToolUse` hook (`scripts/agent-guard.mjs`)       | `.githooks/` (N/A for `PreToolUse`)                            |
+| Parallel isolation     | `scripts/worktree.mjs` + per-worktree ports                    | `EnterWorktree` / `remote-control --spawn worktree` | `New worktree mode` / subagents / `/swarm`                     |
+| Session & token guides | `docs/architecture/README.md`                                  | `docs/architecture/claude-code-sessions.md`         | `docs/architecture/antigravity-sessions.md`                    |
+| Plan model tiers       | `docs/architecture/model-choice.md`, `scripts/plans-index.mjs` | `build:`                                            | `gemini:`                                                      |
