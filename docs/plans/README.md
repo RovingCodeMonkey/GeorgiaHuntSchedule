@@ -17,6 +17,7 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 | [AWS deployment](2026-12-aws-deployment.md)                                                                                                                     | In progress | The owner's first deploy, by the runbook (docs/ops/runbook.md), which has the uptime check too; the site's address will likely be huntgeorgia.rovingcodemonkey.io | No      | —              | —                    |
 | [Trips, stage 2: check-ins, home safe, following from home, overdue notices, phone notifications, no signal](2026-12-trips-2-check-ins.md)                      | In progress | PRs 1 (check-ins), 2 (late notices) and 3 (following from home) are built; next is PR 4 `feat/push-notifications` (next free migration)                           | Yes     | Opus, high     | Neon, extra          |
 | [Trips: the shared design (who sees what, the overdue steps, data, messaging)](2026-12-trips/README.md)                                                         | In progress | Stage 1 is built (#177, #183, #198), and check-ins, late notices and following from home of stage 2; `feat/push-notifications` is next                            | Yes     | —              | —                    |
+| [Antigravity glob-scoped rules and session optimization guide](2026-12-antigravity-rules-and-sessions.md)                                                       | Todo        | Build as `chore/antigravity-rules-and-sessions` (no migration)                                                                                                    | No      | Opus, medium   | Orchestrator (Neon)  |
 | [A useful front page between seasons](2026-12-between-seasons.md)                                                                                               | Todo        | Show the owner designs for the off-season front page, then build as `feat/between-seasons`; must merge before the July launch                                     | No      | Opus, medium   | Orchestrator (Neon)  |
 | [Check that the leaner Claude Code setup works](2026-12-claude-setup-follow-up.md)                                                                              | Todo        | The owner compares `/usage` on January 6, 2027 (CI's short path passed on PR #197)                                                                                | No      | —              | —                    |
 | [Help and FAQ page](2026-12-help-page.md)                                                                                                                       | Todo        | After `open-registration` (and once Phase 2 copy settles), fix stale prose below and build as `feat/help-page` (no migration)                                     | No      | Sonnet, medium | Helium, high         |
@@ -85,6 +86,11 @@ resuming feature phases:
    migration): replace the binary docs-only check with a shared multi-scope classifier (`app` / `image` / `infra`) so
    docs-tooling and infra PRs skip Playwright/Docker and app PRs skip Terraform, and shard Playwright in parallel while
    preserving required check names.
+5. [Antigravity glob-scoped rules and session optimization guide](2026-12-antigravity-rules-and-sessions.md) (one PR, no
+   migration, `Opus, medium` / `Orchestrator (Neon)`): flat `.agents/rules/*.md` (`trigger: glob`) inlining `API/AGENTS.md`,
+   `Web/AGENTS.md`, and `.claude/rules/*.md` so Antigravity auto-loads path rules without duplication,
+   `docs/architecture/antigravity-sessions.md`, plus `format:check`, `scripts/ci-changes.mjs`, and `scripts/agent-docs.test.mjs`
+   guard tests.
 
 ### Phase 1: approved features (January to March)
 
