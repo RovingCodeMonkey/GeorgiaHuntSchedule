@@ -181,8 +181,8 @@ export function toPublicLandInputs(locations: readonly LocationInfo[], profile: 
 }
 
 /**
- * Adds the committed lands (`seed/public-lands.json`) a database has never had, when the file
- * changed since the last start-up (its hash). Without the file, an empty table is filled from the
+ * Adds the committed lands (`seed/public-lands.json`) a database has never had, and gives those staff never
+ * changed the file's counties, when the file changed since the last start-up (its hash). Without the file, an empty table is filled from the
  * locations file instead (`seedPublicLandsIfEmpty`).
  */
 export async function seedPublicLands(
@@ -198,7 +198,7 @@ export async function seedPublicLands(
     return;
   }
   if ((await stores.outlines.seedHash(PUBLIC_LANDS_SEED_KEY)) === read.sha256) return;
-  const { added } = await stores.publicLands.addSeedLands(
+  const { added, corrected, keptByStaff } = await stores.publicLands.addSeedLands(
     read.seed.lands.map((l) => ({
       name: l.name,
       locationType: l.type,
@@ -210,6 +210,12 @@ export async function seedPublicLands(
     read.sha256,
   );
   if (added.length > 0) logger.info('public lands added', { count: added.length, lands: added.slice(0, 50) });
+  if (corrected.length > 0) logger.info('public land counties corrected', { lands: corrected.slice(0, 50) });
+  if (keptByStaff.length > 0) {
+    logger.warn('public lands staff changed keep their counties, which differ from the seed file', {
+      lands: keptByStaff.slice(0, 50),
+    });
+  }
 }
 
 /** The committed lands as the link index reads them (to link listings without a database). */

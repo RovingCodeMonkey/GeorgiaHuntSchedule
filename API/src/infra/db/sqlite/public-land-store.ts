@@ -25,6 +25,7 @@ import type {
   PublicLandInput,
   PublicLandStore,
   SeedLandInput,
+  SeedLandsResult,
   StoredGeometry,
 } from '../../../domain/stores.js';
 import {
@@ -155,7 +156,7 @@ export class SqlitePublicLandStore implements PublicLandStore {
     });
   }
 
-  addSeedLands(lands: readonly SeedLandInput[], hash: string): Promise<{ added: string[] }> {
+  addSeedLands(lands: readonly SeedLandInput[], hash: string): Promise<SeedLandsResult> {
     return settle(() => {
       const result = this.db.transaction((tx) => addSeedLandsTx(tx, lands, hash));
       this.invalidateGeometryCache();
@@ -691,7 +692,7 @@ export class SqlitePublicLandStore implements PublicLandStore {
   }
 }
 
-function addSeedLandsTx(tx: SqliteTx, lands: readonly SeedLandInput[], hash: string): { added: string[] } {
+function addSeedLandsTx(tx: SqliteTx, lands: readonly SeedLandInput[], hash: string): SeedLandsResult {
   const now = new Date().toISOString();
   const seeded = new Set(
     tx
@@ -733,6 +734,10 @@ function addSeedLandsTx(tx: SqliteTx, lands: readonly SeedLandInput[], hash: str
       .get().id;
     writeLandLinks(tx, id, land, ids);
   }
+  const recounted = correctSeedCounties(
+    tx,
+    lands.filter((l) => held.has(areaKey(l.name))),
+  );
   const keys = [...new Set(lands.map((l) => areaKey(l.name)))].filter((k) => !seeded.has(k));
   for (const part of chunks(keys, IN_CHUNK)) {
     tx.insert(seededLandKeys)
@@ -745,7 +750,47 @@ function addSeedLandsTx(tx: SqliteTx, lands: readonly SeedLandInput[], hash: str
     .values({ key: PUBLIC_LANDS_SEED_KEY, ...row })
     .onConflictDoUpdate({ target: seedFiles.key, set: row })
     .run();
-  return { added: fresh.map((l) => l.name.trim()) };
+  return { added: fresh.map((l) => l.name.trim()), ...recounted };
+}
+
+/**
+ * Gives the lands a database holds the file's counties, where they differ. A land staff created or changed
+ * (`version` above 1) keeps its own and is reported. The version stays, so a later correction still reaches the land.
+ */
+function correctSeedCounties(tx: SqliteTx, lands: readonly SeedLandInput[]): Omit<SeedLandsResult, 'added'> {
+  const stored = new Map(
+    tx
+      .select()
+      .from(publicLands)
+      .all()
+      .map((l) => [l.nameKey, l]),
+  );
+  const countiesOf = new Map<number, string[]>();
+  for (const row of tx
+    .select({ landId: publicLandCounties.publicLandId, name: counties.name })
+    .from(publicLandCounties)
+    .innerJoin(counties, eq(counties.id, publicLandCounties.countyId))
+    .all()) {
+    const names = countiesOf.get(row.landId);
+    if (names) names.push(row.name);
+    else countiesOf.set(row.landId, [row.name]);
+  }
+  const corrected: string[] = [];
+  const keptByStaff: string[] = [];
+  for (const land of lands) {
+    const row = stored.get(areaKey(land.name));
+    if (!row) continue;
+    const names = [...new Set(land.counties.map((c) => c.trim()))];
+    const before = new Set(countiesOf.get(row.id) ?? []);
+    if (names.length === before.size && names.every((n) => before.has(n))) continue;
+    if (row.version > 1 || row.origin === 'staff') {
+      keptByStaff.push(row.name);
+      continue;
+    }
+    writeCountyLinks(tx, row.id, names, lookupIds(tx, counties, names));
+    corrected.push(row.name);
+  }
+  return { corrected, keptByStaff };
 }
 
 function toLandOrigin(value: string): LandOrigin {
@@ -807,17 +852,27 @@ function writeLandLinks(
   });
   if (zoneLinks.length > 0) tx.insert(publicLandZones).values(zoneLinks).run();
 
-  tx.delete(publicLandCounties).where(eq(publicLandCounties.publicLandId, id)).run();
-  const countyLinks = [...new Set(land.counties.map((c) => c.trim()))].flatMap((c) => {
-    const countyId = countyIds.get(c);
-    return countyId === undefined ? [] : [{ publicLandId: id, countyId }];
-  });
-  if (countyLinks.length > 0) tx.insert(publicLandCounties).values(countyLinks).run();
+  writeCountyLinks(tx, id, land.counties, countyIds);
 
   const point: LandGeometry[] = land.position
     ? [{ type: 'Point', coordinates: [land.position.lon, land.position.lat] }]
     : [];
   writeGeometries(tx, id, CSV_SOURCE, point);
+}
+
+/** Replaces a land's counties. */
+function writeCountyLinks(
+  tx: SqliteTx,
+  id: number,
+  names: readonly string[],
+  countyIds: ReadonlyMap<string, number>,
+): void {
+  tx.delete(publicLandCounties).where(eq(publicLandCounties.publicLandId, id)).run();
+  const links = [...new Set(names.map((c) => c.trim()))].flatMap((c) => {
+    const countyId = countyIds.get(c);
+    return countyId === undefined ? [] : [{ publicLandId: id, countyId }];
+  });
+  if (links.length > 0) tx.insert(publicLandCounties).values(links).run();
 }
 
 /** Lands with their links, geometry summary and hunt count; one land when `onlyId` is given. */

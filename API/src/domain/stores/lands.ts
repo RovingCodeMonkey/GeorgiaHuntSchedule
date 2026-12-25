@@ -89,16 +89,25 @@ export interface NearbyLand {
   readonly animals: readonly string[];
 }
 
+/** What `addSeedLands` did, as land names. */
+export interface SeedLandsResult {
+  readonly added: readonly string[];
+  /** Lands given the file's counties. */
+  readonly corrected: readonly string[];
+  /** Lands whose counties differ from the file's but that staff created or changed: left alone. */
+  readonly keptByStaff: readonly string[];
+}
+
 export interface PublicLandStore {
   /** Inserts or updates lands by name key; replaces their zones, counties and "csv" point. */
   upsertLands(lands: readonly PublicLandInput[]): Promise<{ readonly inserted: number; readonly updated: number }>;
   /**
    * Adds the committed lands whose name key this database has never seeded and doesn't hold, and
    * remembers every key of the file (`seeded_land_keys`), so a land staff renamed or deleted is never
-   * added again. Lands it holds are never changed. Stores the file's hash under `seed_files` key
-   * `public-lands`, in the same transaction. Returns the names added.
+   * added again. A land it holds only ever gets the file's counties, and only while staff never changed it.
+   * Stores the file's hash under `seed_files` key `public-lands`, in the same transaction.
    */
-  addSeedLands(lands: readonly SeedLandInput[], hash: string): Promise<{ readonly added: readonly string[] }>;
+  addSeedLands(lands: readonly SeedLandInput[], hash: string): Promise<SeedLandsResult>;
   count(): Promise<number>;
   list(): Promise<LocationInfo[]>;
   /**
