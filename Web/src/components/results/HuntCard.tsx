@@ -1,7 +1,7 @@
-import { Badge, Button, Card, Collapse, Group, Skeleton, Stack, Text } from '@mantine/core';
+import { Badge, Button, Card, Collapse, Group, Stack, Text } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { IconCalendarEvent, IconChartBar, IconMapPin, IconStack2, IconTarget } from '@tabler/icons-react';
-import { lazy, Suspense, useState, type JSX } from 'react';
+import { useState, type JSX } from 'react';
 import { areaPageLink } from '../../app/addresses';
 import type { HuntDto } from '../../api/client';
 import { dateRangeLabel, huntTitle, milesLabel } from '../../search/format';
@@ -28,8 +28,7 @@ import { AntlerBadge } from './AntlerBadge';
 import { countyLabel, spokenLabel } from '../../antlers/antlers';
 import { averageHint, buckHistoryLine, historyLine } from './harvest';
 import { TagBadges } from './TagBadges';
-
-const HuntSource = lazy(() => import('../booklet/HuntSource'));
+import { LazyHuntSource } from '../booklet/LazyHuntSource';
 
 const NO_DATES: DateWindow = {};
 
@@ -226,18 +225,16 @@ export function HuntCard({
             {hunt.bag_limit_notes && <Detail label="Notes" value={hunt.bag_limit_notes} />}
             {hunt.corps && <CorpsDetails corps={hunt.corps} />}
             {seen && (
-              <Suspense fallback={<Skeleton h={80} radius="sm" />}>
-                <HuntSource hunt={hunt} enabled={opened}>
-                  {hunt.hog_rule ? (
-                    <Detail label="Seasons it follows" value={hogSeasonLines(hunt.hog_rule).join('; ')} />
-                  ) : hunt.corps?.rule_made ? (
-                    <Detail
-                      label="Seasons it follows"
-                      value={hunt.source_text.replace(/^Follows Georgia’s seasons: /, '')}
-                    />
-                  ) : undefined}
-                </HuntSource>
-              </Suspense>
+              <LazyHuntSource hunt={hunt} enabled={opened}>
+                {hunt.hog_rule ? (
+                  <Detail label="Seasons it follows" value={hogSeasonLines(hunt.hog_rule).join('; ')} />
+                ) : hunt.corps?.rule_made ? (
+                  <Detail
+                    label="Seasons it follows"
+                    value={hunt.source_text.replace(/^Follows Georgia’s seasons: /, '')}
+                  />
+                ) : undefined}
+              </LazyHuntSource>
             )}
           </Stack>
         </Collapse>

@@ -1,11 +1,10 @@
-import { ActionIcon, Anchor, Modal, Skeleton, Tooltip } from '@mantine/core';
+import { ActionIcon, Anchor, Modal, Tooltip } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { IconBook2 } from '@tabler/icons-react';
-import { lazy, Suspense, type JSX } from 'react';
+import type { JSX } from 'react';
 import type { HuntDto } from '../../api/client';
 import { huntTitle } from '../../search/format';
-
-const HuntSource = lazy(() => import('./HuntSource'));
+import { LazyHuntSource } from './LazyHuntSource';
 
 /**
  * A small "Booklet" button that opens the hunt's booklet listing or table row in a modal; the text
@@ -37,9 +36,7 @@ export function BookletButton({
         </Anchor>
       )}
       <Modal opened={opened} onClose={close} title={name} size="lg">
-        <Suspense fallback={<Skeleton h={80} radius="sm" />}>
-          <HuntSource hunt={hunt} enabled={opened} size="sm" />
-        </Suspense>
+        <LazyHuntSource hunt={hunt} enabled={opened} size="sm" />
       </Modal>
     </>
   );
