@@ -1,7 +1,7 @@
 # Plan: Trips, stage 2: check-ins, following from home, and overdue notices
 
 Status: **Done** (Dec 25, 2026), as five PRs: `feat/trip-checkins` (#212, migration `0045_trip_check_ins`), `feat/trip-overdue` (#220,
-`0046_trip_overdue`), `feat/trip-followers` (#230, `0047_trip_followers`), `feat/trip-offline` (#243) and phone notifications (the last,
+`0046_trip_overdue`), `feat/trip-followers` (#230, `0047_trip_followers`), `feat/trip-offline` (#243) and phone notifications (#250,
 `0049_push_notifications`). What is left is the owner's: [the keys and an evening on real phones](../plans/2026-12-trips-on-real-phones.md).
 
 > Historical record, kept for the reasoning and how each PR differed from the plan. The current rules are in
