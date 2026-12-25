@@ -217,6 +217,8 @@ export const georgiaProfile: BookletProfile = {
     designatedDatesText: /\bon designated dates only\b/i,
     // Owner's choice (Dec 25, 2026): "If a wma displays specific quail dates, those are its only dates."
     ownDatesAnimals: ['Quail'],
+    // The national forest: "QUAIL (WEST OF I-75): Jan. 1-31" leaves the daily season east of it (the owner, Dec 25, 2026).
+    otherPart: { 'West of I-75': 'East of I-75', 'East of I-75': 'West of I-75' },
     closedAnimalsText: /^no ([a-z ,/&]+?)(?: (?:hunting|season))?[.;]?$/i,
     datesNotPublishedText:
       /for (season dates|a list of hunting opportunities|info and hunt regulations)|isportsman|visit each project|contact the appropriate (coe|corps)|hunting opportunit(y|ies) (may )?vary|\bsee page \d+/i,

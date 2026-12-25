@@ -112,6 +112,11 @@ export interface BookletProfile {
     readonly designatedDatesText: RegExp;
     /** Animals whose listed dates are always their only ones, whether or not the booklet says so (quail). */
     readonly ownDatesAnimals: readonly string[];
+    /**
+     * The two parts an area is printed in, each to the other ("West of I-75" → "East of I-75"). An animal with dates of
+     * its own in one part keeps the whole area's general season in the other.
+     */
+    readonly otherPart: Readonly<Record<string, string>>;
     /** A whole sentence closing animals ("No fox or bobcat hunting."); group 1 lists them. */
     readonly closedAnimalsText: RegExp;
     /** Text meaning "dates are not printed here" (e.g. "visit the refuge website"). */

@@ -240,6 +240,16 @@ describe('2026–2027 booklet', () => {
     expect(generalLeavesOut('Allatoona WMA')).toBeUndefined();
   });
 
+  it('keeps the daily quail season of the national forest only east of I-75, the west listing dates of its own', () => {
+    const forest = 'Chattahoochee National Forest (Outside of WMAS)';
+    expect(generalLeavesOut(forest)).toEqual(['Quail']);
+    const quail = hunts(result, forest, 'Quail');
+    expect(quail.map((h) => [h.location_name, h.follows_state_season, ranges(h), h.except_animals])).toEqual([
+      [`${forest} (West of I-75)`, false, ['1/1-1/31'], undefined],
+      [`${forest} (East of I-75)`, true, [], undefined],
+    ]);
+  });
+
   it("leaves out the animals the area's notes or the season's own close", () => {
     expect(generalLeavesOut('Elmodel WMA')).toEqual(['Quail', 'Fox', 'Bobcat']);
     expect(generalLeavesOut('Featherfield WMA')).toEqual(['Fox', 'Bobcat', 'Quail']);
