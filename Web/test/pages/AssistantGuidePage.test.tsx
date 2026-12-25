@@ -77,6 +77,10 @@ describe('AssistantGuidePage', () => {
     expect(parsed.searchParams.get('connectorName')).toBe('Georgia Hunting Seasons');
     expect(parsed.searchParams.get('connectorUrl')).toBe(ASSISTANT_URL);
 
+    expect(screen.getByText(/If you link your account, you can press Approve in the chat instead\./)).toBeInTheDocument();
+    expect(screen.getByText(/It sees My hunts only if you link your account\./)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'privacy page' })).toHaveAttribute('href', '/privacy');
+
     // Switch to ChatGPT and Other tabs.
     await user.click(screen.getByText('ChatGPT'));
     expect(await screen.findByText(/ChatGPT limits this by plan/)).toBeInTheDocument();

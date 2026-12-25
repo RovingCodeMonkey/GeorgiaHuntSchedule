@@ -44,9 +44,10 @@ Copy `API/.env.example` to `API/.env` to change settings. Every value has a defa
 
 - `GEMINI_API_KEY` is needed only to _import_ booklets with LLM gap filling. Search never needs it.
 - `BETTER_AUTH_SECRET` (32+ characters) turns on sign-in and the admin area. Without it, every admin endpoint returns 404.
-- `ASSISTANTS=on` mounts the public read-only `/mcp` endpoint for AI assistants (off by default). To test it from Claude
-  or ChatGPT locally, start `npm run dev` with `ASSISTANTS=on` in `API/.env` and expose the API port through a temporary
-  HTTPS tunnel pointing at `/mcp`.
+- `ASSISTANTS=on` mounts the `/mcp` endpoint for AI assistants (off by default). To test it from Claude or ChatGPT locally,
+  set `ASSISTANTS=on` and `APP_URL=https://<tunnel-host>` in `API/.env`, run `npm run build` and `npm start`, and expose the
+  API port through a temporary HTTPS tunnel — see
+  [Testing AI assistants through a tunnel](docs/architecture/local-development.md#testing-ai-assistants-through-a-tunnel).
 - `CONTACT_EMAIL` is where visitors write to. The About, Privacy and Terms pages show it, and "Report a problem" writes to it. Without
   it the site names no address and has no such link.
 

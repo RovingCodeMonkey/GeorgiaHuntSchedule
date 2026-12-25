@@ -106,3 +106,36 @@ timed out on the owner's computer.
 - **Windows consoles:** `with-ports.mjs` gives the servers no console input (`childStdio`), so Ctrl+C leaves no
   `Terminate batch job (Y/N)?` prompt from `npm.cmd`/`tsx.cmd`/`vite.cmd` reading the user's console after the shell takes
   it back. Vite's keyboard shortcuts are off there for the same reason.
+
+## Testing AI assistants through a tunnel
+
+Claude and ChatGPT connect to `/mcp` from **their own cloud servers**, not from your browser, and they require **HTTPS**.
+Because of that, they cannot reach `http://localhost:3000/mcp` on your machine. A temporary HTTPS tunnel gives your local
+server a short-lived public `https://` address that forwards traffic to your machine so you can test the real prompts and
+MCP tools before deploying. (If you already have a live HTTPS deployment with `ASSISTANTS=on`, test against that directly
+instead of using a tunnel.)
+
+1. **Start a tunnel** pointing at your local API port (`3000` on the main checkout, or the API port shown by `npm run ports`
+   in a worktree — for example `4040` on slot 4):
+   - **Cloudflare Quick Tunnel (no account needed):** `cloudflared tunnel --url http://localhost:3000`
+   - **ngrok:** `ngrok http 3000`
+   - **Tailscale Funnel:** `tailscale funnel 3000`
+
+   Copy the public `https://<tunnel-host>` URL it prints.
+
+2. **Point your local server at that URL** in `API/.env` (never commit `.env`):
+   - Set `ASSISTANTS=on`
+   - Set `APP_URL=https://<tunnel-host>`
+   - Build and start the single-origin server with `npm run build` and `npm start`, so both the Web UI and `/mcp` are served
+     on that HTTPS origin.
+
+   Setting `APP_URL` makes `GET /api/hunts/filters` return `https://<tunnel-host>/mcp`, pre-fills **Add to Claude** with your
+   tunnel address, and generates `plan_season` review links against your tunnel.
+
+3. **Run the checks:** open `https://<tunnel-host>/ai-assistant`, follow step 1 (**Add to Claude**, or paste
+   `https://<tunnel-host>/mcp` into ChatGPT), and try the prompts listed in
+   [the assistant guide plan](../plans/2026-12-assistant-guide/README.md#try-the-prompts-for-real) or the live linking and
+   plan-card checks in [the planning plan](../plans/2026-12-ai-hunt-planning/README.md).
+
+4. **Clean up:** stop the tunnel with `Ctrl+C` when finished so your local server is no longer exposed, and revert `APP_URL`
+   and `ASSISTANTS` in `API/.env` as needed.

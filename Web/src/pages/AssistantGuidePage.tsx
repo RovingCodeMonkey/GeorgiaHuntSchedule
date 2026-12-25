@@ -35,6 +35,7 @@ import {
   type PlanPromptAnswers,
 } from '../assistant/prompts';
 import { bookedDays, openFreeDays } from '../calendar/free';
+import { AnchorLink } from '../components/AnchorLink';
 import { ButtonLink } from '../components/ButtonLink';
 import { PageShell } from '../components/layout/PageShell';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
@@ -466,7 +467,10 @@ export function AssistantGuidePage(): JSX.Element {
                       The assistant gives you a link back to this site. Every date there comes from us, not from the AI.
                       Change what you like, then save it to My hunts.
                     </Text>
-                    <Text size="sm">Nothing is saved until you press Save.</Text>
+                    <Text size="sm">
+                      Nothing is saved until you press Save. If you link your account, you can press Approve in the chat
+                      instead.
+                    </Text>
                   </Stack>
                 </Paper>
               </div>
@@ -493,8 +497,9 @@ export function AssistantGuidePage(): JSX.Element {
                   <details className={classes.faqItem}>
                     <summary className={classes.faqSummary}>What does the assistant see?</summary>
                     <p className={classes.faqBody}>
-                      The public hunts on this site, and what you type to it. What you type is kept under your
-                      assistant's own privacy rules.
+                      The public hunts on this site, and what you type to it. It sees My hunts only if you link your
+                      account. What you type is kept under your assistant's own privacy rules. See our{' '}
+                      <AnchorLink to="/privacy">privacy page</AnchorLink> for what this site keeps.
                     </p>
                   </details>
                 </Paper>

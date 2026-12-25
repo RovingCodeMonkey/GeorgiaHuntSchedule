@@ -3,13 +3,14 @@
 <!-- plan
 index: Guide and prompts for using an AI assistant
 status: In progress
-next: PR 2 (`feat/assistant-guide`) built; run "Try the prompts for real" against a tunnel before merging, then move to history
+next: PR 1 and PR 2 (#246) merged; run "Try the prompts for real" through a tunnel (docs/architecture/local-development.md), then move to history
 mockups: yes
-build: Opus, medium
-gemini: Orchestrator (Neon)
+build: none
+gemini: none
 -->
 
-Status: **In progress**. PR 1 is built (Dec 24, 2026); PR 2 (`feat/assistant-guide`) is built and awaits "Try the prompts for real" against a tunnel before merge. Two PRs, no migration. Builds on
+Status: **In progress** (Dec 25, 2026). PR 1 and PR 2 (#246) are merged; the remaining step is the owner's manual
+"Try the prompts for real" check through a tunnel before moving this plan to history. Two PRs, no migration. Builds on
 [Plan hunts with an AI assistant](../2026-12-ai-hunt-planning/README.md), called "the planning plan" below.
 
 ## Why
@@ -175,7 +176,9 @@ links to the privacy page from [launch readiness](../2026-12-launch-readiness.md
 
 ## Try the prompts for real
 
-The prompts haven't been run in an assistant, because `/mcp` doesn't exist yet. Before PR 2 merges, through a tunnel:
+The prompts haven't been run in an assistant yet. Before announcing, follow
+[Testing AI assistants through a tunnel](../../architecture/local-development.md#testing-ai-assistants-through-a-tunnel)
+to expose your local server over HTTPS (or test against a live HTTPS deployment with `ASSISTANTS=on`), then:
 
 1. Run the four starting points in Claude, and in ChatGPT if the owner has a plan that can connect, then all four
    follow-ups in one chat.
