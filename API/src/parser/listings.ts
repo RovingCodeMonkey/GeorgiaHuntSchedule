@@ -983,6 +983,13 @@ class ListingStateMachine {
       const excepted = group.some((a) => area.archeryExcept.includes(a));
       const firearm = printed !== null && this.vocab.firearmWeapons.includes(printed);
       const areaTags = excepted || firearm ? area.areaTags.filter((t) => t !== 'Archery Only Area') : area.areaTags;
+      // "PRIMITIVE  State season." means the state's primitive weapons dates. A line naming its own weapon ("State
+      // seasons; archery only.") follows the whole season with it, and so does an archery-only area.
+      const ownSeason =
+        decoded.stateSeason &&
+        decoded.weapon === null &&
+        printedWeapons !== null &&
+        (printedWeapons.length > 1 || !areaTags.includes('Archery Only Area'));
       if (printed === null && group === others && archeryArea) area.defaultWeapon.push(this.hunts.length);
       this.hunts.push({
         origin: 'parser',
@@ -995,7 +1002,7 @@ class ListingStateMachine {
         weapon_type: weapon,
         date_ranges: decoded.ranges,
         follows_state_season: decoded.stateSeason,
-        ...(printedWeapons !== null && printedWeapons.length > 1 ? { own_weapon_season: true } : {}),
+        ...(ownSeason ? { own_weapon_season: true } : {}),
         dates_not_published: decoded.datesNotPublished,
         weekdays: decoded.weekdays.length > 0 ? decoded.weekdays : (box?.weekdays ?? []),
         specifications: [...new Set([...decoded.tags, ...areaTags])],

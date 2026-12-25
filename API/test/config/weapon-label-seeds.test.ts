@@ -21,6 +21,21 @@ describe('committed hunt seeds', () => {
     expect([...new Set(labelled.map((r) => r.location_name))]).toEqual([]);
   });
 
+  it("gives a label's state season its own weapon's dates, and archery only the whole season (2023)", () => {
+    const deer = (area: string, weapon: string): (string | null)[][] =>
+      seedRecords(2023)
+        .filter((r) => r.location_name === area && r.animal === 'Deer' && r.weapon_type === weapon)
+        .map((r) => [r.start_date, r.end_date]);
+    expect(deer('Clarks Hill WMA - East', 'Primitive Weapons')).toEqual([['2023-10-14', '2023-10-20']]);
+    expect(deer('Yuchi WMA', 'Archery')).toEqual([['2023-09-09', '2023-10-13']]);
+    // "State seasons; archery only."
+    expect(deer('Montezuma Bluffs WMA', 'Archery')).toEqual([
+      ['2023-09-09', '2023-10-13'],
+      ['2023-10-14', '2023-10-20'],
+      ['2023-10-21', '2024-01-14'],
+    ]);
+  });
+
   it('gives Germany Creek its two state seasons and its own firearms dates (2025)', () => {
     const deer = seedRecords(2025).filter((r) => r.location_name === 'Germany Creek WMA' && r.animal === 'Deer');
     expect(deer.map((r) => [r.weapon_type, r.start_date, r.end_date])).toEqual([

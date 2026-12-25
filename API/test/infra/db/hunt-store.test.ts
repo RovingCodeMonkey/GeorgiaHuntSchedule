@@ -297,6 +297,46 @@ describe('SqliteHuntStore.importSeason', () => {
     }
   });
 
+  it("merges the state seasons a label's line doesn't mean into the one it does", async () => {
+    const row = (weapon: string, start: string, end: string, state: string | null): HuntInput =>
+      hunt({
+        location_name: 'Clarks Hill WMA - East',
+        weapon_type: weapon,
+        start_date: start,
+        end_date: end,
+        specifications: state === null ? [] : ['State Season'],
+        source_text: state === null ? 'Sept. 12-23' : `State season. → Zone Green: GREEN: ${state}`,
+      });
+    const archery = row('Archery', '2026-09-12', '2026-09-23', null);
+    const primitive = row('Primitive Weapons', '2026-10-10', '2026-10-16', 'Primitive Weapons');
+    // The state's archery and firearms seasons, once stored as primitive weapons hunts.
+    const extra = [
+      row('Primitive Weapons', '2026-09-12', '2026-10-09', 'Archery'),
+      row('Primitive Weapons', '2026-10-17', '2027-01-10', 'Firearms'),
+    ];
+    // Other hunts that stay: another year's, and another line's.
+    const otherYear = extra.map((r) => ({ ...r, start_date: '2025-10-18', end_date: '2025-10-19' })).slice(0, 1);
+    const otherLine = { ...primitive, start_date: '2027-01-01', end_date: '2027-01-03', source_text: 'Jan. 1-3' };
+    await stores.hunts.importSeason(season(otherYear, 2025));
+    await stores.hunts.importSeason(season([archery, ...extra, primitive, otherLine]));
+    const ids = async (): Promise<Map<string, number>> =>
+      new Map((await listAll(stores)).map((h) => [`${h.weapon_type} ${h.start_date ?? ''}`, h.id]));
+    const before = await ids();
+
+    const summary = await stores.hunts.importSeason(season([archery, primitive, otherLine]));
+
+    expect(summary).toMatchObject({ rowsUpdated: 3, rowsReplaced: 2, rowsInserted: 0 });
+    const kept = [
+      'Archery 2026-09-12',
+      'Primitive Weapons 2025-10-18',
+      'Primitive Weapons 2026-10-10',
+      'Primitive Weapons 2027-01-01',
+    ];
+    const after = await ids();
+    expect([...after.keys()].sort()).toEqual(kept);
+    for (const key of kept) expect(after.get(key)).toBe(before.get(key));
+  });
+
   it('matches undated rows within the same season only', async () => {
     const undated = hunt({ start_date: null, end_date: null, specifications: ['Dates Not Published'] });
     await stores.hunts.importSeason(season([undated], 2025));
