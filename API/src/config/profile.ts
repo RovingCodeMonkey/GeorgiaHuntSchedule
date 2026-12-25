@@ -93,6 +93,12 @@ export interface BookletProfile {
     readonly areaInfoLine: RegExp;
     /** Text meaning "use the statewide season" (no explicit dates). */
     readonly stateSeasonText: RegExp;
+    /** The state-season wording that means only the season's last part ("2nd season" of a split waterfowl season). */
+    readonly lastSplitText: RegExp;
+    /** Prose in a part's box giving the rest of the area its season ("State season … for rest of WMA"). */
+    readonly restOfAreaText: RegExp;
+    /** An animal's own dates are its only ones ("Quail hunting on designated dates only."). */
+    readonly designatedDatesText: RegExp;
     /** Text meaning "dates are not printed here" (e.g. "visit the refuge website"). */
     readonly datesNotPublishedText: RegExp;
     /** Box/line text stating there is no season (not a parsing gap). */

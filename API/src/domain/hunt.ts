@@ -138,6 +138,18 @@ export const ExtractionResponseSchema = z.object({
 });
 export type ExtractionResponse = z.infer<typeof ExtractionResponseSchema>;
 
+/** A state season followed only in part ("State seasons through Jan. 1", "State Season after Nov. 11"). */
+export interface SeasonLimit {
+  /** First day it is open. */
+  readonly from?: MonthDay;
+  /** Last day it is open. */
+  readonly to?: MonthDay;
+  /** The state's seasons left out, by their dates ("except no early antlerless firearms season Oct. 4-5"). */
+  readonly without?: readonly RawDateRange[];
+  /** Only the last part of a split season ("2nd season"). */
+  readonly lastSplit?: boolean;
+}
+
 /**
  * Common intermediate form produced by both the parser and (after page mapping)
  * the LLM. May still list several animals; normalization splits them into rows.
@@ -160,6 +172,10 @@ export interface DraftHunt {
    * only its own weapon's dates, never the state's other seasons.
    */
   readonly own_weapon_season?: boolean;
+  /** What the listing takes off the state season the draft follows. */
+  readonly season_limit?: SeasonLimit;
+  /** Animals of a general season ("Small Game") that the area gives a hunt of their own instead. */
+  readonly except_animals?: readonly string[];
   readonly dates_not_published: boolean;
   readonly weekdays: readonly Weekday[];
   readonly specifications: readonly SpecificationTag[];

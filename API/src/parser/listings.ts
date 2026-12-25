@@ -8,6 +8,7 @@ import { decodeHuntLine, type DecodedHunt } from './hunt-line.js';
 import { parseDateList } from './dates.js';
 import { DEFAULT_LAYOUT_OPTIONS, joinItems, readingOrderLines, type Line } from './layout.js';
 import { legendBox, resolveIcon } from './legend.js';
+import { readSeasonLimit } from './season-limit.js';
 import { areaKey, cleanNote, isUpperCase, joinHeaderLines, normalizeHeader, toTitleCase } from './text.js';
 import { isWeekdayLabel, speciesOf, speciesWithWeapon, weaponsOf, weekdaysOf } from './vocab.js';
 
@@ -139,6 +140,8 @@ interface BoxState {
   baseWeapons: readonly string[] | null;
   weekdays: readonly Weekday[];
   readonly notes: string[];
+  /** The label the box's prose stands under, as it was when its state season was read. */
+  prose: { readonly weapons: readonly string[] | null; readonly weekdays: readonly Weekday[] };
   readonly hunts: {
     readonly decoded: DecodedHunt;
     /** The label's weapons when the hunt line was read. */
@@ -172,6 +175,10 @@ interface AreaState {
    * notes say the area is archery only for every animal (`archeryAllText`), `closeArea` makes them Archery.
    */
   readonly defaultWeapon: number[];
+  /** Where the area's hunts start in the parser's hunts. */
+  readonly firstHunt: number;
+  /** Animals with a limited season of their own, which the area's general small game season then leaves out. */
+  readonly ownSeasons: { readonly animal: string; readonly location: string }[];
   readonly attributes: string[];
   readonly text: string[];
   /** Every line of the listing, for area-level statements. */
@@ -386,7 +393,9 @@ class ListingStateMachine {
     // A date that continues a wrapped sentence ("…accepted Aug. 15-" / "Sept. 15 at …") is prose.
     const previous = lines[i - 1];
     const continuesProse =
-      previous?.block === line.block && this.classify(previous) === 'body' && /[-–,]\s*$/.test(previous.text);
+      previous?.block === line.block &&
+      this.classify(previous) === 'body' &&
+      /(?:[-–,]|\b(?:after|through))\s*$/.test(previous.text); // "…state season after" / "Nov. 15."
     if (
       kind === 'bullet' ||
       (this.box && !continuesProse && (this.startsWithDate(line) || this.startsWithSpeciesLabel(line)))
@@ -396,7 +405,7 @@ class ListingStateMachine {
 
     const at = this.record('body', lines, i);
     if (this.box) {
-      this.box.notes.push(text);
+      this.addNote(this.box, text);
       this.box.noteLines.push(at);
     } else {
       area.text.push(text);
@@ -576,6 +585,8 @@ class ListingStateMachine {
       areaTags: [],
       archeryExcept: [],
       defaultWeapon: [],
+      firstHunt: this.hunts.length,
+      ownSeasons: [],
       attributes: [],
       text: [],
       allText: [],
@@ -632,8 +643,16 @@ class ListingStateMachine {
     const isStateSeasonPhrase = cleanNote(text.replace(vocab.stateSeasonText, ' ').replace(/\bduring\b/gi, '')) === '';
     if (kind === 'label' && box && (/:\s*\S/.test(text) || isStateSeasonPhrase)) {
       // "Montgomery Tract: Antler Restricted Area" / a wrapped "state season" — statements, not sub-areas.
-      box.notes.push(text);
+      this.addNote(box, text);
       return 'body';
+    }
+    // "Squirrel & Waterfowl state season; no fox squirrel hunting.": those animals' season, not a sub-area.
+    const season = kind === 'label' && box ? vocab.stateSeasonText.exec(text) : null;
+    const seasonAnimals = season ? speciesOf(text.slice(0, season.index), vocab) : null;
+    if (season && seasonAnimals && box) {
+      this.openBox(page, normalizeHeader(text.slice(0, season.index)), seasonAnimals, box.subArea);
+      if (this.box) this.addNote(this.box, text);
+      return 'label';
     }
     if (kind === 'label' && box) {
       // A non-vocabulary label names a sub-area within the box ("FIELD 1 (MCDUFFIE)").
@@ -667,7 +686,7 @@ class ListingStateMachine {
       else this.bullets.unparsed++;
     }
     if (result.kind === 'no-season' && this.area) this.area.noSeasonStatements++;
-    if (result.kind === 'info') this.box?.notes.push(result.source);
+    if (result.kind === 'info' && this.box) this.addNote(this.box, result.source);
     if (result.kind === 'unparsed') {
       // Icon glyphs read as letters ("W C Q30"); spell out what they mean for the gap filler.
       const icons = [
@@ -722,6 +741,7 @@ class ListingStateMachine {
       weekdays: [],
       subArea,
       notes: [],
+      prose: { weapons: null, weekdays: [] },
       hunts: [],
       page,
       header,
@@ -729,6 +749,14 @@ class ListingStateMachine {
       noteLines: [],
     };
     this.mode = 'area';
+  }
+
+  /** Adds a line of prose to the box. The label above its state season is that season's, not one further down. */
+  private addNote(box: BoxState, text: string): void {
+    if (!this.vocab.stateSeasonText.test(box.notes.join(' '))) {
+      box.prose = { weapons: box.weapons, weekdays: box.weekdays };
+    }
+    box.notes.push(text);
   }
 
   private closeBox(): void {
@@ -741,57 +769,44 @@ class ListingStateMachine {
     const boxNotes = text === '' ? [] : [text];
     const noteTags = qualifierTags(text, this.deps.profile);
     const proseLines = box.noteLines.length > 0 ? box.noteLines : [box.headerLine];
+    // "No furbearer hunting." closes nothing but itself: the box's season is in its other sentences.
+    const prose = openProse(text);
+    const followsState = box.animals !== null && this.vocab.stateSeasonText.test(prose);
+    if (box.animals && this.vocab.designatedDatesText.test(text)) this.ownSeason(box.animals, box.subArea);
 
     if (box.hunts.length > 0) {
       for (const { decoded, weapons, page, line } of box.hunts) {
         const tags = [...new Set([...decoded.tags, ...noteTags])];
-        const hunt = { ...decoded, tags };
-        // "State season & Dec. 1-Jan. 14": the label's state season, then the line's own dates.
-        if (decoded.alsoStateSeason) {
-          this.emit({ ...hunt, ranges: [], stateSeason: true }, page, box, boxNotes, [line], weapons);
+        for (const hunt of splitArchers({ ...decoded, tags }, box.animals)) {
+          // "State season & Dec. 1-Jan. 14": the label's state season, then the line's own dates.
+          if (hunt.alsoStateSeason) {
+            this.emit({ ...hunt, ranges: [], stateSeason: true }, page, box, boxNotes, [line], weapons);
+          }
+          this.emit(hunt, page, box, boxNotes, [line], weapons);
         }
-        this.emit(hunt, page, box, boxNotes, [line], weapons);
       }
+      if (!followsState) return;
+      if (box.weekdays.length > 0 && cleanNote(prose.replace(this.vocab.stateSeasonText, ' ')) === '') {
+        // "Wednesdays, Saturdays during" / "state season" heads the days listed below it: the same season, by its days.
+        this.ownSeason(box.animals ?? [], box.subArea);
+        return;
+      }
+      this.emitProseSeason(box, text, prose, noteTags, boxNotes, proseLines);
       return;
     }
 
-    // A box with notes but no "»" lines.
-    if (this.vocab.noSeasonText.test(text)) {
+    // A box with notes but no "»" lines. "No hunt this year. …" closes it, whatever the rest says.
+    if (this.vocab.noHuntsText.exec(text)?.index === 0) return;
+    if (followsState) {
+      this.emitProseSeason(box, text, prose, noteTags, boxNotes, proseLines);
+      return;
+    }
+    const dates = parseDateList(prose);
+    if (this.vocab.noSeasonText.test(text) && (NO_SEASON_START.test(text) || dates.ranges.length === 0)) {
       this.area.noSeasonStatements++;
       return;
     }
-    if (box.animals && this.vocab.stateSeasonText.test(text)) {
-      // "State seasons; archery only." names the weapon, for every animal of the box or the ones it says.
-      const archers = archeryOnlyIn(text, box.animals, this.vocab);
-      const others = box.animals.filter((a) => !archers.includes(a));
-      const groups = [
-        { animals: archers, weapon: ARCHERY },
-        { animals: others, weapon: null },
-      ];
-      for (const group of groups) {
-        if (group.animals.length === 0) continue;
-        this.emit(
-          {
-            kind: 'hunt',
-            ...group,
-            subArea: null,
-            ranges: [],
-            stateSeason: true,
-            datesNotPublished: false,
-            weekdays: weekdaysOf(text, this.vocab),
-            tags: noteTags,
-            quotaSlots: null,
-            notes: '',
-            source: `${box.header}: ${text}`,
-          },
-          box.page,
-          box,
-          boxNotes,
-          proseLines,
-        );
-      }
-    } else if (box.animals) {
-      const dates = parseDateList(text);
+    if (box.animals) {
       if (dates.ranges.length === 0 && dates.invalid.length === 0) return; // rule-only notes are not gaps
       if (dates.lists === 1 && dates.invalid.length === 0) {
         // Prose with a single date list ("Alligator hunting on Ocmulgee PFA allowed Sept. 5-7.").
@@ -819,6 +834,84 @@ class ListingStateMachine {
         // Several date lists in prose are ambiguous (units, meeting dates…): leave to the LLM.
         this.issue(box.page, 'species box with dates in prose', `${box.header}: ${text}`);
       }
+    }
+  }
+
+  /**
+   * The state season a box's prose gives its animals ("State seasons through Jan. 1."), alone or beside the box's
+   * hunt lines ("Wed. & Sat. during state season." under two quota days). An animal those lines name for themselves
+   * ("Rabbit: …" in a small game box) keeps their dates only.
+   */
+  private emitProseSeason(
+    box: BoxState,
+    text: string,
+    prose: string,
+    tags: readonly SpecificationTag[],
+    boxNotes: readonly string[],
+    lines: readonly number[],
+  ): void {
+    const vocab = this.vocab;
+    const animals = box.animals ?? [];
+    const { limit, rest } = readSeasonLimit(prose, vocab);
+    const beside = box.hunts.length > 0;
+    // "Heath Lake: State season.": the prose names the part of the area it opens.
+    const part = beside ? partOf(prose, vocab) : null;
+    const named = [...new Set(box.hunts.flatMap((h) => h.decoded.animals ?? []))].filter((a) => !animals.includes(a));
+    const under: BoxState = {
+      ...box,
+      ...(beside ? { weapons: box.prose.weapons, weekdays: box.prose.weekdays } : {}),
+      ...(vocab.restOfAreaText.test(prose) ? { subArea: null } : {}),
+    };
+    // "State seasons; archery only." names the weapon, for every animal of the box or the ones it says.
+    const archers = archeryOnlyIn(text, animals, vocab);
+    const groups = [
+      { animals: archers, weapon: ARCHERY },
+      { animals: animals.filter((a) => !archers.includes(a)), weapon: null },
+    ];
+    for (const group of groups) {
+      if (group.animals.length === 0) continue;
+      this.emit(
+        {
+          kind: 'hunt',
+          ...group,
+          subArea: part?.name ?? null,
+          ranges: [],
+          stateSeason: true,
+          ...(limit ? { seasonLimit: limit } : {}),
+          ...(named.length > 0 ? { exceptAnimals: named } : {}),
+          datesNotPublished: false,
+          weekdays: weekdaysOf(part?.season ?? rest, vocab),
+          tags,
+          quotaSlots: null,
+          notes: '',
+          source: `${box.header}: ${text}`,
+        },
+        box.page,
+        under,
+        boxNotes,
+        lines,
+      );
+    }
+  }
+
+  /** Notes that these animals have a season of their own at this place: the general one leaves them out. */
+  private ownSeason(animals: readonly string[], subArea: string | null): void {
+    const area = this.area;
+    if (!area) return;
+    for (const animal of animals) area.ownSeasons.push({ animal, location: placeName(area.name, subArea) });
+  }
+
+  /** Takes the animals with a season of their own out of the area's general ones ("SMALL GAME: State seasons"). */
+  private applyOwnSeasons(area: AreaState): void {
+    const { expansion } = this.deps.profile.stateSeasons;
+    for (let k = area.firstHunt; k < this.hunts.length; k++) {
+      const hunt = this.hunts[k];
+      if (!hunt?.follows_state_season) continue;
+      const covers = new Set(hunt.animals.flatMap((a) => expansion[a] ?? []));
+      const own = area.ownSeasons.filter((s) => s.location === hunt.location_name && covers.has(s.animal));
+      if (own.length === 0) continue;
+      const except = [...new Set([...(hunt.except_animals ?? []), ...own.map((s) => s.animal)])];
+      this.hunts[k] = { ...hunt, except_animals: except };
     }
   }
 
@@ -864,6 +957,7 @@ class ListingStateMachine {
     const firstPage = [...area.pages][0] ?? 0;
     this.emitNoteHunts(area, firstPage);
     this.applyArcheryAll(area);
+    this.applyOwnSeasons(area);
 
     if (area.huntCount === 0) {
       const text = area.text.join(' ');
@@ -984,6 +1078,8 @@ class ListingStateMachine {
     const others = animals.filter((a) => !archery.includes(a));
     const notes = [...new Set([decoded.notes, ...extraNotes].map(cleanNote).filter(Boolean))];
     const subArea = decoded.subArea ?? box?.subArea ?? null;
+    const weekdays = decoded.weekdays.length > 0 ? decoded.weekdays : (box?.weekdays ?? []);
+    if (decoded.stateSeason && (decoded.seasonLimit || weekdays.length > 0)) this.ownSeason(animals, subArea);
 
     const drafts = [archery, others].flatMap((group) =>
       (printedWeapons ?? [null]).map((printed) => ({ group, printed })),
@@ -1010,15 +1106,17 @@ class ListingStateMachine {
         page,
         area_key: area.key,
         location_type: area.type,
-        location_name: subArea ? `${area.name} (${subArea})` : area.name,
+        location_name: placeName(area.name, subArea),
         counties: [],
         animals: group,
         weapon_type: weapon,
         date_ranges: decoded.ranges,
         follows_state_season: decoded.stateSeason,
         ...(ownSeason ? { own_weapon_season: true } : {}),
+        ...(decoded.stateSeason && decoded.seasonLimit ? { season_limit: decoded.seasonLimit } : {}),
+        ...(decoded.stateSeason && decoded.exceptAnimals ? { except_animals: decoded.exceptAnimals } : {}),
         dates_not_published: decoded.datesNotPublished,
-        weekdays: decoded.weekdays.length > 0 ? decoded.weekdays : (box?.weekdays ?? []),
+        weekdays,
         specifications: [...new Set([...decoded.tags, ...areaTags])],
         quota_slots: decoded.quotaSlots,
         bag_limit_notes: notes.join('; '),
@@ -1110,7 +1208,10 @@ class ListingStateMachine {
     if (kind === 'bullet' || kind === 'header' || kind === 'icons' || kind === 'info') return false;
     if (startsWithBullet(first.items[0]?.str ?? '')) {
       const textStart = first.items[1]?.x ?? first.x + 4;
-      return next.x >= textStart - 1;
+      if (next.x >= textStart - 1) return true;
+      // Dates broken inside their list go on flush left ("… Oct. 12-24, Nov." / "10-Jan. 11").
+      const midList = /,\s*$/.test(previous.text) || MONTH_END.test(previous.text);
+      return kind === 'body' && midList && /^\s*\d{1,2}\s*[-–,]/.test(next.text);
     }
     return (
       kind === 'body' &&
@@ -1274,6 +1375,46 @@ function qualifierTags(text: string, profile: BookletProfile): SpecificationTag[
 }
 
 const ARCHERY = 'Archery';
+
+/** A statement that starts by closing something ("No May 16-31 coyote & hog season.", "Closed to …"). */
+const NO_SEASON_START = /^(no|closed)\b/i;
+
+/**
+ * Prose without the sentences that only close something ("No furbearer hunting."), its wrapped words whole
+ * ("state water-" / "fowl season"). For reading only: the row keeps the words as printed, which re-imports match by.
+ */
+function openProse(text: string): string {
+  return text
+    .replace(/([a-z])- (?=[a-z])/g, '$1')
+    .split(/(?<=\.)\s+(?=[A-Z])/)
+    .filter((sentence) => !NO_SEASON_START.test(sentence))
+    .join(' ');
+}
+
+/** "Sunday hunting. Heath Lake: State season." → the part named right before the state season, and its words. */
+function partOf(prose: string, vocab: BookletProfile['listings']): { name: string; season: string } | null {
+  const season = vocab.stateSeasonText.exec(prose);
+  if (!season) return null;
+  const name = /(?:^|\.\s+)([A-Z][A-Za-z0-9 '’&-]{1,40}):\s*$/.exec(prose.slice(0, season.index))?.[1];
+  return name === undefined ? null : { name, season: prose.slice(season.index) };
+}
+
+function placeName(area: string, subArea: string | null): string {
+  return subArea ? `${area} (${subArea})` : area;
+}
+
+/** "Sept. 14-Jan. 12. Archery only for deer.": one hunt with a bow for the named animals, one for the box's others. */
+function splitArchers(hunt: DecodedHunt, boxAnimals: readonly string[] | null): DecodedHunt[] {
+  const { archeryFor } = hunt;
+  if (!archeryFor) return [hunt];
+  const animals = hunt.animals ?? boxAnimals ?? [];
+  const archers = animals.filter((a) => archeryFor.includes(a));
+  const others = animals.filter((a) => !archeryFor.includes(a));
+  return [
+    ...(archers.length > 0 ? [{ ...hunt, animals: archers, weapon: ARCHERY }] : []),
+    ...(others.length > 0 || archers.length === 0 ? [{ ...hunt, animals: others.length > 0 ? others : null }] : []),
+  ];
+}
 
 /**
  * The box's animals its prose limits to archery: all of them for "State seasons; archery only.", the named ones for

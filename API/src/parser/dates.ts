@@ -33,7 +33,8 @@ type Token =
   | { readonly kind: 'day'; readonly value: number; readonly start: number; readonly end: number }
   | { readonly kind: 'dash' | 'comma' | 'other'; readonly start: number; readonly end: number };
 
-const TOKEN_RE = /([A-Za-z]+)\.?|(\d{1,2})(?!\d|\/|%|:\d)|(\s*[-–—]\s*)|(,)|(\S)/g;
+/** A word takes the point after it, also one printed on the wrong side of the space ("Jan .12"). */
+const TOKEN_RE = /([A-Za-z]+)(?:\.|\s\.(?=\d))?|(\d{1,2})(?!\d|\/|%|:\d)|(\s*[-–—]\s*)|(,)|(\S)/g;
 
 function tokenize(text: string): Token[] {
   const tokens: Token[] = [];
@@ -178,7 +179,8 @@ function isValidRange(r: RawDateRange): boolean {
   return [r.start, r.end].every((d) => d.day >= 1 && d.day <= daysIn(d.month));
 }
 
-function daysIn(month: number): number {
+/** The most days the month can have (29 in February). */
+export function daysIn(month: number): number {
   return [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1] ?? 0;
 }
 
