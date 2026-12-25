@@ -242,8 +242,13 @@ export const tripEvents = sqliteTable(
     /** Someone following from home said it (`by_id` is null then); `follower_id` is null once their link is off. */
     fromFollower: integer('from_follower', { mode: 'boolean' }).notNull().default(false),
     followerId: integer('follower_id').references(() => tripFollowers.id, { onDelete: 'set null' }),
-    /** `TRIP_EVENT_KINDS`: leaving, arrived, home, out ("Sam is OK"), not_going; and the site's asked, overdue and told. */
+    /**
+     * `TRIP_EVENT_KINDS`: leaving, arrived, home, out ("Sam is OK"), not_going; the site's asked, overdue and told; and
+     * phone_wrong, about someone's own phone.
+     */
     kind: text('kind').notNull(),
+    /** Said by their phone by itself (`domain/home-shortcut.ts`), without a tap. */
+    byPhone: integer('by_phone', { mode: 'boolean' }).notNull().default(false),
     ...placeColumns,
     note: text('note').notNull().default(''),
     /** When they expect to be back (ISO timestamp); null = not said. */

@@ -24,6 +24,7 @@ const event = (kind: string, at: string, over: Partial<TripEventState> = {}): Tr
   by: sam,
   follower: null,
   kind,
+  byPhone: false,
   place: null,
   note: '',
   backBy: null,

@@ -5,6 +5,7 @@ import { assistantRoutes } from './routes/assistants.js';
 import { authConfigRoutes, meRoutes } from './routes/auth.js';
 import { followRoutes } from './routes/follow.js';
 import { friendRoutes } from './routes/friends.js';
+import { homeShortcutRoutes, phoneHomeRoutes } from './routes/home-shortcut.js';
 import { inviteRoutes } from './routes/invites.js';
 import { harvestStatRoutes } from './routes/harvest-stats.js';
 import { huntRoutes } from './routes/hunts.js';
@@ -33,6 +34,9 @@ export const apiRoutes = new Hono<AppEnv>()
   .route('/me/invites', inviteRoutes)
   .route('/me/assistants', assistantRoutes)
   .route('/me/notifications', pushRoutes)
+  .route('/me/home-shortcut', homeShortcutRoutes)
+  // Before the trips' own routes, which need a session: a phone calls it with a key.
+  .route('/trips/home-shortcut', phoneHomeRoutes)
   .route('/trips', tripRoutes)
   .route('/trips', tripFollowerRoutes)
   .route('/answers', answerRoutes)

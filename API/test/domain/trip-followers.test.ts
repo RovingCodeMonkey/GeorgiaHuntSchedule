@@ -71,6 +71,7 @@ const event = (who: string, kind: string, at: string, over: Partial<TripEventSta
     by: about,
     follower: null,
     kind,
+    byPhone: false,
     place: null,
     note: `check-in-note-${who}`,
     backBy: null,

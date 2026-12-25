@@ -30,6 +30,13 @@ locked phone does.
    - [ ] The trip opens, and a check-in says "Waiting for signal".
    - [ ] With the site closed and the signal back, Android sends it by itself and says "Your check-in went out".
    - [ ] The iPhone sends it once the site is opened again. The time shown is the one it was tapped at.
-5. Look a week later whether the iPhone still has the trip and the permission. iPhones clear what a site keeps when it isn't used.
+5. Home safe from the phone itself (account page, **Home safe from your phone**). Apple's and Samsung's help pages are all that the steps on the page rest on, so correct
+   any that read differently on the phone:
+   - [ ] On the iPhone, the Shortcuts automation (**Arrive**, or **Wi-Fi**) set up from the page's steps gets through: the page says so by itself.
+   - [ ] The same on the Samsung, with a routine that opens a shortcut of the app HTTP Shortcuts.
+   - [ ] Checked in on a trip, come home with each phone locked in a pocket: the other reads "home safe, noticed by Sam's phone" within ten minutes.
+   - [ ] **I'm not home** on the trip's page takes it back, and the other is told.
+   - [ ] The same once the others were told that someone is overdue: it ends the alarm, and they are told.
+6. Look a week later whether the iPhone still has the trip and the permission. iPhones clear what a site keeps when it isn't used.
 
 Anything that goes wrong gets a plan of its own here.

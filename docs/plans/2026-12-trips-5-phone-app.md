@@ -58,8 +58,8 @@ own pages inside the app until someone misses something there. The website keeps
 2. If it isn't sure, it asks: "Are you home?" with one tap.
 3. The log says so: "Sam is home safe, noticed by Sam's phone". Sam gets "We told everyone you're home. Not home?" with
    a way back.
-4. **If the group has already been told that Sam is overdue, the phone doesn't end the alarm.** It says "Sam's phone
-   reached home at 9:12 PM", and a person still confirms it. A phone can come home without its owner.
+4. **It ends an alarm too,** also when the group has already been told that Sam is overdue. The owner decided on Dec 25, 2026
+   that a phone reaching home means its person is safe ([how it is built](../history/2026-12-trips-home-safe-shortcuts.md)).
 
 **Where home is never leaves the phone.** The user sets it with "I'm home now", the phone keeps the circle, and the site
 is told only "home safe".
@@ -171,8 +171,7 @@ A phone's own automations can do some of it today, and show whether noticing by 
 
 ## Notes from the Dec 23 review
 
-- **Section 5 promoted:** iOS Shortcuts / Samsung Routines automatic "home safe" is now its own plan right after
-  Stage 2: [2026-12-trips-home-safe-shortcuts.md](2026-12-trips-home-safe-shortcuts.md) (`Opus, high` /
-  `Neon, extra`).
+- **Section 5 promoted:** iOS Shortcuts / Samsung Routines automatic "home safe" became its own plan right after
+  Stage 2, and [is built](../history/2026-12-trips-home-safe-shortcuts.md).
 - **Per-PR tiers when unblocked:** `feat/app-sign-in`, `feat/app-shell`, and `feat/app-home` → `Opus, high` /
   `Neon, extra`; `feat/app-notifications` → `Opus, high` / `Neon, high`.

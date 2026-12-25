@@ -57,6 +57,8 @@ export interface TripStatusDto {
   readonly heard: { readonly by: FriendDto | null; readonly name: string; readonly at: string } | null;
   /** When their latest word got here, if their phone had no signal when they tapped; else null. */
   readonly received_at: string | null;
+  /** Home safe, and their phone said so by itself. */
+  readonly by_phone: boolean;
   readonly vehicle: TripVehicleDto | null;
   readonly late: TripLateDto | null;
 }
@@ -149,6 +151,7 @@ export const whereDto = (s: Omit<VisibleStatus, 'userId'>): Omit<TripStatusDto, 
   back_by: s.backBy,
   heard: s.heard && { by: s.heard.by && personDto(s.heard.by), name: s.heard.name, at: s.heard.at },
   received_at: s.receivedAt,
+  by_phone: s.byPhone,
   vehicle: s.vehicle && {
     place: placeDto(s.vehicle.place),
     spot: s.vehicle.spot && { lat: s.vehicle.spot.lat, lon: s.vehicle.spot.lon },

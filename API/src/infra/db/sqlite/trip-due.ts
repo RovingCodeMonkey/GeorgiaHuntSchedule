@@ -143,14 +143,15 @@ function isStay(tx: SqliteTx, itemId: number | null): boolean {
 /**
  * Sets what is watched for someone from their latest word and home-by time (`dueOf`): call it after any change to either.
  * An alarm that this ends sends the all-clear to whoever was told, except the one who said so. Returns who was
- * (`recipientKey`).
+ * (`recipientKey`). `afresh`: no undo reaches the alarm before this one any more.
  */
 export function settleDue(
   tx: SqliteTx,
   tripId: number,
   userId: string,
   now: Date,
-  cause: { readonly eventId: number; readonly by: Sayer } | { readonly undone: true } | null,
+  cause:
+    { readonly eventId: number; readonly by: Sayer } | { readonly undone: true } | { readonly afresh: true } | null,
 ): ReadonlySet<string> {
   const none: ReadonlySet<string> = new Set();
   const theirs = tx
@@ -166,7 +167,7 @@ export function settleDue(
   const at = now.toISOString();
 
   // Taking back the tap that ended an alarm puts it back where it was, not at the start.
-  const before = row?.before ?? null;
+  const before = cause && 'afresh' in cause ? null : (row?.before ?? null);
   if (row && cause && 'undone' in cause && before && wanted?.at === before.at && wanted.what === before.what) {
     const { at: dueAt, ...alarm } = before;
     tx.update(tripDue)
@@ -270,7 +271,9 @@ export function afterLine(
     deliverAfter: held(now),
   });
   const saidIt = sayerKey(line.by);
-  const notices: NewNotice[] = saidIt === line.aboutId ? [] : [notice('marked', member(line.aboutId))];
+  // Also when their own phone said it: they didn't, and may not be home.
+  const notices: NewNotice[] =
+    saidIt === line.aboutId && !event.byPhone ? [] : [notice('marked', member(line.aboutId))];
   const after = statusOf(loadLatestEvents(tx, state.id).filter((e) => e.about.id === line.aboutId));
   if (after?.latest.id === line.id && worthANotification(before, event)) {
     const channels = worthAnEmail(state, before, event) ? NOTICE_CHANNELS : (['push'] as const);
@@ -287,6 +290,59 @@ const listeners = (state: TripState, userId: string): Recipient[] => [
   ...state.members.filter((m) => m.status === 'going' && m.user.id !== userId).map((m) => member(m.user.id)),
   ...followersOf(state, userId),
 ];
+
+/** "Are you home?", once for each word of theirs: their phone got home, but too soon after they left to believe it. */
+export function askPhoneHome(tx: SqliteTx, tripId: number, userId: string, eventId: number, now: Date): void {
+  const at = now.toISOString();
+  const of = `e${String(eventId)}`;
+  enqueue(tx, [
+    {
+      kind: 'phone_home',
+      tripId,
+      aboutId: userId,
+      to: member(userId),
+      of,
+      eventId,
+      createdAt: at,
+      deliverAfter: at,
+    },
+  ]);
+}
+
+/**
+ * Takes the notices of a line that is taken back out of the outbox, and tells whoever got one that it was wrong. `eventId` is
+ * the line that says so. One being sent right now counts as sent.
+ */
+export function correctNotices(
+  tx: SqliteTx,
+  tripId: number,
+  userId: string,
+  line: { readonly wrong: number; readonly id: number },
+  now: Date,
+): void {
+  const at = now.toISOString();
+  const rows = tx
+    .select()
+    .from(outbox)
+    .where(and(eq(outbox.eventId, line.wrong), inArray(outbox.kind, ['check_in', 'clear'])))
+    .all()
+    .filter((r) => r.outcome === 'sent' || (r.outcome === null && r.attempts > 0));
+  tx.delete(outbox).where(eq(outbox.eventId, line.wrong)).run();
+  const told = new Map(rows.map((r) => [recipientKey(r), r]));
+  enqueue(
+    tx,
+    [...told.values()].map(({ toId, followerId }) => ({
+      kind: 'phone_wrong' as const,
+      tripId,
+      aboutId: userId,
+      to: { toId, followerId },
+      of: String(line.id),
+      eventId: line.id,
+      createdAt: at,
+      deliverAfter: at,
+    })),
+  );
+}
 
 /** Whether someone is being asked, or the others are told: they answer before anything else about them changes. */
 export function hasAlarm(tx: SqliteTx, tripId: number, userId?: string): boolean {

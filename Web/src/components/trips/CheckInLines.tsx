@@ -6,6 +6,7 @@ import {
   IconBell,
   IconCircleCheck,
   IconClockExclamation,
+  IconDeviceMobile,
   IconHome,
   IconMapPinFilled,
   IconShieldCheck,
@@ -31,6 +32,8 @@ function LineIcon({ kind }: { readonly kind: string }): JSX.Element {
       return <IconBell {...props} />;
     case 'overdue':
       return <IconClockExclamation {...props} />;
+    case 'phone_wrong':
+      return <IconDeviceMobile {...props} />;
     case 'told':
       return <IconAlertTriangle {...props} color="var(--mantine-color-red-text)" />;
     default:

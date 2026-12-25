@@ -11,6 +11,7 @@ import { QueryErrorAlert } from '../../components/QueryErrorAlert';
 import { AuthenticatorSection } from './AuthenticatorSection';
 import { ConfirmMfaSection } from './ConfirmMfaSection';
 import { FriendSettingsSection } from './FriendSettingsSection';
+import { HomeShortcutSection } from './HomeShortcutSection';
 import { LinkedAssistantsSection } from './LinkedAssistantsSection';
 import { useLinkedAccounts } from './account-data';
 import { LinkedAccountsSection, SessionsSection } from './ConnectionsSection';
@@ -103,6 +104,7 @@ export function AccountPage(): JSX.Element {
           <ProfileSection user={user} />
           <FriendSettingsSection />
           <NotificationsSection />
+          <HomeShortcutSection />
           <SearchSettingsSection user={user} />
           {!(needsMfa || authenticatorFirst) && <AuthenticatorSection user={user} hasPassword={hasPassword} />}
           <PasswordSection hasPassword={hasPassword} minLength={config.minPasswordLength} />
