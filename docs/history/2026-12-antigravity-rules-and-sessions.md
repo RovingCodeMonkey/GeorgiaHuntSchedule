@@ -1,15 +1,9 @@
-<!-- plan
-index: Antigravity glob-scoped rules and session optimization guide
-status: Todo
-next: Build as `chore/antigravity-rules-and-sessions` (no migration)
-mockups: no
-build: Opus, medium
-gemini: Orchestrator (Neon)
--->
-
 # Antigravity glob-scoped rules and session optimization guide
 
-Status: **Todo** (Dec 24, 2026). Phase 0 #5 (follow-up to #204 and #209). One PR, no migration.
+Status: **Done** (Dec 24, 2026), on branch `chore/antigravity-rules-and-sessions` (no migration).
+
+> Historical record, kept for the reasoning. The current rules are in [GEMINI.md](../../GEMINI.md),
+> [Antigravity sessions](../architecture/antigravity-sessions.md), and [`.agents/rules/`](../../AGENTS.md#rules-by-path).
 
 ## Why this exists
 
@@ -62,8 +56,12 @@ Add an Antigravity counterpart to [`docs/architecture/claude-code-sessions.md`](
 clean `## ` sections (so `docs/architecture/README.md` indexes them directly):
 
 - **## Model and tier selection**
-  - Follow the `gemini:` column in [`docs/plans/README.md`](README.md). Link to
-    [Choosing a model and effort](../architecture/model-choice.md) for what each setting is for; don't repeat its table.
+  - Follow the `gemini:` column in [`docs/plans/README.md`](../plans/README.md):
+    - `Helium, high`: routine edits, docs, config, and small mechanical fixes.
+    - `Orchestrator (Neon)`: default for standard multi-file features.
+    - `Neon, high`: complex architecture, cross-cutting refactors, and tricky debugging.
+    - `Neon, extra`: high-risk migrations, auth/security, parser edge cases, or subtle concurrency/data bugs.
+    - `none`: manual, ops, or owner-decision items with no build work.
   - Pick the tier at the start of the conversation instead of switching mid-thread.
 - **## Session lifecycle and isolation**
   - One conversation per PR (including between stacked PRs of one plan). Record anything the next PR needs inside the plan file
@@ -120,3 +118,8 @@ clean `## ` sections (so `docs/architecture/README.md` indexes them directly):
 - **Manual smoke test in Antigravity:** open a fresh conversation at the repo root, inspect `/context` for baseline token
   usage, then read/edit a file under `API/src/infra/db/` and one under `Web/src/` to confirm the matching
   `.agents/rules/*.md` glob rules load cleanly without exceeding budget.
+
+## How the build differed from the plan
+
+- Also updated `AGENTS.md`'s "Rules by path" line to note that Antigravity (`.agents/rules/`) auto-loads path rules
+  alongside Claude Code (`.claude/rules/`), leaving Gemini CLI and other tools to open them manually.

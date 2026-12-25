@@ -32,7 +32,8 @@ npm-workspaces monorepo, one git repository. Run `npm install` once at the root.
 
 ## Rules by path
 
-Before changing a file, read the rule file that covers it. Claude Code loads them by itself; other tools must open them.
+Before changing a file, read the rule file that covers it. Claude Code (`.claude/rules/`) and Antigravity
+(`.agents/rules/`) load them by themselves; Gemini CLI and other tools must open them.
 
 | Before changing                                                                                                                         | Read                                                                 |
 | --------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |

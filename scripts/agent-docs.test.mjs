@@ -2,7 +2,7 @@
 // it, a table of contents that names every section, and no line so long that one search result fills the reader's context.
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { LEVELS } from './plans-index.mjs';
@@ -22,6 +22,11 @@ const ARCHITECTURE = 'docs/architecture';
 const GUIDES = ['AGENTS.md', 'API/AGENTS.md', 'Web/AGENTS.md'];
 const SHIMS = ['CLAUDE.md', 'API/CLAUDE.md', 'Web/CLAUDE.md'];
 const RULES = markdownIn('.claude/rules');
+const AGY_RULES_DIR = '.agents/rules';
+const AGY_RULES = markdownIn(AGY_RULES_DIR);
+const AGY_RULE_LIMIT = 24_000;
+const AGY_TRIGGERS = new Set(['always_on', 'glob', 'model_decision', 'manual']);
+const unquote = (value) => value.replace(/^(['"])(.*)\1$/, '$2');
 const SKILLS = readdirSync(join(ROOT, '.agents/skills'));
 
 /** The one-line fields between the --- markers at the top of a file. */
@@ -40,6 +45,7 @@ test(`no line in the guides is over ${String(MAX_LINE)} characters`, () => {
     ...SHIMS,
     'GEMINI.md',
     ...RULES,
+    ...AGY_RULES,
     ...markdownIn('.agents/skills'),
     ...markdownIn('.claude/skills'),
     ...markdownIn(ARCHITECTURE),
@@ -81,6 +87,60 @@ test('every folder a rule covers exists', () => {
       const fixed = glob.replace(/\/?(?:[^/]*[*{].*)$/, '');
       assert.ok(existsSync(join(ROOT, fixed)), `${path}: ${glob}`);
     }
+  }
+});
+
+test('.agents/rules is flat, has valid frontmatter, and keeps every expanded rule under 24 KB', () => {
+  const entries = readdirSync(join(ROOT, AGY_RULES_DIR), { withFileTypes: true });
+  const nested = entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name);
+  assert.deepEqual(nested, [], 'Antigravity ignores nested rule folders unless registered in .agents/rules.json');
+  assert.ok(AGY_RULES.length > 0, `${AGY_RULES_DIR} must not be empty`);
+
+  const includedTargets = new Set();
+  for (const path of AGY_RULES) {
+    const fm = frontmatter(path);
+    assert.ok(
+      AGY_TRIGGERS.has(fm.trigger),
+      `${path}: trigger "${String(fm.trigger)}" must be one of ${[...AGY_TRIGGERS].join(', ')}`,
+    );
+    if (fm.trigger === 'glob') {
+      assert.ok(fm.globs, `${path}: trigger: glob requires globs`);
+      assert.match(fm.globs, /^(['"]).+\1$/, `${path}: globs must be quoted in YAML`);
+      const rawGlobs = unquote(fm.globs);
+      assert.doesNotMatch(rawGlobs, /\{[^}]+\}/, `${path}: expand brace expressions in globs`);
+      const globs = rawGlobs
+        .split(',')
+        .map((g) => g.trim())
+        .filter(Boolean);
+      assert.ok(globs.length > 0, `${path}: globs must list at least one pattern`);
+      for (const glob of globs) {
+        const fixed = glob.replace(/\/?(?:[^/]*[*{].*)$/, '');
+        assert.ok(existsSync(join(ROOT, fixed)), `${path}: ${glob}`);
+      }
+    }
+    if (fm.trigger === 'model_decision') {
+      assert.ok(
+        unquote(fm.description ?? '').trim().length > 0,
+        `${path}: trigger: model_decision requires description`,
+      );
+    }
+
+    const targets = [...read(path).matchAll(/@\[[^\]]+\]\(([^)]+)\)/g)].map((match) => match[1]);
+    let expandedBytes = statSync(join(ROOT, path)).size;
+    for (const target of targets) {
+      const absTarget = resolve(dirname(join(ROOT, path)), target);
+      assert.ok(existsSync(absTarget), `${path}: missing inline target ${target}`);
+      expandedBytes += statSync(absTarget).size;
+      includedTargets.add(relative(ROOT, absTarget).replaceAll('\\', '/'));
+    }
+    assert.ok(
+      expandedBytes < AGY_RULE_LIMIT,
+      `${path}: expanded size ${String(expandedBytes)} bytes must be under ${String(AGY_RULE_LIMIT)}`,
+    );
+  }
+
+  for (const required of ['API/AGENTS.md', 'Web/AGENTS.md', ...RULES]) {
+    assert.ok(includedTargets.has(required), `${AGY_RULES_DIR} is missing a wrapper including ${required}`);
   }
 });
 

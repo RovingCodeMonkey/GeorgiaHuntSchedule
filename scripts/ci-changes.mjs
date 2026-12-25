@@ -24,7 +24,7 @@ export const SCOPES = ['app', 'image', 'infra'];
 const RULES = [
   // Documents and the tools for them: no app code, build, workspace test or deploy script reads these.
   { scopes: [], paths: [/^[^/]+\.md$/, /^(API|Web)\/(AGENTS|CLAUDE)\.md$/, /^docs\//, /^\.prettierrc\.json$/] },
-  { scopes: [], paths: [/^\.(agents|claude)\/skills\//, /^\.claude\/rules\//, /^\.gemini\//] },
+  { scopes: [], paths: [/^\.(agents|claude)\/skills\//, /^\.(agents|claude)\/rules\//, /^\.gemini\//] },
   { scopes: [], paths: [/^\.claude\/settings\.json$/, /^\.githooks\//] },
   {
     scopes: [],
