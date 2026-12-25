@@ -30,6 +30,7 @@ export const PUBLIC_E2E_ENV: Readonly<Record<string, string>> = {
   APP_URL: PUBLIC_E2E_SITE,
   STATS_URL: E2E_STATS_URL,
   ASSISTANTS: 'on',
+  CONTACT_EMAIL: 'help@hunts.example.org',
   BETTER_AUTH_SECRET: '', // sign-in off
   SMTP_URL: '',
   MAIL_OUTBOX_DIR: '',

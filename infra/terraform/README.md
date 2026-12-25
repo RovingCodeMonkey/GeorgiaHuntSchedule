@@ -3,10 +3,10 @@
 Terraform, in two parts, so that replacing the server can't touch the data or the address
 ([plan](../../docs/plans/2026-12-aws-deployment.md), section 3.3):
 
-| Folder         | What it makes                                                                                                     | Who applies it             |
-| -------------- | ----------------------------------------------------------------------------------------------------------------- | -------------------------- |
-| [`base`](base) | Three S3 buckets, the fixed IP address, DNS, email (SES), the server's access keys, the roles GitHub's jobs use   | The owner, by hand, rarely |
-| [`box`](box)   | The Lightsail server, its firewall, and [`bootstrap.sh`](box/bootstrap.sh), which installs Docker on a new server | The rebuild workflow       |
+| Folder         | What it makes                                                                                                                  | Who applies it             |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------ | -------------------------- |
+| [`base`](base) | Three S3 buckets, the fixed IP address, DNS, email (SES) and its alarms, the server's access keys, the roles GitHub's jobs use | The owner, by hand, rarely |
+| [`box`](box)   | The Lightsail server, its firewall, and [`bootstrap.sh`](box/bootstrap.sh), which installs Docker on a new server              | The rebuild workflow       |
 
 About $13 a month, nearly all of it the server. Until there is a server, `base` alone costs about $4: AWS charges for a fixed
 address that nothing uses. What runs on the server is in [`deploy/`](../../deploy/compose.yaml).
@@ -60,6 +60,11 @@ You need an AWS account, [Terraform](https://developer.hashicorp.com/terraform/i
    the four names in `terraform output name_servers`. Within an hour or so the SES console shows the domain as verified.
 6. **Email:** in the SES console (US East, N. Virginia), request production access. Until it is given, SES only writes to
    addresses you have verified. Usually answered in a day.
+
+   Amazon also writes to `alarm_email` (`base/variables.tf`) with the subject "AWS Notification - Subscription Confirmation". Open its link, or
+   no alarm about bouncing email ever arrives. The address must [receive mail](../../docs/ops/runbook.md#the-contact-address) first. If the email was
+   missed, choose **Request confirmation** beside the subscription in the SNS console.
+
 7. **Make two SSH keys,** outside the repository, which is public:
 
    ```bash
@@ -88,20 +93,21 @@ What each setting does is in [`deploy/.env.example`](../../deploy/.env.example).
 
 **Variables, for the repository** (not secret):
 
-| Name                                                              | Value                                                                                          |
-| ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `SITE_HOST`                                                       | The site's host name, without `https://`                                                       |
-| `MAIL_FROM`                                                       | Such as `Georgia Hunts <no-reply@huntgeorgia.rovingcodemonkey.io>`                             |
-| `LITESTREAM_BUCKET`                                               | `ga-hunts-db`, or what `server_env` says                                                       |
-| `SOURCE_ARCHIVE_BUCKET`                                           | `ga-hunts-sources`, or what `server_env` says                                                  |
-| `DEPLOY_ROLE_ARN`, `RESTORE_TEST_ROLE_ARN`, `SEED_SYNC_ROLE_ARN`  | `deploy`, `restore-test`, `seed-sync` in `terraform output github_role_arns`                   |
-| `OWNER_PUBLIC_KEY`, `DEPLOY_PUBLIC_KEY`                           | The one line in `ga-hunts-owner.pub` and in `ga-hunts-deploy.pub`                              |
-| `SIGNUP_MODE`                                                     | `invite` until SES gives production access, then `open` (blank means `open`)                   |
-| `REQUIRE_EXISTING_DB`                                             | `false` for the very first start only, then delete it                                          |
-| `DEPLOY_ENABLED`                                                  | `true` once the server runs: merges deploy, and the weekly restore test runs                   |
-| `GOOGLE_CLIENT_ID`, `MICROSOFT_CLIENT_ID`, `MICROSOFT_TENANT_ID`  | Only if used                                                                                   |
-| `SEARCH_CACHE_MB`, `EXPORT_WORKERS`, `PUBLIC_REQUESTS_PER_MINUTE` | Only to tune the server; `API/.env.example` has the defaults                                   |
-| `STATS_URL`                                                       | Blank until you [turn on the visit counts](../../docs/ops/runbook.md#turn-on-the-visit-counts) |
+| Name                                                              | Value                                                                                                       |
+| ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `SITE_HOST`                                                       | The site's host name, without `https://`                                                                    |
+| `MAIL_FROM`                                                       | Such as `Georgia Hunts <no-reply@huntgeorgia.rovingcodemonkey.io>`                                          |
+| `LITESTREAM_BUCKET`                                               | `ga-hunts-db`, or what `server_env` says                                                                    |
+| `SOURCE_ARCHIVE_BUCKET`                                           | `ga-hunts-sources`, or what `server_env` says                                                               |
+| `DEPLOY_ROLE_ARN`, `RESTORE_TEST_ROLE_ARN`, `SEED_SYNC_ROLE_ARN`  | `deploy`, `restore-test`, `seed-sync` in `terraform output github_role_arns`                                |
+| `OWNER_PUBLIC_KEY`, `DEPLOY_PUBLIC_KEY`                           | The one line in `ga-hunts-owner.pub` and in `ga-hunts-deploy.pub`                                           |
+| `SIGNUP_MODE`                                                     | `invite` until SES gives production access, then `open` (blank means `open`)                                |
+| `REQUIRE_EXISTING_DB`                                             | `false` for the very first start only, then delete it                                                       |
+| `DEPLOY_ENABLED`                                                  | `true` once the server runs: merges deploy, and the weekly restore test runs                                |
+| `GOOGLE_CLIENT_ID`, `MICROSOFT_CLIENT_ID`, `MICROSOFT_TENANT_ID`  | Only if used                                                                                                |
+| `SEARCH_CACHE_MB`, `EXPORT_WORKERS`, `PUBLIC_REQUESTS_PER_MINUTE` | Only to tune the server; `API/.env.example` has the defaults                                                |
+| `CONTACT_EMAIL`                                                   | `huntgeorgia@rovingcodemonkey.io`, once [mail to it arrives](../../docs/ops/runbook.md#the-contact-address) |
+| `STATS_URL`                                                       | Blank until you [turn on the visit counts](../../docs/ops/runbook.md#turn-on-the-visit-counts)              |
 
 ## Later changes
 
