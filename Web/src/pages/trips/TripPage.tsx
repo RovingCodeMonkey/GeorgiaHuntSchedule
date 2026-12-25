@@ -1,5 +1,5 @@
 import '@mantine/core/styles/Tabs.layer.css';
-import { easternTime } from '@ga-hunts/api/trip-events';
+import { easternTime, tripClock } from '@ga-hunts/api/trip-events';
 import {
   ActionIcon,
   Box,
@@ -31,7 +31,6 @@ import { getRouteApi, useNavigate } from '@tanstack/react-router';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type JSX } from 'react';
 import { ApiError, api, unwrap } from '../../api/client';
 import { useAreaLands } from '../../api/queries';
-import { useMe } from '../../auth/session';
 import { AnchorLink } from '../../components/AnchorLink';
 import { PlanSheet } from '../../components/calendar/PlanSheet';
 import { usePlanSheet } from '../../components/calendar/usePlanSheet';
@@ -55,6 +54,7 @@ import { PinSheet, type PinStart } from '../../components/trips/PinSheet';
 import { RightNow } from '../../components/trips/RightNow';
 import { DayRow, TripPlan } from '../../components/trips/TripPlan';
 import { AddToTripSheet, DeleteTripModal, TripInfoSheet } from '../../components/trips/TripSheets';
+import { WaitingPanel } from '../../components/trips/WaitingPanel';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { useFullscreenMapDialog } from '../../hooks/useFullscreenMapDialog';
 import { huntOfMark } from '../../marks/marks';
@@ -76,8 +76,12 @@ import {
   type TripPlanDto,
 } from '../../trips/core/plan';
 import { sunLabel } from '../../trips/core/sun';
+import { waitingFor, withWaiting } from '../../trips/core/waiting';
+import type { WaitingCheckIn } from '../../trips/core/waitingItem';
+import { sayNeedsSignal, useNoSignal } from '../../trips/useNoSignal';
 import { useNow } from '../../trips/useNow';
 import { TRIP_KEY, useTrip, useTripChange, useTripLive } from '../../trips/useTrips';
+import { useWaitingCheckIns } from '../../trips/useWaiting';
 import classes from '../AreaPage.module.css';
 import { TripInvitePage } from './TripInvitePage';
 
@@ -114,7 +118,9 @@ export function TripPage(): JSX.Element {
 
 function TripView({ id }: { readonly id: number }): JSX.Element {
   const trip = useTrip(id);
-  const me = useMe().data?.user?.id ?? '';
+  const noSignal = useNoSignal();
+  const waiting = useWaitingCheckIns();
+  const now = useNow();
   useDocumentTitle(trip.data?.name ?? 'Trip');
   if (trip.error instanceof ApiError && trip.error.status === 404) {
     // Not on it, but perhaps following someone who is. Or it was here a moment ago: they were removed while looking at it,
@@ -142,21 +148,51 @@ function TripView({ id }: { readonly id: number }): JSX.Element {
         back="trips"
         share={false}
         body={
-          <Center p="xl">
-            <Loader role="status" aria-label="Loading the trip" />
-          </Center>
+          noSignal ? (
+            <EmptyState title="This trip isn’t on your phone" action={<AnchorLink to="/trips">Your trips</AnchorLink>}>
+              Only trips that are on, or start within a week, open without signal.
+            </EmptyState>
+          ) : (
+            <Center p="xl">
+              <Loader role="status" aria-label="Loading the trip" />
+            </Center>
+          )
         }
       />
     );
   }
-  return trip.data.me.status === 'invited' ? (
-    <TripInvitePage trip={trip.data} me={me} />
-  ) : (
-    <TripLoaded trip={trip.data} me={me} />
+  if (trip.data.me.status === 'invited') return <TripInvitePage trip={trip.data} me={trip.data.me.user.id} />;
+  const asOf = tripClock(new Date(trip.dataUpdatedAt).toISOString(), now);
+  const queued = waitingFor(waiting, trip.data);
+  return (
+    <TripLoaded
+      // With what this user said last, although it is still on the phone.
+      trip={withWaiting(trip.data, queued)}
+      given={trip.data}
+      queued={queued}
+      noSignal={
+        noSignal
+          ? `No signal. This is your trip as it was at ${asOf}. You can check in; changing the trip needs signal.`
+          : null
+      }
+    />
   );
 }
 
-function TripLoaded({ trip, me }: { readonly trip: TripDto; readonly me: string }): JSX.Element {
+function TripLoaded({
+  trip,
+  given,
+  queued,
+  noSignal,
+}: {
+  readonly trip: TripDto;
+  /** The same as the site gave it, without the check-ins still on this phone (`queued`). */
+  readonly given: TripDto;
+  readonly queued: readonly WaitingCheckIn[];
+  /** What the page says while the site can't be reached, else null. */
+  readonly noSignal: string | null;
+}): JSX.Element {
+  const me = trip.me.user.id;
   const { add } = route.useSearch();
   const navigate = useNavigate();
   const { isDesktop } = useBreakpoints();
@@ -282,6 +318,14 @@ function TripLoaded({ trip, me }: { readonly trip: TripDto; readonly me: string 
   const checkIn = (): void => {
     setSheet('check-in');
   };
+  /** The plan and the people change only on the site: without signal the tap says so. */
+  const needsSignal =
+    <A extends unknown[]>(run: (...args: A) => void) =>
+    (...args: A): void => {
+      if (noSignal === null) run(...args);
+      else sayNeedsSignal();
+    };
+  const later = noSignal === null ? '' : ' (needs signal)';
 
   const header = (
     <Stack gap="xs">
@@ -317,21 +361,23 @@ function TripLoaded({ trip, me }: { readonly trip: TripDto; readonly me: string 
         <Button
           variant={on ? 'default' : 'filled'}
           leftSection={<IconMapPinPlus size={18} />}
+          disabled={noSignal !== null}
           onClick={() => {
             setAdding({ step: 'place', initial: null, plan: null });
           }}
         >
-          Add a pin
+          Add a pin{later}
         </Button>
         {trip.ended_at === null && (
           <Button
             variant="default"
             leftSection={<IconShare size={18} />}
+            disabled={noSignal !== null}
             onClick={() => {
               setSheet('follow');
             }}
           >
-            Share
+            Share{later}
           </Button>
         )}
         <Menu position="bottom-end" withinPortal>
@@ -348,20 +394,23 @@ function TripLoaded({ trip, me }: { readonly trip: TripDto; readonly me: string 
             )}
             <Menu.Item
               leftSection={<IconPlus size={16} />}
+              disabled={noSignal !== null}
               onClick={() => {
                 setSheet('add');
               }}
             >
               {canEdit ? 'Add hunts or free days' : 'Add my own hunts'}
+              {later}
             </Menu.Item>
             {canEdit && (
               <Menu.Item
                 leftSection={<IconPencil size={16} />}
+                disabled={noSignal !== null}
                 onClick={() => {
                   setSheet('info');
                 }}
               >
-                Change name or dates
+                Change name or dates{later}
               </Menu.Item>
             )}
             <Menu.Item
@@ -377,11 +426,12 @@ function TripLoaded({ trip, me }: { readonly trip: TripDto; readonly me: string 
               <Menu.Item
                 color="red"
                 leftSection={<IconDoorExit size={16} />}
+                disabled={noSignal !== null}
                 onClick={() => {
                   setSheet('leave');
                 }}
               >
-                Leave this trip
+                Leave this trip{later}
               </Menu.Item>
             )}
             {maker && (
@@ -389,11 +439,12 @@ function TripLoaded({ trip, me }: { readonly trip: TripDto; readonly me: string 
                 <Menu.Item
                   color="red"
                   leftSection={<IconTrash size={16} />}
+                  disabled={noSignal !== null}
                   onClick={() => {
                     setSheet('delete');
                   }}
                 >
-                  Delete trip
+                  Delete trip{later}
                 </Menu.Item>
               </>
             )}
@@ -403,8 +454,10 @@ function TripLoaded({ trip, me }: { readonly trip: TripDto; readonly me: string 
     </Stack>
   );
 
+  const waitingPanel = queued.length > 0 && <WaitingPanel trip={given} waiting={queued} now={now} />;
   const planBody = (
     <>
+      {waitingPanel}
       {trip.question && (
         <QuestionPanel
           key={`${trip.question.at} ${String(trip.question.step)}`}
@@ -431,6 +484,7 @@ function TripLoaded({ trip, me }: { readonly trip: TripDto; readonly me: string 
           trip={trip}
           me={me}
           now={now}
+          waiting={trip !== given}
           onCheckIn={checkIn}
           onHome={() => {
             setSheet('home');
@@ -439,25 +493,46 @@ function TripLoaded({ trip, me }: { readonly trip: TripDto; readonly me: string 
         />
       )}
       <DayRow trip={trip} day={shownDay} today={today} onDay={setDay} />
-      <TripPlan trip={trip} me={me} day={shownDay} today={today} sun={sun} actions={actions} />
+      <TripPlan
+        trip={trip}
+        me={me}
+        day={shownDay}
+        today={today}
+        sun={sun}
+        actions={{
+          onPin: actions.onPin,
+          onHuntDays: needsSignal(actions.onHuntDays),
+          onRemoveHunt: needsSignal(actions.onRemoveHunt),
+          onHuntAnswer: needsSignal(actions.onHuntAnswer),
+          onNoStay: needsSignal(actions.onNoStay),
+          onStay: needsSignal(actions.onStay),
+          onAddStop: needsSignal(actions.onAddStop),
+        }}
+      />
     </>
+  );
+  const checkInsBody = (
+    <Stack gap="md">
+      {waitingPanel}
+      <CheckInsTab trip={trip} />
+    </Stack>
   );
   const peopleBody = (
     <PeopleTab
       trip={trip}
       me={me}
-      onYourDates={() => {
+      onYourDates={needsSignal(() => {
         setSheet('dates');
-      }}
-      onInvite={() => {
+      })}
+      onInvite={needsSignal(() => {
         setSheet('invite');
-      }}
-      onOverdueInfo={() => {
+      })}
+      onOverdueInfo={needsSignal(() => {
         setSheet('overdue-info');
-      }}
-      onFollow={() => {
+      })}
+      onFollow={needsSignal(() => {
         setSheet('follow');
-      }}
+      })}
     />
   );
   const tabs = (
@@ -503,6 +578,7 @@ function TripLoaded({ trip, me }: { readonly trip: TripDto; readonly me: string 
         title={trip.name}
         back="trips"
         share={false}
+        noSignal={noSignal}
         fillViewport={isDesktop}
         body={
           isDesktop ? (
@@ -518,9 +594,7 @@ function TripLoaded({ trip, me }: { readonly trip: TripDto; readonly me: string 
                     <Tabs.Panel value="plan">
                       <Stack gap="md">{planBody}</Stack>
                     </Tabs.Panel>
-                    <Tabs.Panel value="check-ins">
-                      <CheckInsTab trip={trip} />
-                    </Tabs.Panel>
+                    <Tabs.Panel value="check-ins">{checkInsBody}</Tabs.Panel>
                     <Tabs.Panel value="people">{peopleBody}</Tabs.Panel>
                   </Tabs>
                 </Stack>
@@ -539,9 +613,7 @@ function TripLoaded({ trip, me }: { readonly trip: TripDto; readonly me: string 
                 </Stack>
               </Tabs.Panel>
               <Tabs.Panel value="check-ins">
-                <Box {...pad}>
-                  <CheckInsTab trip={trip} />
-                </Box>
+                <Box {...pad}>{checkInsBody}</Box>
               </Tabs.Panel>
               <Tabs.Panel value="people">
                 <Box {...pad}>{peopleBody}</Box>
@@ -603,7 +675,7 @@ function TripLoaded({ trip, me }: { readonly trip: TripDto; readonly me: string 
           onClose={() => {
             setOpened(null);
           }}
-          onChange={() => {
+          onChange={needsSignal(() => {
             const current = trip.plans.find((p) => p.id === opened.id) ?? opened;
             setOpened(null);
             if (!current.spot) return;
@@ -616,7 +688,7 @@ function TripLoaded({ trip, me }: { readonly trip: TripDto; readonly me: string 
                 radius_m: current.spot.radius_m as PlacedSpot['radius_m'],
               },
             });
-          }}
+          })}
         />
       )}
       <PlanSheet

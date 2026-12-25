@@ -197,6 +197,10 @@ export function personLine(status: Omit<TripStatusDto, 'user_id'> | null, now: D
   return { where: capital(words), when: [since, said, back].filter((p) => p !== null).join(' · ') || null, vehicle };
 }
 
+/** "Sam’s phone had no signal until 8:40 PM.", for a word that waited on the phone; without a name, the reader's own. */
+export const noSignalWords = (name: string | null, receivedAt: string, now: Date): string =>
+  `${name === null ? 'Your' : `${firstName(name)}’s`} phone had no signal until ${tripClock(receivedAt, now)}.`;
+
 /** "Overdue · due at Camp, site 14 by 6:30 PM"; once the others are told, "3 hours overdue · …". */
 export const lateWords = (late: TripLateDto, now: Date): string =>
   `${late.told_at === null ? 'Overdue' : `${overdueFor(late, now)} overdue`} · due ${dueWhere(late)} by ${tripClock(late.at, now)}`;

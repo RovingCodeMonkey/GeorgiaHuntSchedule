@@ -1,9 +1,29 @@
-import { and, asc, desc, eq, gte, inArray, isNotNull, isNull, lte, ne, notInArray, or, type SQL } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  gte,
+  inArray,
+  isNotNull,
+  isNull,
+  lte,
+  ne,
+  notInArray,
+  or,
+  sql,
+  type SQL,
+} from 'drizzle-orm';
 import { z } from 'zod';
 import { ConflictError, NotFoundError, ValidationError } from '../../../domain/errors.js';
 import type { CalendarMonth, RangeCount } from '../../../domain/calendar-month.js';
 import type { DayRange } from '../../../domain/mark-days.js';
-import { HuntRecordSchema, LocationTypeSchema, SpecificationTagSchema } from '../../../domain/hunt.js';
+import {
+  HuntRecordSchema,
+  LocationTypeSchema,
+  SpecificationTagSchema,
+  STATE_SEASON_MARK,
+} from '../../../domain/hunt.js';
 import { NOT_SPECIFIED, type SearchScope } from '../../../domain/vocabulary.js';
 import type {
   AuditActor,
@@ -681,6 +701,8 @@ interface ManualRow {
  *     in the same season); a row with weapon "Not Specified" also matches a record that names one,
  *     and an archery-only area's state-season span matches every "State Season" row (`weaponMatches`); a row an
  *     older parser named after a weapon label ("X (Archery & Primitive)") matches records of area X (`earlierNames`);
+ *     and a "State season" row matches whatever its dates when it came from the record's own printed line
+ *     (`samePrintedLine`);
  *  3. if a staff row of the season covers the new row (by its current values, the booklet values it
  *     was edited from, or the version already waiting on it), skip the new row: its values wait on
  *     the staff row as pending import data (unless they equal the row's values or the version staff
@@ -780,7 +802,7 @@ function importSeasonTx(tx: SqliteTx, input: SeasonImport): ImportSummary {
             eq(hunts.locationType, record.location_type),
             inArray(hunts.locationName, earlierNames(record.location_name)),
             eq(hunts.animalId, animalId),
-            sameDates(record, seasonStartYear),
+            or(sameDates(record, seasonStartYear), samePrintedLine(record, weaponTypeId, seasonStartYear)),
           ),
         )
         .all()
@@ -1131,6 +1153,22 @@ function sameDates(record: HuntInput, seasonStartYear: number): SQL | undefined 
     return and(lte(hunts.startDate, record.end_date), gte(hunts.endDate, record.start_date));
   }
   return and(isNull(hunts.startDate), eq(hunts.seasonStartYear, seasonStartYear));
+}
+
+/**
+ * For a "State season" record: the season's rows of the same weapon made from the same printed line. An older parser
+ * gave a label's line ("PRIMITIVE  State season.") every state season under that one weapon. The ones the area doesn't
+ * have share no day with the row that stays, so only the line tells they were the same hunt.
+ */
+function samePrintedLine(record: HuntInput, weaponTypeId: number, seasonStartYear: number): SQL | undefined {
+  const mark = record.source_text.indexOf(STATE_SEASON_MARK);
+  if (mark === -1 || !record.specifications.includes('State Season')) return undefined;
+  const line = record.source_text.slice(0, mark + STATE_SEASON_MARK.length);
+  return and(
+    eq(hunts.seasonStartYear, seasonStartYear),
+    eq(hunts.weaponTypeId, weaponTypeId),
+    sql`substr(${hunts.sourceText}, 1, length(${line})) = ${line}`,
+  );
 }
 
 /** `seed_files` key holding the link rule version booklet rows were relinked with. */

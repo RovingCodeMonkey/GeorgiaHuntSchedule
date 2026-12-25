@@ -13,11 +13,12 @@ import { areaPath, harvestPath, searchPath } from '@ga-hunts/api/addresses';
 import { z } from 'zod';
 import { LAND_HOG_STATUSES } from '../admin/feral-hogs';
 import { OUTLINE_STATES } from '../admin/outline';
-import { meQuery } from '../auth/session';
+import { meQuery, type MeUser } from '../auth/session';
 import { areaSearchSchema } from '../area/schema';
 import { harvestSchema } from '../harvest/schema';
 import { RESULTS_LIST_ID, SearchPage } from '../pages/SearchPage';
 import { searchSchema } from '../search/schema';
+import { useUiStore } from '../state/ui';
 import { SEARCH_LINK, STATE } from './addresses';
 import { ErrorScreen } from './ErrorScreen';
 import { Root } from './Root';
@@ -195,11 +196,31 @@ const stopEmailsRoute = createRoute({
 
 // ----- Signed-in pages -------------------------------------------------------------------------
 
+/**
+ * A trip's page, or the list, opens from the phone's own copies when the site can't say who is signed in. `user` is null then:
+ * the pages under it must not need one. Null when it has to wait for the site.
+ */
+async function openTripWithoutSession(
+  queryClient: QueryClient,
+  pathname: string,
+): Promise<{ user: MeUser | null } | null> {
+  if (!useUiStore.getState().tripsOnPhone || !/^\/trips(?:\/\d+)?\/?$/.test(pathname)) return null;
+  try {
+    const { openWithoutSession } = await import('../trips/copies');
+    return await openWithoutSession(queryClient);
+  } catch {
+    // Its file is gone after a release: the page opens as it does with signal.
+    return null;
+  }
+}
+
 /** Pathless layout: everything under it needs a session (else → /login?redirect=…). */
 const signedInRoute = createRoute({
   getParentRoute: () => rootRoute,
   id: 'signed-in',
-  beforeLoad: async ({ context, location }) => {
+  beforeLoad: async ({ context, location }): Promise<{ user: MeUser | null }> => {
+    const opened = await openTripWithoutSession(context.queryClient, location.pathname);
+    if (opened) return opened;
     const me = await context.queryClient.query(meQuery);
     if (!me.user) throw redirect({ to: '/login', search: { redirect: location.href } });
     return { user: me.user };
@@ -272,7 +293,7 @@ const adminRoute = createRoute({
   path: '/admin',
   beforeLoad: ({ context, location }) => {
     const { user } = context;
-    if (!user.staff) throw redirect(SEARCH_LINK);
+    if (!user?.staff) throw redirect(SEARCH_LINK);
     if (user.staffSessionExpired)
       throw redirect({ to: '/login', search: { redirect: location.href, notice: 'expired' } });
     if (!user.mfaEnrolled) throw redirect({ to: '/account', search: { mfa: 'required' } });

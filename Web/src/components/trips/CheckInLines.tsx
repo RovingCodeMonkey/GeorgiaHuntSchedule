@@ -45,6 +45,8 @@ export interface CheckInLine {
   readonly text: string;
   readonly note?: string;
   readonly at: string;
+  /** When it got here, if it waited on a phone without signal; else null. */
+  readonly received_at: string | null;
 }
 
 /**
@@ -89,6 +91,11 @@ export function CheckInLines({
                   <Text size="sm" style={{ overflowWrap: 'anywhere' }}>
                     {line.text}
                   </Text>
+                  {line.received_at && (
+                    <Text size="xs" c="dimmed">
+                      The phone had no signal until {tripClock(line.received_at, new Date(line.at))}.
+                    </Text>
+                  )}
                   {line.note && (
                     <Text size="sm" c="dimmed" style={{ overflowWrap: 'anywhere', whiteSpace: 'pre-wrap' }}>
                       “{line.note}”

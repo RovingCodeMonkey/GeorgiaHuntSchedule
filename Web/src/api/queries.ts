@@ -283,7 +283,7 @@ export function useAreaHarvest(
   });
 }
 
-const areaLandQuery = (id: number) =>
+export const areaLandQuery = (id: number) =>
   ({
     queryKey: ['public-land', id],
     queryFn: () => unwrap(api['public-lands'][':id'].$get({ param: { id: String(id) } })),

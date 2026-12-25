@@ -3,19 +3,23 @@ import { cleanup, configure } from '@testing-library/react';
 import { afterEach, vi } from 'vitest';
 import { resetCalendarOpen } from '../src/state/calendarOpen';
 import { useUiStore } from '../src/state/ui';
+import { dropCheckIns, dropTrips, savedTrips, waitingCheckIns } from '../src/trips/phoneStore';
 
 // Lazy routes (auth, account, admin) load their chunk on first render; with every test file
 // running in parallel (and `npm run check` running the API's tests first) a file's first page can
 // take longer than 4 s. Tests still time out at 15 s (vitest.config.ts).
 configure({ asyncUtilTimeout: 10_000 });
 
-afterEach(() => {
+afterEach(async () => {
   cleanup();
   localStorage.clear();
   // Remembered on the device: opened filter sections, and that someone was signed in, which holds back the first search.
-  useUiStore.setState({ filterSections: [], wasSignedIn: false });
+  useUiStore.setState({ filterSections: [], wasSignedIn: false, tripsOnPhone: false });
   // Bars opened in place are kept in memory for the browser's Back: each test starts with all closed.
   resetCalendarOpen();
+  // What a phone keeps of trips. jsdom has no database, so it is in memory.
+  await dropCheckIns((await waitingCheckIns()).map((i) => i.client_id));
+  await dropTrips(await savedTrips());
 });
 
 // jsdom lacks these browser APIs that Mantine relies on.

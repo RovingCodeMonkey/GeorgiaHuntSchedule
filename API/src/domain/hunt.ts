@@ -24,6 +24,9 @@ export type LocationType = z.infer<typeof LocationTypeSchema>;
 export const SpecificationTagSchema = z.enum(SPECIFICATION_TAGS);
 export type SpecificationTag = z.infer<typeof SpecificationTagSchema>;
 
+/** Between a "State season" listing's printed line and the statewide dates it was given, in a row's source text. */
+export const STATE_SEASON_MARK = ' → ';
+
 /** Tags that only make sense on deer rows (see multi-species splitting). */
 export const DEER_ONLY_TAGS: ReadonlySet<SpecificationTag> = new Set([
   'Buck Only',
@@ -153,8 +156,8 @@ export interface DraftHunt {
   readonly date_ranges: readonly RawDateRange[];
   readonly follows_state_season: boolean;
   /**
-   * Set when one label named several weapons ("ARCHERY & PRIMITIVE") and this draft is one of them: a state season
-   * gives it only its own weapon's dates, never the state's firearms season.
+   * Set when a label names the draft's weapon ("PRIMITIVE", or one of "ARCHERY & PRIMITIVE"): a state season gives it
+   * only its own weapon's dates, never the state's other seasons.
    */
   readonly own_weapon_season?: boolean;
   readonly dates_not_published: boolean;

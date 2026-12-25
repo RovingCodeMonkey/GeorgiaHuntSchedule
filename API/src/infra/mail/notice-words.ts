@@ -5,6 +5,7 @@
 import {
   countyWords,
   firstName,
+  NO_SIGNAL_MS,
   phoneWords,
   placeWords,
   tripClock,
@@ -17,8 +18,6 @@ import type { TripDueState } from '../../domain/trip-due.js';
 import { oneLine } from './templates.js';
 
 export const HEADERS = { 'Auto-Submitted': 'auto-generated' };
-/** A tap that took longer than this to get here waited for a signal. */
-const SLOW_MS = 10 * 60_000;
 
 /** "at Camp, site 14", "home", "back" when nobody said where. */
 export const dueWhere = (what: 'back' | 'home', place: VisiblePlace | null): string =>
@@ -106,9 +105,9 @@ export function checkInSubject(full: string, line: Pick<TripLine, 'place'> & { k
 export function saidAtLines(line: TripLine & { readonly at: string }, receivedAt: string, now: Date): string[] {
   const first = firstName(oneLine(line.about.name));
   if (line.by?.id !== line.about.id) return [`That was at ${tripMoment(line.at, now)}.`];
-  const slow = Date.parse(receivedAt) - Date.parse(line.at) > SLOW_MS;
+  const late = Date.parse(receivedAt) - Date.parse(line.at) > NO_SIGNAL_MS;
   return [
     `${first} checked in at ${tripMoment(line.at, now)}.`,
-    ...(slow ? [`${first}’s phone had no signal until now.`] : []),
+    ...(late ? [`${first}’s phone had no signal until now.`] : []),
   ];
 }

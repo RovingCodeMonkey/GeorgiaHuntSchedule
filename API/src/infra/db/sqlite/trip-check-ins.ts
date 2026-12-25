@@ -9,6 +9,7 @@ import type {
   DueAnswerInput,
   HeardInput,
   PhonePlace,
+  PhoneTrip,
   TripNow,
   TripVehicleInput,
 } from '../../../domain/stores.js';
@@ -21,6 +22,7 @@ import {
   MAX_CHECK_INS,
   PHONE_PLACE_WINDOW_MS,
   PHONE_PLACES_KEPT_MS,
+  PHONE_TRIP_DAYS,
   placeWords,
   statusOf,
   tappedAt,
@@ -30,6 +32,7 @@ import {
   type TripStateKind,
 } from '../../../domain/trip-events.js';
 import {
+  addDays,
   canSeeItem,
   dueIn,
   duePlace,
@@ -169,12 +172,23 @@ function writeVehicle(
     .run();
 }
 
-/** One check-in, with its vehicle. Sent twice with one `clientId`, the second changes nothing and gives the first's id. */
+/**
+ * One check-in, with its vehicle and where the phone was. Sent twice with one `clientId`, the second adds at most the phone's
+ * place, when the first came without one, and gives the first's id.
+ */
 export function checkInTx(tx: SqliteTx, state: TripState, userId: string, input: CheckInInput): number {
   const by = { userId };
-  const before = sentBefore(tx, state.id, by, input.clientId);
-  if (before !== null) return before;
   const received = new Date();
+  // Never a reason to refuse the check-in itself.
+  const withPhone = (id: number): number => {
+    const { phone } = input;
+    if (!phone || phoneRefusal(phoneRow(tx, state.id, id, userId), received) !== null) return id;
+    const taken = phone.at === null ? null : tappedAt(phone.at, input.sentAt, received);
+    writePhonePlace(tx, state.id, id, userId, { ...phone, at: taken }, received);
+    return id;
+  };
+  const before = sentBefore(tx, state.id, by, input.clientId);
+  if (before !== null) return withPhone(before);
   const now = received.toISOString();
   const at = tappedAt(input.at, input.sentAt, received);
   checkBackBy(at, input.backBy);
@@ -214,7 +228,7 @@ export function checkInTx(tx: SqliteTx, state: TripState, userId: string, input:
   }
   settleTrip(tx, state, rev, now);
   afterLine(tx, state, { id, aboutId: userId, by }, received);
-  return id;
+  return withPhone(id);
 }
 
 interface NewLine {
@@ -372,7 +386,21 @@ export function savePhonePlaceTx(
   userId: string,
   place: PhonePlace,
 ): void {
-  const row = tx
+  const now = new Date();
+  const refusal = phoneRefusal(phoneRow(tx, tripId, eventId, userId), now);
+  if (refusal) throw refusal;
+  writePhonePlace(tx, tripId, eventId, userId, place, now);
+}
+
+interface PhoneRow {
+  readonly kind: string;
+  readonly createdAt: string;
+  readonly saved: number | null;
+}
+
+/** Someone's own check-in, not taken back, and whether it has a place already. */
+function phoneRow(tx: SqliteTx, tripId: number, eventId: number, userId: string): PhoneRow | undefined {
+  return tx
     .select({ kind: tripEvents.kind, createdAt: tripEvents.createdAt, saved: tripPhonePlaces.eventId })
     .from(tripEvents)
     .leftJoin(tripPhonePlaces, eq(tripPhonePlaces.eventId, tripEvents.id))
@@ -386,13 +414,26 @@ export function savePhonePlaceTx(
       ),
     )
     .get();
-  if (!row) throw new NotFoundError('No such check-in');
-  if (row.kind !== 'leaving' && row.kind !== 'arrived') throw new ValidationError('Home safe has no place');
-  if (row.saved !== null) throw new ConflictError('This check-in has a place');
-  const now = new Date();
-  if (now.getTime() - Date.parse(row.createdAt) > PHONE_PLACE_WINDOW_MS) {
-    throw new ConflictError('It’s too late for this check-in’s place');
-  }
+}
+
+/** Why a check-in can't have the phone's place (any more), or null when it can. */
+function phoneRefusal(row: PhoneRow | undefined, now: Date): Error | null {
+  if (!row) return new NotFoundError('No such check-in');
+  if (row.kind !== 'leaving' && row.kind !== 'arrived') return new ValidationError('Home safe has no place');
+  if (row.saved !== null) return new ConflictError('This check-in has a place');
+  return now.getTime() - Date.parse(row.createdAt) > PHONE_PLACE_WINDOW_MS
+    ? new ConflictError('It’s too late for this check-in’s place')
+    : null;
+}
+
+function writePhonePlace(
+  tx: SqliteTx,
+  tripId: number,
+  eventId: number,
+  userId: string,
+  place: PhonePlace,
+  now: Date,
+): void {
   const at = place.at !== null && place.at < now.toISOString() ? place.at : now.toISOString();
   tx.insert(tripPhonePlaces)
     .values({ eventId, lat: place.lat, lon: place.lon, accuracyM: place.accuracyM, county: place.county, at })
@@ -458,6 +499,34 @@ export function hasBegun(tx: SqliteTx, tripId: number): boolean {
       .limit(1)
       .get() !== undefined
   );
+}
+
+/** Trips to keep on the phone at most: the soonest first. */
+const MAX_PHONE_TRIPS = 10;
+
+/**
+ * The trips the user's phone keeps for when it has no signal: those they are going on that start within a week, are on, or were
+ * over less than a week ago by their own dates, and any they are still out on. With each one's `rev`, so the phone knows
+ * whether what it has is the latest.
+ */
+export function phoneTrips(db: SqliteDb, userId: string, today: string): PhoneTrip[] {
+  const from = sql<string>`coalesce(${tripMembers.fromDate}, ${trips.fromDate})`;
+  const to = sql<string>`coalesce(${tripMembers.toDate}, ${trips.toDate})`;
+  const out = sql`(${trips.endedAt} is null and exists (select 1 from trip_events e where e.trip_id = ${trips.id} and e.about_id = ${userId} and e.removed_at is null))`;
+  return db
+    .select({ id: trips.id, rev: trips.rev })
+    .from(tripMembers)
+    .innerJoin(trips, eq(trips.id, tripMembers.tripId))
+    .where(
+      and(
+        eq(tripMembers.userId, userId),
+        eq(tripMembers.status, 'going'),
+        sql`((${from} <= ${addDays(today, PHONE_TRIP_DAYS)} and ${to} >= ${addDays(today, -PHONE_TRIP_DAYS)}) or ${out})`,
+      ),
+    )
+    .orderBy(from, trips.id)
+    .limit(MAX_PHONE_TRIPS)
+    .all();
 }
 
 /**

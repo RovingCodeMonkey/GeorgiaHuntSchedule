@@ -55,6 +55,8 @@ export interface TripStatusDto {
    * `by` is null for a follower, and once their account is gone.
    */
   readonly heard: { readonly by: FriendDto | null; readonly name: string; readonly at: string } | null;
+  /** When their latest word got here, if their phone had no signal when they tapped; else null. */
+  readonly received_at: string | null;
   readonly vehicle: TripVehicleDto | null;
   readonly late: TripLateDto | null;
 }
@@ -117,6 +119,8 @@ export interface TripEventDto {
   readonly note: string;
   /** When it was tapped. */
   readonly at: string;
+  /** When it got here, if the phone had no signal at the tap; else null. */
+  readonly received_at: string | null;
 }
 
 const placeDto = (p: VisiblePlace): TripPlaceDto => ({ kind: p.kind, item_id: p.itemId, name: p.name, area: p.area });
@@ -144,6 +148,7 @@ export const whereDto = (s: Omit<VisibleStatus, 'userId'>): Omit<TripStatusDto, 
   since: s.since,
   back_by: s.backBy,
   heard: s.heard && { by: s.heard.by && personDto(s.heard.by), name: s.heard.name, at: s.heard.at },
+  received_at: s.receivedAt,
   vehicle: s.vehicle && {
     place: placeDto(s.vehicle.place),
     spot: s.vehicle.spot && { lat: s.vehicle.spot.lat, lon: s.vehicle.spot.lon },
@@ -192,6 +197,7 @@ export const eventDto = (e: VisibleEvent): TripEventDto => ({
   text: lineText(e),
   note: e.note,
   at: e.at,
+  received_at: e.receivedAt,
 });
 
 /** A line in words. The day of a time is told from the day the line was sent, so an old line reads as it did. */

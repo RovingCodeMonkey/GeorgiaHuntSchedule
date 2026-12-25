@@ -1,5 +1,12 @@
 import type { BookletProfile } from '../config/profile.js';
-import type { DraftHunt, LocationType, MonthDay, RawDateRange, SpecificationTag } from '../domain/hunt.js';
+import {
+  STATE_SEASON_MARK,
+  type DraftHunt,
+  type LocationType,
+  type MonthDay,
+  type RawDateRange,
+  type SpecificationTag,
+} from '../domain/hunt.js';
 import { SEASON_ROLLOVER_MONTH } from '../domain/season-dates.js';
 import type { CountyZone } from '../domain/county-zone.js';
 import type { LocationIndex, LocationInfo } from './locations.js';
@@ -21,7 +28,8 @@ export interface StateSeasonResult {
  *  - animals with county-defined zones (bear) use the zone holding the area's county;
  *  - other animals use the public-land variant if one exists, else "Statewide";
  *  - special methods (falconry, trapping) are not part of the general season;
- *  - a draft whose label named several weapons ("ARCHERY & PRIMITIVE") takes only its own weapon's rows.
+ *  - a draft whose weapon comes from its label ("PRIMITIVE", "ARCHERY & PRIMITIVE") takes only that weapon's rows,
+ *    when the state has a season for that weapon.
  * Every resolved row is tagged "State Season".
  */
 export function resolveStateSeasons(
@@ -66,7 +74,11 @@ export function resolveStateSeasons(
         }
       }
 
-      if (draft.own_weapon_season) sources = sources.filter((s) => s.source.weapon_type === draft.weapon_type);
+      // Only where the state has a season for that weapon: small game under "SHOTGUN & ARCHERY" follows its one season.
+      const ownSeason = (s: DraftHunt): boolean => s.weapon_type === draft.weapon_type;
+      if (draft.own_weapon_season && statewide.some((s) => s.animals.includes(animal) && ownSeason(s))) {
+        sources = sources.filter((s) => ownSeason(s.source));
+      }
       if (sources.length === 0) continue;
       resolvedAny = true;
       if (archeryOnlyDraft(draft) && config.zoneAnimals.includes(animal)) {
@@ -79,7 +91,7 @@ export function resolveStateSeasons(
             follows_state_season: true,
             specifications: mergeTags(draft.specifications, ['State Season']),
             bag_limit_notes: [draft.bag_limit_notes, span.zoneNote].filter(Boolean).join('; '),
-            source_text: `${draft.source_text} → ${span.names}: first opening to last closing`,
+            source_text: `${draft.source_text}${STATE_SEASON_MARK}${span.names}: first opening to last closing`,
           });
         }
         continue;
@@ -96,7 +108,7 @@ export function resolveStateSeasons(
           follows_state_season: true,
           specifications: mergeTags(draft.specifications, source.specifications, ['State Season']),
           bag_limit_notes: [draft.bag_limit_notes, zoneNote].filter(Boolean).join('; '),
-          source_text: `${draft.source_text} → ${source.location_name}: ${source.source_text}`,
+          source_text: `${draft.source_text}${STATE_SEASON_MARK}${source.location_name}: ${source.source_text}`,
         });
       }
     }

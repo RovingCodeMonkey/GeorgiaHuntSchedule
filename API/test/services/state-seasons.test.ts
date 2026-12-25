@@ -97,6 +97,24 @@ describe('resolveStateSeasons', () => {
     ]);
   });
 
+  it("leaves a label's weapon without dates where only other zones have its season", () => {
+    const primitive = draft({ weapon_type: 'Primitive Weapons', follows_state_season: true, own_weapon_season: true });
+    expect(resolve(['Orange'], primitive).map((r) => [r.weapon_type, days(r)])).toEqual([['Primitive Weapons', []]]);
+  });
+
+  it('follows the one season small game has under a "SHOTGUN & ARCHERY" label', () => {
+    const squirrel = { location_type: 'Statewide' as const, location_name: 'Statewide', animals: ['Squirrel'] };
+    const label = { weapon_type: 'Shotgun & Archery', follows_state_season: true, own_weapon_season: true };
+    const { drafts, warnings } = resolveStateSeasons(
+      [draft({ ...label, animals: ['Squirrel'] })],
+      [...STATEWIDE, draft({ ...squirrel, weapon_type: 'Small Game Weapons', date_ranges: [range('8/15', '2/28')] })],
+      buildLocationIndex([]),
+      georgiaProfile,
+    );
+    expect(drafts.map((r) => [r.weapon_type, days(r)])).toEqual([['Shotgun & Archery', ['8/15-2/28']]]);
+    expect(warnings).toEqual([]);
+  });
+
   it('gives a split archery-only area one span per zone', () => {
     const rows = resolve(
       ['Green', 'Orange'],
