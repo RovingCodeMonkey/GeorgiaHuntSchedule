@@ -25,7 +25,7 @@ Status: **Done** (Dec 25, 2026), in one PR (no migration). Found while building
 - **Checked:** loaded over the old seeds, 30 booklet hunts merge into the right one, every other keeps its id, and each year
   holds exactly the hunts of its seed. The feral hog hunts follow. The two 2026 hunts only Gemini could read (Altamaha
   Butler Island waterfowl, Redlands coyote) are kept.
-- **Left for later:** [other words that narrow a state season](../plans/2026-12-state-season-leftovers.md).
+- **Left for later:** [other words that narrow a state season](2026-12-state-season-notes.md).
 
 ## What is wrong
 
