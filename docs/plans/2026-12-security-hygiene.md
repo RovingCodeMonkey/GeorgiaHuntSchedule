@@ -3,10 +3,10 @@
 <!-- plan
 index: What `/health` tells the public (the last of the security follow-ups)
 status: Todo
-next: Owner chooses: keep it (the default), or show less and build `chore/health-detail` (Sonnet, medium)
+next: Owner chooses: keep it (the default), or show less and build `chore/health-detail`
 mockups: no
-build: none
-gemini: none
+build: later: Opus, high
+gemini: later: Neon, high
 -->
 
 Status: **Todo** (Dec 24, 2026), waiting for the owner's choice. This was item 6 of the security and housekeeping

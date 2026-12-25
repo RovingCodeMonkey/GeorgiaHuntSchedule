@@ -5,8 +5,8 @@ index: Harvest map and export
 status: Parked
 next: Only if users ask for them
 mockups: no
-build: none
-gemini: none
+build: later: Opus, medium
+gemini: later: Orchestrator (Neon)
 -->
 
 Status: **parked** (Dec 3, 2026). These are possible follow-ups to the harvest results page (`/harvest`, PR #4).
