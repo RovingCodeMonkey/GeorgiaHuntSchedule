@@ -18,7 +18,7 @@ Status: **Done** (Dec 24, 2026), in one PR (no migration). Found while building
   as their booklet pages print them. No turkey or bear hunt changed, and 2025 and 2026 are the same.
 - **Checked:** loaded over the old seeds, 29 hunts merge away, none is inserted and every other hunt keeps its id. The
   feral hog hunts at four areas follow the shorter deer dates in both years.
-- **Left for later:** [two other ways a state season is read wrong](../plans/2026-12-state-season-lines.md).
+- **Left for later:** [two other ways a state season is read wrong](2026-12-state-season-lines.md).
 
 ## What is wrong
 
