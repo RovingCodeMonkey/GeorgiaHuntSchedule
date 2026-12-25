@@ -445,7 +445,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
         const again = {
           client_id: `again-${project}-${colorScheme}-${String(Date.now())}`,
           what: 'arrived',
-          where: { place: 'The creek' },
+          where: { words: 'The creek' },
         };
         const out = await page.request.post(`${nowPath}/check-ins`, {
           data: { ...again, at: new Date().toISOString() },

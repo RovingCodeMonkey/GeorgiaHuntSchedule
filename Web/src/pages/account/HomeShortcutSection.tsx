@@ -160,7 +160,13 @@ function SetUp({ made }: { readonly made: NewHomeShortcutResponse }): JSX.Elemen
         <List type="ordered" spacing={6} size="sm">
           <List.Item>
             Samsung’s routines can’t call a web address by themselves. Install the free app{' '}
-            <Anchor href="https://http-shortcuts.rmy.ch/" target="_blank" rel="noopener noreferrer" inherit>
+            <Anchor
+              href="https://http-shortcuts.rmy.ch/"
+              target="_blank"
+              rel="noopener noreferrer"
+              underline="always"
+              inherit
+            >
               HTTP Shortcuts
             </Anchor>
             .

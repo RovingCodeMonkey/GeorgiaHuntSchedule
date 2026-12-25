@@ -442,7 +442,7 @@ test('a phone set up on the account page marks its owner home safe, who takes it
     data: {
       client_id: `out-${project}-${String(Date.now())}`,
       what: 'arrived',
-      where: { place: 'The creek' },
+      where: { words: 'The creek' },
       at: new Date().toISOString(),
     },
   });
