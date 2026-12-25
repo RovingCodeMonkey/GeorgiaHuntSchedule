@@ -1,9 +1,9 @@
-# Plan: waterfowl and quail where a part of an area has days of its own
+# Plan: waterfowl where a part of an area has days of its own
 
 <!-- plan
-index: Waterfowl and quail where only a part of an area has its own days (Big Lazer Creek, West Point, the national forest)
+index: Waterfowl where only a part of an area has its own days (Big Lazer Creek and West Point, past seasons)
 status: Todo
-next: The owner answers the question in section 1 (quail in the national forest west of I-75), then build as `fix/season-area-parts`
+next: Build as `fix/season-area-parts` (no migration)
 mockups: no
 build: Opus, high
 gemini: Neon, extra
@@ -14,12 +14,7 @@ Status: **Todo** (Dec 25, 2026). Found while building
 
 ## What is wrong
 
-**1. Quail in the Chattahoochee National Forest outside of WMAs (2026): a question for the owner.** The booklet lists "QUAIL (WEST
-OF I-75): Jan. 1-31", and "Small game: State Seasons" for the whole forest. Stored are both: January west of I-75, and every day
-from Nov. 14 to Feb. 28 for the whole forest. The owner's rule (Dec 25) is about WMAs. Is January the only quail season west of I-75,
-with the daily season east of it? Until the owner says so, both stay.
-
-**2. Waterfowl on a part's days is stored for the whole area (past seasons only).**
+Waterfowl on a part's days is stored for the whole area, in past seasons only.
 
 | Booklet      | Area            | Printed                                                                                                                              | Stored                       |
 | ------------ | --------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------- |
@@ -30,11 +25,10 @@ Big Lazer Creek's 2025 row doesn't name the PFA either.
 
 ## What to change
 
-1. If the owner says so, keep quail's daily season for the forest only east of I-75.
-2. In `API/src/parser/listings.ts`, give a state season one draft for each part its prose names ("PFA", "Daniels Pond and Pond 1"),
+1. In `API/src/parser/listings.ts`, give a state season one draft for each part its prose names ("PFA", "Daniels Pond and Pond 1"),
    with that part's weekdays, and one for the rest of the area without them.
-3. The rows change place, so check that a re-import moves their marks (`samePrintedLine` in `hunt-store.ts`).
-4. Rebuild all four booklets, look at every row that changes, then export the seeds again.
+2. The rows change place, so check that a re-import moves their marks (`samePrintedLine` and `wholeAreaName` in `hunt-store.ts`).
+3. Rebuild all four booklets, look at every row that changes, then export the seeds again.
 
 ## How to test it
 

@@ -9,8 +9,9 @@ Status: **Done** (Dec 25, 2026), in one PR (no migration). Found while building
 ## How the build differed
 
 - **Quail (section 1), the owner's answer:** "If a wma displays specific quail dates, those are its only dates." Built for every
-  area with listed quail dates, not only the two. One place that isn't a WMA is left as it was, with a question for the owner:
-  the Chattahoochee National Forest outside of WMAs lists quail for the part west of I-75.
+  area with listed quail dates, not only the two. The Chattahoochee National Forest outside of WMAs isn't a WMA and lists quail
+  only for the part west of I-75. Asked about it, the owner agreed the same day: January only there, and the daily season east of
+  I-75. The hunt the whole forest had becomes the east part's, with its marks.
 - **Closed animals (section 2)** also closed foxes and bobcats at Doerun Pitcherplant Bog, whose own box says "No fox squirrel, fox,
   or bobcat hunting.".
 - **Waterfowl (section 3)** changed at Clybel only, in all four years. The other areas' small game follows the state season, or
