@@ -2,6 +2,7 @@ import { expect, test, type Browser, type Page } from '@playwright/test';
 import dayjs from 'dayjs';
 import { ADMIN_E2E_URL } from './support/admin-env';
 import { acceptInviteAndSignIn, inviteAll } from './support/accounts';
+import { openHunts } from './support/area-hunts';
 
 /**
  * Friends against the sign-in e2e server (its own fresh database, so these tests may write).
@@ -82,6 +83,7 @@ test('a hunter finds another by email, they become friends, and each sees the ot
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
   const list = `/hunt/georgia?view=list&when=dates&start_date=${today}&public_land=%5B${String(landId)}%5D`;
   await page.goto(list);
+  await openHunts(page, LAND);
   await page
     .getByRole('button', { name: /^Plan / })
     .first()
@@ -99,6 +101,7 @@ test('a hunter finds another by email, they become friends, and each sees the ot
   await expect(page.getByRole('button', { name: new RegExp(`^Going · ${day.format('MMM D')}: `) })).toBeVisible();
 
   await bob.goto(list);
+  await openHunts(bob, LAND);
   const bubbles = bob.getByRole('button', { name: `1 friend going: ${ann}.` });
   await expect(bubbles).toBeVisible();
   await bubbles.click();
@@ -124,9 +127,11 @@ test('a hunter finds another by email, they become friends, and each sees the ot
   await received.getByRole('button', { name: 'Accept' }).click();
   await expect(bob.getByText(/marked Going for those days/)).toBeVisible();
   await bob.goto(list);
+  await openHunts(bob, LAND);
   await expect(bob.getByRole('button', { name: new RegExp(`^Going · ${day.format('MMM D')}: `) })).toBeVisible();
 
   await page.reload();
+  await openHunts(page, LAND);
   await expect(page.getByRole('button', { name: `1 friend going: ${bobName}.` })).toBeVisible();
   await page.goto('/friends');
   const sent = page.getByRole('region', { name: 'Hunt invites' });
