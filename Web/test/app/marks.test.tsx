@@ -23,6 +23,7 @@ import { captureDownloads, icsEvents } from '../download';
 import { harvestStat } from '../msw/harvest';
 import { animalGroupsOf, huntDto, huntPage } from '../msw/hunts';
 import { quickFiltersHandler } from '../msw/quickFilters';
+import { IN_SEASON } from '../msw/season';
 
 /** Quick filter count bodies the header sent, newest last. */
 const quickBodies: Record<string, unknown>[] = [];
@@ -46,6 +47,7 @@ const OPTIONS: FilterOptions = {
   landChanges: [],
   statsUrl: null,
   assistantUrl: null,
+  ...IN_SEASON,
   quickFilters: [],
   publicLands: [
     { id: 1, name: 'Allatoona WMA' },

@@ -8,6 +8,15 @@ describe('resolveWhen', () => {
     expect(resolveWhen({}, true)).toBe('now');
     expect(resolveWhen({}, false)).toBe('any');
   });
+
+  it('is "any" on the latest year’s public side while no season is open, unless the URL says otherwise', () => {
+    expect(resolveWhen({}, true, 'ended')).toBe('any');
+    expect(resolveWhen({}, true, 'before')).toBe('any');
+    expect(resolveWhen({}, true, 'in')).toBe('now');
+    expect(resolveWhen({}, true, null)).toBe('now');
+    expect(resolveWhen({ when: 'now' }, true, 'ended')).toBe('now');
+    expect(resolveWhen({ scope: 'statewide' }, true, 'ended')).toBe('now');
+  });
 });
 
 describe('dateWindow', () => {

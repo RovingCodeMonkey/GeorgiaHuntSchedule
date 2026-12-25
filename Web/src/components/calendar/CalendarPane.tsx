@@ -1,3 +1,4 @@
+import type { OffSeason } from '@ga-hunts/api/season-phase';
 import { Group, SegmentedControl, Stack } from '@mantine/core';
 import { useEffect, useMemo, useState, type JSX } from 'react';
 import { useCalendarMonths } from '../../api/queries';
@@ -41,6 +42,8 @@ export interface CalendarPaneProps {
   readonly landNames: ReadonlyMap<number, string>;
   /** The hunt year shown (My hunts keeps that year's marks); null until known. */
   readonly season: number | null;
+  /** Why nothing is open, while no season is (`ResolvedSearch.offSeason`). */
+  readonly offSeason: OffSeason | null;
   /** The profile's animal groups; the first (big game) stays open in a busy week and leads the drawer. */
   readonly animalGroups?: readonly AnimalGroupOption[] | undefined;
   /** The year and side's animals (Availability's animal filter). */
@@ -206,6 +209,7 @@ export function CalendarPane(props: CalendarPaneProps): JSX.Element {
           landNames={props.landNames}
           primary={primary}
           season={season}
+          offSeason={props.offSeason}
           {...shared}
         />
       )}

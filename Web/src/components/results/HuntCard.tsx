@@ -17,6 +17,7 @@ import { AnchorLink } from '../AnchorLink';
 import { ButtonLink } from '../ButtonLink';
 import type { DateWindow } from '../../search/when';
 import { HuntRutLine } from '../rut/RutTags';
+import { LastSeasonBadge } from '../season/LastSeason';
 import { NearbyHarvestLine } from '../nearby/NearbyHarvest';
 import { AcornsLine } from '../mast/Acorns';
 import { hogRuleLine, hogSeasonLines } from '../../hogs/hogs';
@@ -55,6 +56,7 @@ export function HuntCard({
   searchDates = NO_DATES,
   rutFiltered = false,
   bucks = false,
+  lastSeason = false,
   onShowOnMap,
   onPreviewOnMap,
 }: {
@@ -64,6 +66,8 @@ export function HuntCard({
   readonly rutFiltered?: boolean;
   /** "Trophy bucks + success" is on: the harvest line counts bucks only. */
   readonly bucks?: boolean;
+  /** The latest hunt year is over: a badge beside the dates says so. */
+  readonly lastSeason?: boolean;
   readonly onShowOnMap?: (() => void) | undefined;
   readonly onPreviewOnMap?: ((on: boolean) => void) | undefined;
 }): JSX.Element {
@@ -171,6 +175,7 @@ export function HuntCard({
           <Text size="sm" c={dates ? undefined : 'dimmed'} fs={dates ? undefined : 'italic'}>
             {dates ?? 'Dates not published'}
           </Text>
+          {lastSeason && <LastSeasonBadge />}
         </Group>
         {shown}
         <TagBadges tags={hunt.specifications} />

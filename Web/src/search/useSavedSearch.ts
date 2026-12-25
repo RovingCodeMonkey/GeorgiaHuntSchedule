@@ -1,4 +1,5 @@
 import type { MeResponse, SavedSearch } from '@ga-hunts/api/rpc';
+import { isOffSeason } from '@ga-hunts/api/season-phase';
 import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { getRouteApi } from '@tanstack/react-router';
 import { useEffect, useRef } from 'react';
@@ -7,6 +8,7 @@ import { api, unwrap } from '../api/client';
 import { meQuery, useMe } from '../auth/session';
 import { fromSaved, hasFilterParams, sameSearch, toSaved } from './saved';
 import type { SearchState } from './schema';
+import { useSeasonPhase } from './useSeasonPhase';
 import { todayIso } from './when';
 
 const route = getRouteApi('/hunt/$state/');
@@ -43,6 +45,7 @@ export function useRememberedSearch(search: SearchState): void {
   const navigate = route.useNavigate();
   const me = useMe().data;
   const user = me?.user ?? null;
+  const phase = useSeasonPhase();
   const pending = useRef<SavedSearch | null>(null);
   const timer = useRef<number | undefined>(undefined);
 
@@ -54,10 +57,12 @@ export function useRememberedSearch(search: SearchState): void {
       return;
     }
     if (me === undefined) return; // still asking: the default search shows meanwhile
-    restoreChecked = true;
     const saved = me.user?.remember_search ? me.user.saved_search : null;
-    if (saved) void navigate({ ...SEARCH_LINK, search: fromSaved(saved, todayIso()), replace: true });
-  }, [me, search, navigate]);
+    if (saved && phase === null) return; // what "Open now" becomes depends on it
+    restoreChecked = true;
+    if (saved)
+      void navigate({ ...SEARCH_LINK, search: fromSaved(saved, todayIso(), isOffSeason(phase)), replace: true });
+  }, [me, search, navigate, phase]);
 
   // Save.
   const remember = user?.remember_search === true;

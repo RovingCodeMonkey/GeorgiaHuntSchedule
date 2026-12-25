@@ -1,5 +1,6 @@
+import { isOffSeason, type SeasonPhase } from '@ga-hunts/api/season-phase';
 import dayjs from 'dayjs';
-import type { SearchState, When } from './schema';
+import { scopeOf, type SearchState, type When } from './schema';
 
 /** A date window for the API; either end may be open. Hunts match if open on any day in it. */
 export interface DateWindow {
@@ -33,12 +34,14 @@ export function todayIso(now: Date = new Date()): string {
 
 /**
  * The date mode in effect. Without a choice in the URL: given dates mean "dates"; otherwise the
- * latest hunt year opens on "open now", and older years (where nothing is open today) on "any".
+ * latest hunt year opens on "open now", and older years (where nothing is open today) on "any". So does the
+ * latest one's public side while no season is open there (`phase`; null = not known yet).
  */
-export function resolveWhen(search: SearchState, isLatestSeason: boolean): When {
+export function resolveWhen(search: SearchState, isLatestSeason: boolean, phase: SeasonPhase | null = null): When {
   if (search.when) return search.when;
   if (search.start_date || search.end_date) return 'dates';
-  return isLatestSeason ? 'now' : 'any';
+  if (!isLatestSeason) return 'any';
+  return scopeOf(search) === 'public' && isOffSeason(phase) ? 'any' : 'now';
 }
 
 /**

@@ -35,6 +35,7 @@ import {
 } from '../msw/calendar';
 import { animalGroupsOf, huntDto, huntPage } from '../msw/hunts';
 import { QUICK_FILTERS, quickFiltersHandler } from '../msw/quickFilters';
+import { IN_SEASON } from '../msw/season';
 import { DALE, KAYLA, NO_TRIPS, SAM, samTrip, tripHandlers, tripSummary, type Sent } from '../msw/trips';
 
 const options = (season: number | null): FilterOptions => ({
@@ -51,6 +52,7 @@ const options = (season: number | null): FilterOptions => ({
   landChanges: [],
   statsUrl: null,
   assistantUrl: null,
+  ...IN_SEASON,
   quickFilters: QUICK_FILTERS,
   publicLands: [{ id: 1, name: 'Allatoona WMA' }],
   animalGroups: animalGroupsOf(season === 2024 ? ['Deer'] : ['Bear', 'Deer']),

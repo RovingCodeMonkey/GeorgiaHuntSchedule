@@ -15,6 +15,7 @@ import { accountHandlers, friendMarksHandler, INVITE_CONFIG, meHandler, meUser }
 import { calendarMonthsHandler } from '../msw/calendar';
 import { animalGroupsOf, huntPage } from '../msw/hunts';
 import { QUICK_FILTERS, quickFiltersHandler } from '../msw/quickFilters';
+import { IN_SEASON } from '../msw/season';
 
 const options: FilterOptions = {
   seasons: [2025, 2026],
@@ -30,6 +31,7 @@ const options: FilterOptions = {
   landChanges: [],
   statsUrl: null,
   assistantUrl: null,
+  ...IN_SEASON,
   quickFilters: QUICK_FILTERS,
   publicLands: [{ id: 1, name: 'Allatoona WMA' }],
   animalGroups: animalGroupsOf(['Bear', 'Deer']),
