@@ -41,8 +41,11 @@ scrolling row (48 px, scrolls sideways with a subtle right-edge fade) at the top
 - View toggle.
 - **Account avatar** (signed-in users only): menu with the **My marks** choice ([Hunt marks](marks-and-friends.md#hunt-marks-signed-in-users)), **Add my Going hunts to my
   calendar** (an `.ics`, see [Hunt marks](marks-and-friends.md#hunt-marks-signed-in-users)), Friends, Account and security, Admin area (staff only) and Sign out. A dot on the avatar means My marks isn't the default.
-  - Signed out, the header shows a "Sign in" button only when registration is open. While accounts are invite-only,
-    the public header has no sign-in entry; staff go to `/admin` or `/login`.
+- **Sign in button** (signed out, in the avatar's place): plain, like the ⋮ button. On phones (below 36em) an icon of a person,
+  as wide as the avatar, with the tooltip "Sign in or create an account"; from 36em up the words "Sign in". It brings the
+  visitor back to the page they pressed it on.
+  - It is the only sign-in entry (rule 8). A site whose accounts are invite-only (`SIGNUP_MODE=invite`), or with sign-in off,
+    doesn't show it; staff go to `/admin` or `/login` there.
 - **⋮ menu**, containing the share item, Light/Dark/System, and accent colour swatches. The share item reads "Share
   this search" on the search page and "Share this page" on the harvest results and area pages. Account, friends,
   sign-in and admin pages leave it out, and the button is named "Settings" there: their links help no one else, and
@@ -73,6 +76,7 @@ Screenshots:
 
 - desktop list with the filters sidebar hidden: `filters-hidden-desktop.png`;
 - the Blaze orange accent on a desktop: `light-blaze-desktop.png`;
+- signed out on a phone, with the Sign in button: `header-signed-out-phone.png`;
 - Migratory birds picked from the quick filters in mid-December (no Turkey button): `quick-filters-phone.png`,
   `quick-filters-desktop.png`;
 
@@ -82,5 +86,5 @@ Screenshots:
 | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | Page layout and views                    | `Web/src/pages/SearchPage.tsx`; the frame shared with harvest results: `Web/src/components/layout/FilteredPageShell.tsx` |
 | Header, year picker and ⋮ menu           | `Web/src/components/layout/`                                                                                             |
-| Account menu                             | `Web/src/components/layout/AccountMenu.tsx`                                                                              |
+| Account menu and Sign in button          | `Web/src/components/layout/AccountMenu.tsx`                                                                              |
 | Public land / Statewide / Harvest switch | `Web/src/components/layout/ScopeSwitch.tsx`                                                                              |

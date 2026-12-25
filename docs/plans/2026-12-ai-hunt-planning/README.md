@@ -396,7 +396,7 @@ Sources: [Claude](https://claude.com/docs/connectors/custom/remote-mcp.md),
   needs only its `subtractDays`, and adds it if this plan is built first.
 - **For PR 4's clean-up:** a task in `housekeepingTasks` (`API/src/services/housekeeping.ts`), which is built.
 - **To announce:** the [AWS deployment](../2026-12-aws-deployment.md), because assistants connect from their own servers
-  to a public HTTPS address; and [open registration](../2026-12-open-registration/README.md), or new hunters can plan
+  to a public HTTPS address; and [open registration](../../history/2026-12-open-registration/README.md), or new hunters can plan
   but not save.
 - **A settled address:** hunters add the site's address to their assistant by hand, and a linked account is tied to it. If
   the domain changes later, everyone must add and link again, so keep the old domain serving `/mcp` and `/plan` for a

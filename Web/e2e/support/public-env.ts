@@ -31,6 +31,7 @@ export const PUBLIC_E2E_ENV: Readonly<Record<string, string>> = {
   STATS_URL: E2E_STATS_URL,
   BETTER_AUTH_SECRET: '', // sign-in off
   SMTP_URL: '',
+  MAIL_OUTBOX_DIR: '',
   GOOGLE_CLIENT_ID: '',
   GOOGLE_CLIENT_SECRET: '',
   MICROSOFT_CLIENT_ID: '',

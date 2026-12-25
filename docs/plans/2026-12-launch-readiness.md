@@ -14,7 +14,7 @@ site is free and for any Georgia hunter (Dec 22). Claims no migration.
 
 ## Why
 
-The site was built for invited people. With [open registration](2026-12-open-registration/README.md) it collects
+The site was built for invited people. With [open registration](../history/2026-12-open-registration/README.md) it collects
 email addresses, phone numbers, hunting plans and friendships from strangers. Today it has:
 
 - no privacy page and no terms;

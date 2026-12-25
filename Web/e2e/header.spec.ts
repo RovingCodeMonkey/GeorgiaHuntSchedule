@@ -18,7 +18,9 @@ async function expectHeaderFits(page: Page): Promise<void> {
     const shown = [...title.querySelectorAll('span')].find((s) => s.getBoundingClientRect().width > 0) ?? title;
     // The title's own row: the scope switch in the row below starts at the same left edge.
     const row = [...header.children].find((child) => child.contains(title)) ?? header;
-    const controls = [...row.querySelectorAll('button, input:not([type="hidden"]), [role="radiogroup"]')]
+    const controls = [
+      ...row.querySelectorAll('button, a[href^="/login"], input:not([type="hidden"]), [role="radiogroup"]'),
+    ]
       .filter((el) => !el.closest('[inert]'))
       .map((el) => el.getBoundingClientRect())
       .filter((r) => r.width > 0);
@@ -123,6 +125,28 @@ test('the phone header fits a 390px screen on every view and page', async ({ pag
     await expectHeaderFits(page);
   }
   await expect(page.getByRole('heading', { level: 1, name: /GA Hunts/ })).toBeVisible();
+});
+
+test.describe('signed out, while registration is open', () => {
+  test.use({ baseURL: ADMIN_E2E_URL });
+
+  test('the desktop header still fits with the Sign in button', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name === 'phone', 'the desktop header');
+    await expectDesktopHeaderFits(page);
+    await expect(page.getByRole('banner').getByRole('link', { name: 'Sign in' })).toHaveText('Sign in');
+  });
+
+  test('the phone header still fits with the Sign in button', async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    for (const url of ['/hunt/georgia?when=any', '/hunt/georgia?view=map', '/hunt/georgia?view=calendar']) {
+      await page.goto(url);
+      await expect(page.getByRole('banner').getByRole('link', { name: 'Sign in' })).toBeVisible();
+      await expectHeaderFits(page);
+      // The site's name is whole, not cut short with "…".
+      const title = page.getByRole('heading', { level: 1 }).getByText('GA Hunts');
+      expect(await title.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+    }
+  });
 });
 
 test.describe('signed in', () => {
