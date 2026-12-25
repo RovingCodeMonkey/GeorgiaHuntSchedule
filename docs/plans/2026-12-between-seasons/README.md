@@ -125,8 +125,8 @@ so does **Statewide**, which isn't empty in July (raccoon and opossum run from J
   open this week" and of the note about hunts without dates. On **Month** the same goes under the empty grid. With a filter set, today's
   message and its "Next opening" button stay.
 - **A bar for each animal** from August to May: striped once past, solid when coming, with a line for today before the season. Each
-  row also gives the dates in words and is the same link as on the front page. Its accessible name says it all ("Deer, 151 areas,
-  September 12 to January 31, last season"), so neither stripes nor colour is the only signal (design rule 7).
+  row also gives the dates in words and is the same link as on the front page. Its accessible name says it all ("Deer 151 areas
+  Sep 12 – Jan 31, last season"), so neither stripes nor colour is the only signal (design rule 7).
 - **A week of last season's hunts,** reached from the month rail after the season, has the same note above it as the list.
 
 ### Wording
