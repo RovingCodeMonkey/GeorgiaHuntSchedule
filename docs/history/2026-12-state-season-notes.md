@@ -1,16 +1,29 @@
 # Plan: closed animals, overlapping waterfowl dates and other state-season words not read
 
-<!-- plan
-index: State seasons that area notes or other words narrow further (foxes, bobcats, quail, waterfowl)
-status: Todo
-next: The owner answers the question in section 1 (quail at two areas), then build as `fix/state-season-notes`
-mockups: no
-build: Opus, high
-gemini: Neon, extra
--->
+Status: **Done** (Dec 25, 2026), in one PR (no migration). Found while building
+[state seasons with a limit](2026-12-state-season-limits.md).
 
-Status: **Todo** (Dec 25, 2026). Found while building
-[state seasons with a limit](../history/2026-12-state-season-limits.md). Claims no migration.
+> Historical record, kept for the reasoning. The current rules are in
+> [Booklet and import rules](../../.claude/rules/booklet-import.md).
+
+## How the build differed
+
+- **Quail (section 1), the owner's answer:** "If a wma displays specific quail dates, those are its only dates." Built for every
+  area with listed quail dates, not only the two. One place that isn't a WMA is left as it was, with a question for the owner:
+  the Chattahoochee National Forest outside of WMAs lists quail for the part west of I-75.
+- **Closed animals (section 2)** also closed foxes and bobcats at Doerun Pitcherplant Bog, whose own box says "No fox squirrel, fox,
+  or bobcat hunting.".
+- **Waterfowl (section 3)** changed at Clybel only, in all four years. The other areas' small game follows the state season, or
+  prints no dates. Clybel's waterfowl was also tagged Youth in 2023 to 2025 because its note mentions youth waterfowl days, and
+  its Hunt & Learn rabbit days (2023, 2024) were misread; both are right now.
+- **Snipe (section 4)** is an animal of its own, instead of eight small game animals at Altamaha.
+- **Hunts with none to merge into (section 5):** an import deletes a row when it reads the row's own printed state-season line and
+  the line no longer gives that animal. A row that a user marked, was invited to or planned stays, and the import warns staff,
+  so no import takes a hunt from someone. Every other row without a match stays, as before.
+- **Rows:** 2023 kept 2,382, 2024 went from 2,176 to 2,178, 2025 from 2,283 to 2,293 and 2026 from 4,892 to 4,887.
+- **Checked:** every changed row in the four booklets was looked at. Loaded over the old seeds, each year holds exactly the hunts
+  of its seed. The two 2026 hunts only Gemini could read are kept.
+- **Left for later:** [parts of an area with days of their own](../plans/2026-12-state-season-area-parts.md), found on the way.
 
 ## What is wrong
 

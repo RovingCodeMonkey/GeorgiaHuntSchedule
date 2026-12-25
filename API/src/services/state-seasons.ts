@@ -31,7 +31,8 @@ export interface StateSeasonResult {
  *  - special methods (falconry, trapping) are not part of the general season;
  *  - a draft whose weapon comes from its label ("PRIMITIVE", "ARCHERY & PRIMITIVE") takes only that weapon's rows,
  *    when the state has a season for that weapon;
- *  - a draft that limits the season ("through Jan. 1", "after Nov. 11") takes only the days left (`limitSources`).
+ *  - a draft that limits the season ("through Jan. 1", "after Nov. 11") takes only the days left (`limitSources`);
+ *  - one open "during small game dates" takes only the days of the area's own small game season (`smallGameDates`).
  * Every resolved row is tagged "State Season".
  */
 export function resolveStateSeasons(
@@ -58,6 +59,7 @@ export function resolveStateSeasons(
     }
 
     const animals = coveredAnimals(draft, profile);
+    const openDates = smallGameDates(draft, drafts, profile);
     let resolvedAny = false;
     for (const animal of animals) {
       let sources = config.zoneAnimals.includes(animal)
@@ -82,6 +84,7 @@ export function resolveStateSeasons(
         sources = sources.filter((s) => ownSeason(s.source));
       }
       if (draft.season_limit) sources = limitSources(sources, draft.season_limit);
+      if (openDates) sources = overlapSources(sources, openDates);
       if (sources.length === 0) continue;
       resolvedAny = true;
       if (archeryOnlyDraft(draft) && config.zoneAnimals.includes(animal)) {
@@ -162,6 +165,45 @@ function limitSources(sources: readonly Source[], limit: SeasonLimit): Source[] 
       }))
       .filter((r) => seasonOrder(r.start) <= seasonOrder(r.end));
     return left.length > 0 ? [{ source: { ...source, date_ranges: left }, zoneNote }] : [];
+  });
+}
+
+/**
+ * The dates of the area's small game season, for a draft open only on them ("Waterfowl allowed during state season dates
+ * that overlap with small game dates."). Null when they take nothing off: the area's small game follows the state's
+ * season, or it prints none. Hunts for some hunters only (Hunt & Learn) aren't the area's open dates.
+ */
+function smallGameDates(
+  draft: DraftHunt,
+  drafts: readonly DraftHunt[],
+  profile: BookletProfile,
+): readonly RawDateRange[] | null {
+  const { smallGameDatesText, limitedHuntTags } = profile.stateSeasons;
+  if (!smallGameDatesText.test(draft.source_text)) return null;
+  const smallGame = drafts.filter(
+    (d) =>
+      d.area_key === draft.area_key &&
+      d.animals.includes('Small Game') &&
+      (d.location_name === draft.location_name || draft.location_name.startsWith(`${d.location_name} (`)) &&
+      !d.specifications.some((tag) => limitedHuntTags.includes(tag)),
+  );
+  if (smallGame.some((d) => d.follows_state_season)) return null;
+  const ranges = smallGame.flatMap((d) => d.date_ranges);
+  return ranges.length > 0 ? ranges : null;
+}
+
+/** The days the sources share with these dates; a source with none goes. */
+function overlapSources(sources: readonly Source[], dates: readonly RawDateRange[]): Source[] {
+  return sources.flatMap(({ source, zoneNote }) => {
+    const shared = source.date_ranges.flatMap((r) =>
+      dates
+        .map((d) => ({
+          start: seasonOrder(d.start) > seasonOrder(r.start) ? d.start : r.start,
+          end: seasonOrder(d.end) < seasonOrder(r.end) ? d.end : r.end,
+        }))
+        .filter((both) => seasonOrder(both.start) <= seasonOrder(both.end)),
+    );
+    return shared.length > 0 ? [{ source: { ...source, date_ranges: shared }, zoneNote }] : [];
   });
 }
 

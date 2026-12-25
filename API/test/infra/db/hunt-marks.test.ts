@@ -175,6 +175,73 @@ describe('SqliteHuntMarkStore', () => {
     expect(await statusOn(dan)).toEqual([[long, 'interested']]);
   });
 
+  describe('a hunt its printed line no longer gives, with none to merge into', () => {
+    const line = 'State Seasons → Statewide:';
+    const smallGame = (animal: string, overrides: Partial<HuntInput> = {}): HuntInput =>
+      hunt({
+        location_name: 'Elmodel WMA',
+        animal,
+        weapon_type: 'Small Game Weapons',
+        start_date: '2026-12-01',
+        end_date: '2027-02-28',
+        specifications: ['State Season'],
+        source_text: `${line} ${animal}`,
+        ...overrides,
+      });
+    const before = [smallGame('Squirrel'), smallGame('Fox'), smallGame('Bobcat')];
+    const at = async (name = 'Elmodel WMA'): Promise<[string, number][]> =>
+      (await listAll(stores, { locationNames: [name] })).map((h) => [h.animal, h.id]);
+
+    it('goes, but stays with a warning for staff while a user has it', async () => {
+      await stores.hunts.importSeason(season(before));
+      const fox = (await at()).find(([animal]) => animal === 'Fox')?.[1] ?? 0;
+      await stores.marks.set(ann, fox, 'interested');
+
+      const summary = await stores.hunts.importSeason(season([smallGame('Squirrel')]));
+      expect(summary).toMatchObject({ rowsUpdated: 1, rowsReplaced: 1, rowsInserted: 0 });
+      expect((await at()).map(([animal]) => animal).sort()).toEqual(['Fox', 'Squirrel']);
+      expect((await stores.marks.list(ann)).map((m) => m.huntId)).toEqual([fox]);
+      const run = await stores.hunts.getImport(summary.importId);
+      expect(run?.warnings).toEqual([expect.stringContaining(`hunt #${String(fox)} (Elmodel WMA, Fox)`)]);
+
+      // Nobody has it any more: the next import takes it out.
+      await stores.marks.clear(ann, fox);
+      await stores.hunts.importSeason(season([smallGame('Squirrel')]));
+      expect((await at()).map(([animal]) => animal)).toEqual(['Squirrel']);
+    });
+
+    it('stays while a trip plans it, marked or not', async () => {
+      await stores.hunts.importSeason(season(before));
+      const fox = (await at()).find(([animal]) => animal === 'Fox')?.[1] ?? 0;
+      const trip = { name: 'Foxes', from: '2026-12-05', to: '2026-12-06', invite: [], note: '' };
+      await stores.trips.create(ann, { ...trip, hunts: [{ huntId: fox }] }, '2026-11-01');
+      await stores.marks.clear(ann, fox);
+      await stores.hunts.importSeason(season([smallGame('Squirrel')]));
+      expect((await at()).map(([animal]) => animal).sort()).toEqual(['Fox', 'Squirrel']);
+    });
+
+    it('stays when the import did not read its line there, or staff own it', async () => {
+      const others = [
+        smallGame('Quail', { source_text: 'Dec. 5, 19' }),
+        smallGame('Fox', { location_name: 'Silver Lake WMA' }),
+        smallGame('Rabbit', { source_text: 'SMALL GAME: State seasons except … → Statewide: Rabbit' }),
+      ];
+      await stores.hunts.importSeason(season([...before, ...others]));
+      const edited = (await listAll(stores)).find((h) => h.animal === 'Bobcat');
+      if (!edited) throw new Error('no bobcat hunt');
+      const { publicLandId, ...values } = edited;
+      await stores.hunts.updateHunt(
+        edited.id,
+        { ...values, publicLandId, bag_limit_notes: 'Checked' },
+        edited.version,
+        actor,
+      );
+      await stores.hunts.importSeason(season([smallGame('Squirrel')]));
+      expect((await at()).map(([animal]) => animal).sort()).toEqual(['Bobcat', 'Quail', 'Rabbit', 'Squirrel']);
+      expect((await at('Silver Lake WMA')).map(([animal]) => animal)).toEqual(['Fox']);
+    });
+  });
+
   it('keeps the days a mark covers, inside the hunt’s own dates', async () => {
     const [deer = 0] = ids; // Sep 12 – Oct 16
     const days = [{ from: '2026-10-03', to: '2026-10-06' }];
