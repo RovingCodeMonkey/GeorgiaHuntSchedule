@@ -71,6 +71,7 @@ const event = (who: string, kind: string, at: string, over: Partial<TripEventSta
     by: about,
     follower: null,
     kind,
+    byPhone: false,
     place: null,
     note: `check-in-note-${who}`,
     backBy: null,
@@ -107,6 +108,7 @@ const due = (step: TripDueState['step']): TripDueState => ({
   askedAt: '2026-12-27T23:30:00.000Z',
   overdueAt: '2026-12-28T00:30:00.000Z',
   toldAt: step === DUE_STEP.told ? '2026-12-28T02:30:00.000Z' : null,
+  phoneHomeAt: null,
 });
 
 /** Sam's trip with Dale and Marcus: a camp for all, Sam's stand, one Sam hides, and one of Dale's that the trip sees. */

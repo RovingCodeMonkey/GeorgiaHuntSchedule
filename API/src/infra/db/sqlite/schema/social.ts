@@ -110,6 +110,25 @@ export const devices = sqliteTable(
 );
 
 /**
+ * The key a user's phone calls the site with when it gets home (`domain/home-shortcut.ts`), one a user. Only its hash is
+ * here: the key marks its owner home safe and does nothing else. Personal data, never audited.
+ */
+export const homeShortcuts = sqliteTable(
+  'home_shortcuts',
+  {
+    userId: text('user_id')
+      .primaryKey()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    /** SHA-256, in hex. */
+    tokenHash: text('token_hash').notNull(),
+    /** ISO timestamps. */
+    createdAt: text('created_at').notNull(),
+    lastUsedAt: text('last_used_at'),
+  },
+  (t) => [uniqueIndex('home_shortcuts_token_idx').on(t.tokenHash)],
+);
+
+/**
  * The last search a user made on a page, as that page's URL search params (JSON, `SavedSearchSchema`).
  * Personal, not audited; deleting the user deletes the rows.
  */

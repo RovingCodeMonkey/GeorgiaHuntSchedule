@@ -17,8 +17,14 @@ export type TripStateKind = (typeof TRIP_STATES)[number];
 /** The lines the site writes when someone misses their time (`trip-due.ts`). They change nobody's status. */
 export const TRIP_DUE_KINDS = ['asked', 'overdue', 'told'] as const;
 
+/**
+ * About someone's own phone (`home-shortcut.ts`): it got home while the others were worried, and "I'm not home" to one that
+ * said so too early. They change nobody's status either.
+ */
+export const TRIP_PHONE_KINDS = ['phone_home', 'phone_wrong'] as const;
+
 /** The kinds of line in a trip's log. A page skips the words for one it doesn't know. */
-export const TRIP_EVENT_KINDS = [...TRIP_STATES, ...TRIP_DUE_KINDS] as const;
+export const TRIP_EVENT_KINDS = [...TRIP_STATES, ...TRIP_DUE_KINDS, ...TRIP_PHONE_KINDS] as const;
 export type TripEventKind = (typeof TRIP_EVENT_KINDS)[number];
 
 /** Home safe, or never left. */
@@ -27,6 +33,8 @@ export const isBack = (state: string | null): boolean => state === 'home' || sta
 /** Undo in the green message, and what the server allows on top for a slow connection. */
 export const CHECK_IN_UNDO_MS = 10_000;
 export const CHECK_IN_UNDO_GRACE_MS = 5_000;
+/** "I'm not home", when the phone said so by itself (`home-shortcut.ts`): nobody was there to undo it at once. */
+export const PHONE_HOME_UNDO_MS = 24 * 60 * 60_000;
 /** The phone's place comes in this long after its check-in at most. */
 export const PHONE_PLACE_WINDOW_MS = 10 * 60_000;
 /** A check-in that took longer than this to get here waited for a signal. */
@@ -180,6 +188,8 @@ export interface TripEventState {
   /** Someone following from home said it: which one, and their name, both null once their link is off. */
   readonly follower: { readonly id: number | null; readonly name: string | null } | null;
   readonly kind: string;
+  /** Their phone said it by itself (`home-shortcut.ts`), without a tap. */
+  readonly byPhone: boolean;
   readonly place: PlaceState | null;
   readonly note: string;
   readonly backBy: string | null;
@@ -458,6 +468,8 @@ export interface TripLine {
   readonly by: { readonly id: string; readonly name: string } | null;
   /** Said by someone following from home. */
   readonly follower?: { readonly name: string | null } | null;
+  /** Their phone noticed it by itself. */
+  readonly byPhone?: boolean;
   readonly place: PlaceLike | null;
   /** For leaving: where they were, when they had said so. */
   readonly from: PlaceLike | null;
@@ -488,7 +500,7 @@ export function tripSentence(line: TripLine, time: (iso: string) => string): str
     case 'arrived':
       return line.place ? `${name} has arrived at ${placeWords(line.place)}.${back}` : `${name} is back.${back}`;
     case 'home':
-      return `${says}${name} is home safe.`;
+      return `${says}${name} is home safe${line.byPhone === true ? `, noticed by ${name}’s phone` : ''}.`;
     case 'out':
       return `${says}${name} is OK.${back}`;
     case 'not_going':
@@ -503,6 +515,10 @@ export function tripSentence(line: TripLine, time: (iso: string) => string): str
     }
     case 'told':
       return `${name} is 3 hours overdue.${line.place ? ` Last heard from at ${placeWords(line.place)}.` : ''}`;
+    case 'phone_home':
+      return `${name}’s phone got home, but nobody has heard from ${name}.`;
+    case 'phone_wrong':
+      return `${name} isn’t home yet. ${name}’s phone said so too early.`;
     default:
       return null;
   }

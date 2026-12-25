@@ -57,6 +57,8 @@ export interface TripStatusDto {
   readonly heard: { readonly by: FriendDto | null; readonly name: string; readonly at: string } | null;
   /** When their latest word got here, if their phone had no signal when they tapped; else null. */
   readonly received_at: string | null;
+  /** Home safe, and their phone said so by itself. */
+  readonly by_phone: boolean;
   readonly vehicle: TripVehicleDto | null;
   readonly late: TripLateDto | null;
 }
@@ -72,6 +74,8 @@ export interface TripLateDto {
   readonly overdue_at: string | null;
   /** When the others were told; null before that. */
   readonly told_at: string | null;
+  /** When their phone got home by itself after that, though nobody heard from them. */
+  readonly phone_home_at: string | null;
   /** For the others, once they are told. */
   readonly search: {
     readonly phone: {
@@ -149,6 +153,7 @@ export const whereDto = (s: Omit<VisibleStatus, 'userId'>): Omit<TripStatusDto, 
   back_by: s.backBy,
   heard: s.heard && { by: s.heard.by && personDto(s.heard.by), name: s.heard.name, at: s.heard.at },
   received_at: s.receivedAt,
+  by_phone: s.byPhone,
   vehicle: s.vehicle && {
     place: placeDto(s.vehicle.place),
     spot: s.vehicle.spot && { lat: s.vehicle.spot.lat, lon: s.vehicle.spot.lon },
@@ -165,6 +170,7 @@ const lateDto = (l: VisibleLate): TripLateDto => ({
   asked_at: l.askedAt,
   overdue_at: l.overdueAt,
   told_at: l.toldAt,
+  phone_home_at: l.phoneHomeAt,
   search: l.search && {
     phone: l.search.phone && {
       lat: l.search.phone.lat,

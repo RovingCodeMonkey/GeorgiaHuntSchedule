@@ -8,7 +8,16 @@ import { firstName, isBack, tripClock, tripSentence } from '../../domain/trip-ev
 import { followedTrip } from '../../domain/trip-followers.js';
 import type { NoticeFacts } from '../../domain/trip-notices.js';
 import { dueIn } from '../../domain/trips.js';
-import { checkInSubject, dayWords, HEADERS, lateLines, outageLines, saidAtLines } from './notice-words.js';
+import {
+  checkInSubject,
+  dayWords,
+  HEADERS,
+  lateLines,
+  outageLines,
+  phoneHomeLines,
+  phoneWrongLines,
+  saidAtLines,
+} from './notice-words.js';
 import { message, oneLine } from './templates.js';
 import type { NoticeLinks } from './trip-notices.js';
 
@@ -78,6 +87,17 @@ export function followerNoticeEmail(facts: NoticeFacts, links: NoticeLinks, now:
           : `We’ll email you again when ${first} heads home, gets home, or is overdue.`,
       ]);
     }
+    case 'phone_home': {
+      const at = dueIn(trip, follower.userId)?.phoneHomeAt ?? null;
+      if (at === null) return null;
+      return email(
+        `${first}’s phone got home, but not a word from ${first}`,
+        phoneHomeLines(first, at, followed.contact, now),
+        `See where ${first} was last`,
+      );
+    }
+    case 'phone_wrong':
+      return email(`${full} isn’t home yet`, phoneWrongLines(first));
     default:
       return null;
   }

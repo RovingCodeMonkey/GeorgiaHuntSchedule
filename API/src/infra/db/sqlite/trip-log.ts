@@ -94,6 +94,7 @@ export function loadTripEvents(db: TripDb, tripId: number, ids?: readonly number
           }
         : null,
       kind: r.e.kind,
+      byPhone: r.e.byPhone,
       place: toPlace(r.e),
       note: r.e.note,
       backBy: r.e.backBy,

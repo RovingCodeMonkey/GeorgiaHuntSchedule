@@ -86,6 +86,10 @@ const getsNotices = (f: TripFollowerState): boolean =>
 export const followersTold = (trip: TripState, userId: string): TripFollowerState[] =>
   trip.followers.filter((f) => f.userId === userId && getsNotices(f) && stillFollows(trip, f));
 
+/** Nobody hears about this person: they are the only one on the trip, and nobody follows them from home. */
+export const isAlone = (trip: TripState, userId: string): boolean =>
+  followersTold(trip, userId).length === 0 && !trip.members.some((m) => m.status === 'going' && m.user.id !== userId);
+
 /** Whether a follower may say that they heard from the person: once the others were told, 3 hours after the time. */
 export const mayHaveHeard = (trip: TripState, userId: string): boolean => dueIn(trip, userId)?.step === DUE_STEP.told;
 
@@ -277,6 +281,7 @@ function linesFor(
         kind: line.kind,
         about,
         ...(line.by?.id === line.about.id ? { by: about, follower: null } : sayerFor(e, follower)),
+        byPhone: line.byPhone,
         place: line.place,
         from: line.from,
         backBy: line.backBy,

@@ -2,8 +2,10 @@
  * Check-ins, where vehicles are, and where phones were (inside `SqliteTripStore`'s transactions). The rules and words
  * are `domain/trip-events.ts`'s. A phone's place is only ever written and deleted here: `trip-due-state.ts` reads it.
  */
+import { randomUUID } from 'node:crypto';
 import { and, count, desc, eq, inArray, isNotNull, isNull, lt, sql, type SQL } from 'drizzle-orm';
 import { ConflictError, NotFoundError, ValidationError } from '../../../domain/errors.js';
+import { phoneHomeMove, type PhoneHomeMove } from '../../../domain/home-shortcut.js';
 import type {
   CheckInInput,
   DueAnswerInput,
@@ -20,6 +22,7 @@ import {
   isBack,
   MAX_BACK_BY_DAYS,
   MAX_CHECK_INS,
+  PHONE_HOME_UNDO_MS,
   PHONE_PLACE_WINDOW_MS,
   PHONE_PLACES_KEPT_MS,
   PHONE_TRIP_DAYS,
@@ -58,8 +61,17 @@ import {
   trips,
   tripVehicles,
 } from './schema.js';
-import { afterLine, forgetDue, settleDue, type Sayer } from './trip-due.js';
-import { loadLatestEvents, NO_PLACE, sinceJoining, toColumns, type PlaceColumns } from './trip-log.js';
+import {
+  afterLine,
+  askPhoneHome,
+  correctNotices,
+  forgetDue,
+  othersKnow,
+  reportPhoneHome,
+  settleDue,
+  type Sayer,
+} from './trip-due.js';
+import { loadLatestEvents, loadTripEvents, NO_PLACE, sinceJoining, toColumns, type PlaceColumns } from './trip-log.js';
 import { loadTripState } from './trip-state.js';
 
 const wordsPlace = (name: string): PlaceState => ({
@@ -174,9 +186,15 @@ function writeVehicle(
 
 /**
  * One check-in, with its vehicle and where the phone was. Sent twice with one `clientId`, the second adds at most the phone's
- * place, when the first came without one, and gives the first's id.
+ * place, when the first came without one, and gives the first's id. `byPhone`: nobody tapped it (`domain/home-shortcut.ts`).
  */
-export function checkInTx(tx: SqliteTx, state: TripState, userId: string, input: CheckInInput): number {
+export function checkInTx(
+  tx: SqliteTx,
+  state: TripState,
+  userId: string,
+  input: CheckInInput,
+  { byPhone }: { readonly byPhone: boolean } = { byPhone: false },
+): number {
   const by = { userId };
   const received = new Date();
   // Never a reason to refuse the check-in itself.
@@ -207,6 +225,7 @@ export function checkInTx(tx: SqliteTx, state: TripState, userId: string, input:
     aboutId: userId,
     by,
     kind: input.what,
+    byPhone,
     place,
     note: input.note,
     backBy: input.backBy,
@@ -234,7 +253,8 @@ export function checkInTx(tx: SqliteTx, state: TripState, userId: string, input:
 interface NewLine {
   readonly aboutId: string;
   readonly by: Sayer;
-  readonly kind: TripStateKind;
+  readonly kind: TripStateKind | 'phone_wrong';
+  readonly byPhone?: boolean;
   readonly place: PlaceState | null;
   readonly note?: string;
   readonly backBy: string | null;
@@ -326,17 +346,30 @@ export function heardTx(tx: SqliteTx, state: TripState, by: Sayer, aboutId: stri
   return id;
 }
 
-/** Whoever sent a line takes it back, within the undo time. Its row stays without content; its phone place goes. */
+/**
+ * Whoever sent a line takes it back, within the undo time. Its row stays without content; its phone place goes. "Home safe"
+ * from someone's phone by itself they can take back for a day: by then the others have heard it, so they hear that it was
+ * wrong, and the time they are expected counts again from the top.
+ */
 export function undoTx(tx: SqliteTx, state: TripState, eventId: number, by: Sayer): void {
   const row = tx
-    .select({ aboutId: tripEvents.aboutId, createdAt: tripEvents.createdAt, removedAt: tripEvents.removedAt })
+    .select({
+      aboutId: tripEvents.aboutId,
+      byPhone: tripEvents.byPhone,
+      createdAt: tripEvents.createdAt,
+      removedAt: tripEvents.removedAt,
+    })
     .from(tripEvents)
     .where(and(eq(tripEvents.id, eventId), eq(tripEvents.tripId, state.id), isFrom(by)))
     .get();
   if (!row) throw new NotFoundError('No such check-in');
   if (row.removedAt !== null) return;
   const now = new Date();
-  if (now.getTime() - Date.parse(row.createdAt) > CHECK_IN_UNDO_MS + CHECK_IN_UNDO_GRACE_MS) {
+  const age = now.getTime() - Date.parse(row.createdAt);
+  const heardByNow = age > CHECK_IN_UNDO_MS + CHECK_IN_UNDO_GRACE_MS;
+  // Once there is a later word, that one counts, and taking this back would only confuse.
+  const phoneWrong = row.byPhone && age <= PHONE_HOME_UNDO_MS && statusIn(state, row.aboutId)?.latest.id === eventId;
+  if (heardByNow && !phoneWrong) {
     throw new ConflictError('It’s too late to undo this. Check in again to correct it.');
   }
   const rev = state.rev + 1;
@@ -346,10 +379,72 @@ export function undoTx(tx: SqliteTx, state: TripState, eventId: number, by: Saye
     .run();
   tx.delete(tripPhonePlaces).where(eq(tripPhonePlaces.eventId, eventId)).run();
   tx.delete(tripVehicles).where(eq(tripVehicles.eventId, eventId)).run();
-  // Its notices wait longer than the undo time (`NOTICE_HOLD_MS`): none has gone out.
-  tx.delete(outbox).where(eq(outbox.eventId, eventId)).run();
+  if (heardByNow) {
+    const at = now.toISOString();
+    const id = writeLine(tx, state, {
+      aboutId: row.aboutId,
+      by,
+      kind: 'phone_wrong',
+      place: null,
+      backBy: null,
+      at,
+      createdAt: at,
+      clientId: `phone-wrong-${String(eventId)}`,
+    });
+    correctNotices(tx, state.id, row.aboutId, { wrong: eventId, id }, now);
+  } else {
+    // Its notices wait longer than the undo time (`NOTICE_HOLD_MS`): none has gone out.
+    tx.delete(outbox).where(eq(outbox.eventId, eventId)).run();
+  }
   settleTrip(tx, state, rev, now.toISOString());
-  settleDue(tx, state.id, row.aboutId, now, { undone: true });
+  settleDue(tx, state.id, row.aboutId, now, heardByNow ? { afresh: true } : { undone: true });
+}
+
+/**
+ * Someone's phone got home by itself: what that means on each trip they are out on, or overdue on (`phoneHomeMove`). Gives
+ * the moves made, for the log.
+ */
+export function phoneHomeTx(tx: SqliteTx, userId: string, now: Date): PhoneHomeMove[] {
+  const theirs = tx
+    .select({ id: tripMembers.tripId, joinedAt: tripMembers.joinedAt })
+    .from(tripMembers)
+    .innerJoin(trips, eq(trips.id, tripMembers.tripId))
+    .where(
+      and(
+        eq(tripMembers.userId, userId),
+        eq(tripMembers.status, 'going'),
+        isNull(trips.endedAt),
+        sql`(exists (select 1 from trip_events e where e.trip_id = ${trips.id} and e.about_id = ${userId} and e.removed_at is null) or exists (select 1 from trip_due d where d.trip_id = ${trips.id} and d.user_id = ${userId} and d.due_at is not null))`,
+      ),
+    )
+    .all();
+  return theirs.flatMap(({ id, joinedAt }) => {
+    const state = loadTripState(tx, id);
+    if (!state) return [];
+    const due = dueIn(state, userId);
+    const lines = loadTripEvents(tx, id).filter((e) => e.about.id === userId && e.createdAt >= (joinedAt ?? ''));
+    const move = phoneHomeMove(lines, due, due !== null && othersKnow(tx, id, due), now);
+    if (move === 'report' && due) reportPhoneHome(tx, state, due, now);
+    if (move === 'ask') {
+      const latest = statusIn(state, userId)?.latest;
+      if (latest) askPhoneHome(tx, id, userId, latest.id, now);
+    }
+    if (move === 'home') {
+      const at = now.toISOString();
+      const said = {
+        what: 'home',
+        where: null,
+        at,
+        sentAt: null,
+        backBy: null,
+        vehicle: null,
+        note: '',
+        phone: null,
+      } as const;
+      checkInTx(tx, state, userId, { ...said, clientId: `phone-home-${randomUUID()}` }, { byPhone: true });
+    }
+    return move ?? [];
+  });
 }
 
 /** Someone's vehicle, put on the map. */

@@ -155,6 +155,7 @@ export type {
   SavedSearchResponse,
 } from './routes/me.js';
 export type { NotificationsResponse } from './routes/push.js';
+export type { HomeShortcutDto, HomeShortcutResponse, NewHomeShortcutResponse } from './routes/home-shortcut.js';
 export type { PushPayload } from '../domain/push.js';
 export type { SavedSearch, SavedSearchPage } from '../domain/saved-search.js';
 export type {

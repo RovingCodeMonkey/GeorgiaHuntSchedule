@@ -642,6 +642,8 @@ export interface VisibleLate {
   readonly askedAt: string | null;
   readonly overdueAt: string | null;
   readonly toldAt: string | null;
+  /** When their phone got home, though nobody heard from them. */
+  readonly phoneHomeAt: string | null;
   /** Once the others are told, and never for the person themself. */
   readonly search: VisibleSearch | null;
 }
@@ -671,6 +673,8 @@ export interface VisibleStatus {
   readonly heard: { readonly by: TripPerson | null; readonly name: string; readonly at: string } | null;
   /** When their latest word got here, if it waited for a signal (`heardLateAt`). */
   readonly receivedAt: string | null;
+  /** Home safe, and their phone said so by itself. */
+  readonly byPhone: boolean;
   /** Not shown once they are home. */
   readonly vehicle: VisibleVehicle | null;
   readonly late: VisibleLate | null;
@@ -698,6 +702,8 @@ export interface VisibleTrip {
   /** This viewer's own, for the others if they are 3 hours overdue. */
   readonly contact: TripContact;
   readonly question: VisibleQuestion | null;
+  /** This viewer's own phone said that they are home (`home-shortcut.ts`), and nothing was said since. */
+  readonly phoneSaidHome: { readonly eventId: number; readonly at: string } | null;
   /** Those who follow this viewer from home. Nobody else on the trip hears of them. */
   readonly followers: readonly TripFollowerState[];
 }
@@ -866,6 +872,12 @@ function visibleQuestion(trip: TripState, viewer: TripViewer): VisibleQuestion |
   };
 }
 
+/** The line by which someone's phone marked them home, while it is the latest word about them. */
+function phoneSaidHome(trip: TripState, userId: string): VisibleTrip['phoneSaidHome'] {
+  const latest = statusIn(trip, userId)?.latest;
+  return latest?.kind === 'home' && latest.byPhone ? { eventId: latest.id, at: latest.at } : null;
+}
+
 /** Whether someone may answer "I didn't go": they never checked in themselves. */
 export const neverLeft = (status: TripStatus | null): boolean => status === null || status.state === 'out';
 
@@ -895,6 +907,7 @@ export function whereIs(trip: TripState, m: TripMemberState, show: ShowPlace, ot
       askedAt: due.askedAt,
       overdueAt: due.overdueAt,
       toldAt: due.toldAt,
+      phoneHomeAt: due.phoneHomeAt,
       search: search ? { phone: search.phone, counties: search.counties, contact: m.contact } : null,
     };
   }
@@ -913,6 +926,7 @@ export function whereIs(trip: TripState, m: TripMemberState, show: ShowPlace, ot
     backBy: status?.backBy ?? null,
     heard: status?.heard ? { by: status.heard.by, name: sayerName(status.heard), at: status.heard.at } : null,
     receivedAt: status ? heardLateAt(status.latest) : null,
+    byPhone: status?.latest.byPhone ?? false,
     vehicle,
     late,
   };
@@ -926,6 +940,8 @@ export interface VisibleEvent {
   readonly by: TripPerson | null;
   /** Said by someone following from home; the name is null once their link is off. */
   readonly follower: { readonly name: string | null } | null;
+  /** Their phone noticed it by itself. */
+  readonly byPhone: boolean;
   readonly place: VisiblePlace | null;
   /** For leaving: where they had said they were. */
   readonly from: VisiblePlace | null;
@@ -974,6 +990,7 @@ export function logLines(events: readonly TripEventState[], show: ShowPlace): Vi
       about: e.about,
       by: e.by,
       follower: e.follower && { name: e.follower.name },
+      byPhone: e.byPhone,
       place: e.place && show(e.place, e.about.id),
       from: e.kind === 'leaving' && before ? show(before, e.about.id) : null,
       note: e.note,
@@ -1024,6 +1041,7 @@ export function visibleTrip(trip: TripState, viewer: TripViewer): VisibleTrip | 
     homeBy: own.homeBy,
     contact: own.contact,
     question: own.status === 'going' ? visibleQuestion(trip, viewer) : null,
+    phoneSaidHome: own.status === 'going' ? phoneSaidHome(trip, viewer.userId) : null,
     followers: trip.followers.filter(
       (f) => f.userId === viewer.userId && f.works && !(f.friend && goingMember(trip, f.friend.id)),
     ),
