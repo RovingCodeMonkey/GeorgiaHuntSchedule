@@ -115,6 +115,57 @@ describe('resolveStateSeasons', () => {
     expect(warnings).toEqual([]);
   });
 
+  describe('a limited state season', () => {
+    const limited = (season_limit: DraftHunt['season_limit']): [string, string[]][] =>
+      resolve(['Green'], draft({ follows_state_season: true, ...(season_limit ? { season_limit } : {}) })).map((r) => [
+        r.weapon_type,
+        days(r),
+      ]);
+
+    it('ends "through Jan. 1", and drops the ranges that open later', () => {
+      expect(limited({ to: { month: 11, day: 27 } })).toEqual([
+        ['Archery', ['9/12-11/27']],
+        ['Primitive Weapons', ['10/10-10/16']],
+        ['Firearms', ['10/17-11/27']],
+      ]);
+      // January comes after October in a hunt year.
+      expect(limited({ to: { month: 1, day: 1 } })[0]).toEqual(['Archery', ['9/12-1/1']]);
+    });
+
+    it('starts "after" a date, and leaves out a season that is over by then', () => {
+      expect(limited({ from: { month: 12, day: 1 } })).toEqual([
+        ['Archery', ['12/1-1/10']],
+        ['Firearms', ['12/1-1/1']],
+      ]);
+    });
+
+    it('leaves out the season named by its dates', () => {
+      expect(limited({ without: [range('10/10', '10/16')] }).map(([weapon]) => weapon)).toEqual([
+        'Archery',
+        'Firearms',
+      ]);
+    });
+
+    it('keeps only the last split', () => {
+      expect(limited({ lastSplit: true })).toEqual([['Firearms', ['11/28-1/1']]]);
+    });
+  });
+
+  it('leaves out of a general season the animals with one of their own', () => {
+    const statewide = ['Squirrel', 'Quail'].map((animal) =>
+      draft({
+        location_type: 'Statewide',
+        location_name: 'Statewide',
+        animals: [animal],
+        weapon_type: 'Small Game Weapons',
+        date_ranges: [range('8/15', '2/28')],
+      }),
+    );
+    const general = draft({ animals: ['Small Game'], follows_state_season: true, except_animals: ['Quail'] });
+    const { drafts } = resolveStateSeasons([general], statewide, buildLocationIndex([]), georgiaProfile);
+    expect(drafts.map((r) => r.animals)).toEqual([['Squirrel']]);
+  });
+
   it('gives a split archery-only area one span per zone', () => {
     const rows = resolve(
       ['Green', 'Orange'],
