@@ -329,7 +329,75 @@ export async function resolvePlanItems(
     const hunt = hunts.get(item.hunt_id);
     const dates = hunt && huntDays(hunt.start_date, hunt.end_date)?.[0];
     if (!hunt || !dates || hunt.seasonStartYear !== season || dates.from !== item.first_date) return null;
+    if (item.days === null) return hunt;
     const open = { startDate: dates.from, endDate: dates.to, weekdays: huntWeekdays(hunt.specifications) };
     return openOnDays(open, item.days) ? hunt : null;
   });
+}
+
+/**
+ * Up to `limit` swap alternatives for a resolved non-quota hunt: same season, animal, and weapon,
+ * no Quota or other specialty tags, on a different place, overlapping `days` (or the hunt's own dates).
+ */
+export async function planItemAlternativeIds(
+  stores: Stores,
+  memory: SharedMemory,
+  season: number,
+  items: readonly { readonly hunt: StoredHunt | null; readonly days: readonly DayRange[] | null }[],
+  limit = 3,
+): Promise<number[][]> {
+  const poolByAnimal = new Map<string, PlanHunt[]>();
+  const loadPool = async (animal: string): Promise<PlanHunt[]> => {
+    const existing = poolByAnimal.get(animal);
+    if (existing) return existing;
+    const loaded = await memory.keep(`plan-hunts:${String(season)}:${animal}`, () =>
+      seasonHunts(stores, season, animal),
+    );
+    poolByAnimal.set(animal, loaded);
+    return loaded;
+  };
+  const placeOf = (h: { readonly publicLandId: number | null; readonly locationName: string }): string =>
+    h.publicLandId === null ? `name:${h.locationName.toLowerCase()}` : `land:${String(h.publicLandId)}`;
+  const isSpecialty = (tags: readonly string[]): boolean => SPECIALTY_TAGS.some((tag) => tags.includes(tag));
+
+  const results: number[][] = [];
+  for (const { hunt, days } of items) {
+    if (!hunt || hunt.specificationTags.includes('Quota')) {
+      results.push([]);
+      continue;
+    }
+    const targetDays = days ?? huntDays(hunt.start_date, hunt.end_date);
+    if (!targetDays || targetDays.length === 0) {
+      results.push([]);
+      continue;
+    }
+    const pool = await loadPool(hunt.animal);
+    const huntPlace = placeOf({ publicLandId: hunt.publicLandId, locationName: hunt.location_name });
+    const seenPlaces = new Set<string>([huntPlace]);
+    const candidates = pool.filter((cand) => {
+      if (cand.id === hunt.id || cand.weaponType !== hunt.weapon_type) return false;
+      if (isSpecialty(cand.tags)) return false;
+      const overlap = intersectDays([{ from: cand.startDate, to: cand.endDate }], targetDays);
+      if (overlap.length === 0) return false;
+      return cand.weekdays === null || onWeekdays(overlap, cand.weekdays).length > 0;
+    });
+    candidates.sort((a, b) => {
+      const bonus = Number(b.tags.includes('Bonus')) - Number(a.tags.includes('Bonus'));
+      if (bonus !== 0) return bonus;
+      const peak = Number(b.peak.length > 0) - Number(a.peak.length > 0);
+      if (peak !== 0) return peak;
+      const succ = (b.success ?? -1) - (a.success ?? -1);
+      if (succ !== 0) return succ;
+      return a.id - b.id;
+    });
+    const picked: number[] = [];
+    for (const cand of candidates) {
+      if (seenPlaces.has(cand.place)) continue;
+      seenPlaces.add(cand.place);
+      picked.push(cand.id);
+      if (picked.length >= limit) break;
+    }
+    results.push(picked);
+  }
+  return results;
 }

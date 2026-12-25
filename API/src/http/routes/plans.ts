@@ -1,13 +1,19 @@
 import { zValidator } from '@hono/zod-validator';
 import { Hono } from 'hono';
+import { quotaApplication } from '../../domain/quota-deadlines.js';
 import { PlanBuildSchema, PlanResolveSchema } from '../../domain/season-plan-request.js';
 import { georgiaToday } from '../../lib/georgia-today.js';
 import { whileUnchanged } from '../../services/hunt-lists.js';
-import { buildSeasonPlan, resolvePlanItems, type SeasonPlanResult } from '../../services/season-plan.js';
+import {
+  buildSeasonPlan,
+  planItemAlternativeIds,
+  resolvePlanItems,
+  type SeasonPlanResult,
+} from '../../services/season-plan.js';
 import {
   toPlanBuildResponse,
+  type PlanApplicationDto,
   type PlanBuildResponse,
-  type PlanItemDto,
   type PlanResolveResponse,
 } from '../dto/plans.js';
 import { huntCards } from '../hunt-cards.js';
@@ -41,20 +47,66 @@ export const planRoutes = new Hono<AppEnv>()
     const { deps, responseCache } = c.var;
     const { stores, profile } = deps;
     return cachedJson(c, null, async (): Promise<PlanResolveResponse> => {
-      const resolve = async (): Promise<PlanItemDto[]> => {
-        const hunts = (await resolvePlanItems(stores, season, items)).flatMap((h) => (h ? [h] : []));
+      const today = georgiaToday();
+      const resolve = async (): Promise<PlanResolveResponse> => {
+        const resolvedHunts = await resolvePlanItems(stores, season, items);
+        const altIdsPerItem = await planItemAlternativeIds(
+          stores,
+          responseCache,
+          season,
+          items.map((item, i) => ({ hunt: resolvedHunts[i] ?? null, days: item.days })),
+        );
+        const allIds = new Set<number>();
+        for (const h of resolvedHunts) if (h) allIds.add(h.id);
+        for (const ids of altIdsPerItem) for (const id of ids) allIds.add(id);
+
         // Cards are shared, so their hunts are read again: the ones above may be from before a change.
         const cards = await huntCards(
           responseCache,
-          hunts.map((h) => ({ id: h.id, miles: null })),
+          [...allIds].map((id) => ({ id, miles: null })),
           async (ids) => huntDtos(stores, await stores.hunts.getHunts(ids), profile.trophy),
         );
         const cardOf = new Map(cards.map((card) => [card.id, card]));
-        return items.map((item) => {
-          const hunt = cardOf.get(item.hunt_id) ?? null;
-          return { hunt_id: item.hunt_id, status: hunt ? 'current' : 'changed', hunt };
-        });
+
+        const quotaMap = new Map<string, PlanApplicationDto>();
+        for (const h of resolvedHunts) {
+          if (!h?.specificationTags.includes('Quota')) continue;
+          const app = quotaApplication(
+            profile.quotaDeadlines.deadlines,
+            { animal: h.animal, tags: h.specificationTags },
+            season,
+            today,
+          );
+          const key = `${app.animal}:${app.tag ?? ''}`;
+          if (!quotaMap.has(key)) {
+            quotaMap.set(key, {
+              animal: app.animal,
+              tag: app.tag,
+              opens: app.opens,
+              closes: app.closes,
+              status: app.status,
+              text: app.text,
+            });
+          }
+        }
+        const rutSeed = await stores.rut.active();
+        return {
+          items: items.map((item, i) => {
+            const resolved = resolvedHunts[i] ?? null;
+            const hunt = resolved ? (cardOf.get(resolved.id) ?? null) : null;
+            const alternatives = hunt
+              ? (altIdsPerItem[i] ?? []).flatMap((id) => {
+                  const card = cardOf.get(id);
+                  return card ? [card] : [];
+                })
+              : [];
+            return { hunt_id: item.hunt_id, status: hunt ? 'current' : 'changed', hunt, alternatives };
+          }),
+          quota_url: profile.quotaDeadlines.url,
+          quota_applications: [...quotaMap.values()],
+          rut_source: rutSeed ? { name: rutSeed.source.name, url: rutSeed.source.url } : null,
+        };
       };
-      return { items: (await whileUnchanged(responseCache, resolve)) ?? (await resolve()) };
+      return (await whileUnchanged(responseCache, resolve)) ?? (await resolve());
     });
   });

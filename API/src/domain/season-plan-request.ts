@@ -100,7 +100,8 @@ export interface PlanItem {
   readonly hunt_id: number;
   /** The hunt's first day when the plan was made: ids are only stable within one database, so it is a check. */
   readonly first_date: string;
-  readonly days: readonly DayRange[];
+  /** Null: the whole hunt (for example a quota hunt saved as Interested). */
+  readonly days: readonly DayRange[] | null;
 }
 
 /** POST /api/plans/resolve. */
@@ -109,7 +110,13 @@ export const PlanResolveSchema = z
     season: seasonYear,
     items: z
       .array(
-        z.object({ hunt_id: z.number().int().positive(), first_date: z.iso.date(), days: DayRangesSchema }).strict(),
+        z
+          .object({
+            hunt_id: z.number().int().positive(),
+            first_date: z.iso.date(),
+            days: DayRangesSchema.nullable().default(null),
+          })
+          .strict(),
       )
       .min(1)
       .max(MAX_PLAN_ITEMS)

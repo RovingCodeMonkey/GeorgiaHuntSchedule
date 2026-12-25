@@ -124,6 +124,8 @@ new file there and a row here.
      number. Finding someone needs their exact email or phone, or their consent to be found by name.
    - Free days (the calendar's Availability) are the user's alone: never in the URL, offline storage or a friend's
      view.
+   - A hunter may give an assistant their location; it reaches the site only in the request body, and is never stored,
+     logged or put in a link.
    - Visit counts go to our own counter only, without cookies: which public pages are opened and which search features are
      picked, never where someone is, a place they looked for, or who they are.
 2. **Location-type colours carry meaning.** Don't tie them to the accent, and keep a legend wherever they appear.

@@ -49,13 +49,14 @@ export function NewTripPage(): JSX.Element {
     () => freeSets(freeDays.days, bookedByGoing(marks.marks), today),
     [freeDays.days, marks.marks, today],
   );
-  // Untouched, the picks are the hunt it was opened from (when it is one of the Going hunts), else nothing.
+  // Untouched, the picks are the hunts it was opened from (when they are Going hunts), else nothing.
   const [chosen, setPicks] = useState<TripPicks | null>(null);
-  const picks: TripPicks =
-    chosen ??
-    (openedFrom !== undefined && hunts.some((h) => h.mark.hunt_id === openedFrom)
-      ? { hunts: [openedFrom], free: {} }
-      : NO_PICKS);
+  const initialHunts = useMemo(() => {
+    if (!openedFrom || openedFrom.length === 0) return [];
+    const valid = new Set(hunts.map((h) => h.mark.hunt_id));
+    return openedFrom.filter((id) => valid.has(id));
+  }, [openedFrom, hunts]);
+  const picks: TripPicks = chosen ?? (initialHunts.length > 0 ? { hunts: initialHunts, free: {} } : NO_PICKS);
   const [somewhere, setSomewhere] = useState(false);
   const [name, setName] = useState<string | null>(null);
   const [dates, setDates] = useState<DayRange | null>(null);

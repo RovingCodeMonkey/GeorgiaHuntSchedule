@@ -121,11 +121,15 @@ export interface PlanItemDto {
   readonly hunt_id: number;
   readonly status: 'current' | 'changed';
   readonly hunt: HuntDto | null;
+  readonly alternatives: readonly HuntDto[];
 }
 
 /** POST /api/plans/resolve: the items in the order asked. */
 export interface PlanResolveResponse {
   readonly items: readonly PlanItemDto[];
+  readonly quota_url: string;
+  readonly quota_applications: readonly PlanApplicationDto[];
+  readonly rut_source: { readonly name: string; readonly url: string } | null;
 }
 
 export function toPlanBuildResponse(plan: SeasonPlanResult, input: SeasonPlanInput): PlanBuildResponse {

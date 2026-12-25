@@ -6,6 +6,7 @@ import {
   fitDays,
   huntDays,
   intersectDays,
+  normalizeDays,
   sameDays,
   type DayRange,
 } from '../../../domain/mark-days.js';
@@ -17,7 +18,14 @@ import {
   type HuntMark,
   type MarkView,
 } from '../../../domain/marks.js';
-import type { HuntMarkStore, MarkedHunt, StoredHuntMark } from '../../../domain/stores.js';
+import type {
+  BulkMarkResult,
+  BulkMarkWrite,
+  HuntMarkStore,
+  MarkedHunt,
+  PreviousMark,
+  StoredHuntMark,
+} from '../../../domain/stores.js';
 import type { SqliteDb } from './client.js';
 import { settle, type SqliteTx } from './lookups.js';
 import {
@@ -72,6 +80,69 @@ export class SqliteHuntMarkStore implements HuntMarkStore {
         const [mark] = marksOf(tx, userId, huntId);
         if (!mark) throw new NotFoundError(`No hunt ${String(huntId)}`);
         return mark;
+      }),
+    );
+  }
+
+  setMany(userId: string, items: readonly BulkMarkWrite[]): Promise<BulkMarkResult> {
+    return settle(() =>
+      this.db.transaction((tx) => {
+        const previous: PreviousMark[] = [];
+        const skipped: number[] = [];
+        const writtenIds: number[] = [];
+
+        for (const item of items) {
+          const mode = item.mode ?? 'replace';
+          const existing = marksOf(tx, userId, item.huntId)[0] ?? null;
+
+          if (mode === 'skip' && existing !== null) {
+            skipped.push(item.huntId);
+            continue;
+          }
+
+          if (item.status === null) {
+            if (existing === null) {
+              skipped.push(item.huntId);
+              continue;
+            }
+            previous.push({ huntId: item.huntId, status: existing.status, days: existing.days });
+            tx.delete(huntMarks)
+              .where(and(eq(huntMarks.userId, userId), eq(huntMarks.huntId, item.huntId)))
+              .run();
+            withdrawInvites(tx, userId, item.huntId);
+            writtenIds.push(item.huntId);
+            continue;
+          }
+
+          let nextDays: readonly DayRange[] | null | undefined = item.days;
+          if (mode === 'add_days' && existing?.status === 'going' && item.status === 'going') {
+            if (existing.days === null) {
+              // Existing mark already covers the whole hunt.
+              skipped.push(item.huntId);
+              continue;
+            }
+            if (item.days === null || item.days === undefined) {
+              nextDays = null;
+            } else {
+              nextDays = normalizeDays([...existing.days, ...item.days]);
+              if (sameDays(nextDays, existing.days)) {
+                skipped.push(item.huntId);
+                continue;
+              }
+            }
+          }
+
+          previous.push({
+            huntId: item.huntId,
+            status: existing?.status ?? null,
+            days: existing?.days ?? null,
+          });
+          writeMark(tx, userId, item.huntId, item.status, nextDays);
+          writtenIds.push(item.huntId);
+        }
+
+        const updated = writtenIds.flatMap((id) => marksOf(tx, userId, id));
+        return { marks: updated, previous, skipped };
       }),
     );
   }
