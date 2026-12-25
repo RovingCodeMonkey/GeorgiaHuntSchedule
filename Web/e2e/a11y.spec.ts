@@ -293,6 +293,12 @@ for (const colorScheme of ['light', 'dark'] as const) {
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
         await expect(page.getByRole('region', { name: 'Notifications' })).toContainText('Someone overdue');
         found.Account = await seriousProblems(page);
+        const fromPhone = page.getByRole('region', { name: 'Home safe from your phone' });
+        await fromPhone.getByRole('button', { name: 'Set it up' }).click();
+        const homeKey = fromPhone.getByText(/^Bearer gahome_/);
+        await expect(homeKey).toBeVisible();
+        const phoneKey = (await homeKey.textContent()) ?? '';
+        found['Home safe from your phone'] = await seriousProblems(page);
 
         await page.goto('/friends');
         await expect(page.getByRole('region', { name: 'Your friends' }).getByText(`a11y-bob-${who}`)).toBeVisible();
@@ -434,6 +440,22 @@ for (const colorScheme of ['light', 'dark'] as const) {
         await bob.reload();
         await expect(bob.getByRole('region', { name: /is home safe$/ })).toBeVisible();
         found['Follow page, home'] = await seriousProblems(bob);
+
+        // Ann goes out again, and this time her phone says that it got home.
+        const again = {
+          client_id: `again-${project}-${colorScheme}-${String(Date.now())}`,
+          what: 'arrived',
+          where: { place: 'The creek' },
+        };
+        const out = await page.request.post(`${nowPath}/check-ins`, {
+          data: { ...again, at: new Date().toISOString() },
+        });
+        expect(out.ok(), await out.text()).toBe(true);
+        const called = await page.request.post('/api/trips/home-shortcut', { headers: { authorization: phoneKey } });
+        expect(called.ok(), await called.text()).toBe(true);
+        await page.goto(`/trips/${String(now.id)}`);
+        await expect(page.getByRole('region', { name: /Not home\?$/ })).toBeVisible();
+        found['The phone got home'] = await seriousProblems(page);
         await bobContext.close();
 
         await expectNone(found);

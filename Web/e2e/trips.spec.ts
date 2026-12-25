@@ -1,4 +1,4 @@
-import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+import { expect, request as playwrightRequest, test, type APIRequestContext, type Page } from '@playwright/test';
 import dayjs from 'dayjs';
 import { ADMIN_E2E_URL } from './support/admin-env';
 import { acceptInviteAndSignIn, invite, twoFriends } from './support/accounts';
@@ -402,6 +402,74 @@ test.describe('without signal', () => {
     expect((await log()).split('has arrived at Food plot stand')).toHaveLength(2);
     await close();
   });
+});
+
+test('a phone set up on the account page marks its owner home safe, who takes it back', async ({
+  page,
+  browser,
+}, testInfo) => {
+  test.setTimeout(180_000);
+  const project = testInfo.project.name;
+  const { kayla, kaylaId, close } = await twoFriends(page, browser, testInfo);
+  await page.goto('/account');
+  const section = page.getByRole('region', { name: 'Home safe from your phone' });
+  await section.getByRole('button', { name: 'Set it up' }).click();
+  const address = (await section.getByText(/\/api\/trips\/home-shortcut$/).textContent()) ?? '';
+  const key = (await section.getByText(/^Bearer gahome_/).textContent()) ?? '';
+  await expect(section.getByText('Waiting for your phone…')).toBeVisible();
+  await section.screenshot({ path: `test-results/home-shortcut-${project}.png` });
+
+  // The phone's own request: no cookies, no origin, only what the page gave.
+  const phone = await playwrightRequest.newContext();
+  const callHome = async (authorization: string): Promise<number> =>
+    (await phone.post(address, { ...FRESH, headers: { ...FRESH.headers, authorization } })).status();
+  expect(await callHome(key)).toBe(200);
+  await expect(section.getByText(/^Your phone last got through at /)).toBeVisible({ timeout: 15_000 });
+
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
+  const made = await page.request.post('/api/trips', {
+    ...FRESH,
+    data: { name: 'Lake weekend', from: today, to: dayjs(today).add(2, 'day').format('YYYY-MM-DD'), hunts: [] },
+  });
+  const { trip } = (await made.json()) as { trip: { id: number } };
+  const tripPath = `/api/trips/${String(trip.id)}`;
+  const invited = await page.request.post(`${tripPath}/invites`, { ...FRESH, data: { user_ids: [kaylaId] } });
+  expect(invited.ok(), await invited.text()).toBe(true);
+  const joined = await kayla.request.put(`${tripPath}/me`, { ...FRESH, data: { status: 'going' } });
+  expect(joined.ok(), await joined.text()).toBe(true);
+  const out = await page.request.post(`${tripPath}/check-ins`, {
+    ...FRESH,
+    data: {
+      client_id: `out-${project}-${String(Date.now())}`,
+      what: 'arrived',
+      where: { place: 'The creek' },
+      at: new Date().toISOString(),
+    },
+  });
+  expect(out.ok(), await out.text()).toBe(true);
+
+  expect(await callHome(key)).toBe(200);
+  await page.goto(`/trips/${String(trip.id)}`);
+  const said = page.getByRole('region', { name: /Not home\?$/ });
+  await expect(said).toBeVisible();
+  await page.screenshot({ path: `test-results/phone-said-home-${project}.png` });
+  await kayla.goto(`/trips/${String(trip.id)}`);
+  const right = kayla.getByRole('region', { name: 'Right now' });
+  await expect(right).toContainText('noticed by the phone');
+  await kayla.screenshot({ path: `test-results/phone-said-home-friend-${project}.png` });
+
+  await said.getByRole('button', { name: 'I’m not home' }).click();
+  await expect(said).toBeHidden();
+  await expect(page.getByRole('region', { name: 'Right now' })).toContainText('The creek');
+  await kayla.reload();
+  await expect(right).toContainText('The creek');
+
+  await page.goto('/account');
+  await section.getByRole('button', { name: 'Turn off' }).click();
+  await expect(section.getByRole('button', { name: 'Set it up' })).toBeVisible();
+  expect(await callHome(key)).toBe(401);
+  await phone.dispose();
+  await close();
 });
 
 test('someone misses their time: asked, overdue, the other told, and answered from the email', async ({

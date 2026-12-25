@@ -67,6 +67,12 @@ Friends join it for the days, hunts and place to sleep that suit them, and each 
   - **You've heard from Sam** (sheet): **Home safe**, or **OK, still out** with a new time. It says what the others will read, and that Sam is told.
   - **The email's page** (`/t/answer`, no signing in): the question with the same buttons, then "Thanks for answering". An old link: "This link
     has stopped working".
+- **The phone got home by itself** (set up on the [account page](accounts-and-admin.md)):
+  - The user's own page has a panel above Right now, "We told everyone you're home. Not home?" ("We marked you home safe" when there is nobody to tell), when the phone got home, and **I'm not
+    home**, for a day. That puts back where they were, and whoever heard it is told that the phone was wrong.
+  - Everyone else reads "noticed by Sam's phone" with it.
+  - Once the others were told that Sam is overdue, the red panel only gains a line that Sam's phone got home, and that someone should still make sure of Sam. It stays red.
+  - Someone who said "Leaving" a short while ago is asked "Are you home?" instead.
 - **Following from home:** someone who isn't going sees one person's part of a trip.
   - **Share** (a button in the trip's header until everyone is home, also **Let someone follow you** on the People tab) opens a sheet: **Private link** (who it's for, their
     email if the user wants us to write to them) or **Friend on this site**. A link then shows with **Send it** (the phone's own way), **Copy** and

@@ -1,20 +1,27 @@
 # Plan: Automatic "home safe" via iOS Shortcuts and Samsung Routines
 
-<!-- plan
-index: Automatic "home safe" via iOS Shortcuts and Samsung Routines
-status: Todo
-next: After Trips stage 2, build as `feat/trip-home-shortcut` (next free migration)
-mockups: no
-build: Opus, high
-gemini: Neon, extra
--->
+Status: **Done** (Dec 25, 2026), as one PR (#PRNUM, migration `0050_home_shortcuts`). Left for the owner: trying it on a real iPhone and a real
+Samsung, and whether it may ever end an alarm (step 5 of [Trips on real phones](../plans/2026-12-trips-on-real-phones.md)).
 
-Status: **Todo** (Dec 23, 2026). Integrated into Phase 5 (right after Trips Stage 2). One PR, next free migration
-(revocable personal shortcut token).
+> Historical record, kept for the reasoning and how the build differed from the plan. The current rules are in
+> [Trips](../architecture/trips.md#home-safe-from-a-phone-apisrcdomainhome-shortcutts-pure) and the screen files for
+> [trips](../design/screens/trips.md) and [the account page](../design/screens/accounts-and-admin.md).
+
+## How the build differed
+
+- **It doesn't always mark home safe.** A phone comes home without its owner too: back for something forgotten, still on the Wi-Fi while loading the truck, or carried
+  home by someone else. So someone who only said "Leaving" less than 2 hours ago is asked, and someone who never checked in is left alone.
+- **It never ends an alarm the others were told about.** They hear that the phone is home, and a person confirms. A wrong "home safe" would stop a search. The owner was asked
+  whether it may, and hadn't answered when this was built.
+- **A way back for a day** ("We told everyone you're home. Not home?"), which the plan didn't have. Whoever heard it is told that it was wrong.
+- **The key only in a header.** The plan also allowed it in the address or the body. Addresses end up in logs and browsers.
+- **No "Send test ping".** A test from the page would only show that the page works. The page waits for the phone's own first call instead.
+- **Samsung's routines can't call a web address,** as the plan assumed. The steps use the free app HTTP Shortcuts, which a routine can open.
+- **The answer is always `{ received: true }`,** so that a found key doesn't tell whether its owner is out.
 
 ## Why
 
-Promoted from section 5 of [2026-12-trips-5-phone-app.md](2026-12-trips-5-phone-app.md). A full native Capacitor /
+Promoted from section 5 of [2026-12-trips-5-phone-app.md](../plans/2026-12-trips-5-phone-app.md). A full native Capacitor /
 React Native app requires Apple \$99/yr, Google Play 12-tester/14-day review, macOS code-signing CI, and fragile
 background geofencing. By contrast, a personal webhook URL called by **iOS Shortcuts** ("Arrive Home" / "Join Home
 Wi-Fi") or **Samsung Routines** delivers ~80% of the primary goal — marking a hunter home safe automatically — in one
