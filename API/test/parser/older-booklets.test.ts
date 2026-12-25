@@ -123,6 +123,22 @@ describe('2023–2024 booklet', () => {
     ]);
   });
 
+  it('gives a label\'s "State season" its own weapon\'s dates only (Clarks Hill East)', () => {
+    const deer = huntsOf('Clarks Hill WMA - East').filter((h) => h.animals.includes('Deer'));
+    expect(deer.map((h) => [h.weapon_type, h.follows_state_season, h.own_weapon_season])).toEqual([
+      ['Archery', false, undefined],
+      ['Primitive Weapons', true, true],
+      ['Firearms', false, undefined],
+    ]);
+  });
+
+  it('lets "State seasons; archery only." follow the whole season with a bow (Montezuma Bluffs)', () => {
+    const deer = huntsOf('Montezuma Bluffs WMA').filter((h) => h.animals.includes('Deer'));
+    expect(deer.map((h) => [h.weapon_type, h.follows_state_season, h.own_weapon_season])).toEqual([
+      ['Archery', true, undefined],
+    ]);
+  });
+
   it('reads the label printed "ARCHERY & PRIMITIVE WEAPONS" and in a shared box too', () => {
     const weapons = (name: string): string[] => [
       ...new Set(
