@@ -139,6 +139,40 @@ describe('2023–2024 booklet', () => {
     ]);
   });
 
+  it('reads "archery only" in a box\'s prose as its weapon (Walton, Charles B. Hensen)', () => {
+    const state = (name: string): unknown[] =>
+      huntsOf(name)
+        .filter((h) => h.follows_state_season)
+        .map((h) => [h.animals, h.weapon_type, h.own_weapon_season]);
+    expect(state('Walton WMA')).toEqual([[['Deer'], 'Archery', undefined]]);
+    expect(state('Charles B. Hensen VPA')).toEqual([[['Deer', 'Bear'], 'Archery', undefined]]);
+  });
+
+  it('keeps the other animals\' weapon where the prose says "Archery only for deer" (Sparks Cut Off, Sprewell Bluff)', () => {
+    for (const name of ['Sparks Cut Off VPA', 'Sprewell Bluff WMA - East']) {
+      const state = huntsOf(name).filter((h) => h.follows_state_season);
+      expect(state.map((h) => [h.animals, h.weapon_type])).toEqual([
+        [['Deer'], 'Archery'],
+        [['Small Game'], 'Small Game Weapons'],
+      ]);
+    }
+  });
+
+  it('makes two hunts of a state season printed beside dates (Oconee, Chickasawhatchee)', () => {
+    const archery = (name: string): unknown[] =>
+      result.hunts
+        .filter((h) => h.location_name === name && h.animals.includes('Deer') && h.weapon_type === 'Archery')
+        .map((h) => [h.follows_state_season, h.own_weapon_season, ranges(h), h.bag_limit_notes]);
+    expect(archery('Oconee WMA')).toEqual([
+      [true, true, [], ''],
+      [false, undefined, ['12/1-1/14'], ''],
+    ]);
+    expect(archery('Chickasawhatchee WMA')).toEqual([
+      [true, true, [], ''],
+      [false, undefined, ['12/28-1/31'], ''],
+    ]);
+  });
+
   it('reads the label printed "ARCHERY & PRIMITIVE WEAPONS" and in a shared box too', () => {
     const weapons = (name: string): string[] => [
       ...new Set(

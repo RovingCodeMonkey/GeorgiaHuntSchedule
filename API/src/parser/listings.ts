@@ -745,7 +745,12 @@ class ListingStateMachine {
     if (box.hunts.length > 0) {
       for (const { decoded, weapons, page, line } of box.hunts) {
         const tags = [...new Set([...decoded.tags, ...noteTags])];
-        this.emit({ ...decoded, tags }, page, box, boxNotes, [line], weapons);
+        const hunt = { ...decoded, tags };
+        // "State season & Dec. 1-Jan. 14": the label's state season, then the line's own dates.
+        if (decoded.alsoStateSeason) {
+          this.emit({ ...hunt, ranges: [], stateSeason: true }, page, box, boxNotes, [line], weapons);
+        }
+        this.emit(hunt, page, box, boxNotes, [line], weapons);
       }
       return;
     }
@@ -756,26 +761,35 @@ class ListingStateMachine {
       return;
     }
     if (box.animals && this.vocab.stateSeasonText.test(text)) {
-      this.emit(
-        {
-          kind: 'hunt',
-          animals: null,
-          weapon: null,
-          subArea: null,
-          ranges: [],
-          stateSeason: true,
-          datesNotPublished: false,
-          weekdays: weekdaysOf(text, this.vocab),
-          tags: noteTags,
-          quotaSlots: null,
-          notes: '',
-          source: `${box.header}: ${text}`,
-        },
-        box.page,
-        box,
-        boxNotes,
-        proseLines,
-      );
+      // "State seasons; archery only." names the weapon, for every animal of the box or the ones it says.
+      const archers = archeryOnlyIn(text, box.animals, this.vocab);
+      const others = box.animals.filter((a) => !archers.includes(a));
+      const groups = [
+        { animals: archers, weapon: ARCHERY },
+        { animals: others, weapon: null },
+      ];
+      for (const group of groups) {
+        if (group.animals.length === 0) continue;
+        this.emit(
+          {
+            kind: 'hunt',
+            ...group,
+            subArea: null,
+            ranges: [],
+            stateSeason: true,
+            datesNotPublished: false,
+            weekdays: weekdaysOf(text, this.vocab),
+            tags: noteTags,
+            quotaSlots: null,
+            notes: '',
+            source: `${box.header}: ${text}`,
+          },
+          box.page,
+          box,
+          boxNotes,
+          proseLines,
+        );
+      }
     } else if (box.animals) {
       const dates = parseDateList(text);
       if (dates.ranges.length === 0 && dates.invalid.length === 0) return; // rule-only notes are not gaps
@@ -1257,6 +1271,21 @@ function qualifierTags(text: string, profile: BookletProfile): SpecificationTag[
     for (const tag of effect.tags ?? []) if (!tags.includes(tag)) tags.push(tag);
   }
   return tags;
+}
+
+const ARCHERY = 'Archery';
+
+/**
+ * The box's animals its prose limits to archery: all of them for "State seasons; archery only.", the named ones for
+ * "Archery only for deer.".
+ */
+function archeryOnlyIn(text: string, animals: readonly string[], vocab: BookletProfile['listings']): string[] {
+  const match = vocab.archeryOnlyText.exec(text);
+  if (!match) return [];
+  const named = match[1];
+  if (named === undefined) return [...animals];
+  const only = speciesOf(named, vocab) ?? [];
+  return animals.filter((a) => only.includes(a));
 }
 
 /** Species named in descriptive text, ignoring negated sentences ("No alligator hunting."). */

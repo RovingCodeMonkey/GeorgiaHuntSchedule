@@ -1,16 +1,21 @@
 # Plan: "State seasons; archery only." and "State season & Dec. 1-Jan. 14" read wrong
 
-<!-- plan
-index: Archery-only state seasons stored as firearms hunts, and state seasons printed beside dates left out (2023 and 2024)
-status: Todo
-next: Read "archery only" in a box's prose as its weapon, and keep the state season printed beside dates, as `fix/state-season-lines`
-mockups: no
-build: Opus, high
-gemini: Neon, extra
--->
+Status: **Done** (Dec 24, 2026), in one PR (no migration). Found while building
+[a weapon's "State season"](2026-12-one-weapon-state-seasons.md).
 
-Status: **Todo** (Dec 24, 2026). Found while building
-[a weapon's "State season"](../history/2026-12-one-weapon-state-seasons.md). Claims no migration.
+> Historical record, kept for the reasoning. The current rules are in
+> [Booklet and import rules](../../.claude/rules/booklet-import.md).
+
+## How the build differed
+
+- **The wrong hunts become the right ones, in place.** Each primitive weapons or firearms row has the days of an archery
+  hunt the area does have, so a re-import updates it (`archeryOnlyLine` in `hunt-store.ts`) and none merges away. A hunt
+  staff had edited gets the archery version offered.
+- **Rows:** 2023 went from 2,236 to 2,241 and 2024 from 2,064 to 2,065. 36 hunts in 2023 and 6 in 2024 change to Archery,
+  5 and 1 are new (the state season beside dates; Chickasawhatchee lies in two zones), and the four hunts printed beside a
+  state season lose the leftover note "State season &". 2025 and 2026 are the same.
+- **Checked:** loaded over the old seeds, every booklet hunt keeps its id. The feral hog hunts at five areas follow.
+- **Left for later:** [other state-season lines read wrong](../plans/2026-12-state-season-limits.md), found on the way.
 
 ## What is wrong
 

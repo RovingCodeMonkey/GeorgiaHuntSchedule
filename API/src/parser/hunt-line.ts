@@ -18,6 +18,8 @@ export interface DecodedHunt {
   readonly subArea: string | null;
   readonly ranges: readonly RawDateRange[];
   readonly stateSeason: boolean;
+  /** The line prints the state season beside its dates ("State season & Dec. 1-Jan. 14"): a hunt for each. */
+  readonly alsoStateSeason?: boolean;
   readonly datesNotPublished: boolean;
   /** The line is a hunt whose dates the booklet left out (reported as a notice, not a gap). */
   readonly missingDates?: boolean;
@@ -182,11 +184,17 @@ export function decodeHuntLine(items: readonly TextItem[], deps: HuntLineDeps): 
   const ranges = monthSpan ? [monthSpan] : parsed.ranges;
   const remainder = parsed.remainder;
   const stateSeason = ranges.length === 0 && vocab.stateSeasonText.test(fullText);
+  // Beside dates only when nothing else is said of it: "during State Season after Nov. 11" limits the season.
+  const alsoStateSeason =
+    ranges.length > 0 &&
+    vocab.stateSeasonText.test(remainder) &&
+    cleanNote(remainder.replace(vocab.stateSeasonText, ' ').replace(/\band\b|&/gi, ' ')) === '';
   const datesNotPublished = ranges.length === 0 && !stateSeason && vocab.datesNotPublishedText.test(fullText);
 
   // Drop boilerplate ("State Seasons", weekday labels); keep any real sentence intact.
   let stripped = remainder;
   if (stateSeason) stripped = stripped.replace(vocab.stateSeasonText, ' ');
+  if (alsoStateSeason) stripped = '';
   if (weekdays.length > 0) stripped = stripped.replace(/\b(sun|mon|tues?|wednes|thurs?|fri|satur)days?\b,?/gi, ' ');
   stripped = cleanNote(stripped.replace(/\b(during|only)\b/gi, ' '));
   const notes = cleanNote([stripped === '' ? '' : stateSeason ? remainder : stripped, ...asides].join(' '));
@@ -205,6 +213,7 @@ export function decodeHuntLine(items: readonly TextItem[], deps: HuntLineDeps): 
     subArea,
     ranges,
     stateSeason,
+    ...(alsoStateSeason ? { alsoStateSeason } : {}),
     datesNotPublished: datesNotPublished || (ranges.length === 0 && !stateSeason),
     missingDates: ranges.length === 0 && !stateSeason && !datesNotPublished,
     weekdays,

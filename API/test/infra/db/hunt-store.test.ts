@@ -337,6 +337,51 @@ describe('SqliteHuntStore.importSeason', () => {
     for (const key of kept) expect(after.get(key)).toBe(before.get(key));
   });
 
+  describe('a line that says archery only, once stored with every state weapon', () => {
+    const line = 'DEER: State seasons; archery only. → Zone Green: GREEN:';
+    const row = (weapon: string, start: string, end: string, source: string): HuntInput =>
+      hunt({
+        location_name: 'Walton WMA',
+        weapon_type: weapon,
+        start_date: start,
+        end_date: end,
+        specifications: source.includes('→') ? ['State Season'] : [],
+        source_text: source,
+      });
+    const old = [
+      row('Archery', '2026-09-12', '2026-10-09', `${line} Archery`),
+      row('Primitive Weapons', '2026-10-10', '2026-10-16', `${line} Primitive Weapons`),
+      row('Firearms', '2026-10-17', '2027-01-10', `${line} Firearms`),
+    ];
+    const bow = old.map((r) => ({ ...r, weapon_type: 'Archery' }));
+    const byStart = async (): Promise<[string | null, string, number][]> =>
+      (await listAll(stores))
+        .map((h): [string | null, string, number] => [h.start_date, h.weapon_type, h.id])
+        .sort((a, b) => a[2] - b[2]);
+
+    it('turns each hunt into the archery hunt of the same days, keeping its id', async () => {
+      await stores.hunts.importSeason(season(old));
+      const before = await byStart();
+      const summary = await stores.hunts.importSeason(season(bow));
+      expect(summary).toMatchObject({ rowsUpdated: 3, rowsReplaced: 0, rowsInserted: 0 });
+      expect(await byStart()).toEqual(before.map(([start, , id]) => [start, 'Archery', id]));
+    });
+
+    it('merges the old hunts away when the line now gives fewer', async () => {
+      await stores.hunts.importSeason(season(old));
+      const summary = await stores.hunts.importSeason(season(bow.slice(0, 1)));
+      expect(summary).toMatchObject({ rowsUpdated: 1, rowsReplaced: 2, rowsInserted: 0 });
+    });
+
+    it('leaves a firearms hunt from another line alone', async () => {
+      const printed = row('Firearms', '2026-10-17', '2026-10-20', 'Oct. 17-20');
+      await stores.hunts.importSeason(season([printed]));
+      const summary = await stores.hunts.importSeason(season([...bow, printed]));
+      expect(summary).toMatchObject({ rowsUpdated: 1, rowsReplaced: 0, rowsInserted: 3 });
+      expect((await byStart())[0]).toEqual(['2026-10-17', 'Firearms', 1]);
+    });
+  });
+
   it('matches undated rows within the same season only', async () => {
     const undated = hunt({ start_date: null, end_date: null, specifications: ['Dates Not Published'] });
     await stores.hunts.importSeason(season([undated], 2025));
