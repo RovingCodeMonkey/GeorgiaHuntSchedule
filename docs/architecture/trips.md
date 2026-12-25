@@ -6,7 +6,7 @@ Reference for what is built. The owner's decisions, who sees what and why, and t
 **Built so far:** stage 1, whole: the API (migration `0040_trips`), the pages, and inviting friends; and the first three parts of
 [stage 2](../plans/2026-12-trips-2-check-ins.md): check-ins, Right now, the log and vehicles (migration `0045_trip_check_ins`),
 asking someone who misses their time and telling the others, by email and on the page (migration `0046_trip_overdue`), and
-following from home (migration `0047_trip_followers`). Phone notifications and checking in without signal come next.
+following from home (migration `0047_trip_followers`); and its last part, trips and check-ins without signal. Phone notifications come next.
 
 ## Rules (`API/src/domain/trips.ts`, pure)
 
@@ -47,6 +47,8 @@ following from home (migration `0047_trip_followers`). Phone notifications and c
   "Leaving camp" never undoes "Home safe". `out` keeps where they were and moves only the time.
   The server puts a phone's wrong clock right (`tappedAt`: `at` moved by `sent_at` against its own time), and a time in the future becomes now.
   Lines from before someone last joined don't count for where they are.
+- **A word that came late (`heardLateAt`):** one tapped at least `NO_SIGNAL_MS` before it arrived says when it came, as `received_at` on the
+  status, the log's line and a follower's. The pages then say "Sam's phone had no signal until 8:40 PM", so an alarm that ended is explained.
 - **Who sees a place (`canSeePlace`, `visiblePlace`):** as the plan was then **and** as it is now, so hiding a pin also hides it in
   what was said before. It stays hidden when the pin goes, whatever deletes it: the trigger `trip_items_stay_hidden` narrows the copies first. Anyone else gets "a private spot in Lake Seminole WMA": the area's name, and no id, name or spot.
   A check-in's note is for everyone on the trip, and the sheet says so.
@@ -65,8 +67,8 @@ following from home (migration `0047_trip_followers`). Phone notifications and c
 **Where a phone was** (`trip_phone_places`) is in no answer, not even the person's own, with one exception: the others on the trip get
 the latest one in `now[].late.search` while its person is 3 hours overdue (`loadSearches` in `infra/db/sqlite/trip-due-state.ts` reads it for nobody else):
 
-- It comes in `PUT /:id/check-ins/:eventId/place`, once, from the same person, within 10 minutes, only for `leaving` and `arrived`.
-  It adds nothing to `rev`, so nobody can tell that there is one. Its Georgia county is worked out as it arrives.
+- It comes in `PUT /:id/check-ins/:eventId/place`, once, from the same person, within 10 minutes, only for `leaving` and `arrived`; or, for a
+  check-in that waited for a signal, in its own body (`phone`, refused with `home`), at whatever time that arrives. It adds nothing to `rev`, so nobody can tell that there is one. Its Georgia county is worked out as it arrives.
 - It is deleted with an undone check-in, when its person leaves, and an hour after everyone is home safe. The due timer does that
   every 5 minutes: a daily task of `housekeepingTasks` could be up to a day late.
 
@@ -228,6 +230,7 @@ Outside `/api/trips`, without a session, the key always in the body:
   places: a name that holds one of them (`nameTellsPlace`; the suggested names do) is left out.
 - **`GET /api/me`** adds `notices.trip_invites` (invites on trips not yet past their last day) and `trip_now` (the trip that
   is on for the user, by their own dates: its name, those dates, their state, place in words and time), so the strip costs no request.
+  `phone_trips` (`{ id, rev }`) names the trips the phone keeps: from `PHONE_TRIP_DAYS` (7) before the user's own days until as long after them, and while they are out.
 - A trip's hunt carries `location_type` (which side of the search it is on), so the Web's plan sheet can open it.
 - A change that answers 200 or 409 is typed as both (`ChangeResponse`), so the Web's RPC client keeps the trip's type.
 
@@ -239,8 +242,8 @@ The screens are described in [the trips screen file](../design/screens/trips.md)
   hunt it was opened from) and `/trips/$tripId` (`TripPage`, `?add=pin` or `?add=stay` opens the pin placer once,
   then leaves the URL; `stay` pins the user's own place). For someone invited, the same address shows `TripInvitePage`.
   **Trips** is in the account menu, with the number of invites (`notices.trip_invites`). Nothing about a trip goes in the URL but its id.
-- **Queries** (`trips/useTrips.ts`): `['trips']` for the list and `['trip', id]` for one trip, neither persisted
-  offline (only allowlisted public queries are) and both dropped on sign-out (`dropPersonalQueries`). `{ trip: null }`
+- **Queries** (`trips/useTrips.ts`): `['trips']` for the list and `['trip', id]` for one trip, neither in the saved copy of
+  public answers (a trip's own copy is [below](#without-signal-websrctripscopiests-sendwaitingts-websrcswswts)) and both dropped on sign-out (`dropPersonalQueries`). `{ trip: null }`
   becomes a 404 `ApiError`, shown as "You're not on this trip". `useTripChange` runs a change and puts the answer in
   the cache; a 409 `STALE` puts the trip from its body (`ApiError.body`) in the cache and shows a yellow notice; a
   404 (removed meanwhile) asks for the trip again. Its options say what else to refresh: `marks`, and `me` for the
@@ -249,8 +252,8 @@ The screens are described in [the trips screen file](../design/screens/trips.md)
   So a form keeps the `rev` it opened on (`TripInfoSheet`, `PinSheet`) and takes the newer one only from a 409 (`onStale`), after its
   user was told. `useTripLog` is the log, keyed by `rev`. An answer older than the trip in the cache is dropped.
 - **Checking in** (`trips/core/checkIn.ts`, pure): `firstStep`, `placeChoices`, `defaultBackBy`, `vehicleChoices` and `readings` are what
-  `CheckInSheet` opens on, offers and says; `personLine` and `stripLine` are Right now and the strip. `useCheckIn` sends it: tapping again after
-  a failure sends the same `client_id` and the time of the first tap. `useMarkHome` marks several people at once, so that Undo still works for all.
+  `CheckInSheet` opens on, offers and says; `personLine` and `stripLine` are Right now and the strip. `useCheckIn` keeps it on the
+  phone and sends it from there, so one that gets no answer within 6 seconds waits (below). `useMarkHome` marks several people at once, so that Undo still works for all.
   A sheet left open past the time it shows asks again. The phone is asked where it is only in that tap, and its place
   goes after the check-in, which never waits for it.
 - **Someone late** (`trips/core/late.ts`, pure, has the words): `LatePanels.tsx` is the question on the Plan tab (`QuestionPanel`, yellow, red once the
@@ -295,6 +298,33 @@ The screens are described in [the trips screen file](../design/screens/trips.md)
   `trip-<id>@calendar.ga-hunts`, `SEQUENCE` = `rev`, its description the link: no places.
 - `BackShell` (`components/layout/`) is the header with Back that the area page and the trip's page share.
 
+## Without signal (`Web/src/trips/copies.ts`, `sendWaiting.ts`, `Web/src/sw/sw.ts`)
+
+The one place personal data is kept offline: `trips/phoneStore.ts`, two IndexedDB databases of their own (`ga-hunts-check-ins`,
+`ga-hunts-trips`), so a release never takes a check-in with it. A browser that refuses a database gets the page's memory instead.
+
+- **`TripKeeper`** (lazy, from `app/Root.tsx`) runs on every page for someone whose `phone_trips` isn't empty, or whose phone still has something
+  (`tripsOnPhone` in `state/ui.ts`, so nobody else downloads any of this). It keeps the copies, sends what waits, and has the worker keep the pages.
+- **The copies** (`keepCopies`): each trip `/api/me` names, with its log and its areas' borders, saved under its user's id again when `rev` moves.
+  The others go, and so does anyone else's. Signing out empties the phone (`emptyPhone`); a copy also goes a week after its user's last day.
+- **Opening from a copy** (`openWithoutSession`, asked by `signedInRoute` for `/trips` and `/trips/$tripId` only): when the site hasn't said who is
+  signed in within 2.5 seconds, or the browser is offline. The copy's user is an id and a name in `['trip', 'phone']`, never a session: the route's
+  `user` is null then. The keeper asks on, and the site's answer wins: another user, or nobody, and the trips leave the screen.
+- **A check-in that waits** (`trips/core/waitingItem.ts`): kept at the tap with its time and, when known, the phone's place. `sendWaiting` sends the oldest first and
+  stops at the first that gets no answer, a 401, 408, 429 or a 5xx, so none overtakes another. One sender at a time (Web Locks), pages and worker together.
+  - It goes every 30 seconds, when the connection returns and when the page is looked at; with the site closed only by Background Sync (Chrome, on Android
+    and PCs). Safari has none, so an iPhone's page says that it must be opened again (`by_itself`).
+  - Refused, it stays with the reason until its user has read it. But that someone is OK must get through: when its pin is gone (404) or the question was
+    closed by someone else (409), it goes once more in words (`secondTry`).
+  - The user can't sign out while one waits: that would lose it. If the session ends by itself it stays, and goes once the same user signs in.
+- **What the page shows** (`trips/core/waiting.ts`): `withWaiting` puts the user where they last said, on their own page only. `WaitingPanel` says what the
+  others still go by (`stillExpected`), and never "sent". What changes the plan is marked "(needs signal)" or answers a tap with why.
+- **The service worker is ours** (`Web/src/sw/sw.ts`, built with its own `tsconfig.json`): the page's message `keep-trip-pages` fills the cache
+  `ga-hunts-trip-pages` with the files that `vite.precache.ts` marks (`tripFiles`), about what the trips' pages import; `drop-trip-pages` empties it. A new version
+  installs only once it has them all. `/trips` then opens from the phone, also on a weak signal.
+- **The map** draws its borders and pins without a picture of the ground: `useBasemapFallback({ drawAnyway: true })` takes the topo style, which is part of the
+  site, when the street style doesn't come.
+
 ## Tests
 
 - `API/test/domain/trips.test.ts`: `visibleTrip` for each viewer (stranger, declined, left, invited, member), hidden
@@ -319,6 +349,8 @@ The screens are described in [the trips screen file](../design/screens/trips.md)
   Sam", "If you're overdue" and the answer page.
 - `Web/test/trips/checkIn.test.ts` and `Web/test/app/trip-check-in.test.tsx`: what the sheet opens on in each situation, its sentence for each reader, the
   location refused, sending again, Undo, the strip, Right now, home safe for others, the log, and others' changes under an open form.
+- `Web/test/trips/waiting.test.ts`, `sendWaiting.test.ts` and `Web/test/app/trip-offline.test.tsx`: the words, the order, what stops the sending and
+  what is refused, whose they are, opening from the phone, the copies kept and dropped, and signing out. jsdom has no IndexedDB: the e2e test uses the real one.
 - `Web/test/trips/plan.test.ts` and `helpers.test.ts`: stops, gaps, own plans, words, New trip's picks and dates, point
   in polygon, sunrise, the `.ics` (no places), own dates and extra days, who is there and who is leaving.
 - `Web/test/app/trips.test.tsx` (MSW: `test/msw/trips.ts`; the map and placer are stand-ins): the list, the account
@@ -329,6 +361,6 @@ The screens are described in [the trips screen file](../design/screens/trips.md)
 - `Web/e2e/trips.spec.ts` (phone and desktop, the sign-in server): two Going hunts made a trip, a camp from the gap and
   a stand for one, its card, and a reload; then a friend invited, who joins with a hunt unticked and stays longer, and
   both calendars; then two people on a trip that is on, one checking in from the strip and the page, the other's open page
-  following; then one who misses their time, asked, overdue, the other told, and the email's link answered signed out (`support/late.ts` takes
+  following; then the same with the browser offline, a trip never opened before on that phone and a check-in that waits; then one who misses their time, asked, overdue, the other told, and the email's link answered signed out (`support/late.ts` takes
   the server's next step at once and makes that link); then one followed from home, by a link signed out and by a friend, until it is turned off. `e2e/a11y.spec.ts` checks New trip, the trip, the placer, the pin sheet, People, Your dates, Invite
   friends, the invite page, Trips, the check-in sheet, Right now, Check-ins, the strip, someone late, Share and the page behind its link.

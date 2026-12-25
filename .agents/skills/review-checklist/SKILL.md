@@ -28,6 +28,7 @@ change touches. Report only what you confirmed in the code, with the file, the l
 
 - A new URL key in `searchSchema` is classified in `SAVED_KEYS` (`Web/src/search/saved.ts`).
 - Only public queries are kept offline (`shouldDehydratePublicQuery`): nothing about an account, marks, friends or trips.
+  The one exception is the trip store (`Web/src/trips/phoneStore.ts`), which signing out empties.
 - Public answers never go stale by themselves: a query that depends on the day has it in its key, from `useToday`.
 - Mantine styles come from the component's `.layer.css`, never `@mantine/*/styles.css`.
 - New code loads with the page that needs it, so `scripts/bundle-budget.mjs` still passes without a higher budget.

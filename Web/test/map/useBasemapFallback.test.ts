@@ -45,6 +45,36 @@ describe('useBasemapFallback', () => {
     expect(result.current.basemap).toBe('streets');
   });
 
+  describe('for a map whose own lines must show without signal', () => {
+    /** A map ref whose style is here, or not yet. */
+    const styled = (here: boolean): { current: MapRef } => ({
+      current: { isStyleLoaded: () => false, getStyle: () => (here ? {} : undefined) } as unknown as MapRef,
+    });
+
+    it('draws on the topo style offline', () => {
+      Object.defineProperty(navigator, 'onLine', { configurable: true, value: false });
+      const { result } = renderHook(() => useBasemapFallback(styled(false), { drawAnyway: true }));
+      act(() => {
+        result.current.onError({ error: new Error('offline') });
+      });
+      expect(result.current.basemap).toBe('topo');
+    });
+
+    it('draws on it when the street style takes too long, and not when that is here', () => {
+      vi.useFakeTimers();
+      const slow = renderHook(() => useBasemapFallback(styled(false), { drawAnyway: true }));
+      const loaded = renderHook(() => useBasemapFallback(styled(true), { drawAnyway: true }));
+      const other = renderHook(() => useBasemapFallback(styled(false)));
+      act(() => {
+        vi.advanceTimersByTime(8_000);
+      });
+      expect(slow.result.current.basemap).toBe('topo');
+      expect(loaded.result.current.basemap).toBe('streets');
+      expect(other.result.current.basemap).toBe('streets');
+      vi.useRealTimers();
+    });
+  });
+
   it('keeps the base map for errors after the style has loaded (a missing tile)', () => {
     useUiStore.setState({ basemap: 'streets' });
     const { result } = renderHook(() => useBasemapFallback(mapRef(true)));

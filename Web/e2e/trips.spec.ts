@@ -352,6 +352,96 @@ test('checks in from the strip and the page, and the other sees it', async ({ pa
   await close();
 });
 
+test.describe('without signal', () => {
+  test.use({ serviceWorkers: 'allow' });
+
+  /** The trips' pages and the trip itself are on the phone. */
+  const kept = (page: Page): Promise<boolean> =>
+    page.evaluate(async () => {
+      const files = (await caches.has('ga-hunts-trip-pages'))
+        ? (await (await caches.open('ga-hunts-trip-pages')).keys()).map((r) => r.url)
+        : [];
+      // The worker's own list says how many there are.
+      const listed = (await (await fetch('/sw.js')).text()).match(/"?revision"?:"trip-pages"/g) ?? [];
+      // Noted once a trip was saved.
+      const saved = localStorage.getItem('ga-hunts-ui')?.includes('"tripsOnPhone":true') ?? false;
+      return saved && listed.length > 0 && files.length === listed.length;
+    });
+
+  test('a trip opens from the phone, and a check-in waits there until there is signal', async ({
+    page,
+    browser,
+    context,
+  }, testInfo) => {
+    test.setTimeout(240_000);
+    const project = testInfo.project.name;
+    const { kayla, kaylaId, close } = await twoFriends(page, browser, testInfo);
+    await context.grantPermissions(['geolocation']);
+    await context.setGeolocation({ latitude: 30.7612, longitude: -84.8701 });
+    const today = dayjs(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date()));
+    const iso = (d: dayjs.Dayjs): string => d.format('YYYY-MM-DD');
+    const send = async (from: Page, method: 'post' | 'put', path: string, data: object): Promise<unknown> => {
+      const res = await from.request[method](path, { ...FRESH, data });
+      expect(res.ok(), `${path}: ${String(res.status())}`).toBe(true);
+      return res.json();
+    };
+    const { trip } = (await send(page, 'post', '/api/trips', {
+      name: 'Lake weekend',
+      from: iso(today),
+      to: iso(today.add(2, 'day')),
+      hunts: [],
+    })) as { trip: { id: number } };
+    const tripPath = `/api/trips/${String(trip.id)}`;
+    for (const pin of [
+      { kind: 'tent', name: 'Camp, site 14', spot: { lat: 30.77, lon: -84.86 }, audience: 'everyone' },
+      { kind: 'spot', name: 'Food plot stand', spot: { lat: 30.7612, lon: -84.8701 }, audience: 'one' },
+    ]) {
+      await send(page, 'post', `${tripPath}/items`, pin);
+    }
+    await send(page, 'post', `${tripPath}/invites`, { user_ids: [kaylaId] });
+    await send(kayla, 'put', `${tripPath}/me`, { status: 'going' });
+
+    // The trip's page was never opened on this phone: any page of the site keeps it.
+    await page.goto('/hunt/georgia');
+    await expect(page.getByRole('region', { name: 'Your trip now' })).toBeVisible();
+    await expect.poll(() => kept(page), { timeout: 60_000 }).toBe(true);
+    await page.close();
+
+    await context.setOffline(true);
+    const phone = await context.newPage();
+    await phone.goto(`/trips/${String(trip.id)}`);
+    await expect(phone.getByRole('heading', { name: 'Lake weekend', level: 2 })).toBeVisible();
+    await expect(phone.getByText(/^No signal\. This is your trip as it was at /)).toBeVisible();
+    await expect(phone.getByRole('button', { name: 'Add a pin (needs signal)' })).toBeDisabled();
+    // The pins show although no picture of the ground does.
+    await expect(phone.locator('[data-trip-pins]').first()).toHaveAttribute('data-trip-pins', '2');
+    await expect(phone.getByRole('button', { name: /^Camp, site 14/ }).first()).toBeVisible();
+
+    await phone.getByRole('button', { name: 'Check in' }).click();
+    const sheet = phone.getByRole('dialog', { name: 'Check in' });
+    await expect(sheet.getByText(/^Signal is weak here\./)).toBeVisible();
+    await sheet.getByText('Arrived', { exact: true }).click();
+    await phone.screenshot({ path: `test-results/trip-offline-check-in-${project}.png` });
+    await sheet.getByRole('button', { name: 'Check in' }).click();
+    const waiting = phone.getByRole('region', { name: 'Waiting for signal' });
+    await expect(waiting).toContainText('At Food plot stand, tapped');
+    await phone.screenshot({ path: `test-results/trip-waiting-${project}.png` });
+
+    // It outlives the page, and no answer of the site has it yet.
+    await phone.reload();
+    await expect(waiting).toContainText('At Food plot stand, tapped');
+    const log = async (): Promise<string> => (await kayla.request.get(`${tripPath}/changes?after=0`)).text();
+    expect(await log()).not.toContain('has arrived at Food plot stand');
+
+    await context.setOffline(false);
+    await expect(waiting).toBeHidden({ timeout: 45_000 });
+    await expect(phone.getByText(/^No signal\./)).toBeHidden({ timeout: 45_000 });
+    await expect(phone.getByRole('region', { name: 'Right now' })).toContainText('At Food plot stand');
+    expect((await log()).split('has arrived at Food plot stand')).toHaveLength(2);
+    await close();
+  });
+});
+
 test('someone misses their time: asked, overdue, the other told, and answered from the email', async ({
   page,
   browser,

@@ -3,13 +3,13 @@
 <!-- plan
 index: Trips, stage 2: check-ins, home safe, following from home, overdue notices, phone notifications, no signal
 status: In progress
-next: PRs 1 (check-ins), 2 (late notices) and 3 (following from home) are built; next is PR 4 `feat/push-notifications` (next free migration)
+next: PRs 1 (check-ins), 2 (late notices), 3 (following from home) and 5 (no signal) are built; next is PR 4 `feat/push-notifications` (next free migration)
 mockups: yes
 build: Opus, high
 gemini: Neon, extra
 -->
 
-Status: **In progress** (Dec 24, 2026): the first three of the five PRs are built. Read the [shared design](2026-12-trips/README.md) first, above all "Who sees what" and
+Status: **In progress** (Dec 24, 2026): four of the five PRs are built, all but the fourth (phone notifications). Read the [shared design](2026-12-trips/README.md) first, above all "Who sees what" and
 "The overdue steps". Needs [stage 1](../history/2026-12-trips-1-plan.md) (done).
 
 ## What the user gets
@@ -51,7 +51,8 @@ Five PRs in this order. Each is safe to merge alone.
 3. **Built:** `feat/trip-followers` (Opus, high / Neon, extra): section 6 (migration `0047_trip_followers`). How it works:
    [Following from home](../architecture/trips.md#following-from-home-apisrcdomaintrip-followersts-pure). What it left: "Left from the third PR" below.
 4. `feat/push-notifications` (Opus, high / Neon, high): section 7 (migration).
-5. `feat/trip-offline` (Opus, high / Neon, extra): section 8.
+5. **Built** (before the fourth, which it doesn't need): `feat/trip-offline` (Opus, high / Neon, extra): section 8. How it works:
+   [Without signal](../architecture/trips.md#without-signal-websrctripscopiests-sendwaitingts-websrcswswts). What it left: "Left from the fifth PR" below.
 
 **Don't announce trips until all five are in.** A check-in button that looks like a safety net and tells nobody is worse
 than none. The sheet says "Only people on the trip see this" until someone can follow from home.
@@ -208,15 +209,15 @@ the first to know. The log says which link it came from, and Sam is told.
 ## 7. Phone notifications
 
 Files: new `infra/push/` (a `Pusher` port, `web-push` 4.0.0, MPL-2.0), new `http/routes/push.ts`, `config/env.ts`,
-`Web/public/push-sw.js`, `Web/vite.config.ts`, `pages/account/NotificationsSection.tsx`, migration (`devices`, the
+`Web/src/sw/sw.ts`, `pages/account/NotificationsSection.tsx`, migration (`devices`, the
 choices on `user_settings`).
 
 - **`devices` has a `kind`,** and the port one sender per kind. Browsers are the only kind for now. The phone app adds
   its own ([stage 5](2026-12-trips-5-phone-app.md)).
 - **Set-up:** `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` in `.env`. Without them the site doesn't offer
   notifications.
-- **The service worker** stays generated. `importScripts: ['/push-sw.js']` adds the two handlers: show a notification,
-  and open the trip when it is tapped.
+- **The service worker** is our own since `feat/trip-offline`: `Web/src/sw/sw.ts` gets the two handlers, show a notification and
+  open the trip when it is tapped. There is no `push-sw.js`.
 - **Asking:** once, on the trip, when someone else is on it or it starts tomorrow. Never on page load. "Not now" holds
   for that trip.
 - **iPhones** allow it only for a site on the Home Screen (iOS 16.4 or later), so the sheet shows how to put it there,
@@ -230,8 +231,7 @@ choices on `user_settings`).
 
 ## 8. No signal
 
-Files: new `Web/src/trips/offline.ts`, `app/router.tsx`, `components/layout/OfflineBanner.tsx`, `Web/vite.precache.ts`,
-`Web/vite.config.ts`.
+Built. The [architecture](../architecture/trips.md#without-signal-websrctripscopiests-sendwaitingts-websrcswswts) has how it works; this is what was asked for.
 
 - **The trip pages' own files must be on the phone too.** They are left out of the offline copy every visitor downloads
   (`ON_DEMAND_PAGES` and `ON_DEMAND_ADDRESSES` in `vite.precache.ts`), and `/trips` always opens from the network. Keep
@@ -323,6 +323,15 @@ time.
   already exceeds T+3h.
 - **COPPA / age gate:** Resolve Terms + age attestation before shipping Stage 2.
 
+The first three points (a camp without signal, weak signal, a store of its own) were built with `feat/trip-offline`.
+
+## Left from the fifth PR
+
+- **For `feat/push-notifications`:** when Background Sync sends a waiting check-in with the site closed, the user hears of it only when they next open the
+  site. Once notifications are allowed, `sendOrTryLater` in `Web/src/sw/sw.ts` can show "Your check-in went out", or that the site refused it.
+- **By hand before announcing trips** (with the evening on real phones under "Tests"): airplane mode on a real iPhone and a real Android phone, with the site on the
+  Home Screen and in the browser. The tests can't tell what a phone does with Background Sync, or when an iPhone clears a site's storage.
+
 ## Left from the third PR
 
 - **For `feat/push-notifications`:** a friend who follows gets emails only, for the same events as someone with a link. Section 5 gives them
@@ -339,8 +348,7 @@ time.
   - Outside links and followers' addresses go a week after the trip ends: a step of `finished-trips` (`clearOldTrips`).
 - **For `feat/push-notifications`:** `push` is a second word in `NOTICE_CHANNELS`, and part of the outbox's key already. The table in section 5 says
   who gets which. Until then "Are you back?" goes only by email and on the site's pages.
-- **For `feat/trip-offline`:** a check-in that arrives late already ends an alarm when it was tapped after the time, says that they were safe or gives a later one. The words
-  "Sam's phone had no signal until now" aren't there yet, nor the warning about a short time at a camp without signal (Dec 23 review).
+- **For `feat/trip-offline`** (done in it): the words "Sam's phone had no signal until …", and the warning about a short time at a camp without signal.
 - **For [stage 4](2026-12-trips-4-other-groups.md):** the step 24 hours after the time. `nextStep` stops once the others are told.
 - **For [stage 3](2026-12-trips-3-messages.md):** the email a week before the 90 days are over, which offers the photos. There are none before it.
 - **[Launch readiness](2026-12-launch-readiness.md)** has the list of what the privacy and terms pages must say about trips.
