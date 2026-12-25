@@ -5,13 +5,13 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import type { FilterOptions, HuntSearchResponse } from '../../src/api/client';
+import type { FilterOptions } from '../../src/api/client';
 import { App } from '../../src/app/App';
 import { createQueryClient } from '../../src/app/providers';
 import { createAppRouter } from '../../src/app/router';
 import { resetSavedSearchVisit } from '../../src/search/useSavedSearch';
 import { friendMarksHandler, INVITE_CONFIG, marksHandlers, meHandler, meUser } from '../msw/auth';
-import { animalGroupsOf, huntPage } from '../msw/hunts';
+import { animalGroupsOf, ANY_SEARCH, huntPage, searchAnswer } from '../msw/hunts';
 import { QUICK_FILTERS, quickFiltersHandler } from '../msw/quickFilters';
 import { IN_SEASON } from '../msw/season';
 
@@ -41,7 +41,7 @@ const signedOut = (config: MeResponse['config'] = OPEN) => meHandler({ config, u
 const server = setupServer(
   quickFiltersHandler(),
   http.get('*/api/hunts/filters', () => HttpResponse.json(options)),
-  http.post('*/api/hunts/search', () => HttpResponse.json<HuntSearchResponse>(huntPage([], { limit: 25 }))),
+  http.post(ANY_SEARCH, ({ request }) => HttpResponse.json(searchAnswer(request, huntPage([], { limit: 25 })))),
   friendMarksHandler(),
   ...marksHandlers().handlers,
 );

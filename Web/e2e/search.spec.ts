@@ -8,17 +8,17 @@ async function openFilters(page: Page): Promise<void> {
   if (isPhone(page)) await page.getByRole('button', { name: 'Filters' }).click();
 }
 
-/** The result count from "1,234 hunts in 2026–2027". */
+/** The hunts counted by "1,234 hunts in 2026–2027", or by "152 areas · 1,234 hunts in 2026–2027". */
 async function huntCount(page: Page): Promise<number> {
   const text = await page.getByText(/hunts? in 2026–2027$/).innerText();
-  return Number(/^[\d,]+/.exec(text)?.[0].replaceAll(',', '') ?? Number.NaN);
+  return Number(/([\d,]+) hunts?/.exec(text)?.[1]?.replaceAll(',', '') ?? Number.NaN);
 }
 
 test('defaults to the latest hunt year, showing hunts open today', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-10-14T10:00:00')); // a Wednesday in bow season
   await page.goto('/hunt/georgia');
   await expect(page.getByRole('combobox', { name: 'Hunt year' })).toHaveValue(/^2026–(2027|27)$/);
-  await expect(page.getByText(/^[\d,]+ hunts in 2026–2027$/)).toBeVisible();
+  await expect(page.getByText(/^[\d,]+ areas · [\d,]+ hunts in 2026–2027$/)).toBeVisible();
   await expect(page.getByLabel('Active filters').getByText('Open now')).toBeVisible();
   await page.screenshot({ path: `test-results/home-${test.info().project.name}.png`, fullPage: false });
 });

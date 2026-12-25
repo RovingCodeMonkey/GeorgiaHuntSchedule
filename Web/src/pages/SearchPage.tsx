@@ -5,7 +5,14 @@ import { CatchBoundary, lazyRouteComponent, useNavigate } from '@tanstack/react-
 import { lazy, Suspense, useEffect, useMemo, useRef, type JSX } from 'react';
 import { HARVEST_LINK, SEARCH_PATH, STATE_NAME } from '../app/addresses';
 import { useEmailConfirmed } from '../auth/useEmailConfirmed';
-import { useFilterOptions, useHuntLocations, useHuntNames, useHuntSearch, useZoneMap } from '../api/queries';
+import {
+  useAreaSearch,
+  useFilterOptions,
+  useHuntLocations,
+  useHuntNames,
+  useHuntSearch,
+  useZoneMap,
+} from '../api/queries';
 import { hasLocationBody } from '../marks/useMarks';
 import { BackToCalendar } from '../components/calendar/BackToCalendar';
 import { FilterPanel } from '../components/filters/FilterPanel';
@@ -24,6 +31,7 @@ import { LastSeasonMapNote } from '../components/season/LastSeason';
 import { harvestFromSearch } from '../harvest/links';
 import { documentTitle, useWholeTitle } from '../hooks/useDocumentTitle';
 import { useAutoLocate, useGeolocation } from '../hooks/useGeolocation';
+import { showsAreas } from '../search/areas';
 import { countLabel } from '../search/format';
 import { landNameMap } from '../search/options';
 import { effectiveSort } from '../search/request';
@@ -121,7 +129,13 @@ export function SearchPage(): JSX.Element {
   // While no season is open, a search with nothing set opens on the seasons at a glance instead of a list.
   const { offSeason } = resolved;
   const front = showList && offSeason !== null && !hasFilterParams(search) ? offSeason : null;
-  const hunts = useHuntSearch(showList && front === null ? resolved.pageBody : null);
+  // The wide List is a table with a row per hunt; cards are one per area until an animal is picked. Only one is asked for.
+  const table = isDesktop && view === 'list';
+  const byArea = !table && showsAreas(search);
+  const listBody = showList && front === null ? resolved.pageBody : null;
+  const huntResult = useHuntSearch(byArea ? null : listBody);
+  const areaResult = useAreaSearch(byArea ? listBody : null);
+  const results = byArea ? areaResult : huntResult;
   // Public land: hunts as points. Statewide: the deer zone map, with each zone's hunt count.
   const statewide = scope === 'statewide';
   const locations = useHuntLocations(resolved.allBody, showMap && !statewide);
@@ -136,11 +150,13 @@ export function SearchPage(): JSX.Element {
   const mappedLands = useMemo(() => new Set(locations.data?.features.map((f) => f.id) ?? []), [locations.data]);
   const cardsShowOnMap = view === 'split' && !statewide;
   // Live result count for the drawer's button: from whichever query the current view runs.
-  const emptyPending = resolved.phasePending || (offSeason !== null && hunts.isPlaceholderData);
+  const emptyPending = resolved.phasePending || (offSeason !== null && results.isPlaceholderData);
   const resultCount = showList
-    ? hunts.isPlaceholderData || front !== null || (emptyPending && hunts.data?.total === 0)
+    ? results.isPlaceholderData || front !== null || (emptyPending && results.data?.total === 0)
       ? undefined
-      : hunts.data?.total
+      : byArea
+        ? areaResult.data?.hunt_total
+        : huntResult.data?.total
     : statewide
       ? names.isPlaceholderData || !names.data
         ? undefined
@@ -216,10 +232,11 @@ export function SearchPage(): JSX.Element {
 
   // Without a year in the address, the hunts shown say which it is: they may arrive before the hunt years do, or be of
   // the year before when a new booklet has just been imported.
-  const latestShown = search.season === undefined ? hunts.data?.hunts[0]?.season_start_year : undefined;
+  const firstShown = byArea ? areaResult.data?.areas[0] : huntResult.data?.hunts[0];
+  const latestShown = search.season === undefined ? firstShown?.season_start_year : undefined;
   const shownSeason = latestShown ?? resolved.season;
 
-  const results = resolved.seasonsError ? (
+  const resultsPane = resolved.seasonsError ? (
     <QueryErrorAlert
       title="Could not load hunt years"
       error={resolved.seasonsError}
@@ -235,7 +252,7 @@ export function SearchPage(): JSX.Element {
     </CatchBoundary>
   ) : (
     <ResultsPane
-      result={hunts}
+      result={results}
       body={resolved.pageBody}
       search={search}
       update={update}
@@ -247,7 +264,7 @@ export function SearchPage(): JSX.Element {
       when={resolved.when}
       dates={resolved.dates}
       landNames={landNames}
-      layout={isDesktop && view === 'list' ? 'table' : 'cards'}
+      layout={table ? 'table' : 'cards'}
       cardColumns={view === 'split' ? 1 : isTablet ? 2 : 1}
       mappedLands={cardsShowOnMap ? mappedLands : undefined}
       lastSeason={offSeason === 'ended'}
@@ -385,12 +402,12 @@ export function SearchPage(): JSX.Element {
           ? 'Show calendar'
           : resultCount === undefined
             ? 'Show results'
-            : `Show ${countLabel(resultCount, showList && hunts.data?.clusters ? 'result' : 'hunt')}`
+            : `Show ${countLabel(resultCount, showList && !byArea && huntResult.data?.clusters ? 'result' : 'hunt')}`
       }
     >
       {view === 'list' && (
         <Container size="xl" p={{ base: 'sm', sm: 'md' }} className={layout.safeBottom}>
-          {results}
+          {resultsPane}
         </Container>
       )}
       {calendar && (
@@ -436,7 +453,7 @@ export function SearchPage(): JSX.Element {
       {view === 'split' && (
         <Box className={classes.split}>
           <ScrollArea className={classes.splitList} p="md" type="auto" viewportProps={{ id: RESULTS_LIST_ID }}>
-            {results}
+            {resultsPane}
           </ScrollArea>
           <Box className={classes.splitMap}>{map}</Box>
         </Box>

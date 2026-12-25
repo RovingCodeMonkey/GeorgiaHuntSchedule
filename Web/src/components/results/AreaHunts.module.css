@@ -1,0 +1,28 @@
+.rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--mantine-color-default-border);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 0;
+  border-bottom: 1px solid light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-5));
+}
+
+.row:last-child {
+  border-bottom: 0;
+}
+
+/* Phones: the star and Plan get 44 px to tap, as under a calendar bar. */
+@media (max-width: 36em) {
+  .actions button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
