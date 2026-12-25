@@ -185,6 +185,7 @@ function privacyPage(facts: SiteFacts): SitePage {
           'An email about someone overdue holds their name, last place, vehicle, phone number and county. It never holds the exact spot or the plate. You can’t turn these off while you are on a trip.',
           'If you turn on notifications, your browser gives us an address for that device at the company that makes it: Google, Apple, Mozilla or Microsoft. We keep it until you turn them off or sign out there. Each message passes through that company encrypted, so it can’t read it, but the names and places in it can show on a locked screen. You can turn off the ones about check-ins; those about someone overdue stop only when you turn off all of them.',
           'Your phone or computer keeps a copy of your trips that are on or near, and any check-in still waiting for a signal, with where the phone was. The copy goes when you sign out, or a week after the trip. Anyone who can use the unlocked device can read it.',
+          'The people who help run the site have no page that shows trips. The site’s owner can still read the database they are in.',
           'Check-ins, vehicles, phone numbers and times are deleted 90 days after everyone is home safe. If someone never says they are home, they stay. The trip and its plans stay until it is deleted.',
         ],
       },
