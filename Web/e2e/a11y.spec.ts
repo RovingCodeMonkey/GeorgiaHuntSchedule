@@ -330,7 +330,8 @@ for (const colorScheme of ['light', 'dark'] as const) {
         // The signal goes while the sheet is open: the check-in waits on the phone.
         await page.goto(`/trips/${String(now.id)}`);
         await page.getByRole('button', { name: 'Check in' }).click();
-        await expect(checkIn.getByRole('button', { name: 'Check in' })).toBeVisible();
+        await checkIn.getByText('Arrived', { exact: true }).click();
+        await checkIn.getByRole('textbox', { name: 'Say where' }).fill('The boat ramp');
         await page.context().setOffline(true);
         await expect(checkIn.getByText(/^Signal is weak here\./)).toBeVisible();
         found['Check in, no signal'] = await seriousProblems(page);

@@ -139,11 +139,12 @@ async function goingOn(page: Page): Promise<number[]> {
     .sort((x, y) => x - y);
 }
 
-/** Two friends signed in, each in a browser of their own. */
+/** Two friends signed in, each in a browser of their own; Kayla's address starts with `network`. */
 async function twoFriends(
   page: Page,
   browser: Browser,
   testInfo: TestInfo,
+  network = '10.0.6',
 ): Promise<{
   readonly stamp: string;
   readonly kayla: Page;
@@ -159,7 +160,7 @@ async function twoFriends(
   const kaylaContext = await browser.newContext({
     ...testInfo.project.use,
     baseURL: ADMIN_E2E_URL,
-    extraHTTPHeaders: { 'x-forwarded-for': `10.0.6.${project === 'phone' ? '1' : '2'}` },
+    extraHTTPHeaders: { 'x-forwarded-for': `${network}.${project === 'phone' ? '1' : '2'}` },
   });
   const kayla = await kaylaContext.newPage();
   await acceptInviteAndSignIn(page, samLink, samEmail);
@@ -355,6 +356,11 @@ test('checks in from the strip and the page, and the other sees it', async ({ pa
 test.describe('without signal', () => {
   test.use({ serviceWorkers: 'allow' });
 
+  // Addresses of its own: one may choose only five passwords in 15 minutes, and the other tests here use them up.
+  test.beforeEach(async ({ context }, testInfo) => {
+    await context.setExtraHTTPHeaders({ 'x-forwarded-for': `10.0.7.${testInfo.project.name === 'phone' ? '1' : '2'}` });
+  });
+
   /** The trips' pages and the trip itself are on the phone. */
   const kept = (page: Page): Promise<boolean> =>
     page.evaluate(async () => {
@@ -375,7 +381,7 @@ test.describe('without signal', () => {
   }, testInfo) => {
     test.setTimeout(240_000);
     const project = testInfo.project.name;
-    const { kayla, kaylaId, close } = await twoFriends(page, browser, testInfo);
+    const { kayla, kaylaId, close } = await twoFriends(page, browser, testInfo, '10.0.8');
     await context.grantPermissions(['geolocation']);
     await context.setGeolocation({ latitude: 30.7612, longitude: -84.8701 });
     const today = dayjs(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date()));
