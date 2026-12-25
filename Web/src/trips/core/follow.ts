@@ -137,7 +137,7 @@ function lateNow(
   const next =
     told || follow.tells_at === null
       ? ''
-      : ` If there’s still no answer at ${time(follow.tells_at)}, ${follow.gets_emails ? 'we’ll tell you' : 'this page will say so'}.`;
+      : ` If there’s still no answer at ${time(follow.tells_at)}, ${follow.gets_notices ? 'we’ll tell you' : 'this page will say so'}.`;
   const askedWords =
     asked.length === 0
       ? ''

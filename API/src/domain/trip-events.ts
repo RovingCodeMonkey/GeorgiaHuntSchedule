@@ -2,7 +2,7 @@
  * Check-ins (trips, stage 2): what someone can say, where that leaves them, who sees which part of it, and the words
  * for it. Pure, and shared with the Web (`@ga-hunts/api/trip-events`). `visibleTrip` and `visibleLog` (`trips.ts`) use
  * these, so a place a viewer may not see is only ever "a private spot". Where a phone was isn't here at all: it has its
- * own table, read only for someone three hours overdue (`trip-due.ts`). Plan: docs/plans/2026-12-trips-2-check-ins.md.
+ * own table, read only for someone three hours overdue (`trip-due.ts`). Plan: docs/history/2026-12-trips-2-check-ins.md.
  */
 import { z } from 'zod';
 

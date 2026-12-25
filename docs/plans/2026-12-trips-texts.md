@@ -11,7 +11,7 @@ gemini: later: Neon, extra
 
 Status: **Parked** (Dec 22, 2026). The owner: check-ins and late notices go out as notifications and messages, "with
 email as a backup and potentially text messages as well in the future". It needs [stage
-2](2026-12-trips-2-check-ins.md), whose outbox already treats a channel as one word in a row.
+2](../history/2026-12-trips-2-check-ins.md), whose outbox already treats a channel as one word in a row.
 
 ## Why it could be worth it
 

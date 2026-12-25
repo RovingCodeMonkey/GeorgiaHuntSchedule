@@ -7,6 +7,7 @@
  * scripts/with-ports.mjs, which sets E2E_ADMIN_PORT and GA_SLOT (3100 and no suffix otherwise),
  * so two worktrees can run the tests at once. Playwright's workers inherit them.
  */
+import { createECDH, createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -32,6 +33,12 @@ export const API_DIR = resolve(import.meta.dirname, '..', '..', '..', 'API');
 export const ADMIN_E2E_DIR = join(tmpdir(), `ga-hunts-e2e${E2E_SLOT_SUFFIX}`);
 /** Where the server writes the emails it would send, a file each (support/outbox.ts reads them). */
 export const ADMIN_E2E_OUTBOX = join(ADMIN_E2E_DIR, 'mail');
+/** Where it writes the notifications it would send (support/push.ts reads them). */
+export const ADMIN_E2E_PUSHES = join(ADMIN_E2E_DIR, 'push');
+
+/** A key pair for notifications, made from a fixed text so every process has the same one. Nothing is ever sent with it. */
+const pushKeys = createECDH('prime256v1');
+pushKeys.setPrivateKey(createHash('sha256').update('ga-hunts e2e only').digest());
 
 /**
  * Every setting the API reads that could reach the outside world or the real data is given here,
@@ -52,6 +59,10 @@ export const ADMIN_E2E_ENV: Readonly<Record<string, string>> = {
   SIGNUP_MODE: 'open',
   SMTP_URL: '', // emails go to the log, and to files
   MAIL_OUTBOX_DIR: ADMIN_E2E_OUTBOX,
+  VAPID_PUBLIC_KEY: pushKeys.getPublicKey('base64url'),
+  VAPID_PRIVATE_KEY: pushKeys.getPrivateKey('base64url'),
+  VAPID_SUBJECT: 'mailto:e2e@example.org',
+  PUSH_OUTBOX_DIR: ADMIN_E2E_PUSHES,
   PWNED_PASSWORD_CHECK: 'false', // no network
   // Each test sends its own client address (admin.spec.ts); the browser connects from localhost,
   // which stands in for a reverse proxy here.

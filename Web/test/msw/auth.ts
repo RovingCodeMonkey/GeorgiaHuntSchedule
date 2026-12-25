@@ -41,6 +41,7 @@ export function meUser(overrides: Partial<MeUser> = {}): MeUser {
     notices: { friend_requests: 0, hunt_invites: 0, trip_invites: 0 },
     trip_now: null,
     phone_trips: [],
+    push: null,
     ...overrides,
   };
 }

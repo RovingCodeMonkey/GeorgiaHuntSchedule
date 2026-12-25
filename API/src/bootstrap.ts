@@ -3,6 +3,7 @@ import { antlersSeedFiles, deerRegistrySeedFiles } from './infra/data/antler-fil
 import { refreshAntlerEstimates } from './services/antlers.js';
 import type { AppConfig } from './config/env.js';
 import type { BookletProfile } from './config/profile.js';
+import type { Pusher } from './domain/push.js';
 import type { Stores } from './domain/stores.js';
 import { harvestSeedFiles } from './infra/data/harvest-seed-files.js';
 import { readLocationsFile } from './infra/data/locations-file.js';
@@ -25,6 +26,8 @@ import { createAuthService, type AuthService } from './infra/auth/index.js';
 import { openDatabase } from './infra/db/index.js';
 import { createMailer } from './infra/mail/index.js';
 import { noticeLinks, tripNoticeEmail } from './infra/mail/trip-notices.js';
+import { createPusher } from './infra/push/index.js';
+import { noticeTexts } from './infra/push/notice-texts.js';
 import { outboxSender, type OutboxSender } from './services/notices/outbox.js';
 import type { Logger } from './lib/logger.js';
 import { seedCountyAreas } from './services/area-harvest.js';
@@ -110,6 +113,8 @@ export interface Services {
   readonly stores: Stores;
   /** null when sign-in is off (BETTER_AUTH_SECRET unset). */
   readonly auth: AuthService | null;
+  /** Sends notifications to phones; null without VAPID keys. */
+  readonly pusher: Pusher | null;
   /** Sends the notices about trips; only the server starts it (`startDueTimer`). Null when sign-in is off. */
   readonly sender: OutboxSender | null;
 }
@@ -170,7 +175,7 @@ export async function openServices(config: AppConfig, profile: BookletProfile, l
     await syncCorps(stores, profile.corps, logger, [...new Set([...seeded, ...relinked])]);
     // New and expanded land: staff's part from the seed file on a fresh database, then the rule.
     await syncLandChanges(stores, landChangeSeedFiles(config.seedDir), logger);
-    if (!config.auth) return { stores, auth: null, sender: null };
+    if (!config.auth) return { stores, auth: null, pusher: null, sender: null };
     const mailer = createMailer(config.auth, logger);
     const auth = createAuthService({
       config: config.auth,
@@ -185,13 +190,15 @@ export async function openServices(config: AppConfig, profile: BookletProfile, l
     });
     await warnUnreadableMfa(auth, logger);
     const links = noticeLinks(config.auth);
+    const pusher = config.push && createPusher(config.push);
     const sender = outboxSender({
       outbox: stores.outbox,
       mailer,
       write: (facts, now) => tripNoticeEmail(facts, links, now),
+      push: pusher && { pusher, write: noticeTexts(config.auth), devices: stores.devices },
       logger,
     });
-    return { stores, auth, sender };
+    return { stores, auth, pusher, sender };
   } catch (err) {
     await stores.close();
     throw err;

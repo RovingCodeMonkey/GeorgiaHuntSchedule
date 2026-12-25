@@ -64,8 +64,8 @@ export interface FollowDto {
   }[];
   /** "I've heard from Sam": once the person is 3 hours overdue. */
   readonly can_say_heard: boolean;
-  /** Whether this follower gets emails when something happens. */
-  readonly gets_emails: boolean;
+  /** Whether this follower gets emails or notifications when something happens. */
+  readonly gets_notices: boolean;
 }
 
 export interface FollowResponse {
@@ -115,7 +115,7 @@ export function followDto({ trip, follower, more }: FollowerView, now: Date): Fo
         received_at: line.receivedAt,
       })),
       can_say_heard: f.canSayHeard,
-      gets_emails: f.getsEmails,
+      gets_notices: f.getsNotices,
     }
   );
 }

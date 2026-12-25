@@ -13,6 +13,7 @@ import type {
   SourceCheckStore,
 } from './admin.js';
 import type { AssistantStore } from './assistants.js';
+import type { DeviceStore } from './devices.js';
 import type { AreaHarvestStore, AntlerStore, HarvestStatStore } from './harvest.js';
 import type { BookletStore, CorpsStore, FeralHogStore, HuntStore } from './hunts.js';
 import type {
@@ -37,6 +38,7 @@ import type { OutboxStore, TripDueStore, TripFollowerStore, TripStore } from './
 
 export * from './admin.js';
 export * from './assistants.js';
+export * from './devices.js';
 export * from './harvest.js';
 export * from './hunts.js';
 export * from './lands.js';
@@ -74,6 +76,7 @@ export interface Stores {
   readonly followers: TripFollowerStore;
   readonly tripDue: TripDueStore;
   readonly outbox: OutboxStore;
+  readonly devices: DeviceStore;
   readonly zoneMaps: ZoneMapStore;
   readonly rut: RutStore;
   readonly antlers: AntlerStore;

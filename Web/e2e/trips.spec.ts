@@ -1,7 +1,7 @@
-import { expect, test, type APIRequestContext, type Browser, type Page, type TestInfo } from '@playwright/test';
+import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import dayjs from 'dayjs';
 import { ADMIN_E2E_URL } from './support/admin-env';
-import { acceptInviteAndSignIn, invite, inviteAll } from './support/accounts';
+import { acceptInviteAndSignIn, invite, twoFriends } from './support/accounts';
 import { answerLink, nextStepNow, putAtStep } from './support/late';
 
 /**
@@ -123,11 +123,6 @@ test('makes a trip from two Going hunts, then pins a camp and a stand', async ({
   await page.screenshot({ path: `test-results/trip-page-${project}.png` });
 });
 
-const userId = async (page: Page): Promise<string> => {
-  const me = (await (await page.request.get('/api/me')).json()) as { user: { id: string } };
-  return me.user.id;
-};
-
 /** The hunts someone is Going on. */
 async function goingOn(page: Page): Promise<number[]> {
   const { marks } = (await (await page.request.get('/api/me/marks')).json()) as {
@@ -137,45 +132,6 @@ async function goingOn(page: Page): Promise<number[]> {
     .filter((m) => m.status === 'going')
     .map((m) => m.hunt_id)
     .sort((x, y) => x - y);
-}
-
-/** Two friends signed in, each in a browser of their own; Kayla's address starts with `network`. */
-async function twoFriends(
-  page: Page,
-  browser: Browser,
-  testInfo: TestInfo,
-  network = '10.0.6',
-): Promise<{
-  readonly stamp: string;
-  readonly kayla: Page;
-  readonly kaylaId: string;
-  readonly samId: string;
-  readonly close: () => Promise<void>;
-}> {
-  const project = testInfo.project.name;
-  const stamp = `${project}-${String(Date.now())}`;
-  const [samEmail, kaylaEmail] = [`sam-${stamp}@example.org`, `kayla-${stamp}@example.org`] as const;
-  const [samLink, kaylaLink] = inviteAll([samEmail, kaylaEmail], 'user');
-  if (!samLink || !kaylaLink) throw new Error('no invitations');
-  const kaylaContext = await browser.newContext({
-    ...testInfo.project.use,
-    baseURL: ADMIN_E2E_URL,
-    extraHTTPHeaders: { 'x-forwarded-for': `${network}.${project === 'phone' ? '1' : '2'}` },
-  });
-  const kayla = await kaylaContext.newPage();
-  await acceptInviteAndSignIn(page, samLink, samEmail);
-  await expect(page).toHaveURL(/\/account/);
-  await acceptInviteAndSignIn(kayla, kaylaLink, kaylaEmail);
-  await expect(kayla).toHaveURL(/\/account/);
-  const [samId, kaylaId] = [await userId(page), await userId(kayla)];
-  const asked = await page.request.post('/api/me/friends/requests', { ...FRESH, data: { user_id: kaylaId } });
-  expect(asked.ok(), String(asked.status())).toBe(true);
-  // A POST without a body needs the page's origin, as a browser sends it (the CSRF check).
-  const accepted = await kayla.request.post(`/api/me/friends/requests/${samId}/accept`, {
-    headers: { ...FRESH.headers, origin: new URL(ADMIN_E2E_URL).origin },
-  });
-  expect(accepted.ok(), String(accepted.status())).toBe(true);
-  return { stamp, kayla, kaylaId, samId, close: () => kaylaContext.close() };
 }
 
 test('invites a friend, who joins without one hunt and stays longer', async ({ page, browser }, testInfo) => {

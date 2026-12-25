@@ -10,7 +10,7 @@ import {
   type DueAnswer,
   type DueAnswerBodySchema,
 } from '../../domain/trip-events.js';
-import { followersByEmail } from '../../domain/trip-followers.js';
+import { followersTold } from '../../domain/trip-followers.js';
 import { visibleTrip } from '../../domain/trips.js';
 import type { z } from 'zod';
 import { byAddress, rateLimit } from '../middleware/rate-limit.js';
@@ -87,7 +87,7 @@ export const answerRoutes = new Hono<AppEnv>()
         ...view.people
           .filter((p) => p.status === 'going' && p.user.id !== linked.userId)
           .map((p) => firstName(p.user.name)),
-        ...followersByEmail(linked.trip, linked.userId).map((f) => (f.friend ? firstName(f.name) : f.name)),
+        ...followersTold(linked.trip, linked.userId).map((f) => (f.friend ? firstName(f.name) : f.name)),
       ],
     });
   })

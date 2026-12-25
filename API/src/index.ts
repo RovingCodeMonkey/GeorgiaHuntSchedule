@@ -43,7 +43,7 @@ async function main(): Promise<void> {
   if (config.llm.provider === 'none' && config.llm.missingKey) {
     logger.warn('GEMINI_API_KEY is not set: search works, but booklet imports run without LLM gap filling');
   }
-  const { stores, auth, sender } = await openServices(config, georgiaProfile, logger);
+  const { stores, auth, pusher, sender } = await openServices(config, georgiaProfile, logger);
   // This start may bring another release or setting: browsers check the answers they keep once more.
   await stores.renewDataVersion();
   // One ArcGIS client, so harvest fetches and the daily check keep to one pace.
@@ -70,6 +70,7 @@ async function main(): Promise<void> {
     llm: createLlmProvider(config, logger),
     stores,
     auth,
+    pusher,
     harvestSource,
     turkeySource,
     wmaInfoSource,

@@ -179,7 +179,7 @@ describe('following a trip from home', () => {
       private_areas: [null],
       events: [{ kind: 'arrived', text: 'sam has arrived at Camp, site 14. Back by 6:30 PM.' }],
       can_say_heard: false,
-      gets_emails: false,
+      gets_notices: false,
     });
     for (const secret of ['dale', 'Dale', 'Bucks', 'Honey hole', '30.8888', 'note', sam.userId]) {
       expect(text, secret).not.toContain(secret);

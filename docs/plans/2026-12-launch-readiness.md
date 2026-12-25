@@ -36,7 +36,7 @@ email addresses, phone numbers, hunting plans and friendships from strangers. To
    - **Terms:** the official booklet decides; no promise that a date is right; what gets an account closed.
    - **Trips** are being built now (the owner asked Dec 22), and change both pages in their own PRs
      ([plan](2026-12-trips/README.md)): what a trip stores, who sees it and for how long, and that the site isn't an
-     emergency service. Whichever lands second writes that part. Check-ins, late notices and following from home are built, so these pages say:
+     emergency service. Whichever lands second writes that part. Stage 2 is built, so these pages say:
      - someone at home follows one person by a private link or as a friend: they see that person's own plans, check-ins, phone number, vehicle and tag, and
        once the person is 3 hours overdue, where the phone was. Whoever has the link can open it. It stops when the user turns it off, or a week after everyone is home;
      - a follower's name and email address, given by the user, are kept until then. Each email to them has a way to stop them all;
@@ -48,6 +48,9 @@ email addresses, phone numbers, hunting plans and friendships from strangers. To
      - check-ins, vehicles and times are deleted 90 days after everyone is home safe. A trip where someone never says so keeps them;
      - an email about someone overdue holds their name, last place, vehicle, phone number and county, never coordinates or the tag, and can't
        be turned off while on a trip;
+     - notifications, for who turns them on: the browser gives the site an address at its maker's service (Google, Apple, Mozilla or Microsoft), kept until that device
+       is signed out or turned off. Each message passes through that service, encrypted, and shows names and places on a locked screen. Those about someone overdue
+       can't be turned off by themselves;
      - terms: not an emergency service. A notice can be late or never come (no signal, spam folder, site down): call 911, don't wait for the site.
    - Claude drafts the text from what the code does. **The owner reads and approves it.** It isn't legal advice, and a
      lawyer's look is worth it if the site ever takes money.

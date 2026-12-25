@@ -14,7 +14,12 @@ afterEach(async () => {
   cleanup();
   localStorage.clear();
   // Remembered on the device: opened filter sections, and that someone was signed in, which holds back the first search.
-  useUiStore.setState({ filterSections: [], wasSignedIn: false, tripsOnPhone: false });
+  useUiStore.setState({
+    filterSections: [],
+    wasSignedIn: false,
+    tripsOnPhone: false,
+    pushFor: null,
+  });
   // Bars opened in place are kept in memory for the browser's Back: each test starts with all closed.
   resetCalendarOpen();
   // What a phone keeps of trips. jsdom has no database, so it is in memory.

@@ -3,10 +3,10 @@
 Reference for what is built. The owner's decisions, who sees what and why, and the later stages are in the
 [shared design](../plans/2026-12-trips/README.md) and the [stage 1 plan](../history/2026-12-trips-1-plan.md).
 
-**Built so far:** stage 1, whole: the API (migration `0040_trips`), the pages, and inviting friends; and the first three parts of
-[stage 2](../plans/2026-12-trips-2-check-ins.md): check-ins, Right now, the log and vehicles (migration `0045_trip_check_ins`),
-asking someone who misses their time and telling the others, by email and on the page (migration `0046_trip_overdue`), and
-following from home (migration `0047_trip_followers`); and its last part, trips and check-ins without signal. Phone notifications come next.
+**Built so far:** stage 1, whole: the API (migration `0040_trips`), the pages, and inviting friends; and [stage 2](../history/2026-12-trips-2-check-ins.md),
+whole: check-ins, Right now, the log and vehicles (migration `0045_trip_check_ins`), asking someone who misses their time and telling the others
+(migration `0046_trip_overdue`), following from home (migration `0047_trip_followers`), trips and check-ins without signal, and notifications on
+phones (migration `0049_push_notifications`).
 
 ## Rules (`API/src/domain/trips.ts`, pure)
 
@@ -93,7 +93,7 @@ the latest one in `now[].late.search` while its person is 3 hours overdue (`load
 
 **Notices** (`outbox`, `services/notices/outbox.ts`):
 
-- Every email is a row written in the transaction that caused it, with a key that is unique per event, person and channel. It goes out with
+- Every email and every notification on a phone is a row written in the transaction that caused it, with a key that is unique per event, person and channel. It goes out with
   the timer's next look, within 30 seconds. A tap's notices wait until it can't be undone (`NOTICE_HOLD_MS`).
 - **The words are written as it goes out** (`infra/mail/trip-notices.ts`), and one that is no longer true is dropped (`noticeStands`).
 - A failure is tried again after 1, 5 and 15 minutes, then hourly for a day, then logged without the address. A try is put down before
@@ -111,6 +111,26 @@ new nonce, which ends the old key; wrong, old and over all answer the same 404.
 **How long it is kept** (`housekeepingTasks`, daily): 90 days after a trip ended its log, vehicles, times, notices, phone numbers and tags go
 (`finished-trips`); the trip and its pins stay. A trip nobody ended is never cleared, so `not-home-reminders` asks its maker, and those
 home already, on the first 3 days after the last day and then weekly for 8 weeks, and only about people who checked in or gave a home-by time.
+
+## Notifications on phones (`API/src/domain/push.ts`, `infra/push/`, `Web/src/notify/`)
+
+Off until the site has its three `VAPID_*` settings (`AppConfig.push`, checked as a pair at start-up): then the routes answer 404 and `MeUser.push` is null.
+
+- **A device is a browser of one sign-in** (`devices`, `stores.devices`): its address at the push service and two keys, which never come back out. It goes with the session, however
+  that ends, and when the service answers 404 or 410. At most 10 a user (the oldest goes). `kind` leaves room for the phone app; `Pusher` has a sender for each.
+- **The address must be a known service's** (`isPushAddress`: Google, Apple, Mozilla, Microsoft), or anyone signed in could make the server call any address.
+- **Which notices** (`noticeChannels`): `push` is a channel beside `email`, with an outbox row for each device. Reminders that someone isn't marked home and "Sam asked you to
+  follow" are emails only. Every check-in goes to phones (`worthANotification`); its email, to fewer (`worthAnEmail`), is left out for someone who has a phone turned on.
+  Everything about someone overdue goes both ways, because a notification can fail without the site knowing.
+- **A follower's row** has `follower_id`, and its `to_id` is the member followed: the devices are the friend's, never the member's.
+- **The words** (`infra/push/notice-texts.ts`) show on a locked screen: first names, never coordinates, a phone number or a tag. The tag `trip-<id>-<who>` lets a newer one take the
+  place of the last, on the phone and (hashed) at the service.
+- **Routes** (`http/routes/push.ts`, `/api/me/notifications`): `GET`, `PUT` and `DELETE /device`, `PUT /choices` (`user_settings.push_check_ins`), `POST /test`.
+- **In the page** (`notify/browserPush.ts`, no React): `turnOn` asks the browser, only from a tap. `pushFor` in `state/ui.ts` remembers who turned them on here, so that
+  `PushKeeper` (lazy, from `Root.tsx`) registers again after a new sign-in or a new key, and tells the site when the permission was taken back. Signing out ends them
+  (`forgetHere`), and so does someone else signing in. `usePush` is the switch that `NotifyCard` and `NotificationsSection` share.
+- **In the service worker** (`sw/notices.ts`): it shows what arrives, always something, or an iPhone takes the permission back. A path that isn't this site's is ignored. The buttons on
+  "Are you back?" post the email's one-question key to `/api/answers`, so they need no session. `tellOutcomes` says what became of a check-in that Background Sync sent.
 
 ## Following from home (`API/src/domain/trip-followers.ts`, pure)
 
@@ -163,6 +183,8 @@ Migration `0046_trip_overdue` adds two tables, `trip_members.phone`, `vehicle` a
 
 Migration `0047_trip_followers` adds `trip_followers` (who is followed, a friend's id or a `label`, `email`, `nonce`, `emails_stopped_at`,
 `last_opened_at`), `trip_events.from_follower` and its `follower_id`, and `outbox.follower_id`.
+
+Migration `0049_push_notifications` adds `devices` (one a session and one an address), `user_settings.push_check_ins` and `outbox.device_id`.
 
 - **`rev`:** every write adds one to `trips.rev` and stamps what it changed: `plan_rev` for people and plans,
   `info_rev` for the name and dates, `trip_items.rev` for a plan. A change names the `rev` it was made on; a later
@@ -341,6 +363,9 @@ The one place personal data is kept offline: `trips/phoneStore.ts`, two IndexedD
 - `API/test/domain/trip-due.test.ts`, `API/test/http/trip-overdue.test.ts` and `API/test/services/due-timer.test.ts`: every step and outage, every
   route for every viewer at every step, the emails (kept in memory by a test mailer) and what they leave out, retries, the link's key, the 90 days,
   the reminders, and a timer that stopped.
+- `API/test/http/push.test.ts` and `API/test/infra/push/pusher.test.ts`: turning on and off, whose devices, which notices go which way, a service that says gone or fails, the
+  words, and what is sent. `Web/test/notify/`: the card, the account section, what keeps them on, and the service worker's part with a worker made of plain objects. `Web/e2e/notifications.spec.ts`
+  goes from a tap to an answer from the notification: `e2e/support/push.ts` stands in for the push service, and the server writes to `PUSH_OUTBOX_DIR`.
 - `API/test/domain/trip-followers.test.ts` and `API/test/http/trip-followers.test.ts`: what a follower sees and never sees, how long, limits, each
   key only for its purpose, turned off, stopped, unfriended or on the trip after all, the emails and one-tap unsubscribe, and "I've heard from Sam".
 - `Web/test/trips/follow.test.ts` and `Web/test/app/trip-followers.test.tsx`: the words for each step and for 911, Share, the People list, the link's

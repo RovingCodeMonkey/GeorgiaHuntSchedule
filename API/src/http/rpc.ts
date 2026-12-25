@@ -154,6 +154,8 @@ export type {
   PreviousMarkDto,
   SavedSearchResponse,
 } from './routes/me.js';
+export type { NotificationsResponse } from './routes/push.js';
+export type { PushPayload } from '../domain/push.js';
 export type { SavedSearch, SavedSearchPage } from '../domain/saved-search.js';
 export type {
   FriendCandidateDto,

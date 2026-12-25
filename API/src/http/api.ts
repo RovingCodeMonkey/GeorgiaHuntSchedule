@@ -12,6 +12,7 @@ import { myDataRoutes } from './routes/me.js';
 import { countyHarvestRoutes } from './routes/county-harvest.js';
 import { noticeRoutes } from './routes/notices.js';
 import { planRoutes } from './routes/plans.js';
+import { pushRoutes } from './routes/push.js';
 import { publicLandRoutes } from './routes/public-lands.js';
 import { rutRoutes } from './routes/rut.js';
 import { seasonRoutes } from './routes/seasons.js';
@@ -31,6 +32,7 @@ export const apiRoutes = new Hono<AppEnv>()
   .route('/me/friends', friendRoutes)
   .route('/me/invites', inviteRoutes)
   .route('/me/assistants', assistantRoutes)
+  .route('/me/notifications', pushRoutes)
   .route('/trips', tripRoutes)
   .route('/trips', tripFollowerRoutes)
   .route('/answers', answerRoutes)

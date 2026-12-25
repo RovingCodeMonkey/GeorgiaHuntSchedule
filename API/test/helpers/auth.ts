@@ -17,7 +17,7 @@ export const APP_URL = 'http://localhost:5173';
 export const PASSWORD = 'correct horse battery staple';
 
 type AuthAppExtra = Partial<
-  Pick<AppDeps, 'harvestSource' | 'sourceArchive' | 'pageRenderer' | 'sourceProbes' | 'logger'>
+  Pick<AppDeps, 'harvestSource' | 'sourceArchive' | 'pageRenderer' | 'sourceProbes' | 'logger' | 'pusher'>
 > & { readonly mailer?: ReturnType<typeof memoryMailer>; readonly cimdFetch?: ClientMetadataResourceFetch };
 
 /**

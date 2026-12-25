@@ -55,7 +55,7 @@ Better Auth (`src/infra/auth`), mounted at `/api/auth/*`:
 - All `/api/me/*` routes require `requireSession` (`404` when auth off, `401` when signed out), return `Cache-Control: no-store`, and rate-limit writes to 120/minute per user. Marks are personal data and **not audited**.
 - Deleting a hunt or user cascades marks; re-imports keep hunt ids; `absorbHunts` merges marks via `moveMarks` (`going > interested > ignored`, then newest; only fitting day ranges move).
 - `GET`/`PUT /api/me/profile`: friend settings on `user_settings`: `phone` (US E.164, unverified, indexed but **not unique**), `findable_by_name` (`false` default), `share_marks` (`true`), `email_notices` (`true`). Only the owner ever sees `phone`.
-- `GET /api/me` also returns `MeUser.image` and `MeUser.notices` (`{ friend_requests, hunt_invites }`).
+- `GET /api/me` also returns `MeUser.image`, `MeUser.notices` (`{ friend_requests, hunt_invites }`) and `MeUser.push` (`{ key, on }`: the site's public key, and whether this browser gets [notifications](trips.md#notifications-on-phones-apisrcdomainpushts-infrapush-websrcnotify); null on a site that sends none).
 
 ## Friends
 

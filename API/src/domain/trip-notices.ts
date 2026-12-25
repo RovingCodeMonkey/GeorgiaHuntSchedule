@@ -2,8 +2,9 @@
  * Who hears what about a trip, away from its page (trips, stage 2). Pure. Every notice is a row in the outbox, written in the
  * transaction that caused it (`infra/db/sqlite/outbox.ts`), and its words are written when it goes out
  * (`services/notices/outbox.ts`): one that is no longer true then (`noticeStands`) is dropped, so nobody reads "overdue"
- * after "home safe". Plan: docs/plans/2026-12-trips-2-check-ins.md, section 5.
+ * after "home safe". Plan: docs/history/2026-12-trips-2-check-ins.md, section 5.
  */
+import type { DeviceState } from './push.js';
 import { DUE_STEP, type DueMove } from './trip-due.js';
 import {
   CHECK_IN_UNDO_GRACE_MS,
@@ -26,8 +27,11 @@ import {
   type TripState,
 } from './trips.js';
 
-/** How a notice goes out. Phone notifications and texts become words of their own here. */
-export const NOTICE_CHANNELS = ['email'] as const;
+/**
+ * How a notice goes out: a notification on each of the person's phones (`push.ts`), and an email. Texts become a word of
+ * their own here. The order is the one they go in: a phone that turns out to be gone leaves the email to go.
+ */
+export const NOTICE_CHANNELS = ['push', 'email'] as const;
 export type NoticeChannel = (typeof NOTICE_CHANNELS)[number];
 
 /**
@@ -54,6 +58,11 @@ export type NoticeKind = (typeof NOTICE_KINDS)[number];
 
 /** These can be turned off on the account page. The rest are about someone's safety, or the user's own question. */
 const OPTIONAL: ReadonlySet<NoticeKind> = new Set(['check_in', 'not_home', 'following']);
+
+/** The rest go both ways: a notification can fail without the site knowing, so the email is its backup. */
+const EMAIL_ONLY: ReadonlySet<NoticeKind> = new Set(['not_home', 'following']);
+export const noticeChannels = (kind: NoticeKind): readonly NoticeChannel[] =>
+  EMAIL_ONLY.has(kind) ? ['email'] : NOTICE_CHANNELS;
 
 /** A notice that a tap caused waits until the tap can't be taken back any more. */
 export const NOTICE_HOLD_MS = CHECK_IN_UNDO_MS + CHECK_IN_UNDO_GRACE_MS + 1_000;
@@ -84,6 +93,12 @@ export interface NoticeFacts {
     readonly wantsEmails: boolean;
     /** Not disabled, and not waiting for approval. */
     readonly usable: boolean;
+    /** Has a phone that gets notifications: check-ins come there, not by email. */
+    readonly hasPhone: boolean;
+    /** Wants others' check-ins on it. */
+    readonly wantsCheckIns: boolean;
+    /** The phone a `push` goes to; null for an email, and once that phone is gone. */
+    readonly device: DeviceState | null;
   };
   /** The follower it goes to; null for a member. */
   readonly follower: TripFollowerState | null;
@@ -101,6 +116,10 @@ export function stepNotices(move: DueMove): { readonly toPerson: NoticeKind; rea
   if (move.step === DUE_STEP.told) return { toPerson: 'late_you', toOthers: 'told' };
   return { toPerson: move.step === DUE_STEP.asked ? 'asked' : 'again', toOthers: move.late ? 'outage' : null };
 }
+
+/** Whether a check-in goes to the others' phones: every one, but not "home safe" said again. */
+export const worthANotification = (before: TripStatus | null, event: TripEventState): boolean =>
+  event.kind !== 'home' || before?.state !== 'home';
 
 /** Whether the others get an email about a check-in: reaching or leaving where they stay, and home safe. */
 export function worthAnEmail(trip: TripState, before: TripStatus | null, event: TripEventState): boolean {
@@ -132,13 +151,20 @@ export function notHome(trip: TripState): TripPerson[] {
     .map((m) => m.user);
 }
 
+/** Whether this way of telling them still works, and they want to hear this by it. */
+function isWanted({ notice, to, follower }: NoticeFacts): boolean {
+  const optional = OPTIONAL.has(notice.kind);
+  if (notice.channel === 'push') return to.device !== null && (to.wantsCheckIns || !optional);
+  if (follower?.emailsStopped === true) return false;
+  return !optional || (to.wantsEmails && !(notice.kind === 'check_in' && to.hasPhone));
+}
+
 /** Whether a notice is still true, and still for this person. */
 export function noticeStands(facts: NoticeFacts): boolean {
   const { notice, trip, event, follower } = facts;
   if (!facts.to.usable || !goingMember(trip, notice.toId)) return false;
-  if (notice.followerId !== null && (!follower || follower.emailsStopped || !stillFollows(trip, follower)))
-    return false;
-  if (OPTIONAL.has(notice.kind) && !facts.to.wantsEmails) return false;
+  if (notice.followerId !== null && (!follower || !stillFollows(trip, follower))) return false;
+  if (!isWanted(facts)) return false;
   if (notice.kind === 'following') return follower !== null;
   if (notice.kind === 'not_home') return trip.endedAt === null && notHome(trip).length > 0;
   if (notice.aboutId === null) return false;

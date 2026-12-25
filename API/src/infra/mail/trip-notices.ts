@@ -8,7 +8,7 @@ import { linkKeys } from '../../domain/link-keys.js';
 import type { MailMessage } from '../../domain/mail.js';
 import { TELL_MS } from '../../domain/trip-due.js';
 import { firstName, nameList, sayerName, tripClock, tripMoment, tripSentence } from '../../domain/trip-events.js';
-import { followersByEmail } from '../../domain/trip-followers.js';
+import { followersTold } from '../../domain/trip-followers.js';
 import type { NoticeFacts } from '../../domain/trip-notices.js';
 import { notHome } from '../../domain/trip-notices.js';
 import { dueIn, goingMember, memberDates, visibleLog, visibleTrip, type VisibleQuestion } from '../../domain/trips.js';
@@ -103,7 +103,7 @@ export function tripNoticeEmail(facts: NoticeFacts, links: NoticeLinks, now: Dat
         ...trip.members
           .filter((m) => m.status === 'going' && m.user.id !== about.id)
           .map((m) => firstName(oneLine(m.user.name))),
-        ...followersByEmail(trip, about.id).map((f) => (f.friend ? firstName(oneLine(f.name)) : oneLine(f.name))),
+        ...followersTold(trip, about.id).map((f) => (f.friend ? firstName(oneLine(f.name)) : oneLine(f.name))),
       ];
       const said = `You said you’d be ${dueWhere(question.due.what, question.place)} by ${tripMoment(question.due.at, now)}, and we haven’t heard from you.`;
       return email(

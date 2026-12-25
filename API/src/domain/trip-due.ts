@@ -2,7 +2,7 @@
  * When someone on a trip misses the time they gave (trips, stage 2): asked, asked again an hour later, and two hours after
  * that the others are told. Pure. The store writes each step with its log line and notices in one transaction
  * (`infra/db/sqlite/trip-due.ts`), and `services/trips/due-timer.ts` looks for what is due. Nothing here ends an alarm: only
- * a tap does. Plan: docs/plans/2026-12-trips-2-check-ins.md, section 4.
+ * a tap does. Plan: docs/history/2026-12-trips-2-check-ins.md, section 4.
  */
 import { isBack, type PlaceState, type TripStatus } from './trip-events.js';
 
