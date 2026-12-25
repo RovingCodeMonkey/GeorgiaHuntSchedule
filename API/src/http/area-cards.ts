@@ -18,9 +18,7 @@ export async function areaCards(
   const rules = areaLineRules(profile.quickFilters, profile.animalGroups);
   const rows = areas.map((area) => ({ area, samples: areaSamples(area.hunts) }));
   const landIds = areas.flatMap((a) => (a.publicLandId === null ? [] : [a.publicLandId]));
-  const wanted = new Set(
-    rows.flatMap(({ samples: { card, notice } }) => (notice === null ? [card] : [card, notice])),
-  );
+  const wanted = new Set(rows.flatMap(({ samples: { card, notice } }) => (notice === null ? [card] : [card, notice])));
   const samples = await stores.hunts.getHunts([...wanted]);
   const hunts = new Map(samples.map((h) => [h.id, h]));
   const [names, targets, changes, notices] = await Promise.all([

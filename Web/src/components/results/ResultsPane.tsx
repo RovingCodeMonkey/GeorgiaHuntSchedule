@@ -180,7 +180,13 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
 
       <Group justify="space-between" gap="xs">
         <Text fw={600} aria-live="polite">
-          {!paused && data ? ('areas' in data ? areasCountLabel(data) : resultsCountLabel(data)) : loading ? 'Searching…' : ''}
+          {!paused && data
+            ? 'areas' in data
+              ? areasCountLabel(data)
+              : resultsCountLabel(data)
+            : loading
+              ? 'Searching…'
+              : ''}
           {season !== null ? (
             <Text span c="dimmed" fw={400}>
               {' '}

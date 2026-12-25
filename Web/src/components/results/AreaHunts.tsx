@@ -77,7 +77,11 @@ function HuntRow({ hunt, areaName }: { readonly hunt: HuntDto; readonly areaName
       <Stack gap={2} miw={0}>
         <Text size="sm">{huntTitle(hunt)}</Text>
         <Text size="xs" c="dimmed">
-          {[dateRangeLabel(hunt.start_date, hunt.end_date) ?? 'Dates not published', part, last && `${last} last season`]
+          {[
+            dateRangeLabel(hunt.start_date, hunt.end_date) ?? 'Dates not published',
+            part,
+            last && `${last} last season`,
+          ]
             .filter(Boolean)
             .join(' · ')}
         </Text>

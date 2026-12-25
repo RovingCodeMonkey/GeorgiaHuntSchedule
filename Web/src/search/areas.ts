@@ -45,9 +45,7 @@ export function areaHuntsBody(
 ): ApiSearchBody {
   return {
     ...body,
-    ...(area.public_land_id === null
-      ? { location_name: [area.name] }
-      : { public_land: [String(area.public_land_id)] }),
+    ...(area.public_land_id === null ? { location_name: [area.name] } : { public_land: [String(area.public_land_id)] }),
     limit,
     offset: 0,
   };

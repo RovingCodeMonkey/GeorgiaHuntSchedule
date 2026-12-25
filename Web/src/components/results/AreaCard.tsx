@@ -135,13 +135,7 @@ export function AreaCard({
 }
 
 /** "Deer · Archery · until Jan 10". */
-function Line({
-  line,
-  firstDay,
-}: {
-  readonly line: AreaLineDto;
-  readonly firstDay: string | undefined;
-}): JSX.Element {
+function Line({ line, firstDay }: { readonly line: AreaLineDto; readonly firstDay: string | undefined }): JSX.Element {
   const Icon = ANIMAL_ICONS[line.icon];
   const names = lineNames(line);
   return (

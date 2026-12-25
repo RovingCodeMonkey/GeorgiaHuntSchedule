@@ -163,7 +163,12 @@ describe('searches from the shared lists', () => {
       expect(areas.areas.reduce((sum, a) => sum + a.hunt_count, 0)).toBe(total);
       expect(areas.total).toBe(areas.areas.length);
 
-      const second = (await ask(lists, 'areas/search', { ...body, limit: 10, offset: 10 }, false)) as AreaSearchResponse;
+      const second = (await ask(
+        lists,
+        'areas/search',
+        { ...body, limit: 10, offset: 10 },
+        false,
+      )) as AreaSearchResponse;
       expect(second).toEqual({ ...areas, limit: 10, offset: 10, areas: areas.areas.slice(10, 20) });
     });
 
@@ -171,7 +176,8 @@ describe('searches from the shared lists', () => {
       const { areas } = (await ask(lists, 'areas/search', { ...DEC_22, limit: 1000 }, false)) as AreaSearchResponse;
       const loose = areas.filter((a) => a.public_land_id === null);
       for (const area of [...areas.slice(0, 5), ...loose]) {
-        const one = area.public_land_id === null ? { location_name: [area.name] } : { public_land: [area.public_land_id] };
+        const one =
+          area.public_land_id === null ? { location_name: [area.name] } : { public_land: [area.public_land_id] };
         const found = (await ask(lists, 'search', { ...DEC_22, ...one }, false)) as HuntSearchResponse;
         expect(found.total, area.name).toBe(area.hunt_count);
       }

@@ -76,7 +76,11 @@ test('with a location, the nearest area comes first', async ({ page }) => {
 
 test('picking an animal goes back to a card per hunt', async ({ page }) => {
   await page.goto('/hunt/georgia');
-  await expect(cards(page).first().getByRole('button', { name: /^\d+ hunts? at / })).toBeVisible();
+  await expect(
+    cards(page)
+      .first()
+      .getByRole('button', { name: /^\d+ hunts? at / }),
+  ).toBeVisible();
   await page.getByRole('group', { name: 'Quick filters' }).getByRole('button', { name: 'Deer' }).click();
   await expect(page.getByText(/^[\d,]+ hunts in 2026–2027$/)).toBeVisible();
   await expect(cards(page).first().getByRole('button', { name: 'Details' })).toBeVisible();
