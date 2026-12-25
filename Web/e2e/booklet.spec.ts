@@ -4,6 +4,8 @@ const list = (values: string[]): string => encodeURIComponent(JSON.stringify(val
 
 // seed/booklet-2025.json: Allatoona WMA's listing, page 30; its deer firearms hunt of Oct 18-31 is the "HC" line.
 test("shows a hunt's booklet listing with its own line marked", async ({ page }) => {
+  // The details open at once: while they slide open, the listing's buttons move away between the press and the release.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(
     `/hunt/georgia?season=2025&when=dates&start_date=2025-10-20&end_date=2025-10-20` +
       `&location_name=${list(['Allatoona WMA'])}&animal=${list(['Deer'])}&specialty=${list(['Specialty'])}&view=list`,

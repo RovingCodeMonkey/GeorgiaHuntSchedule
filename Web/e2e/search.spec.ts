@@ -3,8 +3,12 @@ import { expect, test, type Page } from '@playwright/test';
 
 const isPhone = (page: Page): boolean => (page.viewportSize()?.width ?? 1440) < 1200;
 
-/** Opens the filters (drawer on phones, always visible on desktop). */
+/**
+ * Opens the filters (drawer on phones, always visible on desktop). With reduced motion, so a section opens at once: while
+ * it slides open, what is in it moves away between the press and the release of a tap.
+ */
 async function openFilters(page: Page): Promise<void> {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   if (isPhone(page)) await page.getByRole('button', { name: 'Filters' }).click();
 }
 

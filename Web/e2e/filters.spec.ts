@@ -8,8 +8,12 @@ const isPhone = (page: Page): boolean => (page.viewportSize()?.width ?? 1440) < 
 const list = (...values: string[]): string => encodeURIComponent(JSON.stringify(values));
 const ALAPAHA = `/hunt/georgia?view=list&when=any&location_name=${list('Alapaha River WMA')}`;
 
-/** Opens the filters (drawer on phones, always visible on desktop). */
+/**
+ * Opens the filters (drawer on phones, always visible on desktop). With reduced motion, so a section opens at once: while
+ * it slides open, what is in it moves away between the press and the release of a tap.
+ */
 async function openFilters(page: Page): Promise<void> {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   if (isPhone(page)) await page.getByRole('button', { name: 'Filters' }).click();
 }
 
