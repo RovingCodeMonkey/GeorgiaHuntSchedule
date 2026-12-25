@@ -6,6 +6,7 @@ import { georgiaProfile } from '../../src/config/profiles/georgia.js';
 import type { SeasonDays } from '../../src/domain/season-pages.js';
 import { plainText } from '../../src/domain/season-summary.js';
 import type { Stores } from '../../src/domain/stores.js';
+import { NOT_SPECIFIED } from '../../src/domain/vocabulary.js';
 import { seedFiles } from '../../src/infra/data/seed-files.js';
 import { rebuildAllHogHunts } from '../../src/services/feral-hogs.js';
 import { seasonAnimal, seasonPage, type SeasonPageFacts } from '../../src/services/season-pages.js';
@@ -144,15 +145,22 @@ describe('the season pages', () => {
     ]);
   });
 
-  it('give the same days as the search does', async () => {
-    const land = areaOf('deer', 'Allatoona WMA');
+  it.each(georgiaProfile.seasonAnimals.map((a) => a.key))('give the same days as the search does: %s', async (key) => {
+    const animal = seasonAnimal(georgiaProfile, key);
     const { hunts } = await stores.hunts.searchHunts(
-      { animals: ['Deer'], seasonStartYears: [2026], publicLandIds: [land.id ?? 0] },
-      { limit: 100 },
+      { animals: animal?.animals ?? [], seasonStartYears: [2026], scope: 'public' },
+      { limit: 20_000 },
     );
-    const found = hunts.map((h) => [h.weapon_type, h.start_date, h.end_date].join(' '));
-    const told = land.lines.flatMap((l) => l.days.map((d) => [l.weapon, d.from, d.to].join(' ')));
-    expect(told.sort()).toEqual([...new Set(found)].sort());
+    const found = hunts.map((h) =>
+      [h.publicLandId ?? h.location_name, h.animal, h.weapon_type, h.start_date, h.end_date].join(' '),
+    );
+    const told = (pages.get(key)?.areas ?? []).flatMap((area) =>
+      area.lines.flatMap((l) =>
+        l.days.map((d) => [area.id ?? area.name, l.animal, l.weapon ?? NOT_SPECIFIED, d.from, d.to].join(' ')),
+      ),
+    );
+    expect(found.length).toBeGreaterThan(0);
+    expect([...new Set(told)].sort()).toEqual([...new Set(found)].sort());
   });
 
   it('are found by their name in the address only', () => {
