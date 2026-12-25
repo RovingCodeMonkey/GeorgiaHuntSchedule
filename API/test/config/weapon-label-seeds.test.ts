@@ -60,6 +60,32 @@ describe('committed hunt seeds', () => {
     ]);
   });
 
+  const datesOf = (year: number, area: string, animal: string): (string | null)[][] =>
+    seedRecords(year)
+      .filter((r) => r.location_name === area && r.animal === animal)
+      .map((r) => [r.start_date, r.end_date]);
+
+  it('keeps a state season within the limit printed beside it', () => {
+    expect(datesOf(2026, 'Flint River WMA', 'Quail')).toEqual([['2026-11-14', '2027-02-28']]);
+    expect(datesOf(2025, 'Flint River WMA', 'Quail')).toEqual([['2025-11-16', '2026-02-28']]);
+    expect(datesOf(2026, 'Conasauga River WMA', 'Duck')).toEqual([['2027-01-01', '2027-01-31']]);
+    expect(datesOf(2025, 'Richmond Hill WMA', 'Deer')).not.toContainEqual(['2025-10-04', '2025-10-05']);
+    for (const [year, area] of [
+      [2023, 'Tallulah Gorge WMA'],
+      [2024, 'Tallulah Gorge WMA'],
+      [2024, 'Elbert County WMA'],
+    ] as const) {
+      const ends = datesOf(year, area, 'Deer').map(([, end]) => end ?? '');
+      expect(ends.sort().at(-1)).toBe(`${String(year + 1)}-01-01`);
+    }
+  });
+
+  it('keeps the two 2026 hunts only Gemini could read', () => {
+    expect(datesOf(2026, 'Redlands WMA', 'Coyote')).toEqual([['2027-05-16', '2027-05-31']]);
+    const island = 'Altamaha WMA— Waterfowl Management Area (Butler Island)';
+    expect(datesOf(2026, island, 'Waterfowl')).toContainEqual([null, null]);
+  });
+
   it('gives Germany Creek its two state seasons and its own firearms dates (2025)', () => {
     const deer = seedRecords(2025).filter((r) => r.location_name === 'Germany Creek WMA' && r.animal === 'Deer');
     expect(deer.map((r) => [r.weapon_type, r.start_date, r.end_date])).toEqual([
