@@ -12,7 +12,7 @@ How to do most of them is in the [runbook](runbook.md).
 | Phase 0 of the [build order](../plans/README.md#phase-0-immediate-efficiency-security-and-reliability-do-first) |                |
 | Open registration, with what open sign-up opens                                                                 |                |
 | About, privacy and terms pages, contact address, alarms for bouncing email                                      |                |
-| [The front page between seasons](../plans/2026-12-between-seasons/README.md)                                    |                |
+| [The front page between seasons](../history/2026-12-between-seasons/README.md)                                  | Claude, Dec 25 |
 | Caching, hunt-seed drift and the security follow-ups                                                            |                |
 
 ## The words

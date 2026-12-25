@@ -1,8 +1,10 @@
 import { UnauthorizedError } from '../domain/errors.js';
 import type { HuntSearchInput } from '../domain/hunt-search.js';
+import { foldAreas } from '../domain/hunt-areas.js';
 import { defaultSort, foldClusters, orderHunts, type PlacedHunt } from '../domain/hunt-order.js';
 import { markBoost } from '../domain/recommend.js';
 import type {
+  HuntAreaResult,
   HuntCluster,
   HuntFacts,
   HuntFilter,
@@ -63,8 +65,8 @@ export async function whileUnchanged<T>(memory: SharedMemory, work: () => Promis
 /**
  * Answers searches that depend on a location or on someone's marks without a query of their own. What everyone has in
  * common is shared: which hunts match the filters, and what each sort needs to know of a hunt. The distances, the marks
- * and the order are worked out for this one search and never kept. Gives the same answers as `searchHunts` and
- * `searchHuntClusters`. Use inside `whileUnchanged`.
+ * and the order are worked out for this one search and never kept. Gives the same answers as `searchHunts`,
+ * `searchHuntClusters` and `searchHuntAreas`. Use inside `whileUnchanged`.
  */
 export class HuntLists {
   private constructor(
@@ -139,18 +141,36 @@ export class HuntLists {
     return (await this.matches(filter)).length;
   }
 
-  async page({ filter, sort, limit, offset }: Omit<HuntSearchInput, 'near' | 'marks'>): Promise<ListedPage> {
+  private milesTo(landId: number | null): number | null {
+    return landId === null ? null : (this.distances?.get(landId) ?? null);
+  }
+
+  /** The matching hunts in the search's order. */
+  private async ordered({ filter, sort }: Pick<HuntSearchInput, 'filter' | 'sort'>): Promise<PlacedHunt[]> {
     const hasPoint = this.distances !== null;
     const order = sort.length > 0 ? sort : defaultSort(hasPoint);
     const boostOf = sortsByMarks({ sort: order }) ? this.boosts() : () => 1;
-    const milesOf = (hunt: HuntFacts): number | null =>
-      hunt.publicLandId === null ? null : (this.distances?.get(hunt.publicLandId) ?? null);
     const placed = (await this.matches(filter)).map((facts): PlacedHunt => ({
       facts,
-      miles: milesOf(facts),
+      miles: this.milesTo(facts.publicLandId),
       boost: boostOf(facts),
     }));
-    const ordered = orderHunts(placed, order, hasPoint);
+    return orderHunts(placed, order, hasPoint);
+  }
+
+  /** One page of areas, as `searchHuntAreas` gives them. */
+  async areas({ filter, sort, limit, offset }: Omit<HuntSearchInput, 'near' | 'marks'>): Promise<HuntAreaResult> {
+    const ordered = await this.ordered({ filter, sort });
+    const areas = foldAreas(ordered.map((h) => h.facts));
+    return {
+      total: areas.length,
+      huntTotal: ordered.length,
+      areas: areas.slice(offset, offset + limit).map((area) => ({ ...area, miles: this.milesTo(area.publicLandId) })),
+    };
+  }
+
+  async page({ filter, sort, limit, offset }: Omit<HuntSearchInput, 'near' | 'marks'>): Promise<ListedPage> {
+    const ordered = await this.ordered({ filter, sort });
 
     if (!filter.clusterGroups?.length) {
       const hunts = ordered.slice(offset, offset + limit).map((h) => ({ id: h.facts.id, miles: h.miles }));

@@ -33,6 +33,7 @@ import type {
   CalendarSpans,
   CalendarWindow,
   HuntChange,
+  HuntAreaResult,
   HuntClusterResult,
   HuntFilter,
   HuntInput,
@@ -76,6 +77,7 @@ import {
   huntFacts,
   huntIds,
   locationSummary,
+  searchAreas,
   searchClusters,
   searchHunts,
   latestSeason,
@@ -117,6 +119,10 @@ export class SqliteHuntStore implements HuntStore {
 
   searchClusters(filter: HuntFilter, page: HuntPage): Promise<HuntClusterResult> {
     return settle(() => searchClusters(this.db, filter, page));
+  }
+
+  searchAreas(filter: HuntFilter, page: HuntPage): Promise<HuntAreaResult> {
+    return settle(() => searchAreas(this.db, filter, page));
   }
 
   locationSummary(filter: HuntFilter = {}): Promise<LocationSummary> {

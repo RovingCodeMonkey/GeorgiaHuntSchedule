@@ -324,6 +324,55 @@ export interface HuntSearchResponse {
   readonly hunts: readonly HuntDto[];
 }
 
+/** One animal's or group's line on an area's card (`domain/hunt-areas.ts`). */
+export interface AreaLineDto {
+  /** A header button's or group's key, or `animal:` and the name of an animal in none. */
+  readonly key: string;
+  readonly label: string;
+  readonly icon: AnimalIconKey;
+  /** What `names` holds: the weapons of a line of one animal, or the animals of a group's. */
+  readonly named: 'weapons' | 'animals';
+  readonly names: readonly string[];
+  /** Of its hunts with dates: the earliest and latest opening and closing. Null when none has any. */
+  readonly days: {
+    readonly first_open: string;
+    readonly last_open: string;
+    readonly first_close: string;
+    readonly last_close: string;
+  } | null;
+}
+
+/** A public land (or a listing without one) and its matching hunts summed up; the hunts themselves aren't in it. */
+export interface AreaCardDto {
+  /** Null for a listing without a land: it has no area page, and its hunts are found by `name`. */
+  readonly public_land_id: number | null;
+  /** The land's own name, or the listing's. */
+  readonly name: string;
+  readonly location_type: LocationType;
+  /** Its first hunt's (a search nearly always has one hunt year). */
+  readonly season_start_year: number;
+  readonly distance_miles: number | null;
+  readonly hunt_count: number;
+  /** In the order of the header's buttons, then the other groups, then the animals in none. */
+  readonly lines: readonly AreaLineDto[];
+  /** As on a hunt (`HuntDto`). The notices are those of the hunts found: CWD only with deer among them. */
+  readonly land_change: LandChangeDto | null;
+  readonly notices: readonly PlaceNotice[];
+  readonly land_map: HuntLandMapDto | null;
+}
+
+export interface AreaSearchResponse {
+  /** Areas with a matching hunt, before paging. */
+  readonly total: number;
+  /** Matching hunts before paging. */
+  readonly hunt_total: number;
+  readonly limit: number;
+  readonly offset: number;
+  /** As `HuntSearchResponse.hidden_specialty`. */
+  readonly hidden_specialty: number;
+  readonly areas: readonly AreaCardDto[];
+}
+
 function toBuckHistoryDto(h: StoredHunt['harvest']): BuckHistoryDto | null {
   if (h?.buckLastSeason == null || h.buckLastHunters === null || h.buckLastHarvest === null) return null;
   return {

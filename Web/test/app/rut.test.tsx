@@ -174,7 +174,7 @@ describe('deer rut search (phone layout)', () => {
   });
 
   it('gives each part of an area its stage, with "Less certain" only on the low-sample part', async () => {
-    renderAt('/hunt/georgia?when=dates&start_date=2027-01-05&end_date=2027-01-06');
+    renderAt(`/hunt/georgia?when=dates&start_date=2027-01-05&end_date=2027-01-06&animal=${list('Deer')}`);
     const line = await screen.findByRole('group', { name: /^Rut on your dates/ });
     // Seminole peaks Dec 22 (post-rut from Jan 5); Decatur Dec 29 (peak until Jan 11).
     expect(within(line).getByText('(Seminole Co.)')).toBeInTheDocument();

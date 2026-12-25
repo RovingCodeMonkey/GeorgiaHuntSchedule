@@ -75,6 +75,7 @@ describe('public answers through the cache', () => {
   });
 
   it.each([
+    ['/api/hunts/areas/search', {}],
     ['/api/hunts/locations/search', {}],
     ['/api/hunts/names/search', {}],
     ['/api/hunts/quick-filters/search', {}],
@@ -98,6 +99,7 @@ describe('public answers through the cache', () => {
 
   it.each([
     ['search', {}],
+    ['areas/search', {}],
     ['locations/search', {}],
     ['names/search', {}],
     ['quick-filters/search', {}],
@@ -114,7 +116,7 @@ describe('public answers through the cache', () => {
 
   it('never keeps a search with a location, the free-day counts or a download', async () => {
     const near = { season: 2026, lat: 33, lon: -84, radius_miles: 50, sort: ['distance'] };
-    for (const path of ['search', 'locations/search', 'names/search', 'quick-filters/search']) {
+    for (const path of ['search', 'areas/search', 'locations/search', 'names/search', 'quick-filters/search']) {
       for (let i = 0; i < 3; i++) {
         await post(`/api/hunts/${path}`, near);
         expect(last()).toBe('skip');

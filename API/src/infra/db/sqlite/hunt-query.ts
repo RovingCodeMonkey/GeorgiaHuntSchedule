@@ -7,11 +7,13 @@
 import { and, asc, count, desc, eq, inArray, isNotNull, max, min, sql, type SQL } from 'drizzle-orm';
 import type { StoredHarvestHistory } from '../../../domain/harvest.js';
 import { LocationTypeSchema } from '../../../domain/hunt.js';
+import { foldAreas } from '../../../domain/hunt-areas.js';
 import { defaultSort, foldClusters } from '../../../domain/hunt-order.js';
 import { DEFAULT_PAGE_SIZE } from '../../../domain/hunt-search.js';
 import {
   HUNT_ORIGINS,
   type CountyList,
+  type HuntAreaResult,
   type HuntClusterResult,
   type HuntFacts,
   type HuntFilter,
@@ -164,6 +166,39 @@ export function searchClusters(db: SqliteDb, filter: HuntFilter, page: HuntPage)
     return row ? [row] : [];
   });
   return { total: clusters.length, huntTotal: rows.length, clusters: shown, hunts: toStoredHunts(db, ordered) };
+}
+
+/** The search folded into areas: every match is read once in the search's order, only the fields a card needs. */
+export function searchAreas(db: SqliteDb, filter: HuntFilter, page: HuntPage): HuntAreaResult {
+  if (noLandsInRadius(filter)) return { total: 0, huntTotal: 0, areas: [] };
+  const { landDistances } = filter;
+  const distance = landDistances ? distanceExpression(landDistances) : null;
+  const sort = page.sort && page.sort.length > 0 ? page.sort : defaultSort(distance !== null);
+  const rows = db
+    .select({
+      id: hunts.id,
+      publicLandId: hunts.publicLandId,
+      locationName: hunts.locationName,
+      animal: animals.name,
+      weaponType: weaponTypes.name,
+      startDate: hunts.startDate,
+      endDate: hunts.endDate,
+    })
+    .from(hunts)
+    .innerJoin(animals, eq(animals.id, hunts.animalId))
+    .innerJoin(weaponTypes, eq(weaponTypes.id, hunts.weaponTypeId))
+    .leftJoin(huntHarvestHistory, eq(huntHarvestHistory.huntId, hunts.id))
+    .where(and(...conditions(db, filter)))
+    .orderBy(...orderBy(db, sort, sortContext(distance, filter, page)))
+    .all();
+
+  const areas = foldAreas(rows);
+  const offset = page.offset ?? 0;
+  const shown = areas.slice(offset, offset + (page.limit ?? DEFAULT_PAGE_SIZE)).map((area) => ({
+    ...area,
+    miles: area.publicLandId === null ? null : (landDistances?.get(area.publicLandId) ?? null),
+  }));
+  return { total: areas.length, huntTotal: rows.length, areas: shown };
 }
 
 /** These hunts' rows, in no set order. */

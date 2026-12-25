@@ -8,6 +8,9 @@ const isPhone = (page: Page): boolean => (page.viewportSize()?.width ?? 1440) < 
 const list = (...values: string[]): string => encodeURIComponent(JSON.stringify(values));
 const ALAPAHA = `/hunt/georgia?view=list&when=any&location_name=${list('Alapaha River WMA')}`;
 
+/** Without an animal: the desktop table counts hunts, the phone's area cards "1 area · 15 hunts". */
+const ANY_COUNT = /^(1 area · )?\d+ hunts in 2026–2027$/;
+
 /**
  * Opens the filters (drawer on phones, always visible on desktop). With reduced motion, so a section opens at once: while
  * it slides open, what is in it moves away between the press and the release of a tap.
@@ -30,7 +33,7 @@ async function pickAnimal(page: Page, option: string): Promise<void> {
 
 test('a whole animal group clusters its hunts; unticking one animal splits them', async ({ page }) => {
   await page.goto(ALAPAHA);
-  await expect(page.getByText(/^\d+ hunts in 2026–2027$/)).toBeVisible();
+  await expect(page.getByText(ANY_COUNT)).toBeVisible();
   await openFilters(page);
   await pickAnimal(page, 'Small game (all)');
   await expect(page).toHaveURL(/animal_group=%5B%22small-game%22%5D/);
@@ -104,8 +107,8 @@ test('an old link’s specialty specification opens as a Specialty pick', async 
 test('"New area" finds a land first open this hunt year, with its badge', async ({ page }) => {
   // Rayonier Corridor Lands WMA is in the 2026 booklet and none before it.
   await page.goto(`/hunt/georgia?view=list&when=any&location_name=${list('Rayonier Corridor Lands WMA')}`);
-  await expect(page.getByText(/^\d+ hunts in 2026–2027$/)).toBeVisible();
-  const total = await page.getByText(/^\d+ hunts in 2026–2027$/).innerText();
+  await expect(page.getByText(ANY_COUNT)).toBeVisible();
+  const total = await page.getByText(ANY_COUNT).innerText();
   await openFilters(page);
   await page.getByRole('button', { name: /^Hunt specifics, / }).click();
   await page.getByRole('group', { name: 'Hunt specifics' }).getByText('New area', { exact: true }).click();

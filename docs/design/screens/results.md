@@ -2,8 +2,23 @@
 
 Part of the [design brief](../../../DESIGN.md), which holds the product, the design system and the rules a design must keep.
 
-- **Summary line:** "897 hunts in 2026–2027"; with a group picked, "12 results · 31 hunts in 2026–2027".
-- **Crowded page note:** with no animal or group picked, when one group other than big game (`crowdingGroup`) fills at
+- **Summary line:** "897 hunts in 2026–2027"; with a group picked, "12 results · 31 hunts in 2026–2027"; with area cards,
+  "152 areas · 1,864 hunts in 2026–2027".
+- **Area cards:** on public land with no animal or group picked, whatever else is set, the cards are **areas**, not hunts.
+  Otherwise squirrel, raccoon and opossum at one area fill the first screen in season. Picking an animal gives hunt cards.
+  The wide desktop table keeps a row for each hunt. Screenshots: `area-cards-phone.png`, `area-cards-desktop.png`.
+  - The area's name (a link to its page), its badges (**Last season**, land flag, notices, type) and its distance with a location.
+  - A line for each animal or group: its icon, its name in bold, the weapons for one animal ("Archery") or up to three
+    animals for a group ("Squirrel, Rabbit, Quail +5 more"), then the days. The header buttons' animals come first, in their
+    order, then other groups, then animals in no group (alligator). An animal in two groups counts in the first.
+  - **Days** read "until Jan 10", or "until Dec 22 – Feb 28" when the hunts end on different days. When a hunt on the line isn't open
+    yet on the first day searched, or every date is searched, they are the dates instead ("Sep 12 – Jan 10").
+  - **"15 hunts"** opens the area's hunts in place, in the search's order, 25 at a time: animal and weapon, dates, the booklet's own
+    name for a part of the area, last season's success, tags, a Corps permit when one is needed, and the star and **Plan** when signed in.
+    Screenshot: `area-cards-open-phone.png`. Beside it: Area page, Directions, onX and, in Both, Show on map.
+  - An area takes the place of its first hunt in the chosen sort, so with a location the nearest is first. Pages count areas; Export
+    and Ask AI take every hunt. A booklet listing over several places (two Corps ones) is a card without an area page.
+- **Crowded page note:** in the desktop table with no animal or group picked, when one group other than big game (`crowdingGroup`) fills at
   least half of a page of six or more hunts, a dimmed note above the results reads "Small game seasons fill most of
   this page. Pick an animal, or see what opens when in the Calendar." with **Open the Calendar**. The order stays the
   sort's (rule 9): the note only points elsewhere.

@@ -3,7 +3,7 @@ import { useMediaQuery } from '@mantine/hooks';
 import { IconDownload, IconFilterOff } from '@tabler/icons-react';
 import type { UseQueryResult } from '@tanstack/react-query';
 import { lazy, Suspense, useMemo, useState, type JSX } from 'react';
-import type { HuntSearchResponse } from '../../api/client';
+import type { AreaSearchResponse, HuntSearchResponse } from '../../api/client';
 import { isPausedWithoutData } from '../../api/queryState';
 import { useShowMarks } from '../../marks/useMarks';
 import { countLabel, seasonLabel } from '../../search/format';
@@ -38,6 +38,8 @@ import { crowdingGroup, selectedAnimals } from '../../search/animals';
 import { resultEntries, resultsCountLabel } from '../../search/clusters';
 import { ALL_SPECIALTY, visibleSpecialty } from '../../search/specifics';
 import { LastSeasonBadge, LastSeasonNote } from '../season/LastSeason';
+import { areasCountLabel } from '../../search/areas';
+import { AreaCard } from './AreaCard';
 import { ClusterCard } from './ClusterCard';
 import { useSearchOptions } from '../../search/useSearchOptions';
 import { HuntCard } from './HuntCard';
@@ -51,7 +53,8 @@ const AskAiPanel = lazy(() => import('./AskAiPanel'));
 const ANY_YEAR = 2026;
 
 export interface ResultsPaneProps {
-  readonly result: UseQueryResult<HuntSearchResponse>;
+  /** The page of hunts or, with no animal picked and `layout` cards, of areas (`showsAreas`). */
+  readonly result: UseQueryResult<HuntSearchResponse> | UseQueryResult<AreaSearchResponse>;
   /** The request behind `result` (for the export). */
   readonly body: ApiSearchBody | null;
   readonly search: SearchState;
@@ -116,18 +119,19 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
   const data = held ? undefined : result.data;
   const loading = held || result.isLoading;
   const paused = isPausedWithoutData(result);
-  const entries = useMemo(() => (data ? resultEntries(data) : []), [data]);
-  // Long small-game seasons can fill an unfiltered page: say so, and point to the animals and the Calendar.
+  const hunts = data && 'hunts' in data ? data.hunts : null;
+  const entries = useMemo(() => (data && 'hunts' in data ? resultEntries(data) : []), [data]);
+  // Long small-game seasons can fill an unfiltered table: say so, and point to the animals and the Calendar.
   const crowding = useMemo(
     () =>
-      data
+      hunts && layout === 'table'
         ? crowdingGroup(
             search,
             groups,
-            data.hunts.map((h) => h.animal),
+            hunts.map((h) => h.animal),
           )
         : null,
-    [data, search, groups],
+    [hunts, layout, search, groups],
   );
   const size = pageSize(search);
   const pages = data ? Math.max(1, Math.ceil(data.total / size)) : 1;
@@ -177,7 +181,13 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
 
       <Group justify="space-between" gap="xs">
         <Text fw={600} aria-live="polite">
-          {!paused && data ? resultsCountLabel(data) : loading ? 'Searching…' : ''}
+          {!paused && data
+            ? 'areas' in data
+              ? areasCountLabel(data)
+              : resultsCountLabel(data)
+            : loading
+              ? 'Searching…'
+              : ''}
           {season !== null ? (
             <Text span c="dimmed" fw={400}>
               {' '}
@@ -370,7 +380,21 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
 
       {!paused && data && data.total > 0 && (
         <div style={{ opacity: result.isPlaceholderData ? 0.6 : 1, transition: 'opacity 120ms' }}>
-          {layout === 'table' ? (
+          {'areas' in data ? (
+            <SimpleGrid cols={{ base: 1, sm: cardColumns }} spacing="sm">
+              {data.areas.map((area) => (
+                <AreaCard
+                  key={area.public_land_id ?? area.name}
+                  area={area}
+                  body={body}
+                  searchDates={dates}
+                  lastSeason={lastSeason}
+                  onShowOnMap={showOnMap(area.public_land_id)}
+                  onPreviewOnMap={previewOnMap(area.public_land_id)}
+                />
+              ))}
+            </SimpleGrid>
+          ) : layout === 'table' ? (
             <HuntsTable
               hunts={data.hunts}
               entries={entries}

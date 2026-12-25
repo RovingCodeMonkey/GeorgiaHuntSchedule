@@ -6,7 +6,7 @@ import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { FriendMarksResponse, MarkView, MeUser } from '@ga-hunts/api/rpc';
-import type { FilterOptions, HuntDto, HuntSearchResponse } from '../../src/api/client';
+import type { FilterOptions, HuntDto } from '../../src/api/client';
 import { App } from '../../src/app/App';
 import { createQueryClient } from '../../src/app/providers';
 import { createAppRouter } from '../../src/app/router';
@@ -33,7 +33,7 @@ import {
   calendarRangesHandler,
   calendarSpan,
 } from '../msw/calendar';
-import { animalGroupsOf, huntDto, huntPage } from '../msw/hunts';
+import { animalGroupsOf, ANY_SEARCH, huntPage, searchAnswer } from '../msw/hunts';
 import { QUICK_FILTERS, quickFiltersHandler } from '../msw/quickFilters';
 import { IN_SEASON } from '../msw/season';
 import { DALE, KAYLA, NO_TRIPS, SAM, samTrip, tripHandlers, tripSummary, type Sent } from '../msw/trips';
@@ -107,15 +107,12 @@ const server = setupServer(
     const season = new URL(request.url).searchParams.get('season');
     return HttpResponse.json(options(season ? Number(season) : null));
   }),
-  http.post('*/api/hunts/search', async ({ request }) => {
+  http.post(ANY_SEARCH, async ({ request }) => {
     const body = (await request.json()) as Record<string, unknown>;
     searches.push(body);
     const animals = (body.animal as string[] | undefined) ?? ['Deer', 'Bear', 'Deer'];
-    const response: HuntSearchResponse = huntPage(
-      animals.map((a, i) => hunt(i + 1, a)),
-      { limit: 25 },
-    );
-    return HttpResponse.json(response);
+    const hunts = animals.map((a, i) => hunt(i + 1, a));
+    return HttpResponse.json(searchAnswer(request, huntPage(hunts, { limit: 25 })));
   }),
   http.post('*/api/hunts/locations/search', () =>
     HttpResponse.json({ type: 'FeatureCollection', features: [], unmapped: 0 }),
@@ -146,7 +143,7 @@ function renderAt(url: string, queryClient: QueryClient = createQueryClient({ re
 describe('SearchPage (phone layout)', () => {
   it('defaults to the latest hunt year and shows results', async () => {
     renderAt('/hunt/georgia');
-    expect(await screen.findByText('3 hunts')).toBeInTheDocument();
+    expect(await screen.findByText('1 area · 3 hunts')).toBeInTheDocument();
     expect(screen.getByRole('combobox', { name: 'Hunt year' })).toHaveValue('2026–27'); // compact label on phones
     // The latest hunt year opens on hunts open today.
     expect(searches).toHaveLength(1);
@@ -197,7 +194,7 @@ describe('SearchPage (phone layout)', () => {
       const slow = slowStart();
       const queryClient = createQueryClient({ retry: false });
       renderAt('/hunt/georgia', queryClient);
-      expect(await screen.findByText('3 hunts')).toHaveTextContent('3 hunts in 2026–2027');
+      expect(await screen.findByText('1 area · 3 hunts')).toHaveTextContent('1 area · 3 hunts in 2026–2027');
       expect(screen.getByText('Open now')).toBeInTheDocument();
       expect(searches).toHaveLength(1);
 
@@ -211,7 +208,7 @@ describe('SearchPage (phone layout)', () => {
       });
       expect(searches).toHaveLength(1);
       // Kept as signed out, so offline field mode still has it.
-      expect(queryClient.getQueryData(['hunts', 'anon', searches[0]])).toBeDefined();
+      expect(queryClient.getQueryData(['hunts', 'areas', 'anon', searches[0]])).toBeDefined();
     });
 
     it("is followed by the user's own search once the sign-in answer comes", async () => {
@@ -219,7 +216,7 @@ describe('SearchPage (phone layout)', () => {
       server.use(...marksHandlers([]).handlers);
       const queryClient = createQueryClient({ retry: false });
       renderAt('/hunt/georgia', queryClient);
-      await screen.findByText('3 hunts');
+      await screen.findByText('1 area · 3 hunts');
       expect(searches).toHaveLength(1);
       expect(searches[0]).not.toHaveProperty('marks');
 
@@ -229,7 +226,7 @@ describe('SearchPage (phone layout)', () => {
         expect(searches).toHaveLength(2);
       });
       expect(searches[1]).toEqual({ ...searches[0], marks: ['none', 'interested', 'going'] });
-      expect(queryClient.getQueryData(['hunts', 'anon', searches[1]])).toBeUndefined();
+      expect(queryClient.getQueryData(['hunts', 'areas', 'anon', searches[1]])).toBeUndefined();
     });
 
     it("waits for the sign-in answer where someone was signed in, so hunts they ignore don't show first", async () => {
@@ -244,14 +241,14 @@ describe('SearchPage (phone layout)', () => {
       });
       expect(searches).toHaveLength(0);
       slow.me();
-      await screen.findByText('3 hunts');
+      await screen.findByText('1 area · 3 hunts');
       expect(searches).toHaveLength(1);
       expect(searches[0]).toMatchObject({ marks: ['none', 'interested', 'going'] });
     });
 
     it('remembers whether someone is signed in, for the next visit', async () => {
       renderAt('/hunt/georgia');
-      await screen.findByText('3 hunts');
+      await screen.findByText('1 area · 3 hunts');
       expect(useUiStore.getState().wasSignedIn).toBe(false);
       cleanup();
       slowStart(meUser({ role: 'user', staff: false })).me();
@@ -283,7 +280,7 @@ describe('SearchPage (phone layout)', () => {
       await screen.findByRole('button', { name: 'Filters' });
       expect(searches).toHaveLength(0);
       slow.years();
-      await screen.findByText('3 hunts');
+      await screen.findByText('1 area · 3 hunts');
       expect(searches).toHaveLength(1);
       expect(searches[0]).toMatchObject({ season: ['2025'] });
     });
@@ -292,7 +289,7 @@ describe('SearchPage (phone layout)', () => {
   it('switches to a quick date choice, or to any date, from the filters', async () => {
     const user = userEvent.setup();
     const router = renderAt('/hunt/georgia');
-    await screen.findByText('3 hunts');
+    await screen.findByText('1 area · 3 hunts');
     await user.click(screen.getByRole('button', { name: 'Filters' }));
     const drawer = await screen.findByRole('dialog', { name: 'Filters' });
     expect(within(drawer).getByRole('radio', { name: 'Open now' })).toBeChecked();
@@ -322,7 +319,7 @@ describe('SearchPage (phone layout)', () => {
 
   it('older hunt years default to any date', async () => {
     renderAt('/hunt/georgia?season=2025');
-    await screen.findByText('3 hunts');
+    await screen.findByText('1 area · 3 hunts');
     expect(searches.at(-1)).toMatchObject({ season: ['2025'] });
     expect(searches.at(-1)?.start_date).toBeUndefined();
   });
@@ -330,7 +327,7 @@ describe('SearchPage (phone layout)', () => {
   it('filters by animal from the filters drawer and keeps it in the URL', async () => {
     const user = userEvent.setup();
     const router = renderAt('/hunt/georgia');
-    await screen.findByText('3 hunts');
+    await screen.findByText('1 area · 3 hunts');
 
     await user.click(screen.getByRole('button', { name: 'Filters' }));
     const drawer = await screen.findByRole('dialog', { name: 'Filters' });
@@ -347,7 +344,7 @@ describe('SearchPage (phone layout)', () => {
   it('picks a whole animal group, which counts Deer for the rut filter', async () => {
     const user = userEvent.setup();
     const router = renderAt('/hunt/georgia');
-    await screen.findByText('3 hunts');
+    await screen.findByText('1 area · 3 hunts');
     await user.click(screen.getByRole('button', { name: 'Filters' }));
     const drawer = await screen.findByRole('dialog', { name: 'Filters' });
     expect(within(drawer).queryByRole('button', { name: /^Deer rut/ })).not.toBeInTheDocument();
@@ -367,7 +364,7 @@ describe('SearchPage (phone layout)', () => {
   it('hides specialty hunts unless picked, and adds the picked ones', async () => {
     const user = userEvent.setup();
     const router = renderAt('/hunt/georgia');
-    await screen.findByText('3 hunts');
+    await screen.findByText('1 area · 3 hunts');
     expect(searches.at(-1)).toMatchObject({ hide_specialty: true });
     expect(searches.at(-1)).not.toHaveProperty('specialty');
 
@@ -392,7 +389,7 @@ describe('SearchPage (phone layout)', () => {
   it('shows only the picked specialty kinds with "Only these", as one chip', async () => {
     const user = userEvent.setup();
     const router = renderAt('/hunt/georgia?specialty=%5B%22Quota%22%5D');
-    await screen.findByText('3 hunts');
+    await screen.findByText('1 area · 3 hunts');
     await user.click(screen.getByRole('button', { name: 'Filters' }));
     const drawer = await screen.findByRole('dialog', { name: 'Filters' });
     await user.click(within(drawer).getByRole('button', { name: 'Specialty hunts, Also quota' }));
@@ -425,7 +422,7 @@ describe('SearchPage (phone layout)', () => {
   it('drops "Only these" with the last kind, so the next pick adds to the regular hunts', async () => {
     const user = userEvent.setup();
     const router = renderAt('/hunt/georgia?specialty=%5B%22Quota%22%5D&specialty_only=true');
-    await screen.findByText('3 hunts');
+    await screen.findByText('1 area · 3 hunts');
     await user.click(screen.getByRole('button', { name: 'Filters' }));
     const drawer = await screen.findByRole('dialog', { name: 'Filters' });
     await user.click(within(drawer).getByRole('button', { name: 'Specialty hunts, Only quota' }));
@@ -445,19 +442,15 @@ describe('SearchPage (phone layout)', () => {
   it('offers the regular hunts when "Only these" finds nothing', async () => {
     const user = userEvent.setup();
     server.use(
-      http.post('*/api/hunts/search', async ({ request }) => {
+      http.post(ANY_SEARCH, async ({ request }) => {
         const body = (await request.json()) as Record<string, unknown>;
         searches.push(body);
-        return HttpResponse.json(
-          body.only_specialty
-            ? huntPage([], { total: 0, hunt_total: 0, hidden_specialty: 0 })
-            : huntPage([hunt(1, 'Deer')]),
-        );
+        return HttpResponse.json(searchAnswer(request, huntPage(body.only_specialty ? [] : [hunt(1, 'Deer')])));
       }),
     );
     const router = renderAt('/hunt/georgia?specialty=%5B%22Youth%22%5D&specialty_only=true');
     await user.click(await screen.findByRole('button', { name: 'Show regular hunts too' }));
-    expect(await screen.findByText('1 hunt')).toBeInTheDocument();
+    expect(await screen.findByText('1 area · 1 hunt')).toBeInTheDocument();
     expect(router.state.location.search).toMatchObject({ specialty: ['Youth'] });
     expect(router.state.location.search).not.toHaveProperty('specialty_only');
     expect(screen.queryByRole('button', { name: /^Include specialty hunts/ })).not.toBeInTheDocument();
@@ -466,7 +459,7 @@ describe('SearchPage (phone layout)', () => {
   it('starts every filter section closed, and keeps the ones opened after a reload', async () => {
     const user = userEvent.setup();
     renderAt('/hunt/georgia?weapon=%5B%22Archery%22%5D');
-    await screen.findByText('3 hunts');
+    await screen.findByText('1 area · 3 hunts');
     await user.click(screen.getByRole('button', { name: 'Filters' }));
     let drawer = await screen.findByRole('dialog', { name: 'Filters' });
     // A pick no longer opens its section: the line says it.
@@ -477,7 +470,7 @@ describe('SearchPage (phone layout)', () => {
 
     cleanup();
     renderAt('/hunt/georgia');
-    await screen.findByText('3 hunts');
+    await screen.findByText('1 area · 3 hunts');
     await user.click(screen.getByRole('button', { name: 'Filters' }));
     drawer = await screen.findByRole('dialog', { name: 'Filters' });
     expect(within(drawer).getByRole('button', { name: 'Weapon, All' })).toHaveAttribute('aria-expanded', 'true');
@@ -487,18 +480,17 @@ describe('SearchPage (phone layout)', () => {
   it('offers the hidden specialty hunts when nothing else matches', async () => {
     const user = userEvent.setup();
     server.use(
-      http.post('*/api/hunts/search', async ({ request }) => {
+      http.post(ANY_SEARCH, async ({ request }) => {
         const body = (await request.json()) as Record<string, unknown>;
         searches.push(body);
-        return HttpResponse.json(
-          body.specialty ? huntPage([hunt(1, 'Deer')]) : huntPage([], { total: 0, hunt_total: 0, hidden_specialty: 4 }),
-        );
+        const page = body.specialty ? huntPage([hunt(1, 'Deer')]) : huntPage([], { hidden_specialty: 4 });
+        return HttpResponse.json(searchAnswer(request, page));
       }),
     );
     const router = renderAt('/hunt/georgia');
     expect(await screen.findByText(/4 quota, youth or other specialty hunts would match/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Include specialty hunts (4)' }));
-    expect(await screen.findByText('1 hunt')).toBeInTheDocument();
+    expect(await screen.findByText('1 area · 1 hunt')).toBeInTheDocument();
     // Every Specialty choice the year has, so nothing is reported as removed.
     expect(router.state.location.search).toMatchObject({ specialty: ['Quota', 'Youth'] });
     expect(screen.queryByText(/so removed from your filters/)).not.toBeInTheDocument();
@@ -571,32 +563,9 @@ describe('SearchPage (phone layout)', () => {
     expect(searches.at(-1)).toMatchObject({ season: ['2024'], animal: ['Deer'] });
   });
 
-  it('says when long small-game seasons fill the page, and leads to the Calendar', async () => {
-    const animals = ['Bear', 'Deer', 'Squirrel', 'Raccoon', 'Opossum'];
-    const page = ['Squirrel', 'Raccoon', 'Opossum', 'Squirrel', 'Raccoon', 'Deer'].map((animal) =>
-      huntDto({ animal, weapon_type: 'Small Game Weapons' }),
-    );
-    server.use(
-      http.get('*/api/hunts/filters', () =>
-        HttpResponse.json({ ...options(null), animals, animalGroups: animalGroupsOf(animals) }),
-      ),
-      http.post('*/api/hunts/search', () => HttpResponse.json(huntPage(page))),
-    );
-    const user = userEvent.setup();
-    const router = renderAt('/hunt/georgia');
-    const note = await screen.findByText(
-      'Small game seasons fill most of this page. Pick an animal, or see what opens when in the Calendar.',
-    );
-    expect(note.closest('[role="note"]')).not.toBeNull();
-    await user.click(screen.getByRole('button', { name: 'Open the Calendar' }));
-    await waitFor(() => {
-      expect(router.state.location.search).toMatchObject({ view: 'calendar' });
-    });
-  });
-
   it('shows the server message when the search fails', async () => {
     server.use(
-      http.post('*/api/hunts/search', () =>
+      http.post(ANY_SEARCH, () =>
         HttpResponse.json(
           {
             error: {

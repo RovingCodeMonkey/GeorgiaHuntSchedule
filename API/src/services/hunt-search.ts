@@ -14,6 +14,7 @@ import { orderSpans } from '../domain/calendar.js';
 import type {
   CalendarDays,
   CalendarSpans,
+  HuntAreaResult,
   HuntClusterResult,
   HuntFilter,
   HuntSearchResult,
@@ -71,6 +72,26 @@ export async function searchHuntClusters(
     trophySortData(stores, input, trophy),
   ]);
   return stores.hunts.searchClusters(filter, {
+    sort: input.sort,
+    limit: input.limit,
+    offset: input.offset,
+    viewerId: viewer,
+    trophy: trophyData,
+  });
+}
+
+/** The search folded into areas (`domain/hunt-areas.ts`), whatever animals are picked; paging counts areas. */
+export async function searchHuntAreas(
+  stores: Stores,
+  input: HuntSearchInput,
+  viewer: string | null = null,
+  trophy?: TrophyRule,
+): Promise<HuntAreaResult> {
+  const [filter, trophyData] = await Promise.all([
+    resolveFilter(stores, input, viewer),
+    trophySortData(stores, input, trophy),
+  ]);
+  return stores.hunts.searchAreas(filter, {
     sort: input.sort,
     limit: input.limit,
     offset: input.offset,

@@ -36,6 +36,7 @@ export const REFERENCE_QUERY_KEYS: readonly QueryKey[] = REFERENCE.map((key) => 
 /** Query keys of signed-out searches. */
 export const ANON_SEARCH_QUERY_KEYS: readonly QueryKey[] = [
   ['hunts', 'anon'],
+  ['hunts', 'areas', 'anon'],
   ['locations', 'anon'],
   ['names', 'anon'],
   ['hunts', 'quick-filters', 'anon'],
