@@ -1,16 +1,32 @@
 /**
- * MCP server exposing the 5 public read-only hunt planning tools over `/mcp`
+ * MCP server exposing the 5 public read-only hunt planning tools over `/mcp`, plus (when auth is
+ * enabled) the linked calendar tool, MCP App plan card resource, and card-only save/undo tools
  * (`docs/plans/2026-12-ai-hunt-planning/README.md`).
  *
  * Calls `services/` and `Stores` only (never SQL directly). Every tool wraps execution so logs
- * record only `{ tool, durationMs, outcome, errorCode? }` — NEVER arguments or coordinates.
+ * record only `{ tool, durationMs, outcome, errorCode? }` — NEVER arguments, coordinates, or free dates.
  */
 import { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import { animalGroupOptions } from '../../domain/animal-groups.js';
+import {
+  CARD_WRITE_ALLOWED_HOSTS,
+  isCardWriteAllowedHost,
+  type ApprovedMarkItem,
+  type AssistantResourceScope,
+} from '../../domain/assistants.js';
+import { fromToday } from '../../domain/free-days.js';
 import { WeekdaySchema } from '../../domain/hunt.js';
 import { HuntSearchSchema, MAX_FILTER_VALUE_LENGTH, MAX_RADIUS_MILES } from '../../domain/hunt-search.js';
-import { daysWithin, huntDays, normalizeDays, DayRangeSchema } from '../../domain/mark-days.js';
+import {
+  daysWithin,
+  huntDays,
+  intersectDays,
+  normalizeDays,
+  subtractDays,
+  DayRangeSchema,
+  type DayRange,
+} from '../../domain/mark-days.js';
 import {
   encodePlanLink,
   fitPlanLink,
@@ -28,7 +44,8 @@ import {
   MAX_TRIP_DAYS,
   PlanBuildSchema,
 } from '../../domain/season-plan-request.js';
-import { huntWeekdays, openOnDays, PLAN_PRIORITIES } from '../../domain/season-plan.js';
+import { countDays, huntWeekdays, openOnDays, PLAN_PRIORITIES } from '../../domain/season-plan.js';
+import type { StoredHunt } from '../../domain/stores.js';
 import { georgiaToday } from '../../lib/georgia-today.js';
 import type { Logger } from '../../lib/logger.js';
 import { landBooklet } from '../../services/booklet.js';
@@ -36,11 +53,31 @@ import { whileUnchanged } from '../../services/hunt-lists.js';
 import { searchHunts, withProfileGroups } from '../../services/hunt-search.js';
 import { areaLand } from '../../services/public-lands.js';
 import { huntRuts } from '../../services/rut.js';
-import { buildSeasonPlan, type SeasonPlanResult } from '../../services/season-plan.js';
+import { buildSeasonPlan, type PersonalDays, type SeasonPlanResult } from '../../services/season-plan.js';
 import { toPlanBuildResponse } from '../dto/plans.js';
 import type { ResponseCache } from '../response-cache.js';
 import type { AppDeps } from '../types.js';
 import { buildAreaLink, buildPlanReviewLink, buildSearchLink, siteOriginOf } from './links.js';
+import { PLAN_CARD_MIME_TYPE, PLAN_CARD_URI, renderPlanCardHtml } from './plan-card.js';
+
+export interface McpLinkedCaller {
+  readonly userId: string;
+  readonly clientId: string;
+  readonly scopes: ReadonlySet<string>;
+}
+
+export interface McpServerOptions {
+  readonly allowedWriteHosts?: ReadonlySet<string>;
+}
+
+/** Required OAuth scope for each linked tool (checked in `route.ts` before invoking the MCP SDK). */
+export const LINKED_TOOL_SCOPES: Readonly<Record<string, AssistantResourceScope>> = {
+  get_my_calendar: 'hunts:read',
+  show_plan_card: 'hunts:read',
+  add_hunts: 'hunts:write',
+  change_hunts: 'hunts:write',
+  undo_change: 'hunts:write',
+};
 
 const PLAN_DISCLAIMER = 'Confirm dates in the official regulations before you go.';
 
@@ -51,8 +88,56 @@ const READ_ONLY_ANNOTATIONS = {
   openWorldHint: false,
 } as const;
 
+const WRITE_ANNOTATIONS = {
+  readOnlyHint: false,
+  destructiveHint: false,
+  idempotentHint: false,
+  openWorldHint: false,
+} as const;
+
+const IDEMPOTENT_WRITE_ANNOTATIONS = {
+  readOnlyHint: false,
+  destructiveHint: false,
+  idempotentHint: true,
+  openWorldHint: false,
+} as const;
+
 const STATE_CODE: PlanStateCode = 'ga';
 const SEARCH_PAGE_SIZE = 25;
+
+const HuntItemSchema = z.object({
+  hunt_id: z.number().int().positive(),
+  location_name: z.string().trim().min(1).max(160),
+  days: z.array(DayRangeSchema).min(1).max(60).nullable().optional(),
+  mark: z.enum(['going', 'interested']).default('going'),
+});
+
+function validateHuntPair(
+  found: StoredHunt | undefined,
+  req: { hunt_id: number; location_name: string; days?: readonly DayRange[] | null | undefined },
+  season: number,
+): string | null {
+  if (!found) return `Hunt id ${String(req.hunt_id)} does not exist.`;
+  if (found.seasonStartYear !== season) {
+    return `Hunt id ${String(req.hunt_id)} belongs to season ${String(found.seasonStartYear)}, not ${String(season)}.`;
+  }
+  if (found.location_name.trim().toLowerCase() !== req.location_name.trim().toLowerCase()) {
+    return `Hunt id ${String(req.hunt_id)} is "${found.location_name}", which does not match "${req.location_name}".`;
+  }
+  if (req.days) {
+    const dates = huntDays(found.start_date, found.end_date)?.[0];
+    const open =
+      dates &&
+      openOnDays({ startDate: dates.from, endDate: dates.to, weekdays: huntWeekdays(found.specifications) }, req.days);
+    if (!open && !daysWithin(req.days, huntDays(found.start_date, found.end_date))) {
+      return `Selected days for hunt ${String(req.hunt_id)} (${found.location_name}) fall outside its dates.`;
+    }
+    if (!open) {
+      return `Selected days for hunt ${String(req.hunt_id)} (${found.location_name}) are not open on that weekday.`;
+    }
+  }
+  return null;
+}
 
 const StateSchema = z
   .string()
@@ -73,13 +158,15 @@ interface ToolResult {
   [key: string]: unknown;
   content: { type: 'text'; text: string }[];
   structuredContent?: Record<string, unknown>;
+  _meta?: Record<string, unknown>;
   isError?: boolean;
 }
 
-function ok(summary: string, data: Record<string, unknown>): ToolResult {
+function ok(summary: string, data: Record<string, unknown>, meta?: Record<string, unknown>): ToolResult {
   return {
     content: [{ type: 'text', text: summary }],
     structuredContent: data,
+    ...(meta ? { _meta: meta } : {}),
   };
 }
 
@@ -116,9 +203,16 @@ async function runTool(logger: Logger, tool: string, fn: () => Promise<ToolResul
   }
 }
 
-export function createMcpServer(deps: AppDeps, logger: Logger, memory: ResponseCache): McpServer {
+export function createMcpServer(
+  deps: AppDeps,
+  logger: Logger,
+  memory: ResponseCache,
+  caller: McpLinkedCaller | null = null,
+  options: McpServerOptions = {},
+): McpServer {
   const { stores, profile, config } = deps;
   const origin = siteOriginOf(config);
+  const allowedWriteHosts = options.allowedWriteHosts ?? CARD_WRITE_ALLOWED_HOSTS;
   const server = new McpServer({
     name: `${profile.stateName} Hunting Seasons`,
     version: config.appVersion,
@@ -372,7 +466,7 @@ export function createMcpServer(deps: AppDeps, logger: Logger, memory: ResponseC
     {
       title: 'Build a deterministic season hunt plan',
       description:
-        'Builds a deterministic hunt plan and returns a /plan?p=... review link. Always use this tool instead of counting dates, weekends, or rut windows yourself. Ask the hunter about days, driving distance, weapons, quota hunts, and which priority wins when peak rut and Bonus conflict. Show the plan before saving.',
+        'Builds a deterministic hunt plan and returns a /plan?p=... review link. Always use this tool instead of counting dates, weekends, or rut windows yourself. When linked, leave `days` out to plan around the hunter’s saved free dates less booked hunts (ask only if the result says no free dates are marked); if there are more than a few days in a row, ask whether to stay at one place or move. Ask about distance, weapons, quota hunts, and priority conflicts. Show the plan before saving.',
       inputSchema: z.object({
         state: StateSchema,
         season: z.number().int().min(1900).max(2200).optional(),
@@ -409,8 +503,23 @@ export function createMcpServer(deps: AppDeps, logger: Logger, memory: ResponseC
         const stateCode = assertState(args.state);
         const { state: _state, ...rest } = args;
         const parsed = PlanBuildSchema.parse(rest);
+        let personal: PersonalDays = { free: [], booked: [] };
+        if (caller?.scopes.has('hunts:read')) {
+          const [free, marks] = await Promise.all([
+            stores.freeDays.list(caller.userId),
+            stores.marks.list(caller.userId),
+          ]);
+          personal = {
+            free,
+            booked: marks.filter((m) => m.status === 'going').map((m) => ({ huntId: m.huntId, days: m.days })),
+          };
+        }
         const runBuild = (): Promise<SeasonPlanResult> =>
-          buildSeasonPlan({ stores, memory, quotaDeadlines: profile.quotaDeadlines, today: georgiaToday() }, parsed);
+          buildSeasonPlan(
+            { stores, memory, quotaDeadlines: profile.quotaDeadlines, today: georgiaToday() },
+            parsed,
+            personal,
+          );
         const plan = (await whileUnchanged(memory, runBuild)) ?? (await runBuild());
         const res = toPlanBuildResponse(plan, parsed);
 
@@ -453,8 +562,15 @@ export function createMcpServer(deps: AppDeps, logger: Logger, memory: ResponseC
           res.quota.total > 0
             ? `${String(res.quota.total)} quota hunts worth applying for`
             : (closedNote ?? '0 quota hunts to apply for');
+        const basisNote =
+          caller?.scopes.has('hunts:read') && res.days.basis === 'weekends'
+            ? 'No free dates are marked on your account, so this plans weekends. '
+            : res.days.basis === 'free'
+              ? 'Planned using your saved free dates (less booked hunts). '
+              : '';
         const text =
           `Planned ${String(res.totals.trips)} trips (${String(res.totals.days)} days, ${String(res.totals.peak_rut_days)} in estimated peak rut, ${String(res.totals.bonus_hunts)} Bonus). ` +
+          basisNote +
           `${quotaSummary}. ` +
           (reviewUrl ? `Review link: ${reviewUrl}. ` : '') +
           (reviewUrlTruncated && fitted
@@ -483,14 +599,7 @@ export function createMcpServer(deps: AppDeps, logger: Logger, memory: ResponseC
         state: StateSchema,
         season: z.number().int().min(2000).max(2100),
         hunts: z
-          .array(
-            z.object({
-              hunt_id: z.number().int().positive(),
-              location_name: z.string().trim().min(1).max(160),
-              days: z.array(DayRangeSchema).min(1).max(60).nullable().optional(),
-              mark: z.enum(['going', 'interested']).default('going'),
-            }),
-          )
+          .array(HuntItemSchema)
           .min(1)
           .max(MAX_PLAN_ITEMS)
           .refine((list) => new Set(list.map((h) => h.hunt_id)).size === list.length, {
@@ -509,38 +618,9 @@ export function createMcpServer(deps: AppDeps, logger: Logger, memory: ResponseC
         const items: PlanLinkItem[] = [];
         for (const req of hunts) {
           const found = byId.get(req.hunt_id);
-          if (!found) {
-            return fail(`Hunt id ${String(req.hunt_id)} does not exist.`);
-          }
-          if (found.seasonStartYear !== season) {
-            return fail(
-              `Hunt id ${String(req.hunt_id)} belongs to season ${String(found.seasonStartYear)}, not ${String(season)}.`,
-            );
-          }
-          if (found.location_name.trim().toLowerCase() !== req.location_name.trim().toLowerCase()) {
-            return fail(
-              `Hunt id ${String(req.hunt_id)} is "${found.location_name}", which does not match "${req.location_name}".`,
-            );
-          }
-          if (req.days) {
-            const dates = huntDays(found.start_date, found.end_date)?.[0];
-            const open =
-              dates &&
-              openOnDays(
-                { startDate: dates.from, endDate: dates.to, weekdays: huntWeekdays(found.specifications) },
-                req.days,
-              );
-            if (!open && !daysWithin(req.days, huntDays(found.start_date, found.end_date))) {
-              return fail(
-                `Selected days for hunt ${String(req.hunt_id)} (${found.location_name}) fall outside its dates.`,
-              );
-            }
-            if (!open) {
-              return fail(
-                `Selected days for hunt ${String(req.hunt_id)} (${found.location_name}) are not open on that weekday.`,
-              );
-            }
-          }
+          const error = validateHuntPair(found, req, season);
+          if (error) return fail(error);
+          if (!found) return fail(`Hunt id ${String(req.hunt_id)} does not exist.`);
           items.push({
             huntId: found.id,
             startDate: found.start_date,
@@ -565,6 +645,453 @@ export function createMcpServer(deps: AppDeps, logger: Logger, memory: ResponseC
         });
       }),
   );
+
+  // Linked tools and MCP App plan card (registered only when sign-in / OAuth linking is enabled).
+  if (deps.auth) {
+    server.registerResource(
+      'plan-card',
+      PLAN_CARD_URI,
+      {
+        title: 'Hunt plan approval card',
+        description: 'Interactive card for reviewing and approving hunts inside the chat.',
+        mimeType: PLAN_CARD_MIME_TYPE,
+      },
+      () => ({
+        contents: [
+          {
+            uri: PLAN_CARD_URI,
+            mimeType: PLAN_CARD_MIME_TYPE,
+            text: renderPlanCardHtml(),
+          },
+        ],
+      }),
+    );
+
+    // 6. get_my_calendar (hunts:read)
+    server.registerTool(
+      'get_my_calendar',
+      {
+        title: 'Get my saved hunts and free dates',
+        description:
+          'Returns the linked hunter’s Going and Interested marks for the season (never Ignored hunts), their saved free dates from today on, and free days not yet booked. Call this when the hunter asks for "my free dates" or "what am I doing in December?". Never changes free dates.',
+        inputSchema: z.object({
+          state: StateSchema,
+          season: z.number().int().min(1900).max(2200).optional(),
+        }),
+        annotations: READ_ONLY_ANNOTATIONS,
+      },
+      async ({ state, season }) =>
+        runTool(logger, 'get_my_calendar', async () => {
+          assertState(state);
+          if (!caller?.scopes.has('hunts:read')) {
+            return fail('Link your account with hunts:read permission to view your calendar.');
+          }
+          const today = georgiaToday();
+          const targetSeason = season ?? (await stores.hunts.latestSeason());
+          const [marks, rawFree] = await Promise.all([
+            stores.marks.list(caller.userId),
+            stores.freeDays.list(caller.userId),
+          ]);
+          const freeDays = fromToday(rawFree, today);
+          const visibleMarks = marks.filter(
+            (m) => m.status !== 'ignored' && (targetSeason === null || m.seasonStartYear === targetSeason),
+          );
+          const bookedRanges = visibleMarks
+            .filter((m) => m.status === 'going')
+            .flatMap((m) => m.days ?? huntDays(m.startDate, m.endDate) ?? []);
+          const openFreeDays = subtractDays(freeDays, bookedRanges);
+
+          const data = {
+            season: targetSeason,
+            marks: visibleMarks.map((m) => ({
+              hunt_id: m.huntId,
+              location_name: m.locationName,
+              animal: m.animal,
+              weapon_type: m.weaponType,
+              status: m.status,
+              start_date: m.startDate,
+              end_date: m.endDate,
+              days: m.days,
+            })),
+            free_days: freeDays,
+            open_free_days: openFreeDays,
+            disclaimer: PLAN_DISCLAIMER,
+          };
+          const text = `${String(visibleMarks.length)} saved hunts (Going/Interested), ${String(countDays(freeDays))} free days from today (${String(countDays(openFreeDays))} unbooked). ${PLAN_DISCLAIMER}`;
+          return ok(text, data);
+        }),
+    );
+
+    // 7. show_plan_card (hunts:read, MCP App UI)
+    server.registerTool(
+      'show_plan_card',
+      {
+        title: 'Show interactive hunt plan card',
+        description:
+          'Displays the interactive plan card inside the chat with the site’s verified hunt dates, already-booked hunts in between, and an Approve button (when allowed). Saves nothing on its own. Always pair each hunt_id with its exact location_name.',
+        inputSchema: z.object({
+          state: StateSchema,
+          season: z.number().int().min(2000).max(2100),
+          hunts: z
+            .array(
+              HuntItemSchema.extend({
+                mode: z.enum(['add', 'add_days', 'replace']).optional(),
+              }),
+            )
+            .min(1)
+            .max(MAX_PLAN_ITEMS)
+            .refine((list) => new Set(list.map((h) => h.hunt_id)).size === list.length, {
+              error: 'Each hunt may only appear once; combine its days into one entry.',
+            }),
+        }),
+        annotations: READ_ONLY_ANNOTATIONS,
+        _meta: { ui: { resourceUri: PLAN_CARD_URI } },
+      },
+      async ({ state, season, hunts }) =>
+        runTool(logger, 'show_plan_card', async () => {
+          const stateCode = assertState(state);
+          if (!caller?.scopes.has('hunts:read')) {
+            return fail('Link your account with hunts:read permission to show the plan card.');
+          }
+          const ids = [...new Set(hunts.map((h) => h.hunt_id))];
+          const [loaded, existingMarks] = await Promise.all([
+            stores.hunts.getHunts(ids),
+            stores.marks.list(caller.userId),
+          ]);
+          const byId = new Map(loaded.map((h) => [h.id, h]));
+          const markById = new Map(existingMarks.map((m) => [m.huntId, m]));
+
+          const cardItems: Record<string, unknown>[] = [];
+          const linkItems: PlanLinkItem[] = [];
+          const addApproved: ApprovedMarkItem[] = [];
+          const changeApproved: ApprovedMarkItem[] = [];
+          const requestedIds = new Set<number>();
+          let minDate = '9999-12-31';
+          let maxDate = '0000-01-01';
+
+          for (const req of hunts) {
+            const found = byId.get(req.hunt_id);
+            const error = validateHuntPair(found, req, season);
+            if (error) return fail(error);
+            if (!found) return fail(`Hunt id ${String(req.hunt_id)} does not exist.`);
+
+            requestedIds.add(found.id);
+            const requestedDays = req.days ? normalizeDays(req.days) : null;
+            const spanDays = requestedDays ?? huntDays(found.start_date, found.end_date) ?? [];
+            for (const d of spanDays) {
+              if (d.from < minDate) minDate = d.from;
+              if (d.to > maxDate) maxDate = d.to;
+            }
+
+            const existing = markById.get(found.id);
+            let action: 'add' | 'add_days' | 'change' | 'already_marked';
+            let extraDaysCount = 0;
+
+            if (existing) {
+              if (existing.status === 'going' && req.mark === 'going') {
+                if (existing.days === null) {
+                  action = 'already_marked';
+                } else {
+                  const want = requestedDays ?? huntDays(found.start_date, found.end_date) ?? [];
+                  const extra = subtractDays(want, existing.days);
+                  if (extra.length === 0) {
+                    action = 'already_marked';
+                  } else {
+                    action = 'add_days';
+                    extraDaysCount = countDays(extra);
+                    changeApproved.push({
+                      huntId: found.id,
+                      locationName: found.location_name,
+                      status: 'going',
+                      days: requestedDays,
+                      mode: 'add_days',
+                    });
+                  }
+                }
+              } else if (req.mode === 'replace') {
+                action = 'change';
+                changeApproved.push({
+                  huntId: found.id,
+                  locationName: found.location_name,
+                  status: req.mark,
+                  days: requestedDays,
+                  mode: 'replace',
+                });
+              } else {
+                action = 'already_marked';
+              }
+            } else {
+              action = 'add';
+              addApproved.push({
+                huntId: found.id,
+                locationName: found.location_name,
+                status: req.mark,
+                days: requestedDays,
+                mode: 'skip',
+              });
+            }
+
+            linkItems.push({
+              huntId: found.id,
+              startDate: found.start_date,
+              days: requestedDays,
+              mark: req.mark,
+            });
+            cardItems.push({
+              hunt_id: found.id,
+              location_name: found.location_name,
+              animal: found.animal,
+              weapon_type: found.weapon_type,
+              start_date: found.start_date,
+              end_date: found.end_date,
+              source_page: found.source_page,
+              days: requestedDays,
+              mark: req.mark,
+              action,
+              extra_days_count: extraDaysCount,
+            });
+          }
+
+          // Show already-booked Going hunts falling between the card's earliest and latest dates.
+          const bookedBetween =
+            minDate <= maxDate
+              ? existingMarks
+                  .filter((m) => m.status === 'going' && m.seasonStartYear === season && !requestedIds.has(m.huntId))
+                  .flatMap((m) => {
+                    const ranges = m.days ?? huntDays(m.startDate, m.endDate) ?? [];
+                    const overlap = intersectDays(ranges, [{ from: minDate, to: maxDate }]);
+                    if (overlap.length === 0) return [];
+                    return [
+                      {
+                        hunt_id: m.huntId,
+                        location_name: m.locationName,
+                        animal: m.animal,
+                        weapon_type: m.weaponType,
+                        start_date: m.startDate,
+                        end_date: m.endDate,
+                        days: m.days,
+                      },
+                    ];
+                  })
+              : [];
+
+          const fitted = fitPlanLink({ state: stateCode, season, items: linkItems });
+          const reviewUrl = fitted ? buildPlanReviewLink(origin, fitted.code) : null;
+          const canApprove =
+            caller.scopes.has('hunts:write') && isCardWriteAllowedHost(caller.clientId, allowedWriteHosts);
+
+          let addToken: string | null = null;
+          let changeToken: string | null = null;
+          if (canApprove) {
+            if (addApproved.length > 0) {
+              const issued = await stores.assistants.issueApprovalToken({
+                userId: caller.userId,
+                clientId: caller.clientId,
+                action: 'add',
+                items: addApproved,
+              });
+              addToken = issued.token;
+            }
+            if (changeApproved.length > 0) {
+              const issued = await stores.assistants.issueApprovalToken({
+                userId: caller.userId,
+                clientId: caller.clientId,
+                action: 'change',
+                items: changeApproved,
+              });
+              changeToken = issued.token;
+            }
+          }
+
+          const meta =
+            addToken || changeToken
+              ? {
+                  cardApproval: {
+                    ...(addToken ? { add_token: addToken } : {}),
+                    ...(changeToken ? { change_token: changeToken } : {}),
+                  },
+                }
+              : undefined;
+
+          const data = {
+            season,
+            items: cardItems,
+            booked_between: bookedBetween,
+            review_url: reviewUrl,
+            can_approve: canApprove && (addToken !== null || changeToken !== null),
+            disclaimer: PLAN_DISCLAIMER,
+          };
+          const text = `Prepared plan card for ${String(cardItems.length)} hunts (${String(bookedBetween.length)} already booked in between).${reviewUrl ? ` Open on site: ${reviewUrl}.` : ''} ${PLAN_DISCLAIMER}`;
+          return ok(text, data, meta);
+        }),
+    );
+
+    // 8. add_hunts (card-only, hunts:write)
+    server.registerTool(
+      'add_hunts',
+      {
+        title: 'Add hunts from an approved plan card',
+        description:
+          'Card-only tool invoked by the Approve button on the plan card. Requires a valid one-time approval code. Leaves already-marked hunts untouched.',
+        inputSchema: z.object({
+          state: StateSchema,
+          season: z.number().int().min(2000).max(2100),
+          approval_token: z.string().min(16).max(256),
+          hunts: z
+            .array(HuntItemSchema)
+            .min(1)
+            .max(MAX_PLAN_ITEMS)
+            .refine((list) => new Set(list.map((h) => h.hunt_id)).size === list.length, {
+              error: 'Each hunt may only appear once.',
+            }),
+        }),
+        annotations: WRITE_ANNOTATIONS,
+        _meta: { ui: { visibility: ['app'] } },
+      },
+      async ({ state, season, approval_token, hunts }) =>
+        runTool(logger, 'add_hunts', async () => {
+          assertState(state);
+          if (!caller?.scopes.has('hunts:write')) {
+            return fail('Write permission (hunts:write) is required.');
+          }
+          if (!isCardWriteAllowedHost(caller.clientId, allowedWriteHosts)) {
+            return fail('This assistant is not allowed to save hunts directly. Use the review link instead.');
+          }
+          const loaded = await stores.hunts.getHunts([...new Set(hunts.map((h) => h.hunt_id))]);
+          const byId = new Map(loaded.map((h) => [h.id, h]));
+          const items: ApprovedMarkItem[] = [];
+          for (const req of hunts) {
+            const found = byId.get(req.hunt_id);
+            const error = validateHuntPair(found, req, season);
+            if (error) return fail(error);
+            if (!found) return fail(`Hunt id ${String(req.hunt_id)} does not exist.`);
+            items.push({
+              huntId: found.id,
+              locationName: found.location_name,
+              status: req.mark,
+              days: req.days ? normalizeDays(req.days) : null,
+              mode: 'skip',
+            });
+          }
+          const result = await stores.assistants.applyApprovedChange({
+            token: approval_token,
+            userId: caller.userId,
+            clientId: caller.clientId,
+            action: 'add',
+            requestedItems: items,
+          });
+          return ok(
+            `${result.summary}${result.skipped.length > 0 ? ` (${String(result.skipped.length)} already marked, left alone)` : ''}.`,
+            {
+              change_id: result.changeId,
+              added: result.applied.map((a) => ({ hunt_id: a.huntId, location_name: a.locationName })),
+              skipped: result.skipped.map((s) => ({ hunt_id: s.huntId, location_name: s.locationName })),
+            },
+          );
+        }),
+    );
+
+    // 9. change_hunts (card-only, hunts:write)
+    server.registerTool(
+      'change_hunts',
+      {
+        title: 'Change hunts from an approved plan card',
+        description:
+          'Card-only tool invoked by the Approve button on the plan card. Requires a valid one-time approval code. Adds extra days to Going hunts or updates existing marks.',
+        inputSchema: z.object({
+          state: StateSchema,
+          season: z.number().int().min(2000).max(2100),
+          approval_token: z.string().min(16).max(256),
+          hunts: z
+            .array(
+              HuntItemSchema.extend({
+                mode: z.enum(['add_days', 'replace']).default('replace'),
+              }),
+            )
+            .min(1)
+            .max(MAX_PLAN_ITEMS)
+            .refine((list) => new Set(list.map((h) => h.hunt_id)).size === list.length, {
+              error: 'Each hunt may only appear once.',
+            }),
+        }),
+        annotations: WRITE_ANNOTATIONS,
+        _meta: { ui: { visibility: ['app'] } },
+      },
+      async ({ state, season, approval_token, hunts }) =>
+        runTool(logger, 'change_hunts', async () => {
+          assertState(state);
+          if (!caller?.scopes.has('hunts:write')) {
+            return fail('Write permission (hunts:write) is required.');
+          }
+          if (!isCardWriteAllowedHost(caller.clientId, allowedWriteHosts)) {
+            return fail('This assistant is not allowed to save hunts directly. Use the review link instead.');
+          }
+          const loaded = await stores.hunts.getHunts([...new Set(hunts.map((h) => h.hunt_id))]);
+          const byId = new Map(loaded.map((h) => [h.id, h]));
+          const items: ApprovedMarkItem[] = [];
+          for (const req of hunts) {
+            const found = byId.get(req.hunt_id);
+            const error = validateHuntPair(found, req, season);
+            if (error) return fail(error);
+            if (!found) return fail(`Hunt id ${String(req.hunt_id)} does not exist.`);
+            items.push({
+              huntId: found.id,
+              locationName: found.location_name,
+              status: req.mark,
+              days: req.days ? normalizeDays(req.days) : null,
+              mode: req.mode,
+            });
+          }
+          const result = await stores.assistants.applyApprovedChange({
+            token: approval_token,
+            userId: caller.userId,
+            clientId: caller.clientId,
+            action: 'change',
+            requestedItems: items,
+          });
+          return ok(
+            `${result.summary}${result.skipped.length > 0 ? ` (${String(result.skipped.length)} skipped)` : ''}.`,
+            {
+              change_id: result.changeId,
+              updated: result.applied.map((a) => ({ hunt_id: a.huntId, location_name: a.locationName })),
+              skipped: result.skipped.map((s) => ({ hunt_id: s.huntId, location_name: s.locationName })),
+            },
+          );
+        }),
+    );
+
+    // 10. undo_change (card-only, hunts:write)
+    server.registerTool(
+      'undo_change',
+      {
+        title: 'Undo a plan card change',
+        description:
+          'Card-only tool invoked by the Undo button on the plan card. Reverts only marks that still match what the card saved.',
+        inputSchema: z.object({
+          change_id: z.number().int().positive(),
+        }),
+        annotations: IDEMPOTENT_WRITE_ANNOTATIONS,
+        _meta: { ui: { visibility: ['app'] } },
+      },
+      async ({ change_id }) =>
+        runTool(logger, 'undo_change', async () => {
+          if (!caller?.scopes.has('hunts:write')) {
+            return fail('Write permission (hunts:write) is required.');
+          }
+          if (!isCardWriteAllowedHost(caller.clientId, allowedWriteHosts)) {
+            return fail('This assistant is not allowed to modify hunts directly.');
+          }
+          const result = await stores.assistants.undoChangeForClient(caller.userId, caller.clientId, change_id);
+          return ok(
+            `Undid ${String(result.reverted.length)} hunts${result.skipped.length > 0 ? ` (${String(result.skipped.length)} left alone because you edited them)` : ''}.`,
+            {
+              reverted: result.reverted.map((r) => ({ hunt_id: r.huntId, location_name: r.locationName })),
+              skipped: result.skipped.map((s) => ({ hunt_id: s.huntId, location_name: s.locationName })),
+            },
+          );
+        }),
+    );
+  }
 
   return server;
 }

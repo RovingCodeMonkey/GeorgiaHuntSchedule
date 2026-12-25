@@ -122,8 +122,8 @@ new file there and a row here.
    - A shared link includes it only if the user opts in, and then rounded to about 1 km.
    - Friends see each other's names, sign-in photos and (unless turned off) marks, never an email address or phone
      number. Finding someone needs their exact email or phone, or their consent to be found by name.
-   - Free days (the calendar's Availability) are the user's alone: never in the URL, offline storage or a friend's
-     view.
+   - Free days (the calendar's Availability) are the user's alone and an assistant they link: never in the URL, offline
+     storage or a friend's view.
    - A hunter may give an assistant their location; it reaches the site only in the request body, and is never stored,
      logged or put in a link.
    - Visit counts go to our own counter only, without cookies: which public pages are opened and which search features are
