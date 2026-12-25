@@ -49,7 +49,14 @@ function SignInButton(): JSX.Element {
   return (
     <>
       <Tooltip label="Sign in or create an account">
-        <ActionIconLink to="/login" search={{ redirect }} variant="default" size="lg" aria-label="Sign in" hiddenFrom="sm">
+        <ActionIconLink
+          to="/login"
+          search={{ redirect }}
+          variant="default"
+          size="lg"
+          aria-label="Sign in"
+          hiddenFrom="sm"
+        >
           <IconUser size={18} />
         </ActionIconLink>
       </Tooltip>
