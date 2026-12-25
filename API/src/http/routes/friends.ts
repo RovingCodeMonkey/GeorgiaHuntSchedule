@@ -1,8 +1,8 @@
 import { zValidator } from '@hono/zod-validator';
-import { Hono, type Context } from 'hono';
+import { Hono, type Context, type MiddlewareHandler } from 'hono';
 import { z } from 'zod';
 import { every } from 'hono/combine';
-import { ValidationError } from '../../domain/errors.js';
+import { ForbiddenError, RateLimitedError, ValidationError } from '../../domain/errors.js';
 import {
   classifyQuery,
   FriendInviteBodySchema,
@@ -19,6 +19,7 @@ import type { DayRange } from '../../domain/mark-days.js';
 import type { PlanMark } from '../../domain/marks.js';
 import { DEFAULT_ROLE } from '../../domain/permissions.js';
 import type { FriendLink, FriendLists, FriendUser } from '../../domain/stores.js';
+import { fittingUserName } from '../../domain/user-names.js';
 import { actorOf, allow, authOrNotFound, requireSession } from '../middleware/auth.js';
 import { onceADay } from '../once-a-day.js';
 import { rateLimit } from '../middleware/rate-limit.js';
@@ -107,6 +108,27 @@ export const FRIEND_INVITE_LIMITS = [
   { name: 'friend-invite-30-days', max: 20, windowMs: 30 * DAY },
 ] as const;
 
+/** An account this new sends no invitation to the site, so one made only to send them is of no use for a day. */
+export const FRIEND_INVITE_MIN_AGE_MS = DAY;
+
+/**
+ * The same answer whether or not the address has an account. Asking someone who has one (`POST /requests`) needs neither.
+ */
+const settledAccount: MiddlewareHandler<AppEnv> = async (c, next) => {
+  const { user, accountCreatedAt } = c.var.session;
+  if (!user.emailVerified) {
+    throw new ForbiddenError('Confirm your own email address first, with the link we sent you.');
+  }
+  const wait = accountCreatedAt.getTime() + FRIEND_INVITE_MIN_AGE_MS - Date.now();
+  if (wait > 0) {
+    throw new RateLimitedError(
+      'You can invite people by email once your account is a day old. Try again tomorrow.',
+      Math.ceil(wait / 1000),
+    );
+  }
+  await next();
+};
+
 const searchLimits = every(
   ...FRIEND_SEARCH_LIMITS.map((rule) =>
     rateLimit({ ...rule, message: 'Too many searches. Wait a while and try again.' }),
@@ -151,7 +173,7 @@ async function listsOf(c: Context<AppEnv>): Promise<FriendsResponse> {
  * POST   /requests/:userId/accept|decline
  * DELETE /requests/:userId              withdraws a request
  * DELETE /:userId                       ends a friendship
- * POST   /invite                        { email, name? } → invites someone to the site (`friendInvite:send`)
+ * POST   /invite                        { email, name? } → invites someone to the site (`friendInvite:send`, a day-old account)
  */
 export const friendRoutes = new Hono<AppEnv>()
   .use(requireSession)
@@ -231,6 +253,7 @@ export const friendRoutes = new Hono<AppEnv>()
   .post(
     '/invite',
     allow({ friendInvite: ['send'] }),
+    settledAccount,
     inviteLimits,
     zValidator('json', FriendInviteBodySchema, rejectInvalid),
     async (c) => {
@@ -244,7 +267,7 @@ export const friendRoutes = new Hono<AppEnv>()
       const existing = await friends.accountByEmail(address);
       if (!existing) {
         // Better Auth needs a name; the address's local part stands in until they set their own.
-        const display = name !== undefined && name !== '' ? name : (address.split('@')[0] ?? address);
+        const display = fittingUserName(name ?? '', address);
         await auth.inviteFriend(
           { email: address, name: display },
           {

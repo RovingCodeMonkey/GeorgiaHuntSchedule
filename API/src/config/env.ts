@@ -145,7 +145,7 @@ const EnvSchema = z.object({
   /** Extra browser origins allowed to call the API (e.g. the LAN dev server). */
   TRUSTED_ORIGINS: csvList.pipe(z.array(z.url())).optional(),
   /** invite: admins create accounts. open: anyone may register. approval: register, then an admin approves. */
-  SIGNUP_MODE: z.enum(SIGNUP_MODES).default('invite'),
+  SIGNUP_MODE: z.enum(SIGNUP_MODES).default('open'),
   GOOGLE_CLIENT_ID: z.string().min(1).optional(),
   GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
   MICROSOFT_CLIENT_ID: z.string().min(1).optional(),
@@ -154,6 +154,8 @@ const EnvSchema = z.object({
   MICROSOFT_TENANT_ID: z.string().min(1).default('common'),
   /** smtp(s)://user:pass@host:port. Unset outside production: emails are written to the log instead. */
   SMTP_URL: z.url({ protocol: /^smtps?$/ }).optional(),
+  /** With no SMTP_URL, each email is also written to this folder as a JSON file (the browser tests read them). */
+  MAIL_OUTBOX_DIR: z.string().min(1).optional(),
   MAIL_FROM: z.string().min(3).default('Georgia Hunts <no-reply@localhost>'),
   /** Reject passwords found in breaches (Have I Been Pwned range API; only a hash prefix is sent). */
   PWNED_PASSWORD_CHECK: z.enum(['true', 'false']).default('true'),
@@ -199,6 +201,8 @@ export interface AuthConfig {
   readonly microsoft: (OAuthClientConfig & { readonly tenantId: string }) | null;
   /** null: write emails to the log (never in production). */
   readonly smtpUrl: string | null;
+  /** Where the log mailer also writes each email as a file; null: nowhere (always in production). */
+  readonly mailOutboxDir: string | null;
   readonly mailFrom: string;
   readonly pwnedPasswordCheck: boolean;
   readonly clientIpHeader: string;
@@ -362,6 +366,9 @@ function authConfig(env: Env): AuthConfig | null {
   if (production && !env.SMTP_URL) {
     throw new ConfigError('SMTP_URL is required in production when sign-in is enabled (emails carry sign-in links)');
   }
+  if (production && env.MAIL_OUTBOX_DIR) {
+    throw new ConfigError('MAIL_OUTBOX_DIR is for tests: it would keep sign-in links in files');
+  }
   // The Vite dev server (npm run dev); its port differs per checkout (scripts/ports.mjs).
   const devAppUrl = `http://localhost:${String(env.WEB_PORT)}`;
   const appUrl = (env.APP_URL ?? devAppUrl).replace(/\/+$/, '');
@@ -387,6 +394,7 @@ function authConfig(env: Env): AuthConfig | null {
     google: pair(env.GOOGLE_CLIENT_ID, env.GOOGLE_CLIENT_SECRET, 'GOOGLE'),
     microsoft: microsoft && { ...microsoft, tenantId: env.MICROSOFT_TENANT_ID },
     smtpUrl: env.SMTP_URL ?? null,
+    mailOutboxDir: env.MAIL_OUTBOX_DIR ?? null,
     mailFrom: env.MAIL_FROM,
     pwnedPasswordCheck: env.PWNED_PASSWORD_CHECK === 'true',
     clientIpHeader: env.CLIENT_IP_HEADER.toLowerCase(),

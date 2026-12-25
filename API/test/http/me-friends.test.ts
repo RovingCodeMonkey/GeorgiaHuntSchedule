@@ -13,7 +13,7 @@ import type {
 } from '../../src/http/rpc.js';
 import { MAX_DAY_RANGES } from '../../src/domain/mark-days.js';
 import { createLogger } from '../../src/lib/logger.js';
-import { authApp, signedInUser, type AuthApp } from '../helpers/auth.js';
+import { ageAccount, authApp, signedInUser, type AuthApp } from '../helpers/auth.js';
 import { seedHunts } from '../helpers/hunt-fixture.js';
 import { memoryStores } from '../helpers/stores.js';
 
@@ -56,6 +56,8 @@ describe('/api/me friends', () => {
       const ctx = authApp();
       for (const name of names) {
         const person = await signedInUser(ctx, { email: `${name}@example.org`, role: 'user' });
+        // Inviting people to the site takes an account a day old.
+        await ageAccount(ctx, person.userId);
         people.set(name, { ...person, ctx });
       }
     }

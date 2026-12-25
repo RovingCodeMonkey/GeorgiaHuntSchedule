@@ -118,6 +118,7 @@
     "./rut": "./src/domain/rut.ts",
     "./trip-events": "./src/domain/trip-events.ts",
     "./trips": "./src/domain/trips.ts",
+    "./user-names": "./src/domain/user-names.ts",
     "./vocabulary": "./src/domain/vocabulary.ts"
   }
 }

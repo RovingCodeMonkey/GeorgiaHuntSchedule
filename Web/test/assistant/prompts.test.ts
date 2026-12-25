@@ -111,6 +111,8 @@ describe('the prompt from a search', () => {
     period: [{ period: 'week' }],
     mine: [{ mine: 'going' }],
     near: [{ near: '33.75,-84.39' }],
+    notice: [{ notice: 'verified' }],
+    error: [{ error: 'TOKEN_EXPIRED' }],
   };
 
   it.each(Object.entries(PROMPT_KEYS))('%s is in the prompt: %s', (key, worded) => {

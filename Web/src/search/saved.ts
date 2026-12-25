@@ -10,7 +10,7 @@ import { compactSearch } from './url';
 /**
  * Which URL keys are saved. Typed against `SearchState`, so a key added to the search doesn't
  * compile until it is classified here. Never saved: the hunt year (every visit opens on the latest),
- * the page number, the calendar's day (relative to today) and `near` (a shared location, rule 1).
+ * the page number, the calendar's day (relative to today), `near` (a shared location, rule 1) and what an email link says.
  */
 const SAVED_KEY_TABLE = {
   scope: true,
@@ -42,6 +42,8 @@ const SAVED_KEY_TABLE = {
   period: true,
   mine: true,
   near: false,
+  notice: false,
+  error: false,
 } as const satisfies Record<keyof SearchState, boolean>;
 
 export const SAVED_KEYS = (Object.keys(SAVED_KEY_TABLE) as (keyof SearchState)[]).filter((k) => SAVED_KEY_TABLE[k]);
