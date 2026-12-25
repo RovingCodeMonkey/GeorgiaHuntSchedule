@@ -108,6 +108,11 @@ export interface BookletProfile {
     readonly lastSplitText: RegExp;
     /** Prose in a part's box giving the rest of the area its season ("State season … for rest of WMA"). */
     readonly restOfAreaText: RegExp;
+    /**
+     * The start of a sentence giving one part of the area its own days ("Big Lazer Creek PFA: Wed. & Sat. …", "Daniels
+     * Pond and Pond 1 are only open for …"); group 1 or 2 names the part.
+     */
+    readonly partSeasonText: RegExp;
     /** An animal's own dates are its only ones ("Quail hunting on designated dates only."). */
     readonly designatedDatesText: RegExp;
     /** Animals whose listed dates are always their only ones, whether or not the booklet says so (quail). */

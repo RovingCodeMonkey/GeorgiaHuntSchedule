@@ -143,6 +143,19 @@ describe('2024–2025 booklet', () => {
     result = listings(range(30, 51), '2024');
   });
 
+  it('gives a part of the area its own waterfowl days, and the rest the season (Big Lazer Creek, West Point)', () => {
+    const places = (area: string): unknown[] =>
+      stateSeason(result, area, 'Waterfowl').map((h) => [h.location_name, h.weekdays]);
+    expect(places('Big Lazer Creek WMA')).toEqual([
+      ['Big Lazer Creek WMA', []],
+      ['Big Lazer Creek WMA (Big Lazer Creek PFA)', ['Wed', 'Sat']],
+    ]);
+    expect(places('West Point WMA')).toEqual([
+      ['West Point WMA', []],
+      ['West Point WMA (Daniels Pond and Pond 1)', ['Sat']],
+    ]);
+  });
+
   it('ends the deer season at Elbert County on Jan. 1', () => {
     expect(stateSeason(result, 'Elbert County WMA', 'Deer').map((h) => h.season_limit)).toEqual([
       { to: { month: 1, day: 1 } },
@@ -173,6 +186,13 @@ describe('2025–2026 booklet', () => {
   let result: ListingParseResult;
   beforeAll(() => {
     result = listings(range(30, 51), '2025');
+  });
+
+  it('opens only the part of the area the prose names, when it gives the rest no season (Big Lazer Creek)', () => {
+    const waterfowl = stateSeason(result, 'Big Lazer Creek WMA', 'Waterfowl');
+    expect(waterfowl.map((h) => [h.location_name, h.weekdays])).toEqual([
+      ['Big Lazer Creek WMA (Big Lazer Creek PFA)', ['Wed', 'Sat']],
+    ]);
   });
 
   it('leaves out the early antlerless season Richmond Hill does not have', () => {

@@ -214,6 +214,7 @@ export const georgiaProfile: BookletProfile = {
       /\bstate(wide)?\s+(\w+\s+)?seasons?\b|\b2nd season\b|\bsmall game dates\b|\bduring (the )?season\b|\bduring archery, primitive weapons and firearms deer seasons\b|\bthrough last day of season\b/i,
     lastSplitText: /\b2nd season\b/i,
     restOfAreaText: /\bfor (?:the )?rest of (?:the )?(?:WMA|PFA|area)\b/i,
+    partSeasonText: /^(?:([A-Z][\w '’&-]{1,40}):\s|([A-Z][\w '’&-]{1,40}?) (?:is|are) only open for\b)/,
     designatedDatesText: /\bon designated dates only\b/i,
     // Owner's choice (Dec 25, 2026): "If a wma displays specific quail dates, those are its only dates."
     ownDatesAnimals: ['Quail'],

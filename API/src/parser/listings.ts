@@ -856,6 +856,7 @@ class ListingStateMachine {
     const beside = box.hunts.length > 0;
     // "Heath Lake: State season.": the prose names the part of the area it opens.
     const part = beside ? partOf(prose, vocab) : null;
+    const parts = part ? [part] : beside ? [{ name: null, season: rest }] : seasonParts(rest, vocab);
     const named = [...new Set(box.hunts.flatMap((h) => h.decoded.animals ?? []))].filter((a) => !animals.includes(a));
     const under: BoxState = {
       ...box,
@@ -868,19 +869,20 @@ class ListingStateMachine {
       { animals: archers, weapon: ARCHERY },
       { animals: animals.filter((a) => !archers.includes(a)), weapon: null },
     ];
-    for (const group of groups) {
+    const drafts = groups.flatMap((group) => parts.map(({ name, season }) => ({ group, name, season })));
+    for (const { group, name, season } of drafts) {
       if (group.animals.length === 0) continue;
       this.emit(
         {
           kind: 'hunt',
           ...group,
-          subArea: part?.name ?? null,
+          subArea: name,
           ranges: [],
           stateSeason: true,
           ...(limit ? { seasonLimit: limit } : {}),
           ...(named.length > 0 ? { exceptAnimals: named } : {}),
           datesNotPublished: false,
-          weekdays: weekdaysOf(part?.season ?? rest, vocab),
+          weekdays: weekdaysOf(season, vocab),
           tags,
           quotaSlots: null,
           notes: '',
@@ -1423,6 +1425,27 @@ function partOf(prose: string, vocab: BookletProfile['listings']): { name: strin
   if (!season) return null;
   const name = /(?:^|\.\s+)([A-Z][A-Za-z0-9 '’&-]{1,40}):\s*$/.exec(prose.slice(0, season.index))?.[1];
   return name === undefined ? null : { name, season: prose.slice(season.index) };
+}
+
+/**
+ * The season of each part a box's prose names, and of the rest of the area (name null): "Big Lazer Creek PFA: Wed. & Sat.
+ * during … state season. WMA outside of PFA is open during … state season.". Prose naming no part is one season.
+ */
+function seasonParts(
+  prose: string,
+  vocab: BookletProfile['listings'],
+): readonly { readonly name: string | null; readonly season: string }[] {
+  const named: { name: string; season: string }[] = [];
+  const others: string[] = [];
+  for (const sentence of prose.split(/(?<=\.)\s+(?=[A-Z])/)) {
+    if (!vocab.stateSeasonText.test(sentence)) continue;
+    const start = vocab.partSeasonText.exec(sentence);
+    const name = start?.[1] ?? start?.[2];
+    if (start && name !== undefined) named.push({ name, season: sentence.slice(start[0].length) });
+    else others.push(sentence);
+  }
+  if (named.length === 0) return [{ name: null, season: prose }];
+  return [...(others.length > 0 ? [{ name: null, season: others.join(' ') }] : []), ...named];
 }
 
 function placeName(area: string, subArea: string | null): string {
