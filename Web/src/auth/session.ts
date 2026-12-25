@@ -32,6 +32,13 @@ export function useRefreshMe(): () => Promise<MeResponse> {
   return () => refreshMe(queryClient);
 }
 
+/** Puts into the user every page has whether notifications are on in this browser now. */
+export function setPushOn(queryClient: QueryClient, on: boolean): void {
+  queryClient.setQueryData(meQuery.queryKey, (me) =>
+    me?.user?.push ? { ...me, user: { ...me.user, push: { ...me.user.push, on } } } : me,
+  );
+}
+
 /**
  * Whether the user's roles grant a permission. Only for showing or hiding controls: the server
  * checks every request.

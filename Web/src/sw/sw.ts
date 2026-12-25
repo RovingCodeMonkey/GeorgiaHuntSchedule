@@ -1,6 +1,7 @@
 /**
  * The site's service worker: keeps the public pages for use without a connection, the trips' pages for those who have a trip
- * (`trips/TripKeeper.tsx` asks for them), and sends the check-ins that waited for a signal with the site closed.
+ * (`trips/TripKeeper.tsx` asks for them), sends the check-ins that waited for a signal with the site closed, and shows
+ * notifications (`notices.ts`).
  * Everything under `/api` goes to the network untouched. Built by `vite-plugin-pwa`, which fills in the list of files.
  */
 import { clientsClaim } from 'workbox-core';
@@ -12,7 +13,8 @@ import {
 } from 'workbox-precaching';
 import { NavigationRoute, registerRoute } from 'workbox-routing';
 import { changeCheckIn, waitingCheckIns } from '../trips/phoneStore';
-import { sendWaiting, SYNC_TAG, tellCheckInNews } from '../trips/sendWaiting';
+import { sendWaiting, SYNC_TAG, tellCheckInNews, type Outcome } from '../trips/sendWaiting';
+import { addNoticeListeners, tellOutcomes } from './notices';
 import { ON_DEMAND_ADDRESSES, SERVER_ADDRESSES, TRIP_ADDRESSES, TRIP_PAGES } from './addresses';
 
 declare const self: ServiceWorkerGlobalScope;
@@ -121,7 +123,11 @@ self.addEventListener('sync', (event) => {
 
 /** Fails while some still wait: the browser then tries again later, a few times. */
 async function sendOrTryLater(lastChance: boolean): Promise<void> {
-  if ((await sendWaiting()) === 0) return;
+  const outcomes: Outcome[] = [];
+  const left = await sendWaiting(undefined, (outcome) => outcomes.push(outcome));
+  // Nothing the site has answered is sent again because this failed.
+  await tellOutcomes(self, outcomes).catch(() => undefined);
+  if (left === 0) return;
   if (lastChance) {
     // From here on only an open page sends them, and it says so.
     for (const { client_id: id } of await waitingCheckIns())
@@ -130,3 +136,9 @@ async function sendOrTryLater(lastChance: boolean): Promise<void> {
   }
   throw new Error('Check-ins still wait for a signal');
 }
+
+// ---------------------------------------------------------------------------
+// Notifications
+// ---------------------------------------------------------------------------
+
+addNoticeListeners(self);

@@ -23,6 +23,9 @@ export const FILTER_SECTIONS = [
 ] as const;
 export type FilterSection = (typeof FILTER_SECTIONS)[number];
 
+/** Trips a "Not now" is remembered for: far more than anyone has on at once. */
+const MAX_NOT_NOW = 50;
+
 /** Where the search point came from: a shared link's `near`, or the user's own location. */
 export type LocationSource = 'shared' | UserLocation['source'];
 
@@ -48,6 +51,10 @@ interface UiState {
   wasSignedIn: boolean;
   /** Whether this phone keeps trips or a waiting check-in (`trips/phoneStore.ts`), so pages know to look there. */
   tripsOnPhone: boolean;
+  /** Who turned notifications on in this browser (a user id), so they go on after a new sign-in (`notify/browserPush.ts`). */
+  pushFor: string | null;
+  /** The trips where they said "Not now" to notifications (ids, the newest last). */
+  notifyNotNow: readonly number[];
   /** Staff's "Don't count this device": it sends no visit counts, signed out too (`stats/track.ts`). */
   notCounted: boolean;
   /** Filter values dropped after switching hunt years (shown once). */
@@ -62,6 +69,8 @@ interface UiState {
   toggleFilterSection: (section: FilterSection) => void;
   setWasSignedIn: (signedIn: boolean) => void;
   setTripsOnPhone: (kept: boolean) => void;
+  setPushFor: (userId: string | null) => void;
+  sayNotifyNotNow: (tripId: number) => void;
   setNotCounted: (notCounted: boolean) => void;
   setRemovedOnSeasonChange: (values: readonly string[]) => void;
 }
@@ -78,6 +87,8 @@ export const useUiStore = create<UiState>()(
       filterSections: [],
       wasSignedIn: false,
       tripsOnPhone: false,
+      pushFor: null,
+      notifyNotNow: [],
       notCounted: false,
       removedOnSeasonChange: [],
       setUserLocation: (userLocation) => {
@@ -114,6 +125,12 @@ export const useUiStore = create<UiState>()(
       setTripsOnPhone: (tripsOnPhone) => {
         set({ tripsOnPhone });
       },
+      setPushFor: (pushFor) => {
+        set({ pushFor });
+      },
+      sayNotifyNotNow: (tripId) => {
+        set((s) => ({ notifyNotNow: [...s.notifyNotNow.filter((id) => id !== tripId), tripId].slice(-MAX_NOT_NOW) }));
+      },
       setNotCounted: (notCounted) => {
         set({ notCounted });
       },
@@ -134,6 +151,8 @@ export const useUiStore = create<UiState>()(
         filterSections: s.filterSections,
         wasSignedIn: s.wasSignedIn,
         tripsOnPhone: s.tripsOnPhone,
+        pushFor: s.pushFor,
+        notifyNotNow: s.notifyNotNow,
         notCounted: s.notCounted,
       }),
       // Ignore an unknown saved accent or filter section (e.g. one removed in a later version).

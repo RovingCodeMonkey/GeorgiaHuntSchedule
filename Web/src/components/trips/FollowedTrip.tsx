@@ -7,6 +7,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { useState, type JSX, type ReactNode } from 'react';
 import { api, unwrap } from '../../api/client';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
+import { NotifyCard } from '../../notify/NotifyCard';
 import { isGone, staleSince, useFollowerHeard, useFollowing, useFriendRequests } from '../../trips/useFollow';
 import { useTouch } from '../../trips/useTouch';
 import { TRIPS_KEY, tripErrorText } from '../../trips/useTrips';
@@ -97,7 +98,14 @@ function Followed({
         asOf={asOf}
         ends="you can see it until a week after everyone on the trip is home"
         onHeard={heard}
-        above={above}
+        above={
+          <>
+            {above}
+            {follow.ended_at === null && (
+              <NotifyCard tripId={tripId}>{`When ${first} checks in or is overdue.`}</NotifyCard>
+            )}
+          </>
+        }
         below={
           <Group>
             <Button
