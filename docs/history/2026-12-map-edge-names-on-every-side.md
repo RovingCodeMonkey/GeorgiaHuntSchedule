@@ -1,15 +1,19 @@
 # Plan: A name on every straight side of an area's edge
 
-<!-- plan
-index: A name on every straight side of an area's edge on the map
-status: Todo
-next: Build as `feat/map-edge-sides` (no migration), only if the edge names are missed in use
-mockups: no
-build: Opus, medium
-gemini: Orchestrator (Neon)
--->
+Status: **Done** (Dec 25, 2026), on `feat/map-edge-sides` (no migration, Web only).
 
-Status: **Todo** (Dec 24, 2026). Left over from [edge names and the hover readout](../history/2026-12-map-edge-labels-and-hover.md).
+> Historical record, kept for the reasoning. The current rules are in [the map's screen file](../design/screens/map.md)
+> and [Web features](../architecture/web-features.md) (Edge names).
+
+Left over from [edge names and the hover readout](2026-12-map-edge-labels-and-hover.md).
+
+## How the build differed
+
+- **Thresholds:** corners sharper than `30°`, drift beyond `35°` from a run's starting bearing, cumulative bend above
+  `45°` (matching MapLibre's `text-max-angle`), and a `200 m` minimum run length. At zoom 16 (~2 m/px at 33° N) a
+  100 px name still needs ~200 m of edge, and raising the floor from `80 m` cut the generated `LineString` count by ~51%
+  (`54,728` → `26,976` runs across all 196 unsimplified outlines in `API/seed/land-shapes.geojson`; `18.9 ms` vs.
+  `40.8 ms` on desktop Node, and faster on the API's simplified outlines).
 
 ## Why
 

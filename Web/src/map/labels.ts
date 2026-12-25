@@ -1,11 +1,11 @@
-import type { Feature, FeatureCollection, MultiPolygon, Point, Polygon } from 'geojson';
+import type { Feature, FeatureCollection, LineString, Point, Position } from 'geojson';
 import type { SymbolLayerSpecification } from 'maplibre-gl';
 import type { LayerProps } from 'react-map-gl/maplibre';
 import type { HuntLocationFeature, LandMapFeature } from '../api/client';
 import type { Basemap } from '../state/ui';
 import type { ColorScheme } from './basemaps';
 import { darkenToContrast, LABEL_CONTRAST } from './contrast';
-import { landIn, LOCATION_TYPE_COLORS, OTHER_COLOR, OUTLINES_SOURCE } from './layers';
+import { LOCATION_TYPE_COLORS, OTHER_COLOR } from './layers';
 
 /**
  * Name labels on the search map's areas (pure). Each land in the results gets a label in each
@@ -258,48 +258,176 @@ export function labelLayers({ emphasised, scheme, basemap }: LabelLayerOptions):
 
 // --- Names along the edges, close in ---
 
+/** Separate line source of nearly straight outline runs for `line-center` edge names. */
+export const EDGE_LABELS_SOURCE = 'land-edge-labels';
+
 /** Not one of `LABEL_LAYER_IDS`: those are the names inside the areas, which fade out as this one fades in. */
 export const OUTLINE_EDGE_LABEL_LAYER = 'land-outline-edge-label';
 
 /** When the names along the edges fade in, as the biggest pieces lose theirs (`LABEL_FADE.minFit`). */
 export const EDGE_LABEL_FADE = { inStart: LABEL_FADE.minFit, inEnd: LABEL_FADE.minFit + 1, opacity: 0.85 } as const;
 
-/** The outlines as the map's source holds them: those of lands in the results carry their name (as a label). */
-export function namedOutlines(
-  outlines: readonly LandMapFeature[],
-  results: ReadonlyMap<number, HuntLocationFeature>,
-): FeatureCollection<Polygon | MultiPolygon> {
-  return {
-    type: 'FeatureCollection',
-    features: outlines.map((outline) => {
-      const land = results.get(outline.id);
-      if (!land) return outline;
-      return { ...outline, properties: { ...outline.properties, name: labelName(land.properties.name) } };
-    }),
-  };
+export interface EdgeLabelProperties {
+  readonly public_land_id: number;
+  readonly name: string;
+  readonly location_type: string | null;
 }
 
-/** The name of each `shown` land, repeated along its outline's edge once zoomed in past the names inside. */
-export function edgeLabelLayer(shown: readonly number[], scheme: ColorScheme, basemap: Basemap): LayerProps {
+export interface StraightRunOptions {
+  readonly maxCornerDeg?: number;
+  readonly maxCurveDeg?: number;
+  readonly minLengthMeters?: number;
+}
+
+const DEFAULT_MAX_CORNER_DEG = 30;
+const DEFAULT_MAX_CURVE_DEG = 35;
+const DEFAULT_MIN_RUN_METERS = 200;
+const MAX_RUN_ANGLE_DEG = 45;
+const METERS_PER_DEGREE = 111_320;
+
+const samePosition = (a: Position, b: Position): boolean => a[0] === b[0] && a[1] === b[1];
+
+const angleDiffDeg = (a: number, b: number): number => {
+  const diff = Math.abs(a - b) % 360;
+  return diff > 180 ? 360 - diff : diff;
+};
+
+/**
+ * Splits a polygon ring into its nearly straight runs so MapLibre can place one centred label per side
+ * (`symbol-placement: 'line-center'`). Rotates closed rings to the first sharp corner so a side that
+ * wraps across the ring's start/end point stays whole.
+ */
+export function straightRuns(ring: readonly Position[], options: StraightRunOptions = {}): Position[][] {
+  const maxCornerDeg = options.maxCornerDeg ?? DEFAULT_MAX_CORNER_DEG;
+  const maxCurveDeg = options.maxCurveDeg ?? DEFAULT_MAX_CURVE_DEG;
+  const minLengthMeters = options.minLengthMeters ?? DEFAULT_MIN_RUN_METERS;
+
+  const pts: Position[] = [];
+  for (const pos of ring) {
+    const prev = pts.at(-1);
+    if (!prev || !samePosition(prev, pos)) pts.push(pos);
+  }
+  const firstPt = pts[0];
+  const lastPt = pts.at(-1);
+  if (pts.length > 1 && firstPt && lastPt && samePosition(firstPt, lastPt)) pts.pop();
+  const n = pts.length;
+  if (n < 3) return [];
+
+  let latSum = 0;
+  for (const p of pts) latSum += p[1] ?? 0;
+  const cosLat = Math.cos(((latSum / n) * Math.PI) / 180);
+
+  const bearings = new Float64Array(n);
+  const lengths = new Float64Array(n);
+  for (let i = 0; i < n; i++) {
+    const a = pts[i];
+    const b = pts[(i + 1) % n];
+    if (!a || !b) continue;
+    const dx = ((b[0] ?? 0) - (a[0] ?? 0)) * cosLat;
+    const dy = (b[1] ?? 0) - (a[1] ?? 0);
+    bearings[i] = (Math.atan2(dy, dx) * 180) / Math.PI;
+    lengths[i] = Math.hypot(dx, dy) * METERS_PER_DEGREE;
+  }
+
+  const turns = new Float64Array(n);
+  let start = 0;
+  for (let i = 0; i < n; i++) {
+    const turn = angleDiffDeg(bearings[(i - 1 + n) % n] ?? 0, bearings[i] ?? 0);
+    turns[i] = turn;
+    if (start === 0 && turn > maxCornerDeg) start = i;
+  }
+
+  const startPos = pts[start];
+  const secondPos = pts[(start + 1) % n];
+  if (!startPos || !secondPos) return [];
+
+  const runs: Position[][] = [];
+  let current: Position[] = [startPos, secondPos];
+  let runStartBearing = bearings[start] ?? 0;
+  let cumulativeBend = 0;
+  let runLength = lengths[start] ?? 0;
+
+  for (let k = 1; k < n; k++) {
+    const v = (start + k) % n;
+    const turn = turns[v] ?? 0;
+    const bearing = bearings[v] ?? 0;
+    const len = lengths[v] ?? 0;
+    const fromPos = pts[v];
+    const nextPos = pts[(v + 1) % n];
+    if (!fromPos || !nextPos) continue;
+
+    if (
+      turn > maxCornerDeg ||
+      angleDiffDeg(bearing, runStartBearing) > maxCurveDeg ||
+      cumulativeBend + turn > MAX_RUN_ANGLE_DEG
+    ) {
+      if (runLength >= minLengthMeters) runs.push(current);
+      current = [fromPos, nextPos];
+      runStartBearing = bearing;
+      cumulativeBend = 0;
+      runLength = len;
+    } else {
+      current.push(nextPos);
+      cumulativeBend += turn;
+      runLength += len;
+    }
+  }
+  if (runLength >= minLengthMeters) runs.push(current);
+  return runs;
+}
+
+/**
+ * The straight outline runs of the lands in the results, for `EDGE_LABELS_SOURCE`. Only matching
+ * results are included, so the layer needs no filter and the API's outlines stay untouched.
+ */
+export function edgeLabelFeatures(
+  outlines: readonly LandMapFeature[],
+  results: ReadonlyMap<number, HuntLocationFeature>,
+): FeatureCollection<LineString, EdgeLabelProperties> {
+  const features: Feature<LineString, EdgeLabelProperties>[] = [];
+  for (const outline of outlines) {
+    const land = results.get(outline.id);
+    if (!land) continue;
+    const name = labelName(land.properties.name);
+    const properties: EdgeLabelProperties = {
+      public_land_id: outline.id,
+      name,
+      location_type: land.properties.location_type,
+    };
+    for (const rings of outline.geometry.coordinates) {
+      for (const ring of rings) {
+        for (const coordinates of straightRuns(ring)) {
+          features.push({
+            type: 'Feature',
+            geometry: { type: 'LineString', coordinates },
+            properties,
+          });
+        }
+      }
+    }
+  }
+  return { type: 'FeatureCollection', features };
+}
+
+/** One centred name per nearly straight side, fading in once zoomed past the names inside. */
+export function edgeLabelLayer(scheme: ColorScheme, basemap: Basemap): LayerProps {
   const { inStart, inEnd, opacity } = EDGE_LABEL_FADE;
   return {
     id: OUTLINE_EDGE_LABEL_LAYER,
     type: 'symbol',
-    source: OUTLINES_SOURCE,
+    source: EDGE_LABELS_SOURCE,
     // Not before the fade: a name at opacity 0 would still push the base map's names away.
     minzoom: inStart,
-    filter: landIn(shown) as never,
     layout: {
-      'symbol-placement': 'line',
-      // How often a place is tried: a shoreline bends too much (`text-max-angle`) at many of them.
-      'symbol-spacing': 100,
+      'symbol-placement': 'line-center',
       'text-field': ['get', 'name'],
       'text-font': LABEL_FONT_BOLD,
       'text-size': 11,
-      'text-max-angle': 45,
+      'text-max-angle': MAX_RUN_ANGLE_DEG,
       // Beside the edge, which would otherwise run through the letters.
       'text-offset': [0, 0.9],
       'text-letter-spacing': 0.02,
+      'text-padding': 4,
     },
     paint: {
       'text-color': colorExpression('text', scheme, basemap) as never,
