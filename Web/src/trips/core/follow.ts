@@ -52,6 +52,7 @@ export function followAsTrip(follow: FollowDto): TripDto {
     home_by: follow.home_by,
     contact: follow.contact ?? { phone: '', vehicle: '', tag: '' },
     question: null,
+    phone_said_home: null,
     followers: [],
   };
 }
@@ -95,7 +96,11 @@ export function followNow(follow: FollowDto, now: Date): FollowNow {
   // An alarm may have ended with it: the page says why nothing was heard before.
   const waited = status?.received_at ? [noSignalWords(first, status.received_at, now)] : [];
   if (status && isBack(status.state)) {
-    const said = status.heard ? `${status.heard.name} said so.` : null;
+    const said = status.heard
+      ? `${status.heard.name} said so.`
+      : status.by_phone
+        ? `${first}’s phone noticed it by itself.`
+        : null;
     return {
       tone: 'home',
       title: status.state === 'home' ? `${first} is home safe` : `${first} didn’t go`,

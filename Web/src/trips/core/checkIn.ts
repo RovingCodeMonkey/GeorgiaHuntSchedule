@@ -10,6 +10,7 @@ import {
   easternTime,
   firstName,
   isBack,
+  PHONE_HOME_UNDO_MS,
   placeWords,
   shouldBeHome,
   startsBy,
@@ -167,7 +168,8 @@ export function personLine(status: Omit<TripStatusDto, 'user_id'> | null, now: D
   const by = status.heard?.name ?? null;
   if (isBack(status.state)) {
     const at = status.since === null ? '' : time(status.since);
-    return { where: capital(words), when: by ? `${at} · marked by ${by}` : at, vehicle };
+    const how = by ? ` · marked by ${by}` : status.by_phone ? ' · noticed by the phone' : '';
+    return { where: capital(words), when: `${at}${how}`, vehicle };
   }
   if (status.late) {
     const last =
@@ -195,6 +197,12 @@ export function personLine(status: Omit<TripStatusDto, 'user_id'> | null, now: D
   }
   const since = status.since === null || status.state === 'out' ? null : `Since ${time(status.since)}`;
   return { where: capital(words), when: [since, said, back].filter((p) => p !== null).join(' · ') || null, vehicle };
+}
+
+/** What this user's phone said, while they can still say that it was wrong. */
+export function phoneSaidHome(trip: TripDto, now: Date): TripDto['phone_said_home'] {
+  const said = trip.phone_said_home;
+  return said && now.getTime() - Date.parse(said.at) < PHONE_HOME_UNDO_MS ? said : null;
 }
 
 /** "Sam’s phone had no signal until 8:40 PM.", for a word that waited on the phone; without a name, the reader's own. */
