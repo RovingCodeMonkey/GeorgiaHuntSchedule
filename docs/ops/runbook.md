@@ -380,11 +380,11 @@ Once, after the first deploy, on your own computer:
 
 2. On GitHub, in the `production` environment:
 
-   | Name                | Kind         | Value                                                                                                                     |
-   | ------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------- |
-   | `VAPID_PUBLIC_KEY`  | Variable     | The public key. Every visitor's browser may see it                                                                        |
-   | `VAPID_PRIVATE_KEY` | **Secret**   | The private key                                                                                                           |
-   | `VAPID_SUBJECT`     | Variable     | `mailto:huntgeorgia@rovingcodemonkey.io`: whom those companies write to when something is wrong with the site's messages |
+   | Name                | Kind       | Value                                                                                                                    |
+   | ------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------ |
+   | `VAPID_PUBLIC_KEY`  | Variable   | The public key. Every visitor's browser may see it                                                                       |
+   | `VAPID_PRIVATE_KEY` | **Secret** | The private key                                                                                                          |
+   | `VAPID_SUBJECT`     | Variable   | `mailto:huntgeorgia@rovingcodemonkey.io`: whom those companies write to when something is wrong with the site's messages |
 
 3. Re-run the deploy ([how](#change-a-key-or-secret)). With only one or two of the three, or keys that don't belong together, the new
    release doesn't start and the deploy goes back to the last one. `docker compose logs app` says which.

@@ -4,6 +4,7 @@ import { expect, test, type APIRequestContext, type Page } from '@playwright/tes
 import { ADMIN_E2E_URL } from './support/admin-env';
 import { acceptInviteAndSignIn, fillRegistration, inviteAll, staffSignIn } from './support/accounts';
 import { answerLink, putAtStep } from './support/late';
+import { couldNotify } from './support/push';
 
 /**
  * Accessibility checks with axe on the main pages, phone and desktop, light and dark. Unit tests run in jsdom,
@@ -273,8 +274,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
         await expect(page.getByRole('complementary', { name: 'My free dates' })).toBeVisible();
         found['My free dates'] = await seriousProblems(page);
 
-        // Asked about notifications, as in a browser that has them.
-        await page.context().grantPermissions(['notifications']);
+        await couldNotify(page.context());
         await page.goto('/account');
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
         await expect(page.getByRole('region', { name: 'Notifications' })).toContainText('Someone overdue');

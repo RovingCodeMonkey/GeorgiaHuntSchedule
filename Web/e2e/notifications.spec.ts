@@ -8,7 +8,8 @@ import { deliver, onScreen, pushesTo, tapButton, withPush } from './support/push
  * Notifications on a phone, against the sign-in e2e server: turned on from a trip's page, another's check-in arrives, and
  * "Are you back?" is answered from its button without the site open. No push service takes part (support/push.ts).
  */
-test.use({ baseURL: ADMIN_E2E_URL, serviceWorkers: 'allow' });
+// The whole browser: the small one Playwright uses without a window (its headless shell) refuses every notification.
+test.use({ baseURL: ADMIN_E2E_URL, serviceWorkers: 'allow', channel: 'chromium' });
 
 test.beforeEach(async ({ context }, testInfo) => {
   await context.setExtraHTTPHeaders({ 'x-forwarded-for': `10.0.9.${testInfo.project.name === 'phone' ? '1' : '2'}` });

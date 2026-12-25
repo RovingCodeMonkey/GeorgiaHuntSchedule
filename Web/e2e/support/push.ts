@@ -50,6 +50,13 @@ export async function withPush(context: BrowserContext): Promise<string> {
   return endpoint;
 }
 
+/** Pages see a browser that could notify and hasn't been asked. The headless shell always says "denied". */
+export async function couldNotify(context: BrowserContext): Promise<void> {
+  await context.addInitScript(() => {
+    Object.defineProperty(Notification, 'permission', { configurable: true, get: () => 'default' });
+  });
+}
+
 /** What the server sent to `endpoint`, oldest first. */
 export function pushesTo(endpoint: string): PushPayload[] {
   if (!existsSync(ADMIN_E2E_PUSHES)) return [];
