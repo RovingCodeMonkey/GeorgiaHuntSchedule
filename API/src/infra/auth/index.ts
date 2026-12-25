@@ -1,10 +1,14 @@
+import type { AuthContext } from '@better-auth/core';
+import type { ClientMetadataResourceFetch } from '@better-auth/oauth-provider';
+import { getLocalJwksSource } from '@better-auth/oauth-provider/internal';
 import { generateRandomString, symmetricDecrypt } from 'better-auth/crypto';
+import { requestToResourceInput, verifyAccessTokenRequest } from 'better-auth/oauth2';
 import type { AuthConfig } from '../../config/env.js';
 import type { AuthPublicConfig, Principal, SignedInSession, SignInProvider } from '../../domain/auth.js';
 import { ConflictError, ValidationError } from '../../domain/errors.js';
 import type { Mailer } from '../../domain/mail.js';
 import { DEFAULT_ROLE, isRoleName, type RoleName } from '../../domain/permissions.js';
-import type { AuditActor, AuditStore, LimitStore, TripStore } from '../../domain/stores.js';
+import type { AssistantStore, AuditActor, AuditStore, LimitStore, TripStore } from '../../domain/stores.js';
 import type { Logger } from '../../lib/logger.js';
 import { keyFromStoredSecret } from '../../lib/totp.js';
 import type { AuthDatabase } from '../db/index.js';
@@ -34,10 +38,28 @@ export interface InviteInput {
   readonly role: RoleName;
 }
 
+export interface VerifiedMcpToken {
+  readonly userId: string;
+  readonly clientId: string;
+  readonly scopes: ReadonlySet<string>;
+}
+
+export class InvalidMcpTokenError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'InvalidMcpTokenError';
+  }
+}
+
 export interface AuthService {
   /** Better Auth's own endpoints (/api/auth/*). */
   handler(request: Request): Promise<Response>;
   getSession(headers: Headers): Promise<SignedInSession | null>;
+  /**
+   * Verifies an MCP OAuth Bearer access token against the server's JWKS and checks live DB state
+   * (consent still exists, client not disabled, user not banned). Throws `InvalidMcpTokenError`.
+   */
+  verifyMcpAccessToken(request: Request): Promise<VerifiedMcpToken>;
   /** An authenticator app (TOTP) is set up: the MFA staff need. */
   mfaEnrolled(user: Principal): Promise<boolean>;
   publicConfig(): AuthPublicConfig;
@@ -92,6 +114,12 @@ export interface AuthServiceDeps {
   readonly limits: LimitStore;
   /** Trips the user is on, left before their account is deleted. */
   readonly trips: Pick<TripStore, 'leaveAll'>;
+  /** Checks live OAuth link state for `/mcp` tokens. Optional when assistants are disabled. */
+  readonly assistants?: Pick<AssistantStore, 'hasActiveLink'>;
+  /** Enables OAuth 2.1 + CIMD + JWT plugins for linked AI assistants (`ASSISTANTS=on`). */
+  readonly assistantsEnabled?: boolean;
+  /** Override CIMD network transport (tests only). */
+  readonly cimdFetch?: ClientMetadataResourceFetch;
   readonly logger: Logger;
 }
 
@@ -139,6 +167,45 @@ export function createAuthService(deps: AuthServiceDeps): AuthService {
     },
 
     mfaEnrolled: (user) => auth.mfaEnrolled(user),
+
+    async verifyMcpAccessToken(request) {
+      if (!deps.assistantsEnabled) {
+        throw new InvalidMcpTokenError('Assistant linking is not enabled');
+      }
+      const authContext = await auth.$context;
+      const localJwks = getLocalJwksSource(authContext as unknown as AuthContext, request);
+      let claims;
+      try {
+        claims = await verifyAccessTokenRequest(requestToResourceInput(request), {
+          ...localJwks,
+          verifyOptions: {
+            issuer: config.appUrl,
+            audience: `${config.appUrl}/mcp`,
+            requiredClaims: ['azp'],
+          },
+          jwksUrl: `${config.appUrl}/api/auth/jwks`,
+        });
+      } catch {
+        throw new InvalidMcpTokenError('Access token is invalid or expired');
+      }
+      const userId = typeof claims.sub === 'string' ? claims.sub : '';
+      const clientId =
+        typeof claims.azp === 'string' ? claims.azp : typeof claims.client_id === 'string' ? claims.client_id : '';
+      if (!userId || !clientId) {
+        throw new InvalidMcpTokenError('Access token is missing subject or client');
+      }
+      const tokenScopes = new Set((typeof claims.scope === 'string' ? claims.scope : '').split(/\s+/).filter(Boolean));
+      if (deps.assistants) {
+        const live = await deps.assistants.hasActiveLink(userId, clientId);
+        if (!live.active) {
+          throw new InvalidMcpTokenError('Assistant link was revoked or account is disabled');
+        }
+        const liveScopes = new Set(live.scopes);
+        const effective = new Set([...tokenScopes].filter((s) => liveScopes.has(s)));
+        return { userId, clientId, scopes: effective };
+      }
+      return { userId, clientId, scopes: tokenScopes };
+    },
 
     publicConfig: () => ({
       enabled: true,

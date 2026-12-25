@@ -58,8 +58,19 @@ export function LoginPage(): JSX.Element {
   const [busy, setBusy] = useState(false);
   const target = safeRedirect(search.redirect);
 
-  const finish = async (): Promise<void> => {
+  const finish = async (data?: unknown): Promise<void> => {
     await refreshMe();
+    if (data && typeof data === 'object' && 'redirect' in data && 'url' in data) {
+      const rec = data as { redirect?: unknown; url?: unknown };
+      if (rec.redirect === true && typeof rec.url === 'string' && rec.url.length > 0) {
+        if (/^https?:\/\//i.test(rec.url)) {
+          window.location.assign(rec.url);
+          return;
+        }
+        await navigate({ href: rec.url, replace: true });
+        return;
+      }
+    }
     await navigate({ href: target, replace: true });
   };
 
@@ -104,13 +115,13 @@ export function LoginPage(): JSX.Element {
         setStep('totp');
         return;
       }
-      await finish();
+      await finish(data);
     });
 
   const verifyCode = (values: z.infer<typeof codeSchema>): Promise<void> =>
     run(async () => {
       const code = values.code.replace(/\s+/g, '');
-      const { error: err } =
+      const { data, error: err } =
         step === 'backup'
           ? await authClient.twoFactor.verifyBackupCode({ code, trustDevice: values.trustDevice })
           : await authClient.twoFactor.verifyTotp({ code, trustDevice: values.trustDevice });
@@ -118,7 +129,7 @@ export function LoginPage(): JSX.Element {
         setError(authErrorMessage(err));
         return;
       }
-      await finish();
+      await finish(data);
     });
 
   if (isPausedWithoutData(me)) {

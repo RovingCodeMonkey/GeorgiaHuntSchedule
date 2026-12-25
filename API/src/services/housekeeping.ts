@@ -24,13 +24,17 @@ export const HOUSEKEEPING_WINDOW = { fromHour: 1, toHour: 2 } as const;
 
 /** Every task of the daily run, in order. `sourceDeps` (the server gives it): seed files are saved again too. */
 export function housekeepingTasks(
-  stores: Pick<Stores, 'clearExpiredSignIns' | 'outbox'>,
+  stores: Pick<Stores, 'clearExpiredSignIns' | 'outbox' | 'assistants'>,
   sourceDeps: DataSourceDeps | null = null,
 ): HousekeepingTask[] {
   return [
     {
       name: 'expired-sign-ins',
       run: async ({ now }) => ({ ...(await stores.clearExpiredSignIns(now)) }),
+    },
+    {
+      name: 'assistant-housekeeping',
+      run: async ({ now }) => ({ ...(await stores.assistants.pruneExpired(now)) }),
     },
     {
       name: 'finished-trips',

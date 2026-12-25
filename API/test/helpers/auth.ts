@@ -1,3 +1,4 @@
+import type { ClientMetadataResourceFetch } from '@better-auth/oauth-provider';
 import { verifyPassword } from 'better-auth/crypto';
 import { createApp } from '../../src/app.js';
 import type { AppDeps } from '../../src/http/types.js';
@@ -21,9 +22,14 @@ export const PASSWORD = 'correct horse battery staple';
  */
 export function authApp(
   env: Record<string, string> = {},
-  extra: Partial<Pick<AppDeps, 'harvestSource' | 'sourceArchive' | 'pageRenderer' | 'sourceProbes' | 'logger'>> = {},
+  extra: Partial<
+    Pick<AppDeps, 'harvestSource' | 'sourceArchive' | 'pageRenderer' | 'sourceProbes' | 'logger'> & {
+      cimdFetch?: ClientMetadataResourceFetch;
+    }
+  > = {},
   database: Database = openDatabase('sqlite::memory:'),
 ) {
+  const { cimdFetch, ...appExtra } = extra;
   const config = loadConfig({
     LLM_PROVIDER: 'none',
     BETTER_AUTH_SECRET: 'test-secret-0123456789-0123456789-abcdef',
@@ -42,9 +48,12 @@ export function authApp(
     audit: stores.audit,
     limits: stores.limits,
     trips: stores.trips,
+    assistants: stores.assistants,
+    assistantsEnabled: config.assistants,
+    ...(cimdFetch ? { cimdFetch } : {}),
     logger,
   });
-  const app = createApp({ config, logger, profile: georgiaProfile, llm: null, stores, auth, ...extra });
+  const app = createApp({ config, logger, profile: georgiaProfile, llm: null, stores, auth, ...appExtra });
 
   /** Browser-like request: same-origin `Origin`, cookies from `cookie`, JSON body. */
   const request = (

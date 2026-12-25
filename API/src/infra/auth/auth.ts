@@ -9,11 +9,21 @@
  * - the last admin can't be demoted, banned or deleted;
  * - account events go to the audit log.
  */
+import { cimd } from '@better-auth/cimd';
+import { fetchClientMetadataResource } from '@better-auth/cimd/node';
+import { mcp } from '@better-auth/mcp';
+import type { ClientMetadataResourceFetch } from '@better-auth/oauth-provider';
 import { betterAuth, type BetterAuthOptions, type User } from 'better-auth';
 import { APIError, createAuthMiddleware } from 'better-auth/api';
-import { admin, haveIBeenPwned, twoFactor } from 'better-auth/plugins';
+import { admin, haveIBeenPwned, jwt, twoFactor } from 'better-auth/plugins';
 import { createAccessControl, type Role } from 'better-auth/plugins/access';
 import type { AuthConfig } from '../../config/env.js';
+import {
+  ASSISTANT_ACCESS_TOKEN_SECONDS,
+  ASSISTANT_OAUTH_SCOPES,
+  ASSISTANT_REFRESH_TOKEN_SECONDS,
+  assistantIdentityOf,
+} from '../../domain/assistants.js';
 import type { Mailer } from '../../domain/mail.js';
 import {
   ADMIN_AREA,
@@ -60,6 +70,10 @@ export interface AuthDeps {
   /** Account deletion leaves every trip first, so each passes on (`handOver`) instead of going with it. */
   readonly trips: Pick<TripStore, 'leaveAll'>;
   readonly logger: Logger;
+  /** Enables OAuth 2.1 + CIMD + JWT plugins for linked AI assistants (`ASSISTANTS=on`). */
+  readonly assistantsEnabled?: boolean;
+  /** Override CIMD network transport (tests only). */
+  readonly cimdFetch?: ClientMetadataResourceFetch;
 }
 
 /** A session made by these steps proved the authenticator app (or a backup code). */
@@ -258,6 +272,7 @@ export function createBetterAuth(deps: AuthDeps) {
       '/admin/stop-impersonating',
       '/admin/set-user-password',
       ...(config.signupMode === 'invite' ? ['/sign-up/email'] : []),
+      ...(deps.assistantsEnabled ? ['/token'] : []),
     ],
 
     hooks: {
@@ -287,6 +302,21 @@ export function createBetterAuth(deps: AuthDeps) {
         if (LAST_ADMIN_GUARDED.has(ctx.path)) await guardLastOwnerChange(ctx.path, ctx.body as Record<string, unknown>);
       }),
       after: createAuthMiddleware(async (ctx) => {
+        if (ctx.path === '/oauth2/consent' && !(ctx.context.returned instanceof Error)) {
+          const body = ctx.body as { accept?: boolean; scope?: string; oauth_query?: string } | undefined;
+          if (body?.accept === true) {
+            const self = ctx.context.session ?? (await getSessionUser(ctx));
+            const params = new URLSearchParams(body.oauth_query ?? '');
+            const clientId = params.get('client_id') ?? '';
+            const scopeRaw = body.scope ?? params.get('scope') ?? '';
+            const scopes = scopeRaw.split(/\s+/).filter(Boolean);
+            if (self && clientId) {
+              const { host } = assistantIdentityOf(clientId);
+              await record(ctx, 'assistant.link', self.user.id, { clientId, host, scopes });
+            }
+          }
+          return;
+        }
         // A code entered while already signed in confirms that session (a new session from the
         // sign-in code step is marked when it is created).
         if (!MFA_PATHS.has(ctx.path) || ctx.context.newSession) return;
@@ -353,6 +383,29 @@ export function createBetterAuth(deps: AuthDeps) {
       }),
       twoFactor({ issuer: APP_NAME, allowPasswordless: true }),
       ...(config.pwnedPasswordCheck ? [haveIBeenPwned()] : []),
+      ...(deps.assistantsEnabled
+        ? [
+            jwt({
+              disableSettingJwtHeader: true,
+              jwt: { issuer: config.appUrl },
+            }),
+            mcp({
+              resource: `${config.appUrl}/mcp`,
+              loginPage: '/login',
+              consentPage: '/link-assistant',
+              scopes: [...ASSISTANT_OAUTH_SCOPES],
+              grantTypes: ['authorization_code', 'refresh_token'],
+              accessTokenExpiresIn: ASSISTANT_ACCESS_TOKEN_SECONDS,
+              refreshTokenExpiresIn: ASSISTANT_REFRESH_TOKEN_SECONDS,
+              allowDynamicClientRegistration: false,
+              allowUnauthenticatedClientRegistration: false,
+            }),
+            cimd({
+              fetchClientMetadataResource: deps.cimdFetch ?? fetchClientMetadataResource,
+              metadataProfile: 'mcp-2026-07-28',
+            }),
+          ]
+        : []),
     ],
   } satisfies BetterAuthOptions;
 

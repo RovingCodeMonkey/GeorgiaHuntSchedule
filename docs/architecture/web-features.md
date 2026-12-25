@@ -119,6 +119,12 @@ Detailed per-feature architecture, components, pure domain helpers, MSW mocks, a
 - **Booklet excerpt (`src/booklet/excerpt.ts`, `src/components/booklet/`):** `useHuntBooklet`, `useLandBooklet`, `HuntBooklet` (skeleton → typed `BookletExcerpt` highlighting current lines with `aria-current="true"`, icon legend badges, folded Directions, `tel:` links, `"Staff corrected this hunt…"` note, fallback `BookletLine`), `BookletButton` (table & season rows), `ClusterCard` `"Booklet text"` links, and `AreaBooklet`.
 - **Corps of Engineers lakes (`src/corps/corps.ts`, `src/components/corps/CorpsProject.tsx`):** `CorpsLine`, `CorpsDetails`, `AreaCorps`.
 
+## Linked AI Assistants
+
+- **OAuth continuation (`src/auth/client.ts`, `src/pages/auth/LoginPage.tsx`):** inline `oauthQueryPlugin` attaches signed `oauth_query` parameters (`sig` + `ba_param`) from the URL to Better Auth POST bodies; `LoginPage` follows `{ redirect: true, url }` responses after sign-in or 2FA.
+- **Consent page (`/link-assistant`, lazy, `src/pages/LinkAssistantPage.tsx`):** identifies the assistant by the host of its `client_id` URL (with an extra warning for localhost/loopback addresses). Neither radio (`"I review each plan on this site"` vs `"I approve plans in the chat"`) is pre-selected; declining denies consent (`accept: false`) without sharing data, while approving expands the Can/Cannot list and sends `accept: true`. Listed as `'private'` in `PAGE_ROUTES` (`noindex`, `frame-ancestors 'none'`).
+- **Account page (`src/pages/account/LinkedAssistantsSection.tsx`):** displays linked assistants from `GET /api/me/assistants` with host, linked/last-used dates, **Unlink** (`POST /api/me/assistants/unlink`), and last change summary with **Undo** (`POST /api/me/assistants/changes/:changeId/undo`), reporting any marks left untouched because the hunter edited them since.
+
 ## Hunt Marks & Friends
 
 - **Hunt marks (`src/marks/`, `src/components/marks/`):** `useMyMarks` (`['marks']`), `useMarkLookup`, `MarkButton` / `ClusterMarkButton` (star `ShortlistToggle` + `PlanButton` in `MarkControls.tsx`, looks and labels in `markLook.tsx`) opening the lazy `PlanHuntModal` (bottom `Drawer` under 48em, else `Modal`: mark choice, days, overlap warning, friend invites sent only after the mark saves), `useSetMark`/`useSetMarks` (optimistic with rollback toast, refreshes searches with `marks` on visibility change, Undo toast via `showIgnoredToast`).

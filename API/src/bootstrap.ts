@@ -179,6 +179,8 @@ export async function openServices(config: AppConfig, profile: BookletProfile, l
       audit: stores.audit,
       limits: stores.limits,
       trips: stores.trips,
+      assistants: stores.assistants,
+      assistantsEnabled: config.assistants,
       logger,
     });
     await warnUnreadableMfa(auth, logger);

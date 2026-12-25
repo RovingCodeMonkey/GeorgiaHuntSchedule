@@ -117,6 +117,26 @@ export function createApp(deps: AppDeps): Hono<AppEnv> {
   app.route('/api', apiRoutes);
 
   if (deps.config.assistants) {
+    if (auth) {
+      // RFC 9728 & RFC 8414 discovery endpoints must live at the site root, before `mountWeb`.
+      const discoveryPaths = [
+        '/.well-known/oauth-protected-resource',
+        '/.well-known/oauth-protected-resource/mcp',
+        '/.well-known/oauth-authorization-server',
+      ] as const;
+      for (const discoveryPath of discoveryPaths) {
+        app.on(['GET', 'HEAD'], discoveryPath, async (c) => {
+          const res = await auth.handler(c.req.raw);
+          const headers = new Headers(res.headers);
+          headers.set('Cache-Control', 'no-store');
+          return new Response(c.req.method === 'HEAD' ? null : res.body, {
+            status: res.status,
+            statusText: res.statusText,
+            headers,
+          });
+        });
+      }
+    }
     mountMcp(app, deps, { responseCache });
     deps.logger.info('assistant endpoint mounted at /mcp');
   }

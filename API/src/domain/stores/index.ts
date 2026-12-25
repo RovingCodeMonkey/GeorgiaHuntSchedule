@@ -4,6 +4,7 @@
  * async so a networked database can implement them without API changes.
  */
 import type {
+  AuditActor,
   AuditStore,
   DatabaseHealth,
   DataLoadStore,
@@ -12,6 +13,7 @@ import type {
   PlaceAliasStore,
   SourceCheckStore,
 } from './admin.js';
+import type { AssistantStore } from './assistants.js';
 import type { AreaHarvestStore, AntlerStore, HarvestStatStore } from './harvest.js';
 import type { BookletStore, CorpsStore, FeralHogStore, HuntStore } from './hunts.js';
 import type {
@@ -35,6 +37,7 @@ import type {
 import type { OutboxStore, TripDueStore, TripFollowerStore, TripStore } from './trips.js';
 
 export * from './admin.js';
+export * from './assistants.js';
 export * from './harvest.js';
 export * from './hunts.js';
 export * from './lands.js';
@@ -81,6 +84,7 @@ export interface Stores {
   readonly publicLands: PublicLandStore;
   readonly lookups: LookupStore;
   readonly audit: AuditStore;
+  readonly assistants: AssistantStore;
   /**
    * Everything a page load asks about the signed-in user, in one call that reads their settings once. A trip that starts
    * by `startsBy` (absent = today) is on already.

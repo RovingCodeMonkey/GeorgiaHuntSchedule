@@ -3,15 +3,16 @@
 <!-- plan
 index: Plan hunts with an AI assistant
 status: In progress
-next: PR 1 merged (#224), PRs 2–3 in PR #226; test throwaway MCP App card in Claude/ChatGPT before building PR 4 (`feat/assistant-linking`)
+next: PRs 1–3 merged (#224, #226); PR 4 (`feat/assistant-linking`) built — run the live tunnel test in Claude and ChatGPT to confirm the MCP App plan card and card-only visibility before merging/enabling write hosts
 mockups: yes
 build: Opus, medium
 gemini: Orchestrator (Neon)
 -->
 
-Status: **In progress** (Dec 24, 2026): PR 1 merged (#224), PRs 2–3 in PR #226; paused before PR 4's live MCP App card
-test. The owner has chosen how it works and approved the screens. Only the last PR needs a migration (the next free
-number when built).
+Status: **In progress** (Dec 25, 2026): PRs 1–3 merged (#224, #226); PR 4 (`feat/assistant-linking`) built and tested
+locally. Before turning on `ASSISTANTS=on` in production or announcing, run the manual live-tunnel verification in Claude
+and ChatGPT (`APP_URL=https://<tunnel-host>`, `ASSISTANTS=on`, verify `/mcp` linking, free-dates planning, the plan card
+rendering, and that `add_hunts`/`change_hunts`/`undo_change` stay hidden from the AI).
 
 Updated later that day, as the owner asked, to plan around the free and booked days on the Calendar's
 [Availability tab](../../history/2026-12-calendar-availability/README.md). Screens 4 and 6 changed for that, and 7 and 8 are new;
