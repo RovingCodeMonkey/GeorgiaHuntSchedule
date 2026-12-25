@@ -1,3 +1,4 @@
+import type { OffSeason } from '@ga-hunts/api/season-phase';
 import { Button, Group, Paper, SegmentedControl, Skeleton, Stack, Text, UnstyledButton } from '@mantine/core';
 import { IconCalendarOff } from '@tabler/icons-react';
 import { useId, useMemo, type JSX } from 'react';
@@ -15,12 +16,15 @@ import { useShowMarks } from '../../marks/useMarks';
 import { countLabel, huntTitle } from '../../search/format';
 import type { ApiSearchBody } from '../../search/request';
 import { CALENDAR_EVENTS, type CalendarPeriod, type SearchState } from '../../search/schema';
+import { narrowsCalendar } from '../../search/seasonOverview';
 import { useCalendarOpen } from '../../state/calendarOpen';
 import { EmptyState } from '../EmptyState';
 import { ActiveChips } from '../filters/ActiveChips';
 import { ShowAllHuntsButton, ShowIgnoredButton } from '../marks/ShowMarks';
 import { OfflineUnavailableState } from '../OfflineUnavailableState';
 import { QueryErrorAlert } from '../QueryErrorAlert';
+import { LastSeasonNote } from '../season/LastSeason';
+import { SeasonBars } from '../season/SeasonOverview';
 import classes from './Calendar.module.css';
 import type { DrawerTarget } from './CalendarDayDrawer';
 import { MonthGrid } from './MonthGrid';
@@ -70,6 +74,13 @@ export interface AllHuntsPaneProps {
   readonly onPlan: (request: PlanRequest) => void;
   /** The hunt year shown (a friend's hunt to join is on it); null until known. */
   readonly season: number | null;
+  readonly offSeason: OffSeason | null;
+}
+
+/** Whether days with nothing on them show the year's seasons instead: no season is open, and no choice hides hunts. */
+function useSeasonsInstead({ offSeason, search }: AllHuntsPaneProps): OffSeason | null {
+  const marks = useShowMarks();
+  return markedOnlySentence(marks) === null && !narrowsCalendar(search) ? offSeason : null;
 }
 
 /**
@@ -188,6 +199,7 @@ function AllWeek(props: AllHuntsPaneProps): JSX.Element {
   );
   const paused = isPausedWithoutData(result);
   const empty = !paused && data !== undefined && !result.isPlaceholderData && sections.length === 0;
+  const seasons = useSeasonsInstead(props);
   return (
     <>
       {legend.length > 0 && <WeaponLegend weapons={legend} />}
@@ -202,7 +214,8 @@ function AllWeek(props: AllHuntsPaneProps): JSX.Element {
           }}
         />
       )}
-      {!paused && data && <UndatedNote undated={data.undated} />}
+      {props.offSeason === 'ended' && sections.length > 0 && <LastSeasonNote />}
+      {!paused && data && !(empty && seasons) && <UndatedNote undated={data.undated} />}
       {!data && result.isLoading && <Skeleton height={360} radius="md" aria-busy />}
       {paused ? (
         <OfflineUnavailableState
@@ -210,6 +223,8 @@ function AllWeek(props: AllHuntsPaneProps): JSX.Element {
             void result.refetch();
           }}
         />
+      ) : empty && seasons ? (
+        <SeasonBars phase={seasons} today={today} />
       ) : empty ? (
         <Empty
           title={EMPTY_TITLES.week[search.events ?? 'all']}
@@ -373,6 +388,7 @@ function AllMonth(props: AllHuntsPaneProps): JSX.Element {
     data !== undefined &&
     !result.isPlaceholderData &&
     inMonth.every((d) => (event === 'open' ? d.opens : event === 'close' ? d.closes : d.open) === 0);
+  const seasons = useSeasonsInstead(props);
   return (
     <>
       <Chips {...props} />
@@ -385,7 +401,8 @@ function AllMonth(props: AllHuntsPaneProps): JSX.Element {
           }}
         />
       )}
-      {!paused && data && <UndatedNote undated={data.undated} />}
+      {props.offSeason === 'ended' && !paused && busiest > 0 && <LastSeasonNote />}
+      {!paused && data && !(nothing && seasons) && <UndatedNote undated={data.undated} />}
       {!paused && busiest > DENSE_DAY && (
         <Group gap="xs" className={classes.narrowBar} role="group" aria-label="Narrow the month">
           <Text size="sm">Lots of hunts open. Narrow it:</Text>
@@ -445,7 +462,7 @@ function AllMonth(props: AllHuntsPaneProps): JSX.Element {
       ) : (
         data && (
           <>
-            {nothing && (
+            {nothing && !seasons && (
               <Empty
                 title={EMPTY_TITLES.month[event ?? 'all']}
                 nextOpen={data.next_open}
@@ -467,6 +484,7 @@ function AllMonth(props: AllHuntsPaneProps): JSX.Element {
                 }}
               />
             </div>
+            {nothing && seasons && <SeasonBars phase={seasons} today={today} />}
           </>
         )
       )}

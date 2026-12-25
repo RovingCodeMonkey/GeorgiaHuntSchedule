@@ -13,6 +13,9 @@ import type { HuntAcornsDto } from '../../domain/mast.js';
 import type { PlaceNotice } from '../../domain/notices.js';
 import { quickFilterIconName, type QuickFilter } from '../../domain/quick-filters.js';
 import type { LandRut } from '../../domain/rut.js';
+import type { SeasonOverview, SeasonRun } from '../../domain/season-overview.js';
+import type { SeasonDates } from '../../domain/season-phase.js';
+import type { FirstOpening, RegulationsInfo } from '../../domain/season-words.js';
 import type { FilterOptions, HuntCluster, LandMapTarget, StoredHunt } from '../../domain/stores.js';
 import { animalIcon } from '../../domain/calendar.js';
 import type { LandChangeDto } from '../../services/land-changes.js';
@@ -271,6 +274,34 @@ export interface FilterOptionsResponse extends FilterOptions {
   readonly statsUrl: string | null;
   /** The public `/mcp` endpoint URL for AI assistants; null while `ASSISTANTS` is off. */
   readonly assistantUrl: string | null;
+  /**
+   * The latest hunt year's first opening and last closing on public land, whatever year and side were asked for: the
+   * Web tells by them whether anything is open. Null before any booklet is imported.
+   */
+  readonly latestDates: SeasonDates | null;
+  /** When the next booklet usually comes out, and the state's page about its regulations. */
+  readonly regulations: RegulationsInfo;
+}
+
+/** One header button's animal or group in the latest hunt year (`domain/season-overview.ts`). */
+export interface SeasonOverviewRowDto extends QuickFilterEntryDto {
+  readonly areas: number;
+  readonly runs: readonly SeasonRun[];
+  readonly from: string;
+  readonly to: string;
+  readonly opening: { readonly names: readonly string[]; readonly areas: number };
+}
+
+export interface SeasonOverviewDto {
+  readonly dates: SeasonDates;
+  readonly first: FirstOpening;
+  /** In the order of the header's buttons; an animal without dated hunts has none. */
+  readonly rows: readonly SeasonOverviewRowDto[];
+}
+
+export interface SeasonOverviewResponse {
+  /** Null before any booklet is imported. */
+  readonly overview: SeasonOverviewDto | null;
 }
 
 export interface HuntSearchResponse {
@@ -324,6 +355,14 @@ export function quickFilterEntryDto(entry: QuickFilter, profile: BookletProfile)
     animal: 'animal' in entry ? entry.animal : null,
     group: 'group' in entry ? entry.group : null,
     icon: animalIcon(quickFilterIconName(entry, profile.animalGroups), profile.animalIcons),
+  };
+}
+
+export function toSeasonOverviewDto(overview: SeasonOverview, profile: BookletProfile): SeasonOverviewDto {
+  return {
+    dates: overview.dates,
+    first: overview.first,
+    rows: overview.rows.map(({ entry, ...row }) => ({ ...quickFilterEntryDto(entry, profile), ...row })),
   };
 }
 

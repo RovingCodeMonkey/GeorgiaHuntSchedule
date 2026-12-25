@@ -15,6 +15,7 @@ import { areaPageLink } from '../../src/app/addresses';
 import type AreaMap from '../../src/components/area/AreaMap';
 import { harvestStat } from '../msw/harvest';
 import { animalGroupsOf, huntDto, huntPage } from '../msw/hunts';
+import { IN_SEASON } from '../msw/season';
 
 // MapLibre needs WebGL, which jsdom lacks; the map itself is covered by e2e. Expose expand toggle for dialog/scroll-lock tests.
 vi.mock('../../src/components/area/AreaMap', () => ({
@@ -120,6 +121,7 @@ const options: FilterOptions = {
   landChanges: [],
   statsUrl: null,
   assistantUrl: null,
+  ...IN_SEASON,
   quickFilters: [],
   publicLands: [{ id: 1, name: 'Cedar Creek WMA' }],
   animalGroups: animalGroupsOf(['Deer']),

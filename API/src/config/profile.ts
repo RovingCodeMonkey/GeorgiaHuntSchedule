@@ -7,6 +7,7 @@ import type { LocationType, SpecificationTag, Weekday } from '../domain/hunt.js'
 import type { LegendEntry } from '../domain/legend.js';
 import type { QuickFilter } from '../domain/quick-filters.js';
 import type { QuotaDeadlines } from '../domain/quota-deadlines.js';
+import type { RegulationsInfo } from '../domain/season-words.js';
 import type { TableSpec } from '../domain/table-spec.js';
 
 /** What an inline qualifier ("Buck Only:", "Dog/Bear:", "Youth or Veteran:") does to a hunt. */
@@ -45,6 +46,9 @@ export interface BookletProfile {
 
   /** The state's name in page titles and text ("Georgia"). */
   readonly stateName: string;
+
+  /** When the state's new booklet usually comes out, and its page about the regulations. */
+  readonly regulations: RegulationsInfo;
 
   /** Upper-case substrings used by heuristic page triage. Checked in this order. */
   readonly triage: {

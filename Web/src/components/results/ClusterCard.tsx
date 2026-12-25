@@ -22,6 +22,7 @@ import { NoticeBadges } from '../notices/NoticeBadges';
 import { LandChangeBadge } from './LandChangeBadge';
 import { MapLinks } from './MapLinks';
 import { HuntRutLine } from '../rut/RutTags';
+import { LastSeasonBadge } from '../season/LastSeason';
 import { isPlainCardClick } from './cardClick';
 import { useMapPreview } from './useMapPreview';
 import { AntlerBadge } from './AntlerBadge';
@@ -41,12 +42,15 @@ export function ClusterCard({
   label,
   hunts,
   searchDates = NO_DATES,
+  lastSeason = false,
   onShowOnMap,
   onPreviewOnMap,
 }: {
   readonly label: string;
   readonly hunts: readonly [HuntDto, ...HuntDto[]];
   readonly searchDates?: DateWindow;
+  /** As on `HuntCard`. */
+  readonly lastSeason?: boolean;
   readonly onShowOnMap?: (() => void) | undefined;
   readonly onPreviewOnMap?: ((on: boolean) => void) | undefined;
 }): JSX.Element {
@@ -119,6 +123,7 @@ export function ClusterCard({
           <Text size="sm" c={dates ? undefined : 'dimmed'} fs={dates ? undefined : 'italic'}>
             {dates ?? 'Dates not published'}
           </Text>
+          {lastSeason && <LastSeasonBadge />}
         </Group>
         {history && (
           <Group gap={4} wrap="nowrap" align="flex-start">

@@ -26,6 +26,7 @@ import {
   type CountyNoticesResponse,
   type RutResponse,
   type SearchScope,
+  type SeasonOverviewResponse,
   type ZoneMapResponse,
 } from './client';
 import { saveBlob } from './download';
@@ -67,6 +68,14 @@ export function useFilterOptions(season: number | null, scope?: SearchScope): Us
     queryFn: () =>
       unwrap(api.hunts.filters.$get({ query: { season: String(season), ...(scope === undefined ? {} : { scope }) } })),
     enabled: season !== null,
+  });
+}
+
+/** The latest hunt year at a glance (`components/season/`). The same on every day, so no day is in its key. */
+export function useSeasonOverview(): UseQueryResult<SeasonOverviewResponse> {
+  return useQuery({
+    queryKey: ['season-overview'],
+    queryFn: () => unwrap(api.hunts['season-overview'].$get()),
   });
 }
 

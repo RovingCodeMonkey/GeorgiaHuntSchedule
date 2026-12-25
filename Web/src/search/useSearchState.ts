@@ -1,3 +1,4 @@
+import { isOffSeason, type OffSeason } from '@ga-hunts/api/season-phase';
 import { LATEST_SEASON } from '@ga-hunts/api/vocabulary';
 import { getRouteApi } from '@tanstack/react-router';
 import { useQueryClient, type QueryClient } from '@tanstack/react-query';
@@ -17,6 +18,7 @@ import { rutFilterAvailable, withoutStaleRut } from '../rut/rut';
 import { LIST_FILTERS, parseNear, scopeOf, type LatLon, type SearchState, type When } from './schema';
 import { withoutStaleSpecialtyOnly, withoutStaleSpecifics } from './specifics';
 import { noteUserSearchChange } from './useSavedSearch';
+import { useSeasonPhase } from './useSeasonPhase';
 import { dateWindow, resolveWhen, type DateWindow } from './when';
 
 const route = getRouteApi('/hunt/$state/');
@@ -136,6 +138,10 @@ export interface ResolvedSearch {
   readonly dates: DateWindow;
   /** The user's local date (YYYY-MM-DD). */
   readonly today: string;
+  /** Why nothing is open, on the public side of the latest hunt year while no season is; null otherwise. */
+  readonly offSeason: OffSeason | null;
+  /** "Open now" is only a guess yet: whether a season is open isn't known. Its empty answer may not be the last word. */
+  readonly phasePending: boolean;
   /** What the Recommended sort needs (undefined while the all-years options load). */
   readonly recommend: RecommendOptions | undefined;
   /**
@@ -193,7 +199,9 @@ export function useResolvedSearch(search: SearchState): ResolvedSearch {
   const today = useToday();
   const isLatestSeason = search.season === undefined || (season !== null && season === latest);
   const marks = useMarksParam();
-  const when = resolveWhen(search, isLatestSeason);
+  const phase = useSeasonPhase();
+  const when = resolveWhen(search, isLatestSeason, phase);
+  const seasonSide = isLatestSeason && !statewide;
   const dates = useMemo(() => dateWindow(when, today, search), [when, today, search]);
 
   const recommend = useRecommendOptions();
@@ -201,8 +209,8 @@ export function useResolvedSearch(search: SearchState): ResolvedSearch {
   const waiting = sortWaits(search, recommend);
   const asked: RequestContext['season'] | null = search.season !== undefined ? season : waiting ? null : LATEST_SEASON;
   const request = useMemo<RequestContext | null>(
-    () => (asked === null ? null : { season: asked, location, today, isLatestSeason, marks, recommend }),
-    [asked, location, today, isLatestSeason, marks, recommend],
+    () => (asked === null ? null : { season: asked, location, today, isLatestSeason, phase, marks, recommend }),
+    [asked, location, today, isLatestSeason, phase, marks, recommend],
   );
   const pageBody = useMemo(() => request && toApiBody(search, request), [search, request]);
   const allBody = useMemo(() => request && toApiBody(search, request, false), [search, request]);
@@ -223,6 +231,8 @@ export function useResolvedSearch(search: SearchState): ResolvedSearch {
     when,
     dates,
     today,
+    offSeason: seasonSide && isOffSeason(phase) ? phase : null,
+    phasePending: seasonSide && phase === null && search.when === undefined && when === 'now',
     recommend,
     pageBody,
     allBody,

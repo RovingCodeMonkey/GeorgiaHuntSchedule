@@ -1,7 +1,7 @@
 import { copyFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../../src/app.js';
 import { loadConfig } from '../../src/config/env.js';
 import { georgiaProfile } from '../../src/config/profiles/georgia.js';
@@ -101,6 +101,29 @@ describe('the public pages', () => {
     });
     // The header strip shown before the app stays.
     expect(area).toContain('class="boot-bar"');
+  });
+
+  it('say on the search page that a season has ended, or what opens first, from the day it is so', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      const { html, stores } = await site();
+      const dates = await stores.hunts.latestSeasonDates();
+      expect(dates).toEqual({ season: 2026, opens: '2026-09-01', closes: '2027-05-15' });
+      const on = async (day: string): Promise<string> => {
+        vi.setSystemTime(new Date(`${day}T16:00:00Z`));
+        return html('/hunt/georgia');
+      };
+      const before = await on('2026-08-28');
+      expect(before).toContain('<h2>The 2026–27 dates are in</h2>');
+      expect(before).toContain('The first hunt opens Tue, Sep 1');
+      expect(await on('2026-09-01')).not.toContain('<h2>');
+      expect(await on('2027-05-15')).not.toContain('<h2>');
+      const ended = await on('2027-05-16');
+      expect(ended).toContain('<h2>The 2026–27 season has ended</h2>');
+      expect(ended).toContain('Public-land hunting closed May 15. Georgia DNR usually releases');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("list each of the area's hunts, with its own rules, dates and part of the land", async () => {

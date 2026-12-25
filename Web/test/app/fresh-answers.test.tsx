@@ -13,6 +13,7 @@ import { createAppRouter } from '../../src/app/router';
 import { friendsHandler, huntMark, INVITE_CONFIG, marksHandlers, meUser } from '../msw/auth';
 import { animalGroupsOf, huntDto, huntPage } from '../msw/hunts';
 import { quickFiltersHandler } from '../msw/quickFilters';
+import { IN_SEASON } from '../msw/season';
 
 const OPTIONS: FilterOptions = {
   seasons: [2026],
@@ -31,6 +32,7 @@ const OPTIONS: FilterOptions = {
   animalGroups: animalGroupsOf(['Deer']),
   statsUrl: null,
   assistantUrl: null,
+  ...IN_SEASON,
 };
 
 /** The server as this test has it. */

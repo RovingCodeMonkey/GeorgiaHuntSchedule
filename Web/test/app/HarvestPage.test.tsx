@@ -12,6 +12,7 @@ import { meHandler } from '../msw/auth';
 import { quickFiltersHandler } from '../msw/quickFilters';
 import { harvestStat, harvestStatsHandler } from '../msw/harvest';
 import { animalGroupsOf, huntPage } from '../msw/hunts';
+import { IN_SEASON } from '../msw/season';
 
 const bigTract = { publicLandId: null, publicLandName: null, locationType: null, locationName: 'Big Tract' };
 
@@ -66,6 +67,7 @@ const options: FilterOptions = {
   landChanges: [],
   statsUrl: null,
   assistantUrl: null,
+  ...IN_SEASON,
   quickFilters: [],
   publicLands: [{ id: 1, name: 'Allatoona WMA' }],
   animalGroups: animalGroupsOf(['Bear', 'Deer']),

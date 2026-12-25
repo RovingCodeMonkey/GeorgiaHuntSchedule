@@ -17,6 +17,7 @@ import {
   toClusterDto,
   toDto,
   toLandMapDto,
+  toSeasonOverviewDto,
   toSpanDto,
   type CalendarMonthResponse,
   type CalendarMonthsResponse,
@@ -26,6 +27,7 @@ import {
   type HuntDto,
   type HuntSearchResponse,
   type QuickFiltersResponse,
+  type SeasonOverviewResponse,
 } from '../dto/hunts.js';
 import { animalGroupOptions, type AnimalGroup } from '../../domain/animal-groups.js';
 import type { FilterOptions, StoredFilterOptions, StoredHunt, Stores } from '../../domain/stores.js';
@@ -64,6 +66,7 @@ import {
   type QuickFilterCount,
 } from '../../services/hunt-search.js';
 import { HuntLists, whileUnchanged } from '../../services/hunt-lists.js';
+import { latestSeasonOverview } from '../../services/season-overview.js';
 import type { JsonResponse } from '../encoded-json.js';
 import { byAddress } from '../middleware/rate-limit.js';
 import { huntCards } from '../hunt-cards.js';
@@ -92,6 +95,9 @@ export type {
   QuickFilterDto,
   QuickFilterEntryDto,
   QuickFiltersResponse,
+  SeasonOverviewDto,
+  SeasonOverviewResponse,
+  SeasonOverviewRowDto,
 } from '../dto/hunts.js';
 export { toDto, toLandMapDto } from '../dto/hunts.js';
 
@@ -111,6 +117,8 @@ export { toDto, toLandMapDto } from '../dto/hunts.js';
  * POST /api/hunts/export             every match as format=csv|xlsx, built in a worker thread; 429 while too many
  *                                    are being built. No GET: a search point must stay out of the URL
  * GET  /api/hunts/filters            distinct values present, for building search forms
+ * GET  /api/hunts/season-overview    the latest hunt year at a glance: its first and last day on public land, and for
+ *                                    each header button its dates, areas and first opening. The same on every day
  * GET  /api/hunts/:id/booklet        the booklet's own entry for one hunt (its listing or table, and the hunt's
  *                                    lines there); 404 when it has none. ETag-revalidated: excerpts change only
  *                                    with a booklet
@@ -227,9 +235,19 @@ export const huntRoutes = new Hono<AppEnv>()
           scope === 'statewide' || season === undefined ? [] : await stores.landChanges.kindsInSeason(season),
         statsUrl: c.var.deps.config.statsUrl,
         assistantUrl: assistantUrlOf(c.var.deps.config),
+        latestDates: await stores.hunts.latestSeasonDates(),
+        regulations: profile.regulations,
       };
     };
     return cachedJson(c, entry, build, { revalidate: true });
+  })
+  .get('/season-overview', async (c) => {
+    const { profile, stores } = c.var.deps;
+    const build = async (): Promise<SeasonOverviewResponse> => {
+      const overview = await latestSeasonOverview(stores, profile);
+      return { overview: overview && toSeasonOverviewDto(overview, profile) };
+    };
+    return cachedJson(c, { part: 'long', key: 'season-overview' }, build, { revalidate: true });
   })
   // After the named routes, so none of them is read as an id.
   .get('/:id/booklet', zValidator('param', IdParamSchema, rejectInvalid), async (c) => {

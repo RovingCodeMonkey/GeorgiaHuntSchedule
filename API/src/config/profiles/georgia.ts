@@ -21,6 +21,7 @@ export const georgiaProfile: BookletProfile = {
   id: 'georgia',
   webName: GEORGIA_WEB_NAME,
   stateName: GEORGIA_STATE_NAME,
+  regulations: { bookletMonth: 'August', url: 'https://georgiawildlife.com/regulations' },
 
   triage: {
     nonHunting: ['FRESHWATER FISHING', 'SALTWATER FISHING', 'FISH RECORDS'],

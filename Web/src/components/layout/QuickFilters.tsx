@@ -16,6 +16,7 @@ import {
 import type { SearchState } from '../../search/schema';
 import { clearCalendarReturn } from '../../state/calendarReturn';
 import { noteUserSearchChange } from '../../search/useSavedSearch';
+import { useSeasonPhase } from '../../search/useSeasonPhase';
 import { countUse } from '../../stats/count';
 import { AnchorLink } from '../AnchorLink';
 import { ANIMAL_ICONS } from '../icons/AnimalIcons';
@@ -32,7 +33,8 @@ export interface QuickFiltersProps {
 const EMPTY: readonly QuickFilterEntry[] = [];
 
 /**
- * One-tap searches for an animal or group, open soon, on public land (the API's profile lists them).
+ * One-tap searches for an animal or group, open soon, on public land (the API's profile lists them); at any time while
+ * no season is open.
  * Only buttons whose search finds a hunt show, and the pressed one; nothing shows until the counts
  * arrive, so buttons never appear and then vanish. If the counts fail, every button shows.
  */
@@ -41,9 +43,10 @@ export function QuickFilters({ current, placement }: QuickFiltersProps): JSX.Ele
   const latest = options?.seasons.at(-1);
   const marks = useMarksParam();
   const today = useToday();
+  const phase = useSeasonPhase();
   const body = useMemo(
-    () => (latest === undefined ? null : quickFilterBody(today, latest, marks)),
-    [today, latest, marks],
+    () => (latest === undefined ? null : quickFilterBody(today, latest, marks, phase)),
+    [today, latest, marks, phase],
   );
   const counts = useQuickFilters(body);
   const navigate = useNavigate();
@@ -69,7 +72,7 @@ export function QuickFilters({ current, placement }: QuickFiltersProps): JSX.Ele
   }, [placement]);
 
   const entries = options?.quickFilters ?? EMPTY;
-  const active = current ? activeQuickFilter(current, entries) : null;
+  const active = current ? activeQuickFilter(current, entries, phase) : null;
   const countList = counts.data?.quick_filters ?? (counts.isError ? null : undefined);
   const shown = countList === undefined ? [] : shownQuickFilters(entries, countList, active);
   const iconOnly = placement === 'header' && !namesFit;
@@ -96,7 +99,9 @@ export function QuickFilters({ current, placement }: QuickFiltersProps): JSX.Ele
           if (!pressed) countUse((names) => names.quickFilterNames(entry));
           void navigate({
             ...SEARCH_LINK,
-            search: pressed ? clearQuickFilterSearch(current ?? {}) : quickFilterSearch(entry, current ?? {}),
+            search: pressed
+              ? clearQuickFilterSearch(current ?? {}, phase)
+              : quickFilterSearch(entry, current ?? {}, phase),
           });
         }}
       >

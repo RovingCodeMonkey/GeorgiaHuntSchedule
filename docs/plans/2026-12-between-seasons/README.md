@@ -2,15 +2,15 @@
 
 <!-- plan
 index: A useful front page between seasons, and area cards in season
-status: Todo
-next: Build `feat/between-seasons` (PR 1), which must merge before the July launch; then `feat/area-cards` (PR 2) before the first opening in August
+status: In progress
+next: PR 1 is built; next is `feat/area-cards` (PR 2), before the first opening in August
 mockups: yes
 build: Opus, medium
 gemini: Orchestrator (Neon)
 -->
 
-Status: **Todo** (Dec 24, 2026). Found by the [site review](../../history/2026-12-site-review.md). The owner chose the designs on
-Dec 24, 2026, so both PRs can be built. Neither claims a migration.
+Status: **In progress** (Dec 25, 2026): PR 1 is built, PR 2 is to do. Found by the [site review](../../history/2026-12-site-review.md). The owner chose the designs on
+Dec 24, 2026, so PR 2 can be built. It claims no migration.
 
 | PR  | Branch                 | What                                                                | Merge before          | Claude       | Antigravity         |
 | --- | ---------------------- | ------------------------------------------------------------------- | --------------------- | ------------ | ------------------- |
@@ -82,6 +82,8 @@ so does **Statewide**, which isn't empty in July (raccoon and opossum run from J
 
 ## PR 1: the front page and the calendar (`feat/between-seasons`)
 
+**Built** (Dec 25, 2026). How it works now: [Between seasons](../../design/screens/header-and-layout.md#between-seasons).
+
 ### The front page
 
 | After the season (July 15)                            | New dates in (August 10)                                | After tapping Deer in July                      |
@@ -125,8 +127,8 @@ so does **Statewide**, which isn't empty in July (raccoon and opossum run from J
   open this week" and of the note about hunts without dates. On **Month** the same goes under the empty grid. With a filter set, today's
   message and its "Next opening" button stay.
 - **A bar for each animal** from August to May: striped once past, solid when coming, with a line for today before the season. Each
-  row also gives the dates in words and is the same link as on the front page. Its accessible name says it all ("Deer, 151 areas,
-  September 12 to January 31, last season"), so neither stripes nor colour is the only signal (design rule 7).
+  row also gives the dates in words and is the same link as on the front page. Its accessible name says it all ("Deer 151 areas
+  Sep 12 – Jan 31, last season"), so neither stripes nor colour is the only signal (design rule 7).
 - **A week of last season's hunts,** reached from the month rail after the season, has the same note above it as the list.
 
 ### Wording
@@ -159,7 +161,7 @@ so does **Statewide**, which isn't empty in July (raccoon and opossum run from J
      5% of the button's areas. Otherwise Turkey would read "Opens Nov 18" for two short hunts at Cochrans Creek WMA, when 122 areas open
      from April 3. On the four years held, the rule changes only that row.
    - **What opens** is the weapon for one animal (left out when the booklet names none) and up to three animals for a group, most areas
-     first.
+     first. As built, a weapon is named only when half of the areas or more have it: few areas name one for turkey.
 3. **No flash of "0 hunts":** the first search starts before the filter options arrive (`useResolvedSearch`), with "Open now". Keep that, because it is
    right for ten months of the year. But while the phase is unknown, an empty answer to a search with nothing set keeps the loading
    skeleton. `resolveWhen` then takes the phase beside `isLatestSeason`.

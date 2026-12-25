@@ -24,6 +24,8 @@ import {
   SpecificationTagSchema,
   STATE_SEASON_MARK,
 } from '../../../domain/hunt.js';
+import type { DatedHunt } from '../../../domain/season-overview.js';
+import type { SeasonDates } from '../../../domain/season-phase.js';
 import { NOT_SPECIFIED, type SearchScope } from '../../../domain/vocabulary.js';
 import type {
   AuditActor,
@@ -67,6 +69,7 @@ import {
   countByLocationName,
   countHunts,
   countyLists,
+  datedHunts,
   filterOptions,
   getHunt,
   getHunts,
@@ -76,6 +79,7 @@ import {
   searchClusters,
   searchHunts,
   latestSeason,
+  latestSeasonDates,
   seasons,
   seasonStats,
 } from './hunt-query.js';
@@ -169,6 +173,14 @@ export class SqliteHuntStore implements HuntStore {
 
   latestSeason(): Promise<number | null> {
     return settle(() => latestSeason(this.db));
+  }
+
+  latestSeasonDates(): Promise<SeasonDates | null> {
+    return settle(() => latestSeasonDates(this.db));
+  }
+
+  datedHunts(filter: HuntFilter): Promise<DatedHunt[]> {
+    return settle(() => datedHunts(this.db, filter));
   }
 
   exportSeason(seasonStartYear: number): Promise<SeasonImport> {
