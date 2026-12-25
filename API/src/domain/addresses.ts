@@ -53,13 +53,6 @@ export const searchTitle = (stateName: string, season: number | null): string =>
 export const harvestTitle = (stateName: string): string => `${stateName} WMA Harvest Results`;
 export const areaTitle = (name: string, season: number | null): string =>
   season === null ? `${name} Hunting Seasons` : `${name} Hunting Seasons ${huntYearLabel(season)}`;
-export const seasonsTitle = (stateName: string, season: number | null): string =>
-  `${stateName} Hunting Seasons by Animal${season === null ? '' : ` ${huntYearLabel(season)}`}`;
-/** `word`: "feral hog" as in "feral hog season". */
-export const seasonTitle = (stateName: string, word: string, season: number | null): string => {
-  const animal = word.replace(/\b[a-z]/g, (letter) => letter.toUpperCase());
-  return `${stateName} ${animal} Season${season === null ? '' : ` ${huntYearLabel(season)}`}: Dates by WMA`;
-};
 export const assistantGuideTitle = (stateName: string): string => `Plan ${stateName} Hunts with an AI Assistant`;
 
 // ----- Every page -------------------------------------------------------------------------------

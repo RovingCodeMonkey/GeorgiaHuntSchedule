@@ -15,6 +15,7 @@ import {
 } from '../../domain/addresses.js';
 import { monthDay } from '../../domain/day-words.js';
 import type { SeasonAnimal } from '../../domain/season-pages.js';
+import { seasonName } from '../../domain/season-words.js';
 import type { SharePictureText } from '../../domain/share-picture.js';
 import type { AreaFacts, PageHunt } from '../../services/public-pages.js';
 import { escapeHtml, type PageContent } from './html.js';
@@ -70,7 +71,7 @@ export function searchContent(
       ),
       `<p>${[
         link(seasonsPath(webName), 'Seasons by animal, and every area'),
-        ...animals.map((a) => link(seasonPath(webName, a.key), `${a.label} season`)),
+        ...animals.map((a) => link(seasonPath(webName, a.key), seasonName(a.word))),
       ].join(', ')}</p>`,
       `<p>${link(harvestPath(webName), `${stateName} WMA harvest results`)}</p>`,
     ),
@@ -187,7 +188,7 @@ function seasonLinksOf(webName: string, hunts: readonly PageHunt[], animals: rea
   const here = new Set(hunts.map((h) => h.animal));
   const links = animals
     .filter((a) => a.animals.some((name) => here.has(name)))
-    .map((a) => link(seasonPath(webName, a.key), `${a.label} season`));
+    .map((a) => link(seasonPath(webName, a.key), seasonName(a.word)));
   return links.length === 0 ? [] : [`<p>Statewide dates and other areas: ${links.join(', ')}.</p>`];
 }
 

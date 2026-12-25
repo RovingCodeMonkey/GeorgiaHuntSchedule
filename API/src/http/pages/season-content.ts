@@ -1,17 +1,9 @@
 /** The words of the season pages, `/hunt/<state>/seasons` and `/hunt/<state>/seasons/<animal>`. Pure, as `content.ts`. */
-import {
-  areaParam,
-  areaPath,
-  huntYearLabel,
-  searchPath,
-  seasonPath,
-  seasonsPath,
-  seasonsTitle,
-  seasonTitle,
-} from '../../domain/addresses.js';
+import { areaParam, areaPath, huntYearLabel, searchPath, seasonPath, seasonsPath } from '../../domain/addresses.js';
 import { dateRange } from '../../domain/day-words.js';
 import type { SeasonAnimal, SeasonDays, SeasonLine, SeasonPage, ZoneTable } from '../../domain/season-pages.js';
 import { plainText } from '../../domain/season-summary.js';
+import { seasonName, seasonsTitle, seasonTitle } from '../../domain/season-words.js';
 import type { SharePictureText } from '../../domain/share-picture.js';
 import type { SeasonPageFacts } from '../../services/season-pages.js';
 import { breadcrumbs, link, page, paragraph, SITE_PICTURE, type SeasonNotice, type StateNames } from './content.js';
@@ -21,7 +13,7 @@ import { escapeHtml, type PageContent } from './html.js';
 export function seasonLinks(state: StateNames, animals: readonly SeasonAnimal[], except?: string): string {
   const items = animals
     .filter((a) => a.key !== except)
-    .map((a) => `<li>${link(seasonPath(state.webName, a.key), `${a.label} season`)}</li>`);
+    .map((a) => `<li>${link(seasonPath(state.webName, a.key), seasonName(a.word))}</li>`);
   return `<ul>${items.join('')}</ul>`;
 }
 
@@ -83,7 +75,7 @@ export function seasonContent(
             `<h2>${escapeHtml(facts.zones ? OTHER_STATEWIDE_HEADING : STATEWIDE_HEADING)}</h2>`,
             statewideTable(facts.statewide),
           ]),
-      `<h2>${escapeHtml(`${animal.label} dates by area`)}</h2>`,
+      `<h2>${escapeHtml(AREAS_HEADING)}</h2>`,
       paragraph(areasNote(animal.word)),
       areasTable(webName, facts),
       '<h2>Other seasons</h2>',
@@ -103,6 +95,7 @@ export function seasonPictureText(state: StateNames, animal: SeasonAnimal, facts
 }
 
 const ZONES_HEADING = 'Dates by zone';
+const AREAS_HEADING = 'Dates by area';
 const STATEWIDE_HEADING = 'Statewide dates';
 const OTHER_STATEWIDE_HEADING = 'Other statewide dates';
 const areasNote = (word: string): string =>
