@@ -11,7 +11,7 @@ import { App } from '../../src/app/App';
 import { createQueryClient } from '../../src/app/providers';
 import { createAppRouter } from '../../src/app/router';
 import { friendsHandler, huntMark, INVITE_CONFIG, marksHandlers, meUser } from '../msw/auth';
-import { animalGroupsOf, huntDto, huntPage } from '../msw/hunts';
+import { animalGroupsOf, ANY_SEARCH, huntDto, huntPage, searchAnswer } from '../msw/hunts';
 import { quickFiltersHandler } from '../msw/quickFilters';
 import { IN_SEASON } from '../msw/season';
 
@@ -51,9 +51,9 @@ const server = setupServer(
   }),
   http.get('*/api/me', () => answer({ config: INVITE_CONFIG, user })),
   http.get('*/api/hunts/filters', () => answer(OPTIONS)),
-  http.post('*/api/hunts/search', async ({ request }) => {
+  http.post(ANY_SEARCH, async ({ request }) => {
     days.push(((await request.json()) as { start_date?: string }).start_date);
-    return answer(huntPage([huntDto({ id: 1, location_name: area })]));
+    return answer(searchAnswer(request, huntPage([huntDto({ id: 1, location_name: area })])));
   }),
   quickFiltersHandler(),
   friendsHandler(),
@@ -125,7 +125,7 @@ describe('a page looked at again', () => {
     await lookAgainAfter(5);
     expect((await screen.findAllByText('Renamed WMA')).length).toBeGreaterThan(0);
     await new Promise((resolve) => setTimeout(resolve, 100));
-    expect(asked.filter((path) => path === '/api/hunts/search')).toHaveLength(1);
+    expect(asked.filter((path) => path === '/api/hunts/areas/search')).toHaveLength(1);
     expect(asked).not.toContain('/api/me/marks');
   });
 
@@ -135,14 +135,14 @@ describe('a page looked at again', () => {
     reachable = false;
     await lookAgainAfter(5);
     await waitFor(() => {
-      expect(asked).toContain('/api/hunts/search');
+      expect(asked).toContain('/api/hunts/areas/search');
     });
     await waitFor(() => {
       expect(queryClient.isFetching()).toBe(0);
     });
     expect(screen.getAllByText('Allatoona WMA').length).toBeGreaterThan(0);
     expect(screen.queryByText(/Could not/)).not.toBeInTheDocument();
-    const kept = queryClient.getQueryCache().findAll({ queryKey: ['hunts', 'anon'] });
+    const kept = queryClient.getQueryCache().findAll({ queryKey: ['hunts', 'areas', 'anon'] });
     expect(kept.map((q) => [q.state.status, q.state.isInvalidated])).toEqual([['success', true]]);
 
     // The same version is heard from now on, so what was missed has to be asked for by itself.
@@ -157,9 +157,9 @@ describe('a page looked at again', () => {
     let halves = 0;
     version = 'v2';
     server.use(
-      http.post('*/api/hunts/search', () => {
+      http.post(ANY_SEARCH, () => {
         halves++;
-        return new HttpResponse('{"hunts":[{"id":', { headers: { 'Content-Type': 'application/json' } });
+        return new HttpResponse('{"areas":[{"id":', { headers: { 'Content-Type': 'application/json' } });
       }),
     );
     await lookAgainAfter(5);
@@ -170,7 +170,7 @@ describe('a page looked at again', () => {
       expect(queryClient.isFetching()).toBe(0);
     });
     expect(screen.getAllByText('Allatoona WMA').length).toBeGreaterThan(0);
-    const kept = queryClient.getQueryCache().findAll({ queryKey: ['hunts', 'anon'] });
+    const kept = queryClient.getQueryCache().findAll({ queryKey: ['hunts', 'areas', 'anon'] });
     expect(kept.map((q) => [q.state.status, q.state.isInvalidated])).toEqual([['success', true]]);
   });
 });

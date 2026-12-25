@@ -17,9 +17,9 @@ test.beforeEach(async ({ context }, testInfo) => {
 
 const isPhone = (page: Page): boolean => (page.viewportSize()?.width ?? 1440) < 1200;
 const BEAR = /animal=%5B%22Bear%22%5D/;
-/** The results count ("4,311 hunts in 2026–2027"), or none. */
-const COUNT = /^[\d,]+ hunts? in 2026–2027$/;
-const COUNT_OR_NONE = /^[\d,]+ hunts? in 2026–2027$|^No hunts/;
+/** The results count ("4,311 hunts in 2026–2027", or "152 areas · 4,311 hunts in 2026–2027"), or none. */
+const COUNT = /^([\d,]+ areas? · )?[\d,]+ hunts? in 2026–2027$/;
+const COUNT_OR_NONE = /^([\d,]+ areas? · )?[\d,]+ hunts? in 2026–2027$|^No hunts/;
 
 test('the last search follows the user to another device; links win; Forget clears it', async ({
   page,

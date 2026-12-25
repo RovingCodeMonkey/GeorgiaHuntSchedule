@@ -2,6 +2,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import dayjs from 'dayjs';
 import { ADMIN_E2E_URL } from './support/admin-env';
 import { acceptInviteAndSignIn, invite } from './support/accounts';
+import { openHunts } from './support/area-hunts';
 
 /**
  * Hunt marks against the sign-in e2e server (its own fresh database, so these tests may write).
@@ -29,8 +30,9 @@ interface Hunt {
   readonly end_date: string | null;
 }
 
+/** "30 hunts in 2026–2027" over the desktop table, "1 area · 30 hunts in 2026–2027" over the phone's area cards. */
 async function countText(page: Page, count: number): Promise<void> {
-  await expect(page.getByText(new RegExp(`^${String(count)} hunts? in 2026–2027$`))).toBeVisible();
+  await expect(page.getByText(new RegExp(`^(1 area · )?${String(count)} hunts? in 2026–2027$`))).toBeVisible();
 }
 
 /**
@@ -81,6 +83,7 @@ test('a user marks hunts, shows only Going ones everywhere, keeps the choice and
 
   await page.goto(`/hunt/georgia?view=list&when=any&public_land=%5B${String(landId)}%5D`);
   await countText(page, all.length);
+  await openHunts(page, LAND);
   // Sorted soonest first: the first "Plan" button is the first hunt's; then the first star left
   // unpressed is the second hunt's (a Going hunt has no star).
   await mark(page, /^Plan /, 'Going');
@@ -201,6 +204,7 @@ test('an ignored hunt leaves every search until Ignored is ticked in My marks', 
 
   await page.goto(`/hunt/georgia?view=list&when=any&public_land=%5B${String(landId)}%5D`);
   await countText(page, total);
+  await openHunts(page, LAND);
   await mark(page, /^Plan /, 'Ignore');
   await countText(page, total - 1);
   await expect(page.getByText(/^Hunt ignored/)).toBeVisible();
@@ -250,6 +254,7 @@ test('a user marks Going days in several batches: the first days, then every wee
   await page.request.put(`/api/me/marks/${String(long.id)}`, { data: { status: 'going' } });
 
   await page.goto(`/hunt/georgia?view=list&when=any&public_land=%5B${String(landId)}%5D`);
+  await openHunts(page, LAND);
   await page.getByRole('button', { name: /^Going: / }).click();
   const dialog = page.getByRole('dialog', { name: /^Plan: / });
   await dialog.getByRole('button', { name: 'First 5 days' }).click();

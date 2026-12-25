@@ -258,6 +258,19 @@ export class SqlitePublicLandStore implements PublicLandStore {
     );
   }
 
+  namesOf(ids: readonly number[]): Promise<ReadonlyMap<number, string>> {
+    return settle(() => {
+      const rows = [...chunks(ids, IN_CHUNK)].flatMap((part) =>
+        this.db
+          .select({ id: publicLands.id, name: publicLands.name })
+          .from(publicLands)
+          .where(inArray(publicLands.id, part))
+          .all(),
+      );
+      return new Map(rows.map((r) => [r.id, r.name]));
+    });
+  }
+
   geometries(id: number): Promise<StoredGeometry[]> {
     return settle(() => {
       const land = this.db.select({ id: publicLands.id }).from(publicLands).where(eq(publicLands.id, id)).get();

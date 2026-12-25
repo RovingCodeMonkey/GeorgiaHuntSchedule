@@ -23,6 +23,7 @@ import {
   type CalendarMonthsResponse,
   type CalendarRangesResponse,
   type CalendarResponse,
+  type AreaSearchResponse,
   type FilterOptionsResponse,
   type HuntDto,
   type HuntSearchResponse,
@@ -59,6 +60,7 @@ import {
   locationsForSearch,
   namesForSearch,
   quickFilterCounts,
+  searchHuntAreas,
   searchHuntClusters,
   searchHunts,
   withProfileGroups,
@@ -69,6 +71,7 @@ import { HuntLists, whileUnchanged } from '../../services/hunt-lists.js';
 import { latestSeasonOverview } from '../../services/season-overview.js';
 import type { JsonResponse } from '../encoded-json.js';
 import { byAddress } from '../middleware/rate-limit.js';
+import { areaCards } from '../area-cards.js';
 import { huntCards } from '../hunt-cards.js';
 import { prepareSearch, withoutIdlePoint } from '../public-search.js';
 import { stableJson } from '../../lib/stable-json.js';
@@ -77,6 +80,9 @@ import type { AppEnv } from '../types.js';
 import { rejectInvalid } from '../validation.js';
 
 export type {
+  AreaCardDto,
+  AreaLineDto,
+  AreaSearchResponse,
   BuckHistoryDto,
   CalendarDayDto,
   CalendarMonthDto,
@@ -104,6 +110,8 @@ export { toDto, toLandMapDto } from '../dto/hunts.js';
 /**
  * GET  /api/hunts                    search (repeat a query key for several values)
  * POST /api/hunts/search             the same search with a JSON body, for long selections
+ * POST /api/hunts/areas/search       the same search summed up per area (public land), without its hunts: ask for one
+ *                                    area's with `public_land`. Paging counts areas
  * GET  /api/hunts/locations          map points: every public land with matching hunts (GeoJSON)
  * POST /api/hunts/locations/search   the same with a JSON body
  * POST /api/hunts/names/search       matching hunts per location name (the zone map)
@@ -138,6 +146,9 @@ export const huntRoutes = new Hono<AppEnv>()
   })
   .post('/search', zValidator('json', HuntSearchSchema, rejectInvalid), async (c) => {
     return searchAnswer(c, c.req.valid('json'));
+  })
+  .post('/areas/search', zValidator('json', HuntSearchSchema, rejectInvalid), async (c) => {
+    return areasAnswer(c, c.req.valid('json'));
   })
   .get('/locations', zValidator('query', HuntSearchSchema, rejectInvalid), async (c) => {
     return locationsAnswer(c, c.req.valid('query'));
@@ -327,6 +338,26 @@ async function searchAnswer(c: Context<AppEnv>, search: HuntSearchInput): Promis
       (await fromLists(c, input, viewer, (lists) => listedResponse(c, lists, input, viewer))) ??
       (await searchResponse(stores, input, viewer, profile.trophy)),
   );
+}
+
+/** One page of a public search's areas. */
+async function areasAnswer(c: Context<AppEnv>, search: HuntSearchInput): Promise<JsonResponse<AreaSearchResponse>> {
+  const { input, viewer, entry } = await prepareSearch(c, grouped(c, search));
+  const { stores, profile } = c.var.deps;
+  const { sort, limit, offset } = input;
+  return cachedJson(c, entry('areas', { sort, limit, offset }), async (): Promise<AreaSearchResponse> => {
+    const found =
+      (await fromLists(c, input, viewer, (lists) => lists.areas(input))) ??
+      (await searchHuntAreas(stores, input, viewer, profile.trophy));
+    return {
+      total: found.total,
+      hunt_total: found.huntTotal,
+      limit,
+      offset,
+      hidden_specialty: found.huntTotal === 0 ? await hiddenSpecialtyCount(stores, input, 0, viewer) : 0,
+      areas: await areaCards(stores, profile, found.areas),
+    };
+  });
 }
 
 /** A public search's map points (GET and POST); sort and paging change nothing. */

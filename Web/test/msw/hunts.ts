@@ -1,4 +1,4 @@
-import type { FilterOptions, HuntDto, HuntSearchResponse } from '../../src/api/client';
+import type { AreaCardDto, AreaSearchResponse, FilterOptions, HuntDto, HuntSearchResponse } from '../../src/api/client';
 
 let nextId = 1;
 
@@ -13,6 +13,59 @@ export function huntPage(hunts: readonly HuntDto[], overrides: Partial<HuntSearc
     clusters: null,
     hidden_specialty: 0,
     hunts,
+    ...overrides,
+  };
+}
+
+/** The search's address for hunts and for areas (`showsAreas`). */
+export const ANY_SEARCH = /\/api\/hunts\/(?:areas\/)?search$/;
+
+/** A page of hunts as the address asked answers it: the hunts, or their areas for `/areas/search`. */
+export function searchAnswer(request: Request, page: HuntSearchResponse): HuntSearchResponse | AreaSearchResponse {
+  return new URL(request.url).pathname.endsWith('/areas/search') ? areaPage(page) : page;
+}
+
+function groupBy<K>(hunts: readonly HuntDto[], keyOf: (hunt: HuntDto) => K): [K, HuntDto[]][] {
+  const groups = new Map<K, HuntDto[]>();
+  for (const hunt of hunts) groups.set(keyOf(hunt), [...(groups.get(keyOf(hunt)) ?? []), hunt]);
+  return [...groups];
+}
+
+/** The areas of a page of hunts, each with a line per animal. */
+export function areaPage({ hunts, hidden_specialty }: HuntSearchResponse): AreaSearchResponse {
+  const areas = groupBy(hunts, (h) => h.public_land_id ?? h.location_name).map(([, own]) => areaCard(own));
+  return { total: areas.length, hunt_total: hunts.length, limit: 25, offset: 0, hidden_specialty, areas };
+}
+
+/** An area's card over its hunts (Allatoona WMA's deer hunt unless given); override any field. */
+export function areaCard(hunts: readonly HuntDto[] = [huntDto()], overrides: Partial<AreaCardDto> = {}): AreaCardDto {
+  const first = hunts[0] ?? huntDto();
+  return {
+    public_land_id: first.public_land_id,
+    name: first.location_name,
+    location_type: first.location_type,
+    season_start_year: first.season_start_year,
+    distance_miles: first.distance_miles,
+    hunt_count: hunts.length,
+    lines: groupBy(hunts, (h) => h.animal).map(([animal, own]) => {
+      const opens = own.flatMap((h) => h.start_date ?? []).sort();
+      const closes = own.flatMap((h) => h.end_date ?? []).sort();
+      const [first_open, last_open, first_close, last_close] = [opens[0], opens.at(-1), closes[0], closes.at(-1)];
+      return {
+        key: animal,
+        label: animal,
+        icon: animal === 'Bear' ? 'bear' : 'deer',
+        named: 'weapons',
+        names: [...new Set(own.map((h) => h.weapon_type))],
+        days:
+          first_open && last_open && first_close && last_close
+            ? { first_open, last_open, first_close, last_close }
+            : null,
+      };
+    }),
+    land_change: first.land_change,
+    notices: first.notices,
+    land_map: first.land_map,
     ...overrides,
   };
 }
