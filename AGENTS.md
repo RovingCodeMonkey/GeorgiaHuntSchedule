@@ -35,12 +35,13 @@ npm-workspaces monorepo, one git repository. Run `npm install` once at the root.
 Before changing a file, read the rule file that covers it. Claude Code (`.claude/rules/`) and Antigravity
 (`.agents/rules/`) load them by themselves; Gemini CLI and other tools must open them.
 
-| Before changing                                                                                                                         | Read                                                                 |
-| --------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| The database: `API/src/infra/db/`, `API/drizzle/`, start-up seeding                                                                     | [`.claude/rules/api-database.md`](.claude/rules/api-database.md)     |
-| The booklet: `API/src/parser/`, `API/src/config/profiles/`, `API/src/infra/llm/`, imports, re-imports                                   | [`.claude/rules/booklet-import.md`](.claude/rules/booklet-import.md) |
-| Requests: `API/src/http/`, `API/src/infra/auth/`, `API/src/infra/workers/`, sort keys (`API/src/domain/hunt-order.ts`), `Web/`'s router | [`.claude/rules/api-http.md`](.claude/rules/api-http.md)             |
-| The server and AWS: `deploy/`, `infra/`, `Dockerfile`, `.github/workflows/`, a setting in `API/src/config/env.ts`                       | [`.claude/rules/deployment.md`](.claude/rules/deployment.md)         |
+| Before changing                                                                                                                            | Read                                                                 |
+| ------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| The database: `API/src/infra/db/`, `API/drizzle/`, start-up seeding                                                                        | [`.claude/rules/api-database.md`](.claude/rules/api-database.md)     |
+| The booklet: `API/src/parser/`, `API/src/config/profiles/`, `API/src/infra/llm/`, imports, re-imports                                      | [`.claude/rules/booklet-import.md`](.claude/rules/booklet-import.md) |
+| Requests: `API/src/http/`, `API/src/infra/auth/`, `API/src/infra/workers/`, sort keys (`API/src/domain/hunt-order.ts`), `Web/`'s router    | [`.claude/rules/api-http.md`](.claude/rules/api-http.md)             |
+| The server and AWS: `deploy/`, `infra/`, `Dockerfile`, `.github/workflows/`, a setting in `API/src/config/env.ts`                          | [`.claude/rules/deployment.md`](.claude/rules/deployment.md)         |
+| Agent tooling: `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.claude/`, `.agents/`, `.gemini/`, `.githooks/`, `*-sessions.md`, `scripts/agent-*` | [`.claude/rules/agent-tooling.md`](.claude/rules/agent-tooling.md)   |
 
 ## Git workflow
 
