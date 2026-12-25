@@ -1,7 +1,7 @@
 # Plan: open design questions
 
 <!-- plan
-index: Open design questions (brand, booklet links, alerts, onboarding, more states, sign-in, area-by-name, first page of results)
+index: Open design questions (brand, booklet links, alerts, onboarding, more states, area-by-name, first page of results)
 status: Parked
 next: Owner picks one to turn into its own plan (pair #8 with `between-seasons`)
 mockups: no
@@ -26,12 +26,7 @@ design must keep. Each item needs its own plan, with its own questions answered,
 5. **More states.** All Georgia-specific parsing is in one profile (`API/src/config/profiles/georgia.ts`), so other
    states' booklets could follow. The rule that keeps this possible stays in DESIGN.md ("Rules a design must keep"):
    don't name Georgia in more places than the title.
-6. **A sign-in entry on invite-only sites.** Rule 8 shows no sign-in entry while accounts are invite-only: invited
-   hunters arrive through their invite email, and staff through the `/admin` redirect to `/login`. Someone with an
-   account who opens a plain bookmark has no way in short of typing `/login`. Should the settings menu offer a muted
-   "Sign in" item on invite-only sites? If yes, update rule 8 first, then `SettingsMenu.tsx`. Raised by
-   [the accessibility and routing work](../history/2026-12-web-a11y-routing-and-bundles.md) (Dec 17, 2026), which
-   kept rule 8 as it is.
+6. Answered: the header has a Sign in button ([open registration](../history/2026-12-open-registration/README.md)).
 7. **Find an area by its name.** The page has no search box. Someone who types "Cedar Creek" into Google and lands here
    has to open Filters, scroll to Location and pick from a list. Many hunters arrive with a place in mind. Raised by the
    [site review](../history/2026-12-site-review.md) (Dec 22, 2026).

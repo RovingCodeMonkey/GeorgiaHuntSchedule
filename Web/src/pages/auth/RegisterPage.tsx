@@ -1,4 +1,5 @@
 import { Alert, Anchor, Button, Stack, Text, TextInput } from '@mantine/core';
+import { notifications } from '@mantine/notifications';
 import { schemaResolver, useForm } from '@mantine/form';
 import { IconAlertCircle, IconMailCheck } from '@tabler/icons-react';
 import { Link } from '@tanstack/react-router';
@@ -6,7 +7,9 @@ import { useMemo, useState, type JSX } from 'react';
 import { z } from 'zod';
 import { authClient } from '../../auth/client';
 import { authErrorMessage } from '../../auth/messages';
+import { CONFIRMED_PATH } from '../../auth/redirect';
 import { useMe } from '../../auth/session';
+import { userNameSchema } from '../../auth/userName';
 import { newPasswordSchema } from '../../auth/password';
 import { NewPasswordFields } from '../../components/auth/NewPasswordFields';
 import { SocialButtons } from '../../components/auth/SocialButtons';
@@ -27,7 +30,7 @@ export function RegisterPage(): JSX.Element {
   const schema = useMemo(
     () =>
       z
-        .object({ name: z.string().trim().min(1, 'Enter your name').max(100), email: z.email('Enter your email') })
+        .object({ name: userNameSchema, email: z.email('Enter your email') })
         .and(newPasswordSchema(minLength)),
     [minLength],
   );
@@ -48,7 +51,7 @@ export function RegisterPage(): JSX.Element {
       name: values.name.trim(),
       email: values.email,
       password: values.password,
-      callbackURL: '/login?notice=verified',
+      callbackURL: CONFIRMED_PATH,
     });
     setBusy(false);
     if (err) setError(authErrorMessage(err));
@@ -58,6 +61,21 @@ export function RegisterPage(): JSX.Element {
     }
   };
 
+  const sendAgain = async (email: string): Promise<void> => {
+    setBusy(true);
+    setError(null);
+    const { error: err } = await authClient.sendVerificationEmail({ email, callbackURL: CONFIRMED_PATH });
+    setBusy(false);
+    if (err) setError(authErrorMessage(err));
+    else notifications.show({ color: 'green', message: `We’ve sent it to ${email} again.` });
+  };
+  const startAgain = (): void => {
+    form.reset();
+    setError(null);
+    setSentTo(null);
+  };
+
+  // The same for an address that already has an account, so this page can't be used to find out who has one.
   if (sentTo) {
     return (
       <AuthLayout title="Check your email">
@@ -65,6 +83,30 @@ export function RegisterPage(): JSX.Element {
           We’ve sent a link to {sentTo}. Open it to confirm your email.
           {approval && ' An administrator will then approve your account; we’ll let you know.'}
         </Alert>
+        {error && (
+          <Alert color="red" icon={<IconAlertCircle size={18} />} role="alert">
+            {error}
+          </Alert>
+        )}
+        <Text size="sm" ta="center">
+          Didn’t get it?{' '}
+          <Anchor
+            component="button"
+            type="button"
+            size="sm"
+            underline="always"
+            disabled={busy}
+            onClick={() => void sendAgain(sentTo)}
+          >
+            Send it again
+          </Anchor>
+        </Text>
+        <Text size="sm" ta="center">
+          Wrong email?{' '}
+          <Anchor component="button" type="button" size="sm" underline="always" onClick={startAgain}>
+            Start again
+          </Anchor>
+        </Text>
       </AuthLayout>
     );
   }
@@ -83,7 +125,10 @@ export function RegisterPage(): JSX.Element {
   }
 
   return (
-    <AuthLayout title="Create an account">
+    <AuthLayout
+      title="Create an account"
+      description="Mark hunts, plan with friends and keep your search on every device."
+    >
       {error && (
         <Alert color="red" icon={<IconAlertCircle size={18} />} role="alert">
           {error}

@@ -50,7 +50,8 @@ Copy `API/.env.example` to `API/.env` to change settings. Every value has a defa
 
 ### Sign-in and the admin area
 
-Accounts are invite-only (`SIGNUP_MODE=invite`). To let in the first administrator:
+Anyone can create an account (`SIGNUP_MODE=open`, the default): the header's **Sign in** button leads there, and the emailed
+link signs them in. Staff are always invited. To let in the first administrator:
 
 ```sh
 cd API
@@ -65,7 +66,7 @@ run the built app with `npm start`, set `APP_URL=http://localhost:3000` in `API/
 1. Open the printed link and choose a password (15+ characters). In development, emails are written to the API log
    instead of being sent.
 2. Set up an authenticator app from your account page. The admin area stays closed until you do.
-3. Invite everyone else from the admin area.
+3. Invite other staff from the admin area.
 
 #### A local admin for development and testing
 
@@ -101,8 +102,8 @@ Optional settings, all in `API/.env.example`:
   - Run behind a reverse proxy that terminates HTTPS and sets `X-Forwarded-For`; sign-in and public rate limits key on it.
     Put the proxy's address in `TRUSTED_PROXIES`. From any other address the header is ignored (it could be forged),
     and every client behind an unlisted proxy shares one rate-limit bucket.
-- **Opening registration later:** set `SIGNUP_MODE=open` (anyone, as a plain `user`) or `approval` (an admin approves
-  each new account).
+- **Closing registration:** set `SIGNUP_MODE=invite`. The Sign in button and the "Create an account" page go, and only
+  invited people get an account; staff sign in through `/admin`. With `approval`, an admin approves each new account.
 
 ### Production
 

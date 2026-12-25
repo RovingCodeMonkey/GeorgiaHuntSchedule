@@ -1,16 +1,30 @@
 # Plan: open registration and a Sign in button in the header
 
-<!-- plan
-index: Open registration and a Sign in button in the header
-status: Todo
-next: Owner approves the auth screens in the mockups, then build as `feat/open-registration` (no migration)
-mockups: yes
-build: Opus, high
-gemini: Neon, extra
--->
+Status: **Done** (Dec 24, 2026), in one PR (no migration). The owner chose the header button on Dec 22 and approved the
+sign-in screens as drawn on Dec 24.
 
-Status: **Todo** (Dec 22, 2026). The header button is chosen; the auth screens wait for the owner's approval. Claims
-no migration.
+> Historical record, kept for the reasons behind the design. The current rules are in
+> [Accounts and the admin area](../../design/screens/accounts-and-admin.md),
+> [Header and layout](../../design/screens/header-and-layout.md) and
+> [API auth and social](../../architecture/api-auth-and-social.md).
+
+## How the build differed
+
+- **The day-old rule covers every address.** The plan left friend requests to people who already have an account unchanged.
+  A request from the search results is. "Invite them to the site" waits a day for any address: letting it through only for
+  addresses with an account would have told a new account who has one.
+- **People who follow a trip from home** are also emailed by address. They have no day-old rule, because following is a
+  safety feature: the 5 a day limit and the name rules cover it.
+- **Better Auth's "send it again" waits for the mail server** even with a background handler, so our own `send` hands
+  every email over and returns at once.
+- **The sweep leaves Google and Microsoft accounts alone.** Better Auth can hold those as unverified while their owner signs
+  in.
+- **A failed link never says "confirmed".** Better Auth adds `error` to the same address, so the search page reads that
+  too and moves on to Sign in, which says why. A link opened again, or on another device, asks to sign in.
+- **The button's way back leaves out the `#`**, which on a followed trip's page is the key to the trip.
+- **Emails still going out at shutdown** are waited for after the last request, before the database closes.
+- **Signing up again with an address that has an account sends nothing**, as before: the screen's Send it again works for
+  an account not yet confirmed, and "Forgot password" for the rest.
 
 Mockups: [phone](mockups/OpenRegistrationPhone.html), [desktop](mockups/OpenRegistrationDesktop.html). Open them in a
 browser; they need no network.
@@ -119,7 +133,7 @@ mockups; anything that has to change during the build goes back to the owner fir
 
 ### 5. Closing what open sign-up opens
 
-Found by the [site review](../../history/2026-12-site-review.md) (Dec 22, 2026) on a local copy with
+Found by the [site review](../2026-12-site-review.md) (Dec 22, 2026) on a local copy with
 `SIGNUP_MODE=open`. These ship in the same PR as the switch.
 
 - **The answer gives away who has an account.** Signing up a new email returns `"role": "user"`; an email that already
@@ -188,7 +202,7 @@ Found by the [site review](../../history/2026-12-site-review.md) (Dec 22, 2026) 
 ## Notes from the Dec 23 review
 
 - Register the 7-day unverified-account sweep on the shared daily housekeeping runner (`housekeepingTasks`; Phase 0
-  [server reliability](../../history/2026-12-server-reliability-and-housekeeping.md)) rather than creating another timer.
+  [server reliability](../2026-12-server-reliability-and-housekeeping.md)) rather than creating another timer.
 - For `advanced.backgroundTasks`, log async mail errors loudly, drain pending mail on graceful shutdown, and poll
   `MAIL_OUTBOX_DIR` in `register.spec.ts` to avoid flakiness.
 - Sanitize/truncate Google and Microsoft OAuth profile names (>60 chars or containing URLs) rather than failing sign-in,

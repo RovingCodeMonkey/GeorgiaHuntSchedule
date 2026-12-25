@@ -1,5 +1,8 @@
 import { SEARCH_PATH } from '../app/addresses';
 
+/** Where the link that confirms an email leads: signed in, on the hunt search (`useEmailConfirmed`). */
+export const CONFIRMED_PATH = `${SEARCH_PATH}?notice=verified`;
+
 /**
  * Where to go after signing in. Only paths on this site are accepted ("/admin?x=1"); anything
  * else (another site, "//host", "javascript:") falls back to the hunt search, so a crafted

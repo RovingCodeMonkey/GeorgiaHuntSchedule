@@ -14,7 +14,7 @@ import { APIError, createAuthMiddleware } from 'better-auth/api';
 import { admin, haveIBeenPwned, twoFactor } from 'better-auth/plugins';
 import { createAccessControl, type Role } from 'better-auth/plugins/access';
 import type { AuthConfig } from '../../config/env.js';
-import type { Mailer } from '../../domain/mail.js';
+import type { MailMessage, Mailer } from '../../domain/mail.js';
 import {
   ADMIN_AREA,
   DEFAULT_ROLE,
@@ -28,6 +28,8 @@ import {
   type RoleName,
 } from '../../domain/permissions.js';
 import type { AuditActor, AuditStore, LimitStore, TripStore } from '../../domain/stores.js';
+import { fittingUserName, userNameProblem } from '../../domain/user-names.js';
+import type { BackgroundTasks } from '../../lib/background.js';
 import type { Logger } from '../../lib/logger.js';
 import type { AuthDatabase } from '../db/index.js';
 import { changeEmailConfirmation, deleteAccountEmail, resetPasswordEmail, verifyEmail } from '../mail/templates.js';
@@ -59,8 +61,15 @@ export interface AuthDeps {
   readonly limits: LimitStore;
   /** Account deletion leaves every trip first, so each passes on (`handOver`) instead of going with it. */
   readonly trips: Pick<TripStore, 'leaveAll'>;
+  /** Emails go out here, so no answer waits for the mail server. */
+  readonly background: BackgroundTasks;
   readonly logger: Logger;
 }
+
+/** Where a person types their own name (`userNameProblem`). */
+const NAME_PATHS = new Set(['/sign-up/email', '/update-user']);
+
+export const PENDING_APPROVAL = 'pending-approval';
 
 /** A session made by these steps proved the authenticator app (or a backup code). */
 const MFA_PATHS = new Set(['/two-factor/verify-totp', '/two-factor/verify-backup-code']);
@@ -83,7 +92,7 @@ const auditUser = (u: Partial<User> & Record<string, unknown>): Record<string, u
 
 // eslint-disable-next-line @typescript-eslint/explicit-function-return-type -- the inferred type carries every plugin endpoint
 export function createBetterAuth(deps: AuthDeps) {
-  const { config, mailer, audit, logger } = deps;
+  const { config, mailer, audit, background, logger } = deps;
   const log = logger.child({ component: 'auth' });
 
   const ac = createAccessControl(STATEMENTS);
@@ -94,13 +103,30 @@ export function createBetterAuth(deps: AuthDeps) {
     roles[name] = ac.newRole(Object.fromEntries(Object.entries(grants).map(([r, a]) => [r, [...a]])) as never);
   }
 
-  const send = async (message: Parameters<Mailer['send']>[0]): Promise<void> => {
+  const deliver = async (message: MailMessage): Promise<void> => {
     try {
       await mailer.send(message);
     } catch (err) {
       // Never reveal delivery problems to the caller (it would confirm the account exists).
       log.error('email delivery failed', { error: err, subject: message.subject });
     }
+  };
+  /**
+   * Hands an email over and returns at once: an address without an account gets none, so an answer that waited for the
+   * mail server would tell the two apart by the time it takes. (Better Auth's own `/send-verification-email` waits for
+   * this function even with `backgroundTasks` below.)
+   */
+  const send = (message: MailMessage): Promise<void> => {
+    background.run('email', deliver(message));
+    return Promise.resolve();
+  };
+
+  /** What a self-made account starts with, whatever its maker sent. */
+  const pending = config.signupMode === 'approval';
+  const newAccount = {
+    role: DEFAULT_ROLE,
+    banned: pending,
+    banReason: pending ? PENDING_APPROVAL : null,
   };
 
   const record = async (
@@ -142,6 +168,16 @@ export function createBetterAuth(deps: AuthDeps) {
       minPasswordLength: MIN_PASSWORD_LENGTH,
       maxPasswordLength: MAX_PASSWORD_LENGTH,
       revokeSessionsOnPasswordReset: true,
+      // Signing up with an address that has an account answers exactly like a new one, so nobody can find out who has one.
+      customSyntheticUser: ({ coreFields, additionalFields, id }) => ({
+        ...coreFields,
+        name: fittingUserName(coreFields.name, coreFields.email),
+        ...additionalFields,
+        ...newAccount,
+        banExpires: null,
+        twoFactorEnabled: false,
+        id,
+      }),
       sendResetPassword: async ({ user, token }) => {
         await send(
           resetPasswordEmail(user.email, `${config.appUrl}/reset-password?token=${encodeURIComponent(token)}`),
@@ -250,6 +286,11 @@ export function createBetterAuth(deps: AuthDeps) {
       // app.ts makes the header trustworthy (the socket address unless a trusted proxy set it);
       // with proxies listed, the forwarded chain is read from the right, skipping them.
       ipAddress: { ipAddressHeaders: [config.clientIpHeader], trustedProxies: [...config.trustedProxies] },
+      backgroundTasks: {
+        handler: (task) => {
+          background.run('auth', task);
+        },
+      },
     },
 
     // Impersonation would blur the audit trail; admins don't set other people's passwords.
@@ -262,6 +303,12 @@ export function createBetterAuth(deps: AuthDeps) {
 
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
+        if (NAME_PATHS.has(ctx.path)) {
+          const { name } = (ctx.body ?? {}) as { name?: unknown };
+          const problem = typeof name === 'string' ? userNameProblem(name) : null;
+          if (problem !== null) throw new APIError('BAD_REQUEST', { message: problem, code: 'INVALID_NAME' });
+          return;
+        }
         if (ctx.path === '/delete-user') {
           // Refuse up front rather than after the confirmation email (beforeDelete checks again).
           const self = ctx.context.session ?? (await getSessionUser(ctx));
@@ -303,14 +350,9 @@ export function createBetterAuth(deps: AuthDeps) {
         create: {
           before: (user, ctx) => {
             if (!selfSignUp(ctx?.path)) return Promise.resolve();
-            // Self-registered accounts never choose their own role.
-            const pending = config.signupMode === 'approval';
+            // Self-registered accounts never choose their own role, and a Google or Microsoft name is made to fit.
             return Promise.resolve({
-              data: {
-                ...user,
-                role: DEFAULT_ROLE,
-                ...(pending && { banned: true, banReason: PENDING_APPROVAL }),
-              },
+              data: { ...user, name: fittingUserName(user.name, user.email), ...newAccount },
             });
           },
           after: async (user, ctx) => {
@@ -448,8 +490,6 @@ export function createBetterAuth(deps: AuthDeps) {
 
   return Object.assign(auth, { mfaEnrolled, guardLastOwner });
 }
-
-export const PENDING_APPROVAL = 'pending-approval';
 
 /** A role value from a request body: "admin", "admin,user" or ["admin", "user"]. */
 function roleList(value: unknown): string[] {

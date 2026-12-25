@@ -1,3 +1,4 @@
+import { MAX_USER_NAME, userNameProblem } from '@ga-hunts/api/user-names';
 import {
   ActionIcon,
   Badge,
@@ -336,6 +337,7 @@ function InviteForm({
   readonly onInvite: (name: string) => Promise<boolean>;
 }): JSX.Element {
   const [name, setName] = useState('');
+  const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
 
@@ -350,6 +352,9 @@ function InviteForm({
     <form
       onSubmit={(event) => {
         event.preventDefault();
+        const problem = name.trim() === '' ? null : userNameProblem(name);
+        setError(problem);
+        if (problem !== null) return;
         setBusy(true);
         void onInvite(name).then((ok) => {
           setBusy(false);
@@ -368,7 +373,8 @@ function InviteForm({
             onChange={(e) => {
               setName(e.currentTarget.value);
             }}
-            maxLength={80}
+            maxLength={MAX_USER_NAME}
+            error={error}
             autoComplete="off"
             style={{ flex: 1 }}
           />

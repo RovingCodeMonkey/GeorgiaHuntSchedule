@@ -56,7 +56,7 @@ section 2).
 ## Branch
 
 `feat/filters-button`, in its own worktree from `origin/main`. One PR. Build it before
-[open registration](../../plans/2026-12-open-registration/README.md), whose Sign in button takes space in the same header.
+[open registration](../2026-12-open-registration/README.md), whose Sign in button takes space in the same header.
 
 ## 1. The button and the panel heading
 

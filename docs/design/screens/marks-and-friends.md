@@ -5,8 +5,8 @@ Part of the [design brief](../../../DESIGN.md), which holds the product, the des
 ## Hunt marks (signed-in users)
 
 Any signed-in user can mark a hunt **Interested**, **Going** or **Ignored** (one at a time: a new mark replaces the
-old one). Ignored is for hunts the user will never go to: they leave every search until the user asks to see them. No
-sign-in entry is added for this: while accounts are invite-only, marks are for the people who have one (rule 8).
+old one). Ignored is for hunts the user will never go to: they leave every search until the user asks to see them. Signed
+out, the controls aren't shown and nothing asks to sign in: the header's Sign in button is the only way in (rule 8).
 
 - **Mark controls** on hunt cards (bottom right), in a first **Mark** column of the desktop table, and on the area
   page's season rows: two side-by-side controls.
@@ -76,7 +76,7 @@ sign-in entry is added for this: while accounts are invite-only, marks are for t
 
 ## Friends (signed-in users)
 
-Signed-in users find people they know and become friends. Like marks, this adds no sign-in entry (rule 8).
+Signed-in users find people they know and become friends. Like marks, this adds no sign-in entry of its own (rule 8).
 
 - **Friends page** (`/friends`, from **Friends** in the account menu):
   - **Hunt invites** (first, only when there are any): each says "Ann invited you" or "You invited Bob", the hunt
@@ -90,6 +90,7 @@ Signed-in users find people they know and become friends. Like marks, this adds 
     avatar, never an email or phone, with **Add friend**, **Accept request**, "Request sent" or "Friends".
   - When an email finds no one: "Invite them to the site" (with an optional name). We email them a link; once they
     join, the two are friends. The reply is the same whether or not the address had an account.
+    An account less than a day old can't send these yet, and is told so.
   - **Friend requests:** incoming ones with Accept and Decline, outgoing ones with Cancel request. A declined request
     still looks sent to its sender.
   - **Your friends:** each with a ⋯ menu, "Remove from friends". Empty: "No friends yet". Removing someone who shares a

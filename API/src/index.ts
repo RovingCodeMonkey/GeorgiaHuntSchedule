@@ -96,7 +96,7 @@ async function main(): Promise<void> {
   const checkTimer = sourceProbes && startCheckTimer(sourceDeps, { maxRequests: config.dataChecks.maxRequests });
 
   const heartbeat = config.nodeEnv === 'production' ? startHeartbeat(stores, logger) : null;
-  const housekeeping = startHousekeeping(housekeepingTasks(stores, sourceDeps), logger);
+  const housekeeping = startHousekeeping(housekeepingTasks(stores, sourceDeps, auth), logger);
 
   const server = serve({ fetch: app.fetch, port: config.port }, (info) => {
     logger.info('server listening', { port: info.port, llm: config.llm.provider });
@@ -113,6 +113,7 @@ async function main(): Promise<void> {
       // Downloads still being built would hold up their requests.
       () => huntExporter.close(),
     ],
+    finish: () => auth?.emailsSent() ?? Promise.resolve(),
     closeDatabase: () => stores.close(),
     logger,
   });

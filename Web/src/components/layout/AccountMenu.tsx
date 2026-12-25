@@ -1,12 +1,22 @@
-import { Badge, Box, Button, Indicator, Menu, Text, Tooltip, UnstyledButton, VisuallyHidden } from '@mantine/core';
-import { IconCalendarPlus, IconLogout, IconMap2, IconSettings, IconShieldLock, IconUsers } from '@tabler/icons-react';
+import { Badge, Box, Indicator, Menu, Text, Tooltip, UnstyledButton, VisuallyHidden } from '@mantine/core';
+import {
+  IconCalendarPlus,
+  IconLogout,
+  IconMap2,
+  IconSettings,
+  IconShieldLock,
+  IconUser,
+  IconUsers,
+} from '@tabler/icons-react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Link, useNavigate } from '@tanstack/react-router';
+import { Link, useLocation, useNavigate } from '@tanstack/react-router';
 import type { JSX } from 'react';
 import { refreshMe, useMe } from '../../auth/session';
 import { showMarksLabel } from '../../marks/marks';
 import { useGoingCalendar } from '../../marks/useGoingCalendar';
 import { dropPersonalQueries, useShowMarks } from '../../marks/useMarks';
+import { ActionIconLink } from '../ActionIconLink';
+import { ButtonLink } from '../ButtonLink';
 import { ShowMarksControl } from '../marks/ShowMarks';
 import { UserAvatar } from '../UserAvatar';
 
@@ -30,13 +40,31 @@ function WaitingBadge({ n }: { readonly n: number }): JSX.Element {
   );
 }
 
+/** The only way in for someone signed out, and back to this page afterwards. An icon on phones, as wide as the avatar. */
+function SignInButton(): JSX.Element {
+  // Never the hash: on a followed trip's page it is the key to that trip.
+  const redirect = useLocation({ select: ({ pathname, searchStr }) => `${pathname}${searchStr}` });
+  return (
+    <>
+      <Tooltip label="Sign in or create an account">
+        <ActionIconLink to="/login" search={{ redirect }} variant="default" size="lg" aria-label="Sign in" hiddenFrom="sm">
+          <IconUser size={18} />
+        </ActionIconLink>
+      </Tooltip>
+      <ButtonLink to="/login" search={{ redirect }} variant="default" size="sm" visibleFrom="sm">
+        Sign in
+      </ButtonLink>
+    </>
+  );
+}
+
 /**
  * Signed in: avatar menu ("My marks" choice, Going hunts as an `.ics`, trips, friends, account, admin
  * area for staff, sign out).
  * The avatar shows the number of friend requests, hunt invites and trip invites waiting (Friends and Trips show
  * their own), else a dot while "My marks" isn't the default.
- * Signed out: a "Sign in" button only when the site allows registration; while accounts are
- * invite-only the public header stays clean (staff go to /admin, which sends them to sign in).
+ * Signed out: the Sign in button while registration is open. On an invite-only site, or with sign-in off, the public
+ * header stays clean (staff go to /admin, which sends them to sign in).
  */
 export function AccountMenu(): JSX.Element | null {
   const me = useMe();
@@ -49,11 +77,7 @@ export function AccountMenu(): JSX.Element | null {
 
   if (!user) {
     if (!config?.enabled || config.signupMode === 'invite') return null;
-    return (
-      <Button component={Link} to="/login" variant="default" size="sm">
-        Sign in
-      </Button>
-    );
+    return <SignInButton />;
   }
   const { friend_requests: friendRequests, hunt_invites: huntInvites, trip_invites: tripInvites } = user.notices;
   const requests = friendRequests + huntInvites;

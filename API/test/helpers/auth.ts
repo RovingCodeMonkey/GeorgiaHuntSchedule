@@ -15,13 +15,17 @@ export { totp };
 export const APP_URL = 'http://localhost:5173';
 export const PASSWORD = 'correct horse battery staple';
 
+type AuthAppExtra = Partial<
+  Pick<AppDeps, 'harvestSource' | 'sourceArchive' | 'pageRenderer' | 'sourceProbes' | 'logger'>
+> & { readonly mailer?: ReturnType<typeof memoryMailer> };
+
 /**
  * An app with sign-in enabled over a fresh in-memory database (or `database`, to run a second
  * server with other settings over the same one); emails are kept in `mailer.sent`.
  */
 export function authApp(
   env: Record<string, string> = {},
-  extra: Partial<Pick<AppDeps, 'harvestSource' | 'sourceArchive' | 'pageRenderer' | 'sourceProbes' | 'logger'>> = {},
+  { mailer: givenMailer, ...extra }: AuthAppExtra = {},
   database: Database = openDatabase('sqlite::memory:'),
 ) {
   const config = loadConfig({
@@ -33,7 +37,7 @@ export function authApp(
   });
   if (!config.auth) throw new Error('auth config missing');
   const { stores, authDatabase } = database;
-  const mailer = memoryMailer();
+  const mailer = givenMailer ?? memoryMailer();
   const logger = createLogger('error');
   const auth = createAuthService({
     config: config.auth,
@@ -158,6 +162,15 @@ export async function enableTotp(
   const verify = await ctx.request('/api/auth/two-factor/verify-totp', { json: { code: totp(secret) }, cookie });
   if (!verify.ok) throw new Error(`2FA verify failed: ${String(verify.status)} ${await verify.text()}`);
   return { secret, cookie: mergeCookies(cookie, cookiesFrom(verify)) };
+}
+
+/** Moves the account's first day into the past: a new one may not invite people by email (`friends.ts`). */
+export async function ageAccount(ctx: AuthApp, userId: string, days = 2): Promise<void> {
+  await ctx.database.authDatabase({}).update({
+    model: 'user',
+    where: [{ field: 'id', value: userId }],
+    update: { createdAt: new Date(Date.now() - days * 24 * 60 * 60_000) },
+  });
 }
 
 /** Later cookies replace earlier ones with the same name. */

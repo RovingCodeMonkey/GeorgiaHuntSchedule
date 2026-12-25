@@ -26,6 +26,8 @@ export interface ShutdownOptions {
    * requests are. A WebSocket has no open request, so its connection ends just after this: say goodbye on it here.
    */
   readonly stop: readonly (() => unknown)[];
+  /** Called once every open request has ended, for what they left running (sign-in emails). Waited for as long as they are. */
+  readonly finish?: () => Promise<void>;
   readonly closeDatabase: () => Promise<void>;
   readonly logger: Logger;
   readonly exit?: (code: number) => void;
@@ -108,7 +110,7 @@ export function createShutdown(options: ShutdownOptions): (reason: string) => Pr
           logger.warn('could not stop a job cleanly', { error: messageOf(err) });
         }
       });
-      const requests = connections.close();
+      const requests = connections.close().then(options.finish);
       const outOfTime = new Promise<void>((resolve) => {
         cut = setTimeout(() => {
           logger.warn('shutdown: cutting off what is still open');

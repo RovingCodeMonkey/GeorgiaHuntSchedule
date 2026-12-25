@@ -67,10 +67,10 @@ describe('loadConfig source archive', () => {
 describe('loadConfig sign-in settings', () => {
   const secret = 'x'.repeat(32);
 
-  it('is off without BETTER_AUTH_SECRET, and invite-only by default when on', () => {
+  it('is off without BETTER_AUTH_SECRET, and open to anyone by default when on', () => {
     expect(loadConfig({}).auth).toBeNull();
     const auth = loadConfig({ BETTER_AUTH_SECRET: secret }).auth;
-    expect(auth).toMatchObject({ signupMode: 'invite', appUrl: 'http://localhost:5173', google: null, smtpUrl: null });
+    expect(auth).toMatchObject({ signupMode: 'open', appUrl: 'http://localhost:5173', google: null, smtpUrl: null });
     expect(auth?.trustedOrigins).toContain('http://127.0.0.1:5173');
   });
 
@@ -96,5 +96,7 @@ describe('loadConfig sign-in settings', () => {
     const auth = loadConfig({ ...prod, APP_URL: 'https://hunts.example.org/', SMTP_URL: 'smtps://u:p@mail:465' }).auth;
     expect(auth).toMatchObject({ appUrl: 'https://hunts.example.org', secureCookies: true });
     expect(auth?.trustedOrigins).toEqual(['https://hunts.example.org']);
+    const mailFiles = { ...prod, APP_URL: 'https://hunts.example.org', SMTP_URL: 'smtp://mail:25', MAIL_OUTBOX_DIR: 'x' };
+    expect(() => loadConfig(mailFiles)).toThrow(/MAIL_OUTBOX_DIR/);
   });
 });

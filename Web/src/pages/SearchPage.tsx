@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { CatchBoundary, lazyRouteComponent, useNavigate } from '@tanstack/react-router';
 import { lazy, Suspense, useEffect, useMemo, useRef, type JSX } from 'react';
 import { HARVEST_LINK, SEARCH_PATH, STATE_NAME } from '../app/addresses';
+import { useEmailConfirmed } from '../auth/useEmailConfirmed';
 import { useFilterOptions, useHuntLocations, useHuntNames, useHuntSearch, useZoneMap } from '../api/queries';
 import { hasLocationBody } from '../marks/useMarks';
 import { BackToCalendar } from '../components/calendar/BackToCalendar';
@@ -71,6 +72,7 @@ const NO_WEAPON_ORDER: readonly string[] = [];
 export function SearchPage(): JSX.Element {
   const { search, update, reset } = useSearchController();
   useRememberedSearch(search);
+  useEmailConfirmed(search);
   useCountPage(SEARCH_PATH);
   const queryClient = useQueryClient();
   const navigate = useNavigate();
