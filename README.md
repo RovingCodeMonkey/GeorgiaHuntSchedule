@@ -47,6 +47,8 @@ Copy `API/.env.example` to `API/.env` to change settings. Every value has a defa
 - `ASSISTANTS=on` mounts the public read-only `/mcp` endpoint for AI assistants (off by default). To test it from Claude
   or ChatGPT locally, start `npm run dev` with `ASSISTANTS=on` in `API/.env` and expose the API port through a temporary
   HTTPS tunnel pointing at `/mcp`.
+- `CONTACT_EMAIL` is where visitors write to. The About, Privacy and Terms pages show it, and "Report a problem" writes to it. Without
+  it the site names no address and has no such link.
 
 ### Sign-in and the admin area
 
@@ -308,6 +310,8 @@ API-only commands (`extract`, `import-geometries`, `db:migrate`, …) are listed
 
 ## Data and privacy
 
+- **What the site keeps about people** is on its own page, `/privacy`, in plain words. Questions, wrong dates and requests go to the
+  address in `CONTACT_EMAIL` (`huntgeorgia@rovingcodemonkey.io` on the live site; [set-up](docs/ops/runbook.md#the-contact-address)).
 - **Visitors:** the live site can count page visits and which search features are used, with GoatCounter on its own server: no
   cookies, nobody else's tracker, never a location. It is off unless `STATS_URL` is set.
 - **Notifications** about trips go to phones and computers through the browser makers' own services (Google, Apple, Mozilla, Microsoft),

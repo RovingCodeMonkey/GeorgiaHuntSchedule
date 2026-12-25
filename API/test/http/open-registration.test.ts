@@ -174,8 +174,9 @@ describe('sign-ups that never confirm their email', () => {
     const { entries } = await ctx.stores.audit.list({ entity: 'user', entityId: never?.id ?? '' });
     expect(entries.find((e) => e.action === 'user.delete')).toMatchObject({
       actorUserId: null,
-      after: { email: 'never@example.org', reason: 'unverified' },
+      after: { email: 'deleted user', reason: 'unverified' },
     });
+    expect(JSON.stringify(entries)).not.toContain('never@');
     // The address is free again.
     expect((await signUp(ctx, 'never@example.org')).status).toBe(200);
     expect(ctx.mailer.sent.at(-1)?.to).toBe('never@example.org');

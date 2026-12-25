@@ -23,6 +23,7 @@ import type { SeasonAnimal } from '../../domain/season-pages.js';
 import { isOffSeason, seasonPhase, type OffSeason, type SeasonDates } from '../../domain/season-phase.js';
 import { beforeText, endedText, seasonHeading } from '../../domain/season-words.js';
 import type { SharePictureText } from '../../domain/share-picture.js';
+import { SITE_PAGE_PATHS, type SitePagePath } from '../../domain/site-pages.js';
 import { georgiaToday } from '../../lib/georgia-today.js';
 import { areaFacts, latestSeason, listedAreas } from '../../services/public-pages.js';
 import { latestSeasonOverview } from '../../services/season-overview.js';
@@ -42,6 +43,7 @@ import {
 } from './content.js';
 import { fillPage, type PageContent } from './html.js';
 import { seasonContent, seasonPictureText, seasonsContent } from './season-content.js';
+import { siteContent } from './site-content.js';
 
 /** The page filled in for its address; null when there is no such state or land. */
 export async function publicPage(c: Context<AppEnv>, template: string, match: PageMatch): Promise<EncodedJson | null> {
@@ -64,6 +66,10 @@ export async function publicPage(c: Context<AppEnv>, template: string, match: Pa
   switch (match.route) {
     case '/ai-assistant':
       return kept('assistant-guide', async () => assistantGuideContent(profile, await latestSeason(stores)));
+    case '/about':
+    case '/privacy':
+    case '/terms':
+      return kept(match.route, () => aboutSite(deps, match.route as SitePagePath));
     case '/hunt/$state': {
       const dates = await responseCache.keep('season-dates', () => stores.hunts.latestSeasonDates());
       const phase = seasonPhase(dates, georgiaToday());
@@ -103,6 +109,17 @@ export async function publicPage(c: Context<AppEnv>, template: string, match: Pa
     default:
       return null;
   }
+}
+
+async function aboutSite({ stores, profile, config }: AppDeps, path: SitePagePath): Promise<PageContent> {
+  return siteContent(profile, path, {
+    stateName: profile.stateName,
+    contactEmail: config.contactEmail,
+    regulationsUrl: profile.regulations.url,
+    seasons: await stores.hunts.seasons(),
+    counts: config.statsUrl !== null,
+    assistants: config.assistants,
+  });
 }
 
 async function animalContent(deps: AppDeps, animal: SeasonAnimal, ended: boolean): Promise<PageContent> {
@@ -162,6 +179,7 @@ export function mountSiteFiles(app: Hono<AppEnv>, limit: MiddlewareHandler<AppEn
         seasonsPath(state),
         ...profile.seasonAnimals.map((a) => seasonPath(state, a.key)),
         ...(config.assistants ? [ASSISTANT_GUIDE_PATH] : []),
+        ...SITE_PAGE_PATHS,
         ...areas.map(({ id, name }) => areaPath(state, areaParam(id, name))),
       ];
       // Addresses are lower-case letters, digits, "-" and "/", so there is nothing to escape.

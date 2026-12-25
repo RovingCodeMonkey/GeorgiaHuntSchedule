@@ -67,6 +67,7 @@ const options: FilterOptions = {
   landChanges: [],
   statsUrl: null,
   assistantUrl: null,
+  contactEmail: null,
   ...IN_SEASON,
   quickFilters: [],
   publicLands: [{ id: 1, name: 'Allatoona WMA' }],

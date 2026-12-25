@@ -2,15 +2,35 @@
 
 <!-- plan
 index: Public launch readiness (privacy, terms, contact, email health)
-status: Todo
-next: Owner sets up mail for the contact address (steps in it), then build as `feat/launch-readiness`; must merge before the July launch
+status: In progress
+next: Built (Dec 25), and the owner approved the three pages. Left for the owner: mail for the contact address as part of going live, applying `base`, and the trophy sort's order
 mockups: no
-build: Opus, high
-gemini: Neon, high
+build: none
+gemini: none
 -->
 
-Status: **Todo** (Dec 22, 2026). Found by the [site review](../history/2026-12-site-review.md). The owner decided the
+Status: **In progress** (Dec 25, 2026): everything here is built, and what is left is [the owner's](#whats-left-for-the-owner). Found by the [site review](../history/2026-12-site-review.md). The owner decided the
 site is free and for any Georgia hunter (Dec 22). Claims no migration.
+
+## What's left, for the owner
+
+- [x] **Read and approve the three pages** (Dec 25, 2026). Their words are in `API/src/domain/site-pages.ts`.
+- [ ] **When going live, make the contact address work** ([the steps](../ops/runbook.md#the-contact-address)), before `infra/terraform/base` is applied.
+      The owner moved this from before the merge to the first deploy (Dec 25): the site isn't live, and names no address until `CONTACT_EMAIL` is set.
+- [ ] Then apply `infra/terraform/base` ([how](../../infra/terraform/README.md)) and open the link in Amazon's confirmation email, or no alarm arrives.
+- [ ] [Check the trophy sort's order](#owners-task-check-the-trophy-sorts-order).
+
+Then this plan moves to `docs/history/`. The [launch checklist](../ops/launch-checklist.md) holds the rest.
+
+## How it was built, where that differs from the text below
+
+- **The bounce alarm is at 2%, not 3%.** Amazon now asks for less than 2%, and names that number for an alarm.
+- **Alarms go to the contact address** (`alarm_email` in `infra/terraform/base/variables.tf`), which is public already.
+- **Without `CONTACT_EMAIL`** the pages name no address and "Report a problem" isn't there, so nobody writes to an address that bounces.
+- **Staff entries that stay** are those about people who are or ever were staff. For everyone else a deletion by the person, by staff or by
+  the seven-day sweep also clears names and typed reasons, not only the email.
+- **Staff deleting an account** now passes its trips on, as deleting your own does. Before, the trips went with it.
+- The line "Always confirm dates with the official Georgia DNR regulations." left the filters: the new one stands where the dates are.
 
 ## Why
 
@@ -88,8 +108,8 @@ email addresses, phone numbers, hunting plans and friendships from strangers. To
 
 ## Owner's task: make the contact address work
 
-**Not done yet.** Until it is, mail to the address bounces, so this must be finished before the About and Privacy pages go
-live. It is also on the opening checklist in [the build order](README.md). `rovingcodemonkey.io`'s DNS is at Namecheap,
+**Not done yet**, and part of going live (owner, Dec 25). Until it is, mail to the address bounces, so `CONTACT_EMAIL` stays blank and the
+pages name no address. It is on the [launch checklist](../ops/launch-checklist.md). `rovingcodemonkey.io`'s DNS is at Namecheap,
 which forwards mail for free ([Namecheap's steps](https://www.namecheap.com/support/knowledgebase/article.aspx/308/2214/how-to-set-up-free-email-forwarding/)):
 
 - [ ] First check whether `rovingcodemonkey.io` already receives mail anywhere. Free forwarding can't run beside another
@@ -108,9 +128,9 @@ Left from the [trophy sorts](../history/2026-12-trophy-sort/README.md) (section 
 `npm run recommend -w @ga-hunts/api -- --sort=trophy --lat=… --lon=…` for a few towns and look at the top 20. The two
 numbers to adjust are the 40″ step (`trophy.stepInches`) and the half weight for estimates (`antlerFactor`).
 
-## Question for the owner
+## Answered by the owner (Dec 25, 2026)
 
-1. **May the About page name you?** The default is "run by a Georgia hunter", with no name.
+- **The About page doesn't name the owner.** It says "run by a Georgia hunter", and the owner approved the page with those words.
 
 ## Tests
 

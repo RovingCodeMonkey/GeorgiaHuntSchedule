@@ -55,6 +55,48 @@ run "access" {
   }
 }
 
+run "email_health" {
+  command = plan
+
+  # As above: not the email records.
+  plan_options {
+    target = [
+      aws_cloudwatch_metric_alarm.email_health,
+      aws_sesv2_account_suppression_attributes.site,
+      aws_sns_topic_subscription.email_health,
+    ]
+  }
+
+  assert {
+    condition = { for alarm in aws_cloudwatch_metric_alarm.email_health : alarm.metric_name => alarm.threshold } == {
+      "Reputation.BounceRate"    = 0.02
+      "Reputation.ComplaintRate" = 0.0005
+    }
+    error_message = "The alarms don't come at 2% bounces and 0.05% complaints, which Amazon counts as shares of 1."
+  }
+
+  assert {
+    condition     = toset(aws_sesv2_account_suppression_attributes.site.suppressed_reasons) == toset(["BOUNCE", "COMPLAINT"])
+    error_message = "An address that bounced or complained would get more email."
+  }
+
+  assert {
+    condition     = aws_sns_topic_subscription.email_health.protocol == "email" && aws_sns_topic_subscription.email_health.endpoint == "huntgeorgia@rovingcodemonkey.io"
+    error_message = "The alarms don't go to the owner's email."
+  }
+}
+
+run "not_an_alarm_email" {
+  command = plan
+  plan_options {
+    target = [aws_sns_topic_subscription.email_health]
+  }
+  variables {
+    alarm_email = "huntgeorgia"
+  }
+  expect_failures = [var.alarm_email]
+}
+
 run "not_a_host_name" {
   command = plan
   variables {

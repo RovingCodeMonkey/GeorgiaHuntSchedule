@@ -5,8 +5,18 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../../src/app.js';
 import { loadConfig } from '../../src/config/env.js';
 import { georgiaProfile } from '../../src/config/profiles/georgia.js';
+import { ASSISTANT_CHANGE_RETENTION_DAYS } from '../../src/domain/assistants.js';
 import type { SharePictures, SharePictureText } from '../../src/domain/share-picture.js';
+import { TOLD_AFTER_MS } from '../../src/domain/trip-due.js';
+import {
+  FOLLOWERS_KEPT_DAYS,
+  PHONE_PLACES_KEPT_MS,
+  PHONE_TRIP_DAYS,
+  TRIP_LOG_KEPT_DAYS,
+} from '../../src/domain/trip-events.js';
+import { UNVERIFIED_KEEP_DAYS } from '../../src/infra/auth/unverified.js';
 import { createLogger } from '../../src/lib/logger.js';
+import { SIGN_INS_KEEP_MONTHS } from '../../src/services/housekeeping.js';
 import { seedHunts } from '../helpers/hunt-fixture.js';
 import { memoryStores } from '../helpers/stores.js';
 
@@ -334,6 +344,7 @@ describe('robots.txt and sitemap.xml', () => {
       (m) => m[1]?.replace(SITE, '') ?? '',
     );
     expect(paths.map((p) => p.replace(/\d+/, 'N')).sort()).toEqual([
+      '/about',
       '/hunt/georgia',
       '/hunt/georgia/area/N-far-wma',
       '/hunt/georgia/area/N-near-wma',
@@ -341,6 +352,8 @@ describe('robots.txt and sitemap.xml', () => {
       '/hunt/georgia/harvest',
       '/hunt/georgia/seasons',
       ...georgiaProfile.seasonAnimals.map((a) => `/hunt/georgia/seasons/${a.key}`).sort(),
+      '/privacy',
+      '/terms',
     ]);
     for (const path of paths) expect((await app.request(path)).status, path).toBe(200);
 
@@ -360,6 +373,53 @@ describe('robots.txt and sitemap.xml', () => {
       expect(page).toContain('Map and Dates</title>');
     },
   );
+});
+
+describe('the About, Privacy and Terms pages', () => {
+  it('have their own title, address and one heading, and link to each other', async () => {
+    const { html } = await site();
+    expect(headOf(await html('/about'))).toMatchObject({
+      title: 'About Georgia Hunting Seasons',
+      canonical: `${SITE}/about`,
+      h1: 'About this site',
+    });
+    expect(headOf(await html('/privacy'))).toMatchObject({ canonical: `${SITE}/privacy`, h1: 'Privacy' });
+    const terms = await html('/terms');
+    expect(headOf(terms)).toMatchObject({ canonical: `${SITE}/terms`, h1: 'Terms' });
+    expect(terms).toContain('<a href="/privacy">privacy page</a>');
+    expect(terms).toContain('<a href="https://georgiawildlife.com/regulations">read the official regulations</a>');
+  });
+
+  it('say only what this site has: an address, a counter, assistants', async () => {
+    const bare = await site();
+    const privacy = await bare.html('/privacy');
+    expect(privacy).not.toMatch(/mailto:|Counting visits|AI assistants/);
+    expect(await bare.html('/about')).not.toMatch(/mailto:|Something wrong/);
+
+    const full = await site({
+      APP_URL: SITE,
+      CONTACT_EMAIL: 'help@hunts.example.org',
+      STATS_URL: 'https://stats.example.org',
+      ASSISTANTS: 'on',
+    });
+    const all = await full.html('/privacy');
+    expect(all).toContain('<a href="mailto:help@hunts.example.org">help@hunts.example.org</a>');
+    expect(all).toContain('<h2>Counting visits</h2>');
+    expect(all).toContain('<h2>AI assistants</h2>');
+    expect(await full.html('/about')).toContain('We have the booklet');
+  });
+
+  it('give the periods the site really keeps to', async () => {
+    const { html } = await site({ APP_URL: SITE, ASSISTANTS: 'on' });
+    const privacy = await html('/privacy');
+    expect(privacy).toContain(`deleted after ${String(SIGN_INS_KEEP_MONTHS)} months`);
+    expect(privacy).toContain(`deleted ${String(TRIP_LOG_KEPT_DAYS)} days after everyone is home safe`);
+    expect(privacy).toContain(`changes for ${String(ASSISTANT_CHANGE_RETENTION_DAYS)} days`);
+    expect(privacy).toContain(`deleted after ${String(UNVERIFIED_KEEP_DAYS)} days`);
+    // "an hour after everyone is home safe", "3 hours overdue" and "a week after": change the words with these.
+    expect([PHONE_PLACES_KEPT_MS, TOLD_AFTER_MS].map((ms) => ms / 3_600_000)).toEqual([1, 3]);
+    expect([FOLLOWERS_KEPT_DAYS, PHONE_TRIP_DAYS]).toEqual([7, 7]);
+  });
 });
 
 describe('the pictures of shared links', () => {

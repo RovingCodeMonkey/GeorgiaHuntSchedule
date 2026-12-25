@@ -26,6 +26,7 @@ const filtersOf = (assistantUrl: string | null): FilterOptions => ({
   landChanges: [],
   statsUrl: null,
   assistantUrl,
+  contactEmail: null,
   ...IN_SEASON,
   quickFilters: QUICK_FILTERS,
   publicLands: [{ id: 1, name: 'Allatoona WMA' }],

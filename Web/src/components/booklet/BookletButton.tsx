@@ -4,7 +4,7 @@ import { IconBook2 } from '@tabler/icons-react';
 import type { JSX } from 'react';
 import type { HuntDto } from '../../api/client';
 import { huntTitle } from '../../search/format';
-import { HuntBooklet } from './BookletExcerpt';
+import { LazyHuntSource } from './LazyHuntSource';
 
 /**
  * A small "Booklet" button that opens the hunt's booklet listing or table row in a modal; the text
@@ -36,7 +36,7 @@ export function BookletButton({
         </Anchor>
       )}
       <Modal opened={opened} onClose={close} title={name} size="lg">
-        <HuntBooklet hunt={hunt} enabled={opened} size="sm" />
+        <LazyHuntSource hunt={hunt} enabled={opened} size="sm" />
       </Modal>
     </>
   );

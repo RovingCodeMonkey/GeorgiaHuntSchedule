@@ -15,10 +15,10 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 | [Analytics and SEO](2026-12-analytics-and-seo/README.md)                                                                        | In progress | Parts 1 to 4 are built; what is left is the owner's, once the site is live (part 5 and the checks by hand)                                                                                                        | Yes     | No PR               | No PR                      |
 | [Guide and prompts for using an AI assistant](2026-12-assistant-guide/README.md)                                                | In progress | PR 2 (`feat/assistant-guide`) built; run "Try the prompts for real" against a tunnel before merging, then move to history                                                                                         | Yes     | Opus, medium        | Orchestrator (Neon)        |
 | [AWS deployment](2026-12-aws-deployment.md)                                                                                     | In progress | The owner's first deploy, by the runbook (docs/ops/runbook.md), which has the uptime check too; the site's address will likely be huntgeorgia.rovingcodemonkey.io                                                 | No      | No PR               | No PR                      |
+| [Public launch readiness (privacy, terms, contact, email health)](2026-12-launch-readiness.md)                                  | In progress | Built (Dec 25), and the owner approved the three pages. Left for the owner: mail for the contact address as part of going live, applying `base`, and the trophy sort's order                                      | No      | No PR               | No PR                      |
 | [Trips: the shared design (who sees what, the overdue steps, data, messaging)](2026-12-trips/README.md)                         | In progress | Stages 1 and 2 and home safe from the phone are built; next is stage 3, `feat/trip-messages`. Before announcing trips, the owner tries an evening on real phones (its own plan)                                   | Yes     | No PR               | No PR                      |
 | [Check that the leaner Claude Code setup works](2026-12-claude-setup-follow-up.md)                                              | Todo        | The owner compares `/usage` on January 6, 2027 (CI's short path passed on PR #197)                                                                                                                                | No      | No PR               | No PR                      |
 | [Help and FAQ page](2026-12-help-page.md)                                                                                       | Todo        | Once Phase 2 copy settles, fix stale prose below and build as `feat/help-page` (no migration)                                                                                                                     | No      | Sonnet, medium      | Helium, high               |
-| [Public launch readiness (privacy, terms, contact, email health)](2026-12-launch-readiness.md)                                  | Todo        | Owner sets up mail for the contact address (steps in it), then build as `feat/launch-readiness`; must merge before the July launch                                                                                | No      | Opus, high          | Neon, high                 |
 | [The load test on the real server](2026-12-load-test.md)                                                                        | Todo        | Run `scripts/load-test.mjs` once against the Lightsail server, before the site opens in July; nothing to build                                                                                                    | No      | No PR               | No PR                      |
 | [A name on every straight side of an area's edge on the map](2026-12-map-edge-names-on-every-side.md)                           | Todo        | Build as `feat/map-edge-sides` (no migration), only if the edge names are missed in use                                                                                                                           | No      | Opus, medium        | Orchestrator (Neon)        |
 | [Places still without a map of their own](2026-12-places-without-maps.md)                                                       | Todo        | Staff add Hensen and Wayne State Farm VPAs as lands; owner checks the eight access points                                                                                                                         | No      | No PR               | No PR                      |
@@ -51,9 +51,6 @@ names one.
 
 ### Now, by the owner (waiting on these costs time later)
 
-- **Set up mail for `huntgeorgia@rovingcodemonkey.io`** at Namecheap. The address is chosen but doesn't exist yet. About ten
-  minutes; the steps are in [launch readiness](2026-12-launch-readiness.md).
-- **Say whether the About page names you** ([launch readiness](2026-12-launch-readiness.md)). The default is no.
 - **Request AWS SES production access & Route 53 NS delegation** ([AWS deployment](2026-12-aws-deployment.md)).
 - **Say how much `/health` shows the public** ([plan](2026-12-security-hygiene.md); the default keeps it as it is) and **check trophy sort weights**
   ([launch readiness](2026-12-launch-readiness.md)).
@@ -135,7 +132,9 @@ the season.
 5. The rest of [analytics and SEO](2026-12-analytics-and-seo/README.md). `feat/server-page-heads` and
    `feat/visit-counts` are **done**; the owner turns counting on by the [runbook](../ops/runbook.md#visit-counts).
    `feat/season-pages` is **done** too. What is left is the owner's, after launch.
-6. [Public launch readiness](2026-12-launch-readiness.md): privacy, terms, contact, email health.
+6. **Built:** [public launch readiness](2026-12-launch-readiness.md): privacy, terms, contact, email health. What is left is the owner's:
+   mail for the contact address, as the first step of the [first deploy](../ops/runbook.md#first-deploy), and the
+   [launch checklist](../ops/launch-checklist.md).
 7. **Done:** [A useful front page between seasons, and area cards in season](../history/2026-12-between-seasons/README.md).
 8. **Done:** [Security and housekeeping follow-ups](../history/2026-12-security-hygiene.md). Only the owner's choice about
    [`/health`](2026-12-security-hygiene.md) is left.
@@ -153,19 +152,7 @@ the season.
 
 ### Before the site opens (July)
 
-All of these are true, or the launch waits:
-
-- [x] Exports off the request thread (Phase 2 item 1).
-- [ ] Phase 0 plans, open registration's section 5, launch readiness, between seasons, caching, hunt-seed drift, and
-      the security follow-ups are merged.
-- [ ] A restore, a rebuild and a rollback have each been done once on the real server.
-- [ ] The [uptime check](../ops/runbook.md#uptime-check) alerts the owner.
-- [ ] The [load test](2026-12-load-test.md) has been run once on the real server.
-- [ ] A test message to `huntgeorgia@rovingcodemonkey.io`, sent from another address, reaches the owner's inbox.
-- [ ] A sign-up email reaches a Gmail and an Outlook inbox from the site's own domain, outside the SES sandbox.
-- [ ] The first admin can sign in with the authenticator app on the live site, and its backup codes are stored somewhere
-      other than the phone. The owner is the only person running the site (Dec 22), so nobody else can let them back in.
-- [ ] The site has been used on a real iPhone and a real Android phone, on mobile data.
+Everything on the [launch checklist](../ops/launch-checklist.md) is true, or the launch waits. Who checked each item, and when, is written there.
 
 ### Phase 3: before the August 2027 booklet
 

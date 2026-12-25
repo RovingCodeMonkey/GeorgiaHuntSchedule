@@ -19,6 +19,17 @@ variable "google_site_verification" {
   }
 }
 
+variable "alarm_email" {
+  description = "Who hears when the site's email bounces or is reported as spam. The contact address, which forwards to the owner. It is public already, so it stands here, and no later apply forgets it. Changing it sends a new confirmation link (../README.md)."
+  type        = string
+  default     = "huntgeorgia@rovingcodemonkey.io"
+
+  validation {
+    condition     = can(regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", var.alarm_email))
+    error_message = "One email address, such as you@example.org."
+  }
+}
+
 variable "bucket_prefix" {
   description = "Start of every bucket name. Names are shared by all of AWS: ../README.md checks them first. The bucket in both versions.tf files must match."
   type        = string

@@ -192,7 +192,13 @@ export function createUserAdmin(deps: UserAdminDeps): UserAdmin {
       notSelf(userId, by, 'delete');
       const before = await findUser(userId);
       await translate(() => auth.api.removeUser({ headers: by.headers, body: { userId } }));
-      await record(by, 'user.remove', userId, { email: before.email });
+      await audit.recordDeletedUser({
+        actor: by.actor,
+        action: 'user.remove',
+        entity: 'user',
+        entityId: userId,
+        after: { email: before.email, role: before.role ?? null },
+      });
     },
 
     async resendInvite(userId, by) {

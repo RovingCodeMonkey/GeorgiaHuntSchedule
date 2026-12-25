@@ -6,6 +6,7 @@ import { Link } from '@tanstack/react-router';
 import { useMemo, useState, type JSX } from 'react';
 import { z } from 'zod';
 import { authClient } from '../../auth/client';
+import { AnchorLink } from '../../components/AnchorLink';
 import { authErrorMessage } from '../../auth/messages';
 import { CONFIRMED_PATH } from '../../auth/redirect';
 import { useMe } from '../../auth/session';
@@ -150,6 +151,17 @@ export function RegisterPage(): JSX.Element {
           <Button type="submit" loading={busy}>
             Create account
           </Button>
+          <Text size="xs" c="dimmed" ta="center">
+            By creating an account you accept the{' '}
+            <AnchorLink to="/terms" inherit underline="always">
+              terms
+            </AnchorLink>
+            . The{' '}
+            <AnchorLink to="/privacy" inherit underline="always">
+              privacy page
+            </AnchorLink>{' '}
+            says what we keep.
+          </Text>
         </Stack>
       </form>
       <Text size="sm" ta="center">

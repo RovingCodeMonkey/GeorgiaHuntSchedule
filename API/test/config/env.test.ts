@@ -37,6 +37,12 @@ describe('loadConfig', () => {
     expect(() => loadConfig({ STATS_URL: 'stats.example.org' })).toThrow(ConfigError);
   });
 
+  it('takes an email address as CONTACT_EMAIL, or none', () => {
+    expect(loadConfig({ CONTACT_EMAIL: '' }).contactEmail).toBeNull();
+    expect(loadConfig({ CONTACT_EMAIL: 'help@hunts.example.org' }).contactEmail).toBe('help@hunts.example.org');
+    expect(() => loadConfig({ CONTACT_EMAIL: 'hunts.example.org' })).toThrow(ConfigError);
+  });
+
   it('watches the launcher named by GA_PARENT_PID, never in production', () => {
     expect(loadConfig({}).parentPid).toBeNull();
     expect(loadConfig({ GA_PARENT_PID: '4242' }).parentPid).toBe(4242);

@@ -52,7 +52,7 @@ export interface LookupStore {
 /** Who made a change and in which request. */
 export interface AuditActor {
   readonly userId: string | null;
-  /** Human-readable, kept after the user is deleted (their email at the time). */
+  /** Human-readable: their email at the time. Kept after a staff member's account is deleted; a user's becomes `DELETED_USER`. */
   readonly label: string | null;
   readonly requestId: string | null;
 }
@@ -110,9 +110,19 @@ export interface AuditQuery {
   readonly offset?: number;
 }
 
-/** Append-only: entries are never updated or deleted. */
+/** What stands in an entry for the email and name of someone whose account was deleted. */
+export const DELETED_USER = 'deleted user';
+
+/** Append-only, with two exceptions for the privacy of people who aren't staff: `recordDeletedUser` and `deleteOldSignIns`. */
 export interface AuditStore {
   record(entry: AuditEntryInput): Promise<void>;
+  /**
+   * Writes the entry about a deleted account, and in the same transaction takes that person's email, name and any reason
+   * staff typed out of every entry. The entries of someone who is or ever was staff stay as they are.
+   */
+  recordDeletedUser(entry: AuditEntryInput & { readonly entity: 'user'; readonly entityId: string }): Promise<void>;
+  /** Deletes the sign-ins from before `before`, but for those of people who are or ever were staff. Returns how many. */
+  deleteOldSignIns(before: Date): Promise<number>;
   /** Newest first. */
   list(query?: AuditQuery): Promise<{ readonly total: number; readonly entries: AuditEntry[] }>;
 }

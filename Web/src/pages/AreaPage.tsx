@@ -63,6 +63,8 @@ import { showsRut } from '../area/rut';
 import { SeasonTimeline } from '../components/area/SeasonTimeline';
 import { ButtonLink } from '../components/ButtonLink';
 import { EmptyState } from '../components/EmptyState';
+import { OfficialNote } from '../components/OfficialNote';
+import { ReportProblem } from '../components/ReportProblem';
 import { OfflineUnavailableState } from '../components/OfflineUnavailableState';
 import { BackShell } from '../components/layout/BackShell';
 import layout from '../components/layout/layout.module.css';
@@ -404,6 +406,10 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
           )}
         </Tabs.Panel>
       </Tabs>
+      <Group gap="xs" justify="space-between" wrap="wrap">
+        <OfficialNote />
+        {land.data && <ReportProblem about={{ area: land.data.name, landId: id, season }} size="xs" />}
+      </Group>
     </Stack>
   );
 

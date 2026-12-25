@@ -18,6 +18,7 @@ import {
   IconCheck,
   IconDeviceDesktop,
   IconDotsVertical,
+  IconInfoCircle,
   IconMoon,
   IconShare,
   IconSparkles,
@@ -103,15 +104,15 @@ export function SettingsMenu({ share: shareKind = 'search' }: { readonly share?:
         <MenuItemLink {...SEASONS_LINK} leftSection={<IconCalendarEvent size={16} />} closeMenuOnClick>
           Seasons
         </MenuItemLink>
-        {assistantUrl === null && <Menu.Divider />}
         {assistantUrl !== null && (
-          <>
-            <Menu.Item component={Link} to="/ai-assistant" leftSection={<IconSparkles size={16} />} closeMenuOnClick>
-              Plan with an AI assistant
-            </Menu.Item>
-            <Menu.Divider />
-          </>
+          <Menu.Item component={Link} to="/ai-assistant" leftSection={<IconSparkles size={16} />} closeMenuOnClick>
+            Plan with an AI assistant
+          </Menu.Item>
         )}
+        <MenuItemLink to="/about" leftSection={<IconInfoCircle size={16} />} closeMenuOnClick>
+          About, privacy and terms
+        </MenuItemLink>
+        <Menu.Divider />
         <Menu.Label>Appearance</Menu.Label>
         <Stack gap="sm" px="xs" pb="xs">
           <SegmentedControl

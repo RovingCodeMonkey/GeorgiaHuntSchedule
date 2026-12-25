@@ -104,6 +104,7 @@ services:
       VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
       VAPID_SUBJECT: ${VAPID_SUBJECT:-}
       ASSISTANTS: ${ASSISTANTS:-}
+      CONTACT_EMAIL: ${CONTACT_EMAIL:-}
     volumes:
       - data:/data
     healthcheck:

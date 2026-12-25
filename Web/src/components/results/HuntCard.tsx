@@ -1,7 +1,7 @@
 import { Badge, Button, Card, Collapse, Group, Stack, Text } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { IconCalendarEvent, IconChartBar, IconMapPin, IconStack2, IconTarget } from '@tabler/icons-react';
-import type { JSX } from 'react';
+import { useState, type JSX } from 'react';
 import { areaPageLink } from '../../app/addresses';
 import type { HuntDto } from '../../api/client';
 import { dateRangeLabel, huntTitle, milesLabel } from '../../search/format';
@@ -28,7 +28,7 @@ import { AntlerBadge } from './AntlerBadge';
 import { countyLabel, spokenLabel } from '../../antlers/antlers';
 import { averageHint, buckHistoryLine, historyLine } from './harvest';
 import { TagBadges } from './TagBadges';
-import { HuntBooklet } from '../booklet/BookletExcerpt';
+import { LazyHuntSource } from '../booklet/LazyHuntSource';
 
 const NO_DATES: DateWindow = {};
 
@@ -36,8 +36,8 @@ const NO_DATES: DateWindow = {};
 const CARD_DATA_LINES = 2;
 
 /**
- * One hunt, compact; tap "Details" for counties, notes and the booklet's own listing ("From the booklet",
- * loaded when Details opens; today's one line for hunts without one).
+ * One hunt, compact; tap "Details" for counties, notes, the booklet's own listing ("From the booklet",
+ * loaded when Details opens; today's one line for hunts without one) and "Report a problem".
  * `areaLink` (default on) links to the hunt's area page; the area page itself turns it off.
  * Signed in, the user's mark (Interested, Going) shows at the bottom right and changes from there.
  * Deer hunts at a land with rut data get a rut line for `searchDates` (absent = the whole hunt), or
@@ -72,6 +72,8 @@ export function HuntCard({
   readonly onPreviewOnMap?: ((on: boolean) => void) | undefined;
 }): JSX.Element {
   const [opened, { toggle }] = useDisclosure(false);
+  /** Details have been open: what they load stays, so closing them again folds it away smoothly. */
+  const [seen, setSeen] = useState(false);
   const preview = useMapPreview(onPreviewOnMap);
   const dates = dateRangeLabel(hunt.start_date, hunt.end_date);
   const distance = milesLabel(hunt.distance_miles);
@@ -180,7 +182,15 @@ export function HuntCard({
         {shown}
         <TagBadges tags={hunt.specifications} />
         <Group gap="xs" wrap="wrap">
-          <Button variant="subtle" size="compact-sm" onClick={toggle} aria-expanded={opened}>
+          <Button
+            variant="subtle"
+            size="compact-sm"
+            onClick={() => {
+              setSeen(true);
+              toggle();
+            }}
+            aria-expanded={opened}
+          >
             {opened ? 'Hide details' : 'Details'}
           </Button>
           {areaLink && hunt.public_land_id !== null && (
@@ -214,12 +224,17 @@ export function HuntCard({
             {hunt.specifications_text && <Detail label="Specifications" value={hunt.specifications_text} />}
             {hunt.bag_limit_notes && <Detail label="Notes" value={hunt.bag_limit_notes} />}
             {hunt.corps && <CorpsDetails corps={hunt.corps} />}
-            {hunt.hog_rule ? (
-              <Detail label="Seasons it follows" value={hogSeasonLines(hunt.hog_rule).join('; ')} />
-            ) : hunt.corps?.rule_made ? (
-              <Detail label="Seasons it follows" value={hunt.source_text.replace(/^Follows Georgia’s seasons: /, '')} />
-            ) : (
-              <HuntBooklet hunt={hunt} enabled={opened} />
+            {seen && (
+              <LazyHuntSource hunt={hunt} enabled={opened}>
+                {hunt.hog_rule ? (
+                  <Detail label="Seasons it follows" value={hogSeasonLines(hunt.hog_rule).join('; ')} />
+                ) : hunt.corps?.rule_made ? (
+                  <Detail
+                    label="Seasons it follows"
+                    value={hunt.source_text.replace(/^Follows Georgia’s seasons: /, '')}
+                  />
+                ) : undefined}
+              </LazyHuntSource>
             )}
           </Stack>
         </Collapse>

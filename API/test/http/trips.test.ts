@@ -329,5 +329,10 @@ describe('/api/trips', () => {
     expect(left?.me.role).toBe('maker');
     expect(left?.people.map((p) => p.user.id)).toEqual([bob.userId]);
     expect(left?.plans.every((p) => p.added_by === bob.userId)).toBe(true);
+    // Nor does the change history keep her address.
+    const { entries } = await ctx.stores.audit.list({ limit: 500 });
+    expect(entries.filter((e) => e.entityId === ann.userId).map((e) => e.action)).toContain('user.delete');
+    expect(JSON.stringify(entries)).not.toContain('ann@example.org');
+    expect(JSON.stringify(entries)).toContain('bob@example.org');
   });
 });

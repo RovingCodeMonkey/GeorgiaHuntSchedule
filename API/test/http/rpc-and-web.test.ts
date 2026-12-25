@@ -200,6 +200,16 @@ describe('serving the built Web app', () => {
     );
   });
 
+  it('gives the contact address only when CONTACT_EMAIL is set', async () => {
+    const contactEmail = async (env: Record<string, string>) => {
+      const { app } = appWith({ WEB_DIST: fakeDist(), ...env });
+      const filters = (await (await app.request('/api/hunts/filters')).json()) as { contactEmail: string | null };
+      return filters.contactEmail;
+    };
+    expect(await contactEmail({ CONTACT_EMAIL: '' })).toBeNull();
+    expect(await contactEmail({ CONTACT_EMAIL: 'help@hunts.example.org' })).toBe('help@hunts.example.org');
+  });
+
   describe('addresses', () => {
     const where = (res: Response) => [res.status, res.headers.get('location')];
 

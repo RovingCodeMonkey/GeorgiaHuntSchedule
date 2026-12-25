@@ -249,8 +249,7 @@ export function FilterPanel(props: FilterPanelProps): JSX.Element {
         Reset all filters
       </Button>
       <Text size="xs" c="dimmed">
-        Map data © OpenStreetMap contributors (OpenFreeMap) and USGS The National Map. Always confirm dates with the
-        official Georgia DNR regulations.
+        Map data © OpenStreetMap contributors (OpenFreeMap) and USGS The National Map.
       </Text>
     </Stack>
   );
