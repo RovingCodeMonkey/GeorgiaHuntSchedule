@@ -319,5 +319,5 @@ What the last PR did differently from sections 7 and 8, and why:
 
 The review that day left a list for the third PR (#198). In it: the count of trip invites on the account menu, also read
 out, and invites on the Trips page. Not in it, and now at the start of
-[stage 2](../plans/2026-12-trips-2-check-ins.md): asking for changes while a trip is open, place names in the invite
+[stage 2](2026-12-trips-2-check-ins.md): asking for changes while a trip is open, place names in the invite
 email, and a member's own dates in `tripNow()`.

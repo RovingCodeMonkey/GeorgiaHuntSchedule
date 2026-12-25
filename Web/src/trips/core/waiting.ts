@@ -1,7 +1,7 @@
 /**
  * Check-ins that wait on the phone for a signal, and trips opened from the phone's own copy (pure). A waiting check-in is
  * never called sent: the page shows it as this user's own word, marked as waiting, and says what the others still go by.
- * Plan: docs/plans/2026-12-trips-2-check-ins.md, section 8.
+ * Plan: docs/history/2026-12-trips-2-check-ins.md, section 8.
  */
 import type {
   PublicLandDto,

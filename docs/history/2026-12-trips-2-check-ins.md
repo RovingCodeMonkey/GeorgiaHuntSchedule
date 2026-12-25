@@ -1,16 +1,12 @@
 # Plan: Trips, stage 2: check-ins, following from home, and overdue notices
 
-<!-- plan
-index: Trips, stage 2: check-ins, home safe, following from home, overdue notices, phone notifications, no signal
-status: In progress
-next: PRs 1 (check-ins), 2 (late notices), 3 (following from home) and 5 (no signal) are built; next is PR 4 `feat/push-notifications` (next free migration)
-mockups: yes
-build: Opus, high
-gemini: Neon, extra
--->
+Status: **Done** (Dec 25, 2026), as five PRs: `feat/trip-checkins` (#212, migration `0045_trip_check_ins`), `feat/trip-overdue` (#220,
+`0046_trip_overdue`), `feat/trip-followers` (#230, `0047_trip_followers`), `feat/trip-offline` (#243) and phone notifications (the last,
+`0049_push_notifications`). What is left is the owner's: [the keys and an evening on real phones](../plans/2026-12-trips-on-real-phones.md).
 
-Status: **In progress** (Dec 24, 2026): four of the five PRs are built, all but the fourth (phone notifications). Read the [shared design](2026-12-trips/README.md) first, above all "Who sees what" and
-"The overdue steps". Needs [stage 1](../history/2026-12-trips-1-plan.md) (done).
+> Historical record, kept for the reasoning and how each PR differed from the plan. The current rules are in
+> [the trips screen file](../design/screens/trips.md) and [Trips](../architecture/trips.md). The [shared design](../plans/2026-12-trips/README.md)
+> and the later stages are still plans.
 
 ## What the user gets
 
@@ -26,18 +22,18 @@ Status: **In progress** (Dec 24, 2026): four of the five PRs are built, all but 
 
 ## Designs
 
-In [mockups](2026-12-trips/mockups/). Pages 3 to 6 of the canvas.
+In [mockups](../plans/2026-12-trips/mockups/). Pages 3 to 6 of the canvas.
 
 | Screen                       | Pictures                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Any page, while a trip is on | [OnStrip](2026-12-trips/mockups/OnStrip.html)                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| The trip today               | [OnPlan](2026-12-trips/mockups/OnPlan.html), [dark](2026-12-trips/mockups/OnDark.html), [desktop](2026-12-trips/mockups/OnPlanWide.html)                                                                                                                                                                                                                                                                                                                               |
-| Checking in                  | [leaving](2026-12-trips/mockups/OnCheckin.html), [arrived](2026-12-trips/mockups/OnArrived.html), [home safe](2026-12-trips/mockups/OnHomeSheet.html), [afterwards](2026-12-trips/mockups/OnHome.html), [your vehicle](2026-12-trips/mockups/PlanVehicle.html)                                                                                                                                                                                                         |
-| Overdue                      | [asked](2026-12-trips/mockups/OnLate.html), [by email](2026-12-trips/mockups/MailAsk.html), [the page its button opens](2026-12-trips/mockups/OnAnswer.html), [an hour later](2026-12-trips/mockups/OnOverdue.html), [the group is told](2026-12-trips/mockups/OnMissing.html), [on a desktop](2026-12-trips/mockups/OnMissingWide.html), [in the messages](2026-12-trips/mockups/OnTold.html) (stage 3), [answering for a friend](2026-12-trips/mockups/OnHeard.html) |
-| Letting someone follow       | [the sheet](2026-12-trips/mockups/FollowShare.html), [the link](2026-12-trips/mockups/FollowLink.html)                                                                                                                                                                                                                                                                                                                                                                 |
-| What the link shows          | [out](2026-12-trips/mockups/FollowOn.html), [overdue](2026-12-trips/mockups/FollowOverdue.html), [3 hours overdue](2026-12-trips/mockups/FollowLate.html), [home](2026-12-trips/mockups/FollowHome.html), [stopped](2026-12-trips/mockups/FollowStopped.html), [desktop](2026-12-trips/mockups/FollowOnWide.html)                                                                                                                                                      |
-| Emails                       | [arrived](2026-12-trips/mockups/MailArrived.html), [3 hours overdue](2026-12-trips/mockups/MailLate.html), [home safe](2026-12-trips/mockups/MailHome.html)                                                                                                                                                                                                                                                                                                            |
-| Phone notifications          | [the question](2026-12-trips/mockups/NotifyAsk.html), [the extra step on an iPhone](2026-12-trips/mockups/NotifyIphone.html), [what they say](2026-12-trips/mockups/NotifyTexts.html), [choosing them](2026-12-trips/mockups/NotifyAccount.html)                                                                                                                                                                                                                       |
+| Any page, while a trip is on | [OnStrip](../plans/2026-12-trips/mockups/OnStrip.html)                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| The trip today               | [OnPlan](../plans/2026-12-trips/mockups/OnPlan.html), [dark](../plans/2026-12-trips/mockups/OnDark.html), [desktop](../plans/2026-12-trips/mockups/OnPlanWide.html)                                                                                                                                                                                                                                                                                                                               |
+| Checking in                  | [leaving](../plans/2026-12-trips/mockups/OnCheckin.html), [arrived](../plans/2026-12-trips/mockups/OnArrived.html), [home safe](../plans/2026-12-trips/mockups/OnHomeSheet.html), [afterwards](../plans/2026-12-trips/mockups/OnHome.html), [your vehicle](../plans/2026-12-trips/mockups/PlanVehicle.html)                                                                                                                                                                                                         |
+| Overdue                      | [asked](../plans/2026-12-trips/mockups/OnLate.html), [by email](../plans/2026-12-trips/mockups/MailAsk.html), [the page its button opens](../plans/2026-12-trips/mockups/OnAnswer.html), [an hour later](../plans/2026-12-trips/mockups/OnOverdue.html), [the group is told](../plans/2026-12-trips/mockups/OnMissing.html), [on a desktop](../plans/2026-12-trips/mockups/OnMissingWide.html), [in the messages](../plans/2026-12-trips/mockups/OnTold.html) (stage 3), [answering for a friend](../plans/2026-12-trips/mockups/OnHeard.html) |
+| Letting someone follow       | [the sheet](../plans/2026-12-trips/mockups/FollowShare.html), [the link](../plans/2026-12-trips/mockups/FollowLink.html)                                                                                                                                                                                                                                                                                                                                                                 |
+| What the link shows          | [out](../plans/2026-12-trips/mockups/FollowOn.html), [overdue](../plans/2026-12-trips/mockups/FollowOverdue.html), [3 hours overdue](../plans/2026-12-trips/mockups/FollowLate.html), [home](../plans/2026-12-trips/mockups/FollowHome.html), [stopped](../plans/2026-12-trips/mockups/FollowStopped.html), [desktop](../plans/2026-12-trips/mockups/FollowOnWide.html)                                                                                                                                                      |
+| Emails                       | [arrived](../plans/2026-12-trips/mockups/MailArrived.html), [3 hours overdue](../plans/2026-12-trips/mockups/MailLate.html), [home safe](../plans/2026-12-trips/mockups/MailHome.html)                                                                                                                                                                                                                                                                                                            |
+| Phone notifications          | [the question](../plans/2026-12-trips/mockups/NotifyAsk.html), [the extra step on an iPhone](../plans/2026-12-trips/mockups/NotifyIphone.html), [what they say](../plans/2026-12-trips/mockups/NotifyTexts.html), [choosing them](../plans/2026-12-trips/mockups/NotifyAccount.html)                                                                                                                                                                                                                       |
 
 ## Branches
 
@@ -50,7 +46,8 @@ Five PRs in this order. Each is safe to merge alone.
    What it left: "Left from the second PR" below.
 3. **Built:** `feat/trip-followers` (Opus, high / Neon, extra): section 6 (migration `0047_trip_followers`). How it works:
    [Following from home](../architecture/trips.md#following-from-home-apisrcdomaintrip-followersts-pure). What it left: "Left from the third PR" below.
-4. `feat/push-notifications` (Opus, high / Neon, extra): section 7 (migration).
+4. **Built:** phone notifications (Opus, high / Neon, extra): section 7 (migration `0049_push_notifications`). How it works:
+   [Notifications on phones](../architecture/trips.md#notifications-on-phones-apisrcdomainpushts-infrapush-websrcnotify). How it differed: "The fourth PR" below.
 5. **Built** (before the fourth, which it doesn't need): `feat/trip-offline` (Opus, high / Neon, extra): section 8. How it works:
    [Without signal](../architecture/trips.md#without-signal-websrctripscopiests-sendwaitingts-websrcswswts). What it left: "Left from the fifth PR" below.
 
@@ -170,7 +167,7 @@ Files: new `services/notices/outbox.ts`, `infra/mail/templates.ts`, `domain/mail
   which only they see. The line at 1 hour is there without a notification: the group is told at 3.
 - **Email is the backup.** Overdue notices always go both ways, because a notification can fail without the site
   knowing. Someone on the trip with no phone set up gets the emails a follower gets, and can turn them off.
-- **A channel is one word in the row** (`email`, `push`), so [texts](2026-12-trips-texts.md) can become a third without
+- **A channel is one word in the row** (`email`, `push`), so [texts](../plans/2026-12-trips-texts.md) can become a third without
   touching what decides who hears what.
 - **Emails never hold coordinates,** because emails get forwarded. They hold the place's name, the phone number, the
   county and the link.
@@ -213,7 +210,7 @@ Files: new `infra/push/` (a `Pusher` port, `web-push` 4.0.0, MPL-2.0), new `http
 choices on `user_settings`).
 
 - **`devices` has a `kind`,** and the port one sender per kind. Browsers are the only kind for now. The phone app adds
-  its own ([stage 5](2026-12-trips-5-phone-app.md)).
+  its own ([stage 5](../plans/2026-12-trips-5-phone-app.md)).
 - **Set-up:** `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` in `.env`. Without them the site doesn't offer
   notifications.
 - **The service worker** is our own since `feat/trip-offline`: `Web/src/sw/sw.ts` gets the two handlers, show a notification and
@@ -270,8 +267,8 @@ time.
 ## Not included
 
 - Checking in for everyone in the truck at once.
-- Text messages. The owner may want them later: [their own plan](2026-12-trips-texts.md).
-- Noticing by itself that someone left, stopped or got home: [stage 5](2026-12-trips-5-phone-app.md).
+- Text messages. The owner may want them later: [their own plan](../plans/2026-12-trips-texts.md).
+- Noticing by itself that someone left, stopped or got home: [stage 5](../plans/2026-12-trips-5-phone-app.md).
 
 ## Tests
 
@@ -293,9 +290,9 @@ time.
   follower page, notifications.
 - **`docs/architecture/trips.md`:** the steps, the outbox, link keys, what is saved offline. `Web/AGENTS.md`: the trip store
   on the phone is the one place personal data is kept offline.
-- **README and [AWS deployment](2026-12-aws-deployment.md):** the VAPID variables, and that `/health` now covers the
+- **README and [AWS deployment](../plans/2026-12-aws-deployment.md):** the VAPID variables, and that `/health` now covers the
   timer.
-- **[Launch readiness](2026-12-launch-readiness.md):** the privacy page (check-ins, phone places, followers' emails,
+- **[Launch readiness](../plans/2026-12-launch-readiness.md):** the privacy page (check-ins, phone places, followers' emails,
   push services) and the terms page (not an emergency service).
 
 ## Done when
@@ -325,19 +322,30 @@ time.
 
 The first three points (a camp without signal, weak signal, a store of its own) were built with `feat/trip-offline`.
 
+## The fourth PR (phone notifications), and how it differed
+
+- **A device belongs to a sign-in,** not only to a user: signing out, a changed password or "sign out everywhere" ends it without any step of its
+  own. `PushKeeper` turns it on again after the next sign-in, without asking.
+- **Someone with a phone turned on gets no emails about check-ins,** or each would come twice. Late notices always go both ways.
+- **The buttons are on every phone that shows them,** not only Android's. They read "I'm back" and "1 more hour", and the notification then says what became
+  of the answer.
+- **The account page has one switch,** Check-ins. Messages get theirs with stage 3. Other devices aren't listed: "Where you're signed in" has them.
+- **A phone whose push service says "gone" leaves the email to go:** `push` rows go before `email` rows.
+- **The words are the API's** (`infra/push/notice-texts.ts`), so the service worker only shows them.
+
 ## Left from the fifth PR
 
-- **For `feat/push-notifications`:** when Background Sync sends a waiting check-in with the site closed, the user hears of it only when they next open the
+- **For `feat/push-notifications`** (done in it): when Background Sync sends a waiting check-in with the site closed, the user hears of it only when they next open the
   site. Once notifications are allowed, `sendOrTryLater` in `Web/src/sw/sw.ts` can show "Your check-in went out", or that the site refused it.
-- **By hand before announcing trips** (with the evening on real phones under "Tests"): airplane mode on a real iPhone and a real Android phone, with the site on the
+- **By hand before announcing trips** ([its own plan](../plans/2026-12-trips-on-real-phones.md), with the evening on real phones under "Tests"): airplane mode on a real iPhone and a real Android phone, with the site on the
   Home Screen and in the browser. The tests can't tell what a phone does with Background Sync, or when an iPhone clears a site's storage.
 
 ## Left from the third PR
 
-- **For `feat/push-notifications`:** a friend who follows gets emails only, for the same events as someone with a link. Section 5 gives them
+- **For `feat/push-notifications`** (done in it): a friend who follows gets emails only, for the same events as someone with a link. Section 5 gives them
   notifications too, every check-in included. An outbox row for a follower has `follower_id`, and its `to_id` is the member who is
   followed: `push` must look up the friend's devices, never the member's.
-- **For [stage 4](2026-12-trips-4-other-groups.md):** followers may ask other groups from 3 hours overdue on. `FollowView`'s steps are the place for it.
+- **For [stage 4](../plans/2026-12-trips-4-other-groups.md):** followers may ask other groups from 3 hours overdue on. `FollowView`'s steps are the place for it.
 
 ## Left from the second PR
 
@@ -346,12 +354,12 @@ The first three points (a camp without signal, weak signal, a store of its own) 
     (`answer`): add following and stopping emails to `LINK_PURPOSES`. `trip-notices.ts` sends only to members (`toId` is a user).
   - The link's page (`/t`) and `/t/answer` are neighbours: both read what is after the `#`, and both are private in `PAGE_ROUTES`.
   - Outside links and followers' addresses go a week after the trip ends: a step of `finished-trips` (`clearOldTrips`).
-- **For `feat/push-notifications`:** `push` is a second word in `NOTICE_CHANNELS`, and part of the outbox's key already. The table in section 5 says
+- **For `feat/push-notifications`** (done in it): `push` is a second word in `NOTICE_CHANNELS`, and part of the outbox's key already. The table in section 5 says
   who gets which. Until then "Are you back?" goes only by email and on the site's pages.
 - **For `feat/trip-offline`** (done in it): the words "Sam's phone had no signal until …", and the warning about a short time at a camp without signal.
-- **For [stage 4](2026-12-trips-4-other-groups.md):** the step 24 hours after the time. `nextStep` stops once the others are told.
-- **For [stage 3](2026-12-trips-3-messages.md):** the email a week before the 90 days are over, which offers the photos. There are none before it.
-- **[Launch readiness](2026-12-launch-readiness.md)** has the list of what the privacy and terms pages must say about trips.
+- **For [stage 4](../plans/2026-12-trips-4-other-groups.md):** the step 24 hours after the time. `nextStep` stops once the others are told.
+- **For [stage 3](../plans/2026-12-trips-3-messages.md):** the email a week before the 90 days are over, which offers the photos. There are none before it.
+- **[Launch readiness](../plans/2026-12-launch-readiness.md)** has the list of what the privacy and terms pages must say about trips.
 
 ## Left from the first PR (done in the second)
 
@@ -361,12 +369,12 @@ The first three points (a camp without signal, weak signal, a store of its own) 
   you" when the time is cleared.
 - **"If you're overdue" on the People tab.** The API already takes `home_by` on `PUT /:id/me`, and the sheet starts from it. Nothing in the Web
   sets it yet, nor the phone number, the vehicle and its tag.
-- **"You've heard from Sam"** with "OK, still out" and a new time ([OnHeard](2026-12-trips/mockups/OnHeard.html)). The API takes
+- **"You've heard from Sam"** with "OK, still out" and a new time ([OnHeard](../plans/2026-12-trips/mockups/OnHeard.html)). The API takes
   `how: 'out'`; the Web only marks people home safe.
 - **One timer:** `startPhonePlaceTimer` (`API/src/services/trips/clean-up.ts`) becomes a step of the due timer.
 - **Deleting after 90 days** and the reminders before it (section 9).
 - **The privacy and terms pages** don't exist yet. Whichever lands second writes the part about check-ins and phone places
-  ([launch readiness](2026-12-launch-readiness.md)).
+  ([launch readiness](../plans/2026-12-launch-readiness.md)).
 
 ## Left from stage 1 (done in the first PR)
 

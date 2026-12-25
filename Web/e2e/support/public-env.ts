@@ -33,6 +33,10 @@ export const PUBLIC_E2E_ENV: Readonly<Record<string, string>> = {
   BETTER_AUTH_SECRET: '', // sign-in off
   SMTP_URL: '',
   MAIL_OUTBOX_DIR: '',
+  VAPID_PUBLIC_KEY: '', // no notifications without sign-in
+  VAPID_PRIVATE_KEY: '',
+  VAPID_SUBJECT: '',
+  PUSH_OUTBOX_DIR: '',
   GOOGLE_CLIENT_ID: '',
   GOOGLE_CLIENT_SECRET: '',
   MICROSOFT_CLIENT_ID: '',

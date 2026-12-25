@@ -126,7 +126,9 @@ for (const colorScheme of ['light', 'dark'] as const) {
 
     test('AI assistant guide', async ({ page }) => {
       await page.goto('/ai-assistant');
-      await expect(page.getByRole('heading', { level: 1, name: 'Plan your season with an AI assistant' })).toBeVisible();
+      await expect(
+        page.getByRole('heading', { level: 1, name: 'Plan your season with an AI assistant' }),
+      ).toBeVisible();
       await expectNoSeriousProblems(page);
     });
 
@@ -271,8 +273,11 @@ for (const colorScheme of ['light', 'dark'] as const) {
         await expect(page.getByRole('complementary', { name: 'My free dates' })).toBeVisible();
         found['My free dates'] = await seriousProblems(page);
 
+        // Asked about notifications, as in a browser that has them.
+        await page.context().grantPermissions(['notifications']);
         await page.goto('/account');
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+        await expect(page.getByRole('region', { name: 'Notifications' })).toContainText('Someone overdue');
         found.Account = await seriousProblems(page);
 
         await page.goto('/friends');
@@ -329,6 +334,8 @@ for (const colorScheme of ['light', 'dark'] as const) {
         expect(started.ok(), String(started.status())).toBe(true);
         const { trip: now } = (await started.json()) as { trip: { id: number } };
         await page.goto(`/trips/${String(now.id)}`);
+        await expect(page.getByRole('region', { name: /^Hear about it on this/ })).toBeVisible();
+        found['Notifications card'] = await seriousProblems(page);
         await page.getByRole('button', { name: 'Check in' }).click();
         const checkIn = page.getByRole('dialog', { name: 'Check in' });
         await checkIn.getByText('Arrived', { exact: true }).click();

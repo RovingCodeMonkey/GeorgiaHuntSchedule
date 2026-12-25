@@ -2,7 +2,7 @@
  * Following from home (trips, stage 2): someone who isn't going sees one member's own part of a trip, by a private link or
  * as a friend on the site. Pure. `followedTrip` is the only way any of it reaches them: no other member's name, no message,
  * no note, no name of the trip, and where a phone was only once its person is 3 hours overdue.
- * Plan: docs/plans/2026-12-trips-2-check-ins.md, section 6.
+ * Plan: docs/history/2026-12-trips-2-check-ins.md, section 6.
  */
 import type { DayRange } from './mark-days.js';
 import { DUE_STEP, tellsAt } from './trip-due.js';

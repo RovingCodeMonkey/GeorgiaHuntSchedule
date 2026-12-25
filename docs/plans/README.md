@@ -209,15 +209,15 @@ built now. They must not hold up Phase 3: the August booklet comes first. Check-
 mid-September, and for firearms deer in mid-October at the latest.
 
 1. **Done (#177, #183, #198):** [Trips and pins](../history/2026-12-trips-1-plan.md), including inviting friends.
-2. [Check-ins, following from home and overdue notices](2026-12-trips-2-check-ins.md): five PRs, four of them with a migration.
-   The first two, check-ins and late notices, are built; `feat/trip-followers` is next.
-   It can be built before then, but only works for real on the live server, with its emails and its uptime check.
+2. **Done:** [Check-ins, following from home, overdue notices and phone notifications](../history/2026-12-trips-2-check-ins.md) (five PRs).
+   It only works for real on the live server, with its emails and its uptime check: the owner then sets the notification keys and
+   tries [an evening on real phones](2026-12-trips-on-real-phones.md).
 3. [Automatic "home safe" via iOS Shortcuts and Samsung Routines](2026-12-trips-home-safe-shortcuts.md): one PR, small
    migration. Promoted from Stage 5 §5 to ship OS-reliable auto-"home safe" right after Stage 2 without App Store review.
    _(Also consider pulling [late notices by text message](2026-12-trips-texts.md) right behind Stage 2 for 1-bar rural
    Georgia cell reliability.)_
 
-**Don't announce trips before step 2 is complete.** A check-in button that looks like a safety net and tells nobody is worse
+**Don't announce trips before that evening.** A check-in button that looks like a safety net and tells nobody is worse
 than none.
 
 ### Phase 6: trips, together (after Phase 5)

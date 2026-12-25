@@ -2,7 +2,7 @@
  * Who hears what about a trip, away from its page (trips, stage 2). Pure. Every notice is a row in the outbox, written in the
  * transaction that caused it (`infra/db/sqlite/outbox.ts`), and its words are written when it goes out
  * (`services/notices/outbox.ts`): one that is no longer true then (`noticeStands`) is dropped, so nobody reads "overdue"
- * after "home safe". Plan: docs/plans/2026-12-trips-2-check-ins.md, section 5.
+ * after "home safe". Plan: docs/history/2026-12-trips-2-check-ins.md, section 5.
  */
 import type { DeviceState } from './push.js';
 import { DUE_STEP, type DueMove } from './trip-due.js';

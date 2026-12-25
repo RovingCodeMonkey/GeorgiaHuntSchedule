@@ -59,7 +59,7 @@ const isFor = (subscription: PushSubscription, key: string): boolean => {
 };
 
 /** Gives this browser's address to the site, for the user who is signed in. */
-async function register(userId: string, key: string): Promise<void> {
+async function register(key: string): Promise<void> {
   const { pushManager } = await worker();
   const old = await pushManager.getSubscription();
   if (old && !isFor(old, key)) await old.unsubscribe();
@@ -70,16 +70,15 @@ async function register(userId: string, key: string): Promise<void> {
       json: { endpoint: endpoint ?? '', keys: { p256dh: keys?.p256dh ?? '', auth: keys?.auth ?? '' } },
     }),
   );
-  useUiStore.getState().setPushFor(userId);
 }
 
 /**
  * Asks, and turns them on. Only from a tap: browsers refuse the question otherwise. `no`: they said no, or closed the
- * question. Rejects when it didn't work.
+ * question. Rejects when it didn't work. The caller then says whose they are (`setPushFor`), once the page knows they are on.
  */
-export async function turnOn(userId: string, key: string): Promise<'on' | 'no'> {
+export async function turnOn(key: string): Promise<'on' | 'no'> {
   if ((await Notification.requestPermission()) !== 'granted') return 'no';
-  await register(userId, key);
+  await register(key);
   return 'on';
 }
 
@@ -118,6 +117,6 @@ export async function keepOn(userId: string, push: { readonly key: string; reado
     return false;
   }
   const subscription = await (await worker()).pushManager.getSubscription();
-  if (!push.on || !subscription || !isFor(subscription, push.key)) await register(userId, push.key);
+  if (!push.on || !subscription || !isFor(subscription, push.key)) await register(push.key);
   return true;
 }

@@ -36,6 +36,7 @@ Detailed feature behavior, helpers, component inventory, and MSW/E2E catalogs li
   - Offline field mode (`Web/src/app/queryPersist.ts`) persists **only** allowlisted non-personal public queries (`shouldDehydratePublicQuery`); never persist auth, marks, free days or Availability's counts (`['hunts', 'calendar-ranges', …]`), friends, trips, invites, admin, `marks` queries, or signed-in `recommended` searches (anonymous `'anon'` recommended searches persist safely offline).
   - The trip store on the phone (`Web/src/trips/phoneStore.ts`) is the **one place** personal data is kept offline: the user's own trips that are on or near, and check-ins waiting for a signal. Signing out empties it. A waiting check-in is never called "sent", and nothing may drop one but its user or the site's answer.
   - The service worker is our own (`Web/src/sw/sw.ts`), and every visitor downloads it: it imports no React and no page. It keeps nothing the API answers.
+  - The browser is asked for notifications only from a tap on "Turn on" (`Web/src/notify/`), never on page load. What the worker shows can stand on a locked screen.
 
 ## Web testing notes
 

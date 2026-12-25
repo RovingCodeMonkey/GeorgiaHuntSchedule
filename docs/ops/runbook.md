@@ -83,6 +83,7 @@ About an hour, plus a day or so of waiting for DNS and for Amazon's answer about
 9. Turn on the [uptime check](#uptime-check).
 10. Turn on the [visit counts](#turn-on-the-visit-counts), and tell [Google and Bing](#google-and-bing) about the site.
 11. Turn on the [weekly seed-file pull request](#the-weekly-seed-file-pull-request).
+12. Turn on [notifications on phones](#notifications-on-phones).
 
 Before the site opens to the public, practise each of these once on the real server: going [back to an earlier
 moment](#back-to-an-earlier-moment) (and `undo`), a [rebuild](#rebuild-the-server), and going [back to an earlier
@@ -359,6 +360,39 @@ Once the site is live. Both are free, and need an account of yours.
 
 Use the first full month as the baseline. While it is mostly friends, small numbers prove little: ask them too.
 
+## Notifications on phones
+
+People on a trip can have its news on their phones and computers: check-ins, and "Are you back?". Google, Apple, Mozilla and Microsoft
+deliver them, free and without an account. They ask only that every message is signed with a key of the site's own. Until the three
+settings below are set, the site offers no notifications, and emails go out as before.
+
+### Turn on notifications
+
+Once, after the first deploy, on your own computer:
+
+1. Make the two keys. They belong together, so take both from the same run:
+
+   ```bash
+   npx web-push@4.0.0 generate-vapid-keys
+   ```
+
+   Keep the private one as you keep the other secrets. Never commit either, and don't paste them into an issue or a chat.
+
+2. On GitHub, in the `production` environment:
+
+   | Name                | Kind         | Value                                                                                                                     |
+   | ------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------- |
+   | `VAPID_PUBLIC_KEY`  | Variable     | The public key. Every visitor's browser may see it                                                                        |
+   | `VAPID_PRIVATE_KEY` | **Secret**   | The private key                                                                                                           |
+   | `VAPID_SUBJECT`     | Variable     | `mailto:huntgeorgia@rovingcodemonkey.io`: whom those companies write to when something is wrong with the site's messages |
+
+3. Re-run the deploy ([how](#change-a-key-or-secret)). With only one or two of the three, or keys that don't belong together, the new
+   release doesn't start and the deploy goes back to the last one. `docker compose logs app` says which.
+4. On your phone, sign in, open **Account and security**, and under **Notifications** choose **Turn on**, then **Send a test**. On an
+   iPhone the site must be on the Home Screen first; the page shows how.
+
+To stop them, delete the three and re-run the deploy. The phones stay listed, and work again when the same keys are back.
+
 ## Change a key or secret
 
 GitHub's `production` environment holds them, and every deploy writes them to the server. **Never change `.env` on the server by
@@ -395,6 +429,12 @@ The email key is the same with `["mail"]` and `SMTP_URL`. So is the key to the s
 2. Set the secret `BETTER_AUTH_SECRETS` to `2:<the new one>`, and leave `BETTER_AUTH_SECRET` as it is. The next time, put `3:<newer>,`
    in front.
 3. Re-run the deploy. Everyone may have to sign in once more.
+
+### The keys for notifications
+
+**Don't replace them without a reason:** every phone is tied to the public key it was turned on with. If the private one leaked, make a new
+pair, [set all of it](#turn-on-notifications) and re-run the deploy. A phone gets nothing until its owner next opens the site there, which
+moves it to the new key by itself. Emails about someone overdue go out all the while.
 
 ### The deploy key, or your own SSH key
 
