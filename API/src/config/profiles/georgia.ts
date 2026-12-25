@@ -1,4 +1,5 @@
 import type { BookletProfile } from '../profile.js';
+import { GEORGIA_SEASON_ANIMALS } from './georgia-seasons.js';
 import { GEORGIA_STATE_NAME, GEORGIA_WEB_NAME } from './georgia-web-name.js';
 
 /** Small-game animals: their seasons default to small-game weapons, and they make the Small Game group. */
@@ -21,6 +22,7 @@ export const georgiaProfile: BookletProfile = {
   id: 'georgia',
   webName: GEORGIA_WEB_NAME,
   stateName: GEORGIA_STATE_NAME,
+  regulations: { bookletMonth: 'August', url: 'https://georgiawildlife.com/regulations' },
 
   triage: {
     nonHunting: ['FRESHWATER FISHING', 'SALTWATER FISHING', 'FISH RECORDS'],
@@ -130,6 +132,10 @@ export const georgiaProfile: BookletProfile = {
     { key: 'small-game', label: 'Small game', group: 'small-game' },
   ],
 
+  seasonAnimals: GEORGIA_SEASON_ANIMALS,
+  // "Zone Yellow" (deer), "Northern Zone (Bear)".
+  seasonZone: /^(?:Zone (\w+)|(\w+) Zone)\b/,
+
   listings: {
     sectionTitles: [
       { pattern: /SPECIFIC WMA/i, type: 'WMA' },
@@ -204,7 +210,10 @@ export const georgiaProfile: BookletProfile = {
     directionsHeader: /^DIRECTIONS:?$/i,
     areaInfoLine: /\bacres\b|^\s*\(?\d{3}\)?[\s.-]+\d{3}[\s.-]+\d{4}\s*\.?$/i,
     stateSeasonText:
-      /\bstate(wide)?\s+(\w+\s+)?seasons?\b|\b2nd season\b|\bsmall game dates\b|\bduring (the )?season\b/i,
+      /\bstate(wide)?\s+(\w+\s+)?seasons?\b|\b2nd season\b|\bsmall game dates\b|\bduring (the )?season\b|\bduring archery, primitive weapons and firearms deer seasons\b|\bthrough last day of season\b/i,
+    lastSplitText: /\b2nd season\b/i,
+    restOfAreaText: /\bfor (?:the )?rest of (?:the )?(?:WMA|PFA|area)\b/i,
+    designatedDatesText: /\bon designated dates only\b/i,
     datesNotPublishedText:
       /for (season dates|a list of hunting opportunities|info and hunt regulations)|isportsman|visit each project|contact the appropriate (coe|corps)|hunting opportunit(y|ies) (may )?vary|\bsee page \d+/i,
     noSeasonText: /^no\b.*\bseason\b|^no (coyote|hog|small game|turkey)|closed to|no .*hunting\.?$/i,

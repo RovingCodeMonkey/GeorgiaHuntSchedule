@@ -75,10 +75,12 @@ describe('quickFilterSearch', () => {
   });
 
   it('clears an active quick filter while preserving view and non-quick fields', () => {
-    expect(clearQuickFilterSearch({ view: 'list', animal: ['Deer'], when: 'soon', radius_miles: 25, page: 3 })).toEqual({
-      view: 'list',
-      radius_miles: 25,
-    });
+    expect(clearQuickFilterSearch({ view: 'list', animal: ['Deer'], when: 'soon', radius_miles: 25, page: 3 })).toEqual(
+      {
+        view: 'list',
+        radius_miles: 25,
+      },
+    );
     expect(clearQuickFilterSearch({ animal_group: ['small-game'], when: 'soon' })).toEqual({});
   });
 });
@@ -97,6 +99,25 @@ describe('activeQuickFilter', () => {
     expect(activeQuickFilter({ animal: ['Deer'] }, entries)).toBeNull();
     expect(activeQuickFilter({ animal: ['Deer'], when: 'soon', scope: 'statewide' }, entries)).toBeNull();
     expect(activeQuickFilter({ animal: ['Coyote'], when: 'soon' }, entries)).toBeNull();
+  });
+});
+
+describe('while no season is open', () => {
+  it('searches any time, and is pressed on that', () => {
+    const search = quickFilterSearch(deer, { view: 'list' }, 'ended');
+    expect(search).toEqual({ view: 'list', animal: ['Deer'], when: 'any' });
+    expect(activeQuickFilter(search, entries, 'ended')).toBe(deer);
+    // Any time is the default then.
+    expect(activeQuickFilter({ animal: ['Deer'] }, entries, 'before')).toBe(deer);
+    expect(activeQuickFilter({ animal: ['Deer'], when: 'soon' }, entries, 'ended')).toBeNull();
+    expect(activeQuickFilter({ animal: ['Deer'], start_date: '2026-10-01' }, entries, 'ended')).toBeNull();
+    expect(activeQuickFilter({ animal: ['Deer'], when: 'any', season: 2024 }, entries, 'ended')).toBeNull();
+    expect(clearQuickFilterSearch(search, 'ended')).toEqual({ view: 'list' });
+  });
+
+  it('counts the whole year', () => {
+    const body = quickFilterBody('2027-07-15', 2026, undefined, 'ended');
+    expect(body).toEqual({ scope: 'public', season: ['2026'], hide_specialty: true });
   });
 });
 

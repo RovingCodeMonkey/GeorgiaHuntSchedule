@@ -1,5 +1,12 @@
 import { MantineProvider } from '@mantine/core';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRouter,
+  RouterProvider,
+  type AnyRouter,
+} from '@tanstack/react-router';
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useMemo, useState } from 'react';
@@ -18,10 +25,16 @@ function Harness({ share }: { readonly share?: ShareKind }) {
     signedOut.setQueryData(['me'], { config: INVITE_CONFIG, user: null });
     return signedOut;
   });
+  const [router] = useState<AnyRouter>(() =>
+    createRouter({
+      routeTree: createRootRoute({ component: () => <SettingsMenu share={share} /> }),
+      history: createMemoryHistory({ initialEntries: ['/'] }),
+    }),
+  );
   return (
     <QueryClientProvider client={client}>
       <MantineProvider theme={theme} defaultColorScheme="auto">
-        <SettingsMenu share={share} />
+        <RouterProvider router={router} />
       </MantineProvider>
     </QueryClientProvider>
   );
@@ -31,7 +44,7 @@ function Harness({ share }: { readonly share?: ShareKind }) {
 async function openMenu() {
   const user = userEvent.setup();
   render(<Harness />);
-  const target = screen.getByRole('button', { name: 'Share and settings' });
+  const target = await screen.findByRole('button', { name: 'Share and settings' });
   await user.click(target);
   expect(target).toHaveAttribute('aria-expanded', 'true');
   const menu = within(await screen.findByRole('menu', { hidden: true }));
@@ -80,16 +93,21 @@ describe('SettingsMenu', () => {
     expect(await navigator.clipboard.readText()).toBe(window.location.href);
   });
 
+  it('leads to the seasons by animal', async () => {
+    const { menu } = await openMenu();
+    expect(menu.getByRole('menuitem', { name: 'Seasons', ...hidden })).toHaveAttribute('href', '/hunt/georgia/seasons');
+  });
+
   it('shares "this page" away from the search, and nothing on account pages', async () => {
     const user = userEvent.setup();
     const { unmount } = render(<Harness share="page" />);
-    await user.click(screen.getByRole('button', { name: 'Share and settings' }));
+    await user.click(await screen.findByRole('button', { name: 'Share and settings' }));
     const page = within(await screen.findByRole('menu', { hidden: true }));
     expect(page.getByRole('menuitem', { name: 'Share this page', ...hidden })).toBeInTheDocument();
     unmount();
 
     render(<Harness share={false} />);
-    await user.click(screen.getByRole('button', { name: 'Settings' }));
+    await user.click(await screen.findByRole('button', { name: 'Settings' }));
     const account = within(await screen.findByRole('menu', { hidden: true }));
     expect(account.queryByRole('menuitem', { name: /^Share/, ...hidden })).not.toBeInTheDocument();
     expect(account.getByRole('radiogroup', { name: 'Colour scheme', ...hidden })).toBeInTheDocument();

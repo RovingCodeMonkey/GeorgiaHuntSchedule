@@ -1,0 +1,48 @@
+.pills,
+.areaList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 4px 14px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: 999px;
+  background: var(--mantine-color-default);
+}
+
+.pill:hover {
+  background: var(--mantine-color-default-hover);
+}
+
+.areaList {
+  columns: 260px;
+  column-gap: 24px;
+}
+
+.areaList li {
+  padding: 4px 0;
+  break-inside: avoid;
+}
+
+.card {
+  overflow: hidden;
+}
+
+.row {
+  padding: 10px 12px;
+}
+
+.row + .row {
+  border-top: 1px solid var(--mantine-color-default-border);
+}

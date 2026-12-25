@@ -1,3 +1,4 @@
+import type { SeasonPhase } from '@ga-hunts/api/season-phase';
 import type { LATEST_SEASON } from '@ga-hunts/api/vocabulary';
 import type { HuntSearchBody } from '../api/client';
 import type { MarkView } from '../marks/marks';
@@ -29,6 +30,8 @@ export interface RequestContext {
   readonly today: string;
   /** Whether `season` is (or stands for) the latest hunt year (the default date mode depends on it). */
   readonly isLatestSeason: boolean;
+  /** Whether a season is open on public land (`useSeasonPhase`): the default date mode depends on it too. */
+  readonly phase?: SeasonPhase | null | undefined;
   /** The signed-in user's "My marks" choice (absent = every hunt: signed out). From the account, never the URL. */
   readonly marks?: readonly MarkView[] | undefined;
   /** What the Recommended sort needs to know (the all-years filter options); absent = it doesn't apply. */
@@ -85,7 +88,7 @@ export function toApiBody(search: SearchState, ctx: RequestContext, paged = true
   body.hide_specialty = true;
   // "Only these" leaves the regular hunts out too; never without a kind (that would be a 400).
   if (search.specialty_only && search.specialty?.length) body.only_specialty = true;
-  const range = dateWindow(resolveWhen(search, ctx.isLatestSeason), ctx.today, search);
+  const range = dateWindow(resolveWhen(search, ctx.isLatestSeason, ctx.phase), ctx.today, search);
   if (range.start) body.start_date = range.start;
   if (range.end) body.end_date = range.end;
   if (hasWindow(range) && search.include_undated) body.include_undated = true;

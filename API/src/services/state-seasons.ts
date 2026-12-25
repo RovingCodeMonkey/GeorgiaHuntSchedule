@@ -5,6 +5,7 @@ import {
   type LocationType,
   type MonthDay,
   type RawDateRange,
+  type SeasonLimit,
   type SpecificationTag,
 } from '../domain/hunt.js';
 import { SEASON_ROLLOVER_MONTH } from '../domain/season-dates.js';
@@ -29,7 +30,8 @@ export interface StateSeasonResult {
  *  - other animals use the public-land variant if one exists, else "Statewide";
  *  - special methods (falconry, trapping) are not part of the general season;
  *  - a draft whose weapon comes from its label ("PRIMITIVE", "ARCHERY & PRIMITIVE") takes only that weapon's rows,
- *    when the state has a season for that weapon.
+ *    when the state has a season for that weapon;
+ *  - a draft that limits the season ("through Jan. 1", "after Nov. 11") takes only the days left (`limitSources`).
  * Every resolved row is tagged "State Season".
  */
 export function resolveStateSeasons(
@@ -79,6 +81,7 @@ export function resolveStateSeasons(
       if (draft.own_weapon_season && statewide.some((s) => s.animals.includes(animal) && ownSeason(s))) {
         sources = sources.filter((s) => ownSeason(s.source));
       }
+      if (draft.season_limit) sources = limitSources(sources, draft.season_limit);
       if (sources.length === 0) continue;
       resolvedAny = true;
       if (archeryOnlyDraft(draft) && config.zoneAnimals.includes(animal)) {
@@ -123,7 +126,7 @@ export function resolveStateSeasons(
   return { drafts: out, warnings };
 }
 
-/** Animals a state-season draft covers, after expansion ("Small Game") and note exclusions. */
+/** Animals a state-season draft covers, after expansion ("Small Game"), note exclusions and hunts of their own. */
 export function coveredAnimals(draft: DraftHunt, profile: BookletProfile): string[] {
   const { expansion, exclusions } = profile.stateSeasons;
   let animals = [...new Set(draft.animals.flatMap((a) => expansion[a] ?? [a]))];
@@ -133,12 +136,33 @@ export function coveredAnimals(draft: DraftHunt, profile: BookletProfile): strin
     if (rule.keepOnly) animals = animals.filter((a) => rule.keepOnly?.includes(a));
     if (rule.remove) animals = animals.filter((a) => !rule.remove?.includes(a));
   }
-  return animals;
+  return animals.filter((a) => !draft.except_animals?.includes(a));
 }
 
 interface Source {
   readonly source: DraftHunt;
   readonly zoneNote: string;
+}
+
+/** The days a limited state season leaves of its sources; a source with none left goes. */
+function limitSources(sources: readonly Source[], limit: SeasonLimit): Source[] {
+  const { from, to, without = [] } = limit;
+  const ranges = sources.flatMap((s) => s.source.date_ranges);
+  const lastOpening = Math.max(...ranges.map((r) => seasonOrder(r.start)));
+  const within = (r: RawDateRange, whole: RawDateRange): boolean =>
+    seasonOrder(whole.start) <= seasonOrder(r.start) && seasonOrder(r.end) <= seasonOrder(whole.end);
+
+  return sources.flatMap(({ source, zoneNote }) => {
+    const left = source.date_ranges
+      .filter((r) => !limit.lastSplit || seasonOrder(r.start) === lastOpening)
+      .filter((r) => !without.some((w) => within(r, w)))
+      .map((r) => ({
+        start: from && seasonOrder(from) > seasonOrder(r.start) ? from : r.start,
+        end: to && seasonOrder(to) < seasonOrder(r.end) ? to : r.end,
+      }))
+      .filter((r) => seasonOrder(r.start) <= seasonOrder(r.end));
+    return left.length > 0 ? [{ source: { ...source, date_ranges: left }, zoneNote }] : [];
+  });
 }
 
 function zoneSources(animal: string, zones: readonly string[], statewide: readonly DraftHunt[]): Source[] {

@@ -48,6 +48,7 @@ new file there and a row here.
 | [AI assistant guide](docs/design/screens/ai-assistant.md)                | `/ai-assistant`                                                               |
 | [Harvest results](docs/design/screens/harvest.md)                        | `/hunt/georgia/harvest`                                                       |
 | [Area page](docs/design/screens/area-page.md)                            | `/hunt/georgia/area/<number>-<name>`                                          |
+| [Season pages](docs/design/screens/seasons.md)                           | `/hunt/georgia/seasons` and one for each animal                               |
 | [Hunt marks and friends](docs/design/screens/marks-and-friends.md)       | Marks, the plan sheet, My marks, friends and invites                          |
 | [Trips](docs/design/screens/trips.md)                                    | The trips list, New trip, the trip page and its pins, checking in, the strip  |
 | [Accounts and the admin area](docs/design/screens/accounts-and-admin.md) | Sign-in, account page, staff screens                                          |

@@ -1,7 +1,7 @@
 import { copyFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../../src/app.js';
 import { loadConfig } from '../../src/config/env.js';
 import { georgiaProfile } from '../../src/config/profiles/georgia.js';
@@ -103,6 +103,29 @@ describe('the public pages', () => {
     expect(area).toContain('class="boot-bar"');
   });
 
+  it('say on the search page that a season has ended, or what opens first, from the day it is so', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      const { html, stores } = await site();
+      const dates = await stores.hunts.latestSeasonDates();
+      expect(dates).toEqual({ season: 2026, opens: '2026-09-01', closes: '2027-05-15' });
+      const on = async (day: string): Promise<string> => {
+        vi.setSystemTime(new Date(`${day}T16:00:00Z`));
+        return html('/hunt/georgia');
+      };
+      const before = await on('2026-08-28');
+      expect(before).toContain('<h2>The 2026–27 dates are in</h2>');
+      expect(before).toContain('The first hunt opens Tue, Sep 1');
+      expect(await on('2026-09-01')).not.toContain('<h2>');
+      expect(await on('2027-05-15')).not.toContain('<h2>');
+      const ended = await on('2027-05-16');
+      expect(ended).toContain('<h2>The 2026–27 season has ended</h2>');
+      expect(ended).toContain('Public-land hunting closed May 15. Georgia DNR usually releases');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("list each of the area's hunts, with its own rules, dates and part of the land", async () => {
     const { html, land } = await site();
     const area = await html(`/hunt/georgia/area/${String((await land('Near WMA')).id)}-near-wma`);
@@ -148,8 +171,62 @@ describe('the public pages', () => {
     expect(page).not.toMatch(/Not Specified|1 season/);
   });
 
+  it("give an animal's season, its areas and the other animals, each linked", async () => {
+    const { html, land } = await site();
+    const { id } = await land('Near WMA');
+    const deer = await html('/hunt/georgia/seasons/deer?season=2025');
+    expect(headOf(deer)).toMatchObject({
+      title: 'Georgia Deer Season 2026–27: Dates by WMA',
+      canonical: `${SITE}/hunt/georgia/seasons/deer`,
+      h1: 'Georgia deer season 2026–27',
+    });
+    expect(one(deer, /property="og:image" content="([^"]*)"/)).toBe(`${SITE}/og/season/deer.png`);
+    expect(deer).toContain(`<a href="/hunt/georgia/area/${String(id)}-near-wma">Near WMA</a>`);
+    // Every hunt keeps its own rules.
+    expect(deer).toContain('Deer · Archery: Sep 12 – Oct 16, 2026 (Youth, Quota: 30)');
+    expect(deer).toContain('Deer · Firearms: Oct 17 – Oct 31, 2026 (Quota)');
+    expect(deer).toContain('<a href="/hunt/georgia/seasons/turkey">Turkey season</a>');
+    expect(deer).not.toContain('<a href="/hunt/georgia/seasons/deer">');
+    const squirrel = await html('/hunt/georgia/seasons/Squirrel');
+    expect(squirrel).toContain('Squirrel season runs August 15, 2026 to February 28, 2027 statewide.');
+    expect(headOf(squirrel).canonical).toBe(`${SITE}/hunt/georgia/seasons/squirrel`);
+  });
+
+  it('list the animals and every area, and are linked from the search and area pages', async () => {
+    const { html, land, stores } = await site();
+    const { id } = await land('Near WMA');
+    const list = await html('/hunt/georgia/seasons');
+    expect(headOf(list).title).toBe('Georgia Hunting Seasons by Animal 2026–27');
+    for (const { id: area, name } of await stores.publicLands.listDetailed()) {
+      const path = `/hunt/georgia/area/${String(area)}-${name.toLowerCase().replace(' ', '-')}`;
+      expect(list).toContain(`<li><a href="${path}">${name}</a></li>`);
+    }
+    expect(list).toContain('<a href="/hunt/georgia/seasons/feral-hog">Feral hog season</a>');
+    for (const path of ['/hunt/georgia', `/hunt/georgia/area/${String(id)}-near-wma`]) {
+      const page = await html(path);
+      expect(page, path).toContain('href="/hunt/georgia/seasons"');
+      expect(page, path).toContain('href="/hunt/georgia/seasons/turkey"');
+    }
+  });
+
+  it('say on an animal’s page that the season has ended, with its dates in the past', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      const { html } = await site();
+      vi.setSystemTime(new Date('2027-05-15T16:00:00Z'));
+      expect(await html('/hunt/georgia/seasons/squirrel')).toContain('Squirrel season runs');
+      vi.setSystemTime(new Date('2027-05-16T16:00:00Z'));
+      const ended = await html('/hunt/georgia/seasons/squirrel');
+      expect(ended).toContain('<h2>The 2026–27 season has ended</h2>');
+      expect(ended).toContain('Georgia DNR usually releases the new booklet in August');
+      expect(ended).toContain('Squirrel season ran August 15, 2026');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('come out escaped, whatever a land is called', async () => {
-    const { app, stores, land } = await site();
+    const { app, stores, land, html } = await site();
     const { id, version } = await land('Near WMA');
     const name = `</script><script>alert("1")</script> $& 'WMA'`;
     await stores.publicLands.update(
@@ -164,6 +241,8 @@ describe('the public pages', () => {
     expect(headOf(page).title).toContain('&lt;/script&gt;&lt;script&gt;alert(&quot;1&quot;)&lt;/script&gt; $&amp;');
     const data = one(page, /<script type="application\/ld\+json">([^<]*)<\/script>/);
     expect(data).toContain(String.raw`\u003c/script>`);
+    expect(await html('/hunt/georgia/seasons')).not.toContain('<script>alert');
+    expect(await html('/hunt/georgia/seasons/deer')).not.toContain('<script>alert');
     expect((JSON.parse(data) as { itemListElement: { name: string }[] }).itemListElement[1]?.name).toBe(name);
   });
 
@@ -206,6 +285,8 @@ describe('the public pages', () => {
       '/nonsense',
       '/hunt',
       '/hunt/georgia/nonsense',
+      '/hunt/georgia/seasons/unicorn',
+      '/hunt/florida/seasons/deer',
       '/hunt/florida',
       `/hunt/florida/area/${String(id)}-near-wma`,
       '/hunt/georgia/area/999999',
@@ -258,6 +339,8 @@ describe('robots.txt and sitemap.xml', () => {
       '/hunt/georgia/area/N-near-wma',
       '/hunt/georgia/area/N-other-wma',
       '/hunt/georgia/harvest',
+      '/hunt/georgia/seasons',
+      ...georgiaProfile.seasonAnimals.map((a) => `/hunt/georgia/seasons/${a.key}`).sort(),
     ]);
     for (const path of paths) expect((await app.request(path)).status, path).toBe(200);
 
@@ -297,6 +380,12 @@ describe('the pictures of shared links', () => {
     ]);
   });
 
+  it('give the season on an animal’s', async () => {
+    const { app, drawn } = await site();
+    expect((await app.request('/og/season/squirrel.png')).status).toBe(200);
+    expect(drawn).toEqual([{ title: 'Georgia squirrel season 2026–27', lines: ['Statewide: Aug 15 – Feb 28'] }]);
+  });
+
   it('are refused for anything else, without drawing', async () => {
     const { app, drawn, land } = await site();
     const { id } = await land('Near WMA');
@@ -311,6 +400,7 @@ describe('the pictures of shared links', () => {
     ])
       expect((await app.request(`/og/area/${file}`)).status, file).toBe(404);
     expect((await app.request('/og/nonsense')).status).toBe(404);
+    expect((await app.request('/og/season/fox.png')).status).toBe(404);
     expect(drawn).toEqual([]);
   });
 

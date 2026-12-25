@@ -4,7 +4,7 @@
  * link: values the filters no longer know are dropped there. Pure, so the rules are unit-tested.
  */
 import type { SavedSearch } from '@ga-hunts/api/rpc';
-import type { SearchState } from './schema';
+import { scopeOf, type SearchState } from './schema';
 import { compactSearch } from './url';
 
 /**
@@ -57,12 +57,19 @@ export function toSaved(search: SearchState): SavedSearch {
 
 /**
  * The search to restore. Picked dates that have fully passed fall back to the default ("Open now");
- * everything else is left to the route's `validateSearch`, as for an old link.
+ * everything else is left to the route's `validateSearch`, as for an old link. While no season is open on public land
+ * (`offSeason`), "Open now", "This weekend" and "Open soon" would find nothing there, so they go too; and "Any time" with
+ * nothing else picked is the default then, so it goes and the front page opens.
  */
-export function fromSaved(saved: SavedSearch, today: string): SearchState {
+export function fromSaved(saved: SavedSearch, today: string, offSeason = false): SearchState {
   const passed = saved.end_date !== undefined && saved.end_date < today;
   const search = passed ? { ...saved, when: undefined, start_date: undefined, end_date: undefined } : saved;
-  return compactSearch(search) as SearchState;
+  const state = compactSearch(search) as SearchState;
+  if (!offSeason || scopeOf(state) !== 'public') return state;
+  const relative = state.when === 'now' || state.when === 'weekend' || state.when === 'soon';
+  const kept = relative ? compactSearch<SearchState>({ ...state, when: undefined, include_undated: undefined }) : state;
+  const rest = compactSearch<SearchState>({ ...kept, when: undefined });
+  return kept.when === 'any' && !hasFilterParams(rest) ? rest : kept;
 }
 
 /** True when the URL asks for a search of its own: anything but the view (a bare `/hunt/georgia`, with or without `?view=map`, restores). */

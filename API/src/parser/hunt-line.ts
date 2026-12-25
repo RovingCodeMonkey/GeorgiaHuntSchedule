@@ -1,11 +1,12 @@
 import type { BookletProfile } from '../config/profile.js';
-import type { RawDateRange, SpecificationTag, Weekday } from '../domain/hunt.js';
+import type { RawDateRange, SeasonLimit, SpecificationTag, Weekday } from '../domain/hunt.js';
 import type { IconLegend } from '../domain/legend.js';
 import type { TextItem } from '../domain/text.js';
 import { parseDateList, parseMonthSpan } from './dates.js';
 import { isBullet, type FontRoles } from './font-roles.js';
 import { joinItems } from './layout.js';
 import { resolveIcon } from './legend.js';
+import { readSeasonLimit } from './season-limit.js';
 import { cleanNote } from './text.js';
 import { isWeekdayLabel, speciesOf, weekdaysOf } from './vocab.js';
 
@@ -14,12 +15,18 @@ export interface DecodedHunt {
   /** Set when the line overrides the box species ("Bear Only:", "Squirrel/Rabbit/Quail:"). */
   readonly animals: readonly string[] | null;
   readonly weapon: string | null;
+  /** The animals the line limits to archery ("Archery only for deer"): the box's others keep their own weapon. */
+  readonly archeryFor?: readonly string[];
   /** Set when the line names its own sub-area ("Islands Unit — Nov. 8-11"). */
   readonly subArea: string | null;
   readonly ranges: readonly RawDateRange[];
   readonly stateSeason: boolean;
   /** The line prints the state season beside its dates ("State season & Dec. 1-Jan. 14"): a hunt for each. */
   readonly alsoStateSeason?: boolean;
+  /** What the line takes off its state season ("during State Season after Nov. 11"). */
+  readonly seasonLimit?: SeasonLimit;
+  /** Animals of the box that its state season leaves to hunts of their own. */
+  readonly exceptAnimals?: readonly string[];
   readonly datesNotPublished: boolean;
   /** The line is a hunt whose dates the booklet left out (reported as a notice, not a gap). */
   readonly missingDates?: boolean;
@@ -56,6 +63,11 @@ export interface HuntLineDeps {
 const LEADING_LABEL = /^\s*([A-Za-z][A-Za-z0-9 &/,'()-]{0,40}?)\s*(?::|\s[—–])/;
 /** "Islands Unit —" (a spaced em/en dash, so "Nov. 8-11" ranges never match). */
 const DASH_LABEL = /^\s*([A-Za-z][A-Za-z0-9 &/,'()-]{0,40}?)\s+[—–]\s*/;
+
+/** "Saturdays only during statewide season": one weekday, clearly a restriction. */
+const DAYS_ONLY_DURING = /\b\w+days only during\b/i;
+
+const ARCHERY = 'Archery';
 
 /** Decodes one "»" hunt line (plus any wrapped continuation items). */
 export function decodeHuntLine(items: readonly TextItem[], deps: HuntLineDeps): HuntLineResult {
@@ -143,9 +155,12 @@ export function decodeHuntLine(items: readonly TextItem[], deps: HuntLineDeps): 
     subArea = cleanNote(prefix);
     remaining = remaining.slice(prefix.length);
   }
+  // "Archery only for deer" names its animals; "archery only" alone is the line's weapon (a qualifier).
+  const archers = vocab.archeryOnlyText.exec(remaining)?.[1];
+  const archeryFor = archers === undefined ? null : speciesOf(archers, vocab);
   for (const { pattern, effect } of vocab.qualifiers) {
     const match = pattern.exec(remaining);
-    if (!match) continue;
+    if (!match || (archeryFor && effect.weapon === ARCHERY)) continue;
     for (const tag of effect.tags ?? []) addTag(tag);
     if (effect.animals) animals = [...effect.animals];
     if (effect.weapon) weapon = effect.weapon;
@@ -162,11 +177,13 @@ export function decodeHuntLine(items: readonly TextItem[], deps: HuntLineDeps): 
   }
 
   // Weekdays from a bold label ("Saturdays, Tuesdays:") or, in body text, only when
-  // clearly a restriction (two or more days / a range) — "last saturday of …" is not one.
+  // clearly a restriction (two or more days / a range, or "Saturdays only during statewide season") —
+  // "last saturday of …" is not one.
   const labelDays =
     isWeekdayLabel(labelText, vocab) || /^\W*\w+days?\b/i.test(labelText) ? weekdaysOf(labelText, vocab) : [];
   const textDays = weekdaysOf(fullText, vocab);
-  const weekdays = labelDays.length > 0 ? labelDays : textDays.length >= 2 ? textDays : [];
+  const weekdays =
+    labelDays.length > 0 ? labelDays : textDays.length >= 2 || DAYS_ONLY_DURING.test(fullText) ? textDays : [];
 
   // Dates inside parentheses are side information ("(pre-hunt meeting Nov. 11)"), not hunt days.
   const asides: string[] = [];
@@ -176,7 +193,9 @@ export function decodeHuntLine(items: readonly TextItem[], deps: HuntLineDeps): 
     return ' ';
   });
 
-  const parsed = parseDateList(remaining);
+  // "during State Season after Nov. 11": a limit on the state season, not a hunt day.
+  const { limit: seasonLimit, rest } = readSeasonLimit(remaining, vocab);
+  const parsed = parseDateList(rest);
   if (parsed.invalid.length > 0)
     return { kind: 'unparsed', source, reason: 'impossible date range (end before start)', tags, quotaSlots };
   // "during Dec., Jan., & Feb." → whole-month span when no day-level dates are given.
@@ -184,11 +203,13 @@ export function decodeHuntLine(items: readonly TextItem[], deps: HuntLineDeps): 
   const ranges = monthSpan ? [monthSpan] : parsed.ranges;
   const remainder = parsed.remainder;
   const stateSeason = ranges.length === 0 && vocab.stateSeasonText.test(fullText);
-  // Beside dates only when nothing else is said of it: "during State Season after Nov. 11" limits the season.
+  // Beside dates only when nothing else is said of it; any other wording may limit the season, so it isn't guessed.
+  const besideDates = ranges.length > 0 && vocab.stateSeasonText.test(remainder);
   const alsoStateSeason =
-    ranges.length > 0 &&
-    vocab.stateSeasonText.test(remainder) &&
-    cleanNote(remainder.replace(vocab.stateSeasonText, ' ').replace(/\band\b|&/gi, ' ')) === '';
+    besideDates && cleanNote(remainder.replace(vocab.stateSeasonText, ' ').replace(/\band\b|&/gi, ' ')) === '';
+  if (besideDates && !alsoStateSeason) {
+    return { kind: 'unparsed', source, reason: 'state season beside dates, in words not known', tags, quotaSlots };
+  }
   const datesNotPublished = ranges.length === 0 && !stateSeason && vocab.datesNotPublishedText.test(fullText);
 
   // Drop boilerplate ("State Seasons", weekday labels); keep any real sentence intact.
@@ -210,10 +231,12 @@ export function decodeHuntLine(items: readonly TextItem[], deps: HuntLineDeps): 
     kind: 'hunt',
     animals,
     weapon,
+    ...(archeryFor ? { archeryFor } : {}),
     subArea,
     ranges,
     stateSeason,
     ...(alsoStateSeason ? { alsoStateSeason } : {}),
+    ...(seasonLimit ? { seasonLimit } : {}),
     datesNotPublished: datesNotPublished || (ranges.length === 0 && !stateSeason),
     missingDates: ranges.length === 0 && !stateSeason && !datesNotPublished,
     weekdays,

@@ -45,7 +45,10 @@ function dayNumber(iso: string): number {
 }
 
 /** Aug 1 of the hunt year to May 31 after it, widened to whole months around any hunt outside that. */
-export function timelineWindow(season: number, hunts: readonly HuntDto[]): TimelineWindow {
+export function timelineWindow(
+  season: number,
+  hunts: readonly Pick<HuntDto, 'start_date' | 'end_date'>[],
+): TimelineWindow {
   let start = `${String(season)}-08-01`;
   let end = `${String(season + 1)}-05-31`;
   for (const h of hunts) {

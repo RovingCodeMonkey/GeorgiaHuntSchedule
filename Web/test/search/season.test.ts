@@ -3,6 +3,7 @@ import type { FilterOptions } from '../../src/api/client';
 import { reconcileWithOptions, REMOVED_LAND_LABEL } from '../../src/search/season';
 import { dateRangeLabel, seasonLabel } from '../../src/search/format';
 import { animalGroupsOf } from '../msw/hunts';
+import { IN_SEASON } from '../msw/season';
 
 const options2024: FilterOptions = {
   seasons: [2023, 2024, 2025, 2026],
@@ -18,6 +19,7 @@ const options2024: FilterOptions = {
   landChanges: [],
   statsUrl: null,
   assistantUrl: null,
+  ...IN_SEASON,
   quickFilters: [],
   publicLands: [{ id: 7, name: 'Allatoona WMA' }],
   animalGroups: animalGroupsOf(['Deer', 'Bear']),

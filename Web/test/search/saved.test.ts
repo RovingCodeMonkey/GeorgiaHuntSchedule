@@ -44,6 +44,20 @@ describe('saved search', () => {
     });
   });
 
+  it('drops "Open now", "This weekend" and "Open soon" while no season is open on public land', () => {
+    const july = '2027-07-15';
+    expect(fromSaved({ animal: ['Deer'], when: 'soon', include_undated: true }, july, true)).toEqual({
+      animal: ['Deer'],
+    });
+    // Nothing left but the view, or "Any time" with it: the front page.
+    expect(fromSaved({ when: 'now', view: 'list' }, july, true)).toEqual({ view: 'list' });
+    expect(fromSaved({ when: 'any', view: 'list' }, july, true)).toEqual({ view: 'list' });
+    expect(fromSaved({ when: 'any', animal: ['Deer'] }, july, true)).toEqual({ when: 'any', animal: ['Deer'] });
+    // Statewide seasons run all year.
+    expect(fromSaved({ when: 'now', scope: 'statewide' }, july, true)).toEqual({ when: 'now', scope: 'statewide' });
+    expect(fromSaved({ when: 'now' }, july, false)).toEqual({ when: 'now' });
+  });
+
   it('restores only on an address without filters of its own', () => {
     expect(hasFilterParams({})).toBe(false);
     expect(hasFilterParams({ view: 'map' })).toBe(false);

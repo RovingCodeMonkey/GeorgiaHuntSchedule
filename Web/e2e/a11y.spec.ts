@@ -105,6 +105,20 @@ function address(project: string, colorScheme: string, person: number): string {
   return `10.0.3.${String((project === 'phone' ? 30 : 60) + (colorScheme === 'dark' ? 10 : 0) + person)}`;
 }
 
+test('with reduced motion, a colour changes at once', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/hunt/georgia?view=list&when=any&animal=%5B%22Turkey%22%5D');
+  const button = page.getByRole('button', { name: 'Export or ask AI' });
+  await expect(button).toBeVisible();
+  // All in one task, so no frame is drawn between the change and the reading.
+  const colour = await button.evaluate((el) => {
+    getComputedStyle(el).getPropertyValue('color');
+    el.style.color = 'rgb(1, 2, 3)';
+    return getComputedStyle(el).color;
+  });
+  expect(colour).toBe('rgb(1, 2, 3)');
+});
+
 for (const colorScheme of ['light', 'dark'] as const) {
   test.describe(`${colorScheme} mode`, () => {
     // Mantine ends its transitions at once with reduced motion, so axe never reads a colour mid-fade.

@@ -83,7 +83,7 @@ One public land: where it is, its seasons this hunt year, and what DNR reported 
   - a **timeline**: one row per animal · weapon, bars from August to May (wider when a hunt falls
     outside), today as an orange line. Each bar is a button whose dates show in a tooltip on hover, keyboard focus
     or a tap (Escape or a tap elsewhere closes it), and the same text is its accessible name. Below 48em each
-    row's name sits above its bar and only the first six rows show until "Show all N rows": `area-timeline-phone.png`;
+    row's name (a link to that animal's [season page](seasons.md)) sits above its bar and only the first six rows show until "Show all N rows": `area-timeline-phone.png`;
   - a **Deer rut** panel, at areas with rut data and deer hunts this year: "Estimates from DNR's county rut map ·
     About the rut map", the five stage swatches, a strip of stage bands per part of the area (its counties; one strip
     "Whole area" when every county shares a week; each band opens its dates like a timeline bar) with the today line,

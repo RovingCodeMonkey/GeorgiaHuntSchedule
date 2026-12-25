@@ -36,6 +36,7 @@ import { rutFilterAvailable } from '../../rut/rut';
 import { crowdingGroup, selectedAnimals } from '../../search/animals';
 import { resultEntries, resultsCountLabel } from '../../search/clusters';
 import { ALL_SPECIALTY, visibleSpecialty } from '../../search/specifics';
+import { LastSeasonBadge, LastSeasonNote } from '../season/LastSeason';
 import { ClusterCard } from './ClusterCard';
 import { useSearchOptions } from '../../search/useSearchOptions';
 import { HuntCard } from './HuntCard';
@@ -76,13 +77,17 @@ export interface ResultsPaneProps {
   readonly onShowOnMap?: (publicLandId: number) => void;
   /** A mapped land's card under the mouse marks it on the map (its id), and leaving clears it (null). */
   readonly onPreviewOnMap?: (publicLandId: number | null) => void;
+  /** The latest hunt year is over and these are its hunts: a note and badges say so. */
+  readonly lastSeason?: boolean;
+  /** An empty answer isn't the last word yet (`ResolvedSearch.phasePending`): the skeleton stays instead. */
+  readonly emptyPending?: boolean;
 }
 
 export function ResultsPane(props: ResultsPaneProps): JSX.Element {
   const { result, body, search, update, onReset, sort, hasLocation, season, when, dates, layout, cardColumns } = props;
   // "Only these" found nothing: the fix is the regular hunts, not more specialty kinds.
   const onlySpecialty = search.specialty_only === true && (search.specialty?.length ?? 0) > 0;
-  const { landNames, mappedLands, onShowOnMap, onPreviewOnMap, recommend } = props;
+  const { landNames, mappedLands, onShowOnMap, onPreviewOnMap, recommend, lastSeason = false } = props;
   const recommendOk = recommendAvailable(search, recommend);
   const showOnMap = (landId: number | null): (() => void) | undefined =>
     landId !== null && onShowOnMap && mappedLands?.has(landId)
@@ -106,7 +111,9 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
   const isPhone = useMediaQuery('(max-width: 36em)');
   const removed = useUiStore((s) => s.removedOnSeasonChange);
   const clearRemoved = useUiStore((s) => s.setRemovedOnSeasonChange);
-  const data = result.data;
+  const held = props.emptyPending === true && result.data?.total === 0;
+  const data = held ? undefined : result.data;
+  const loading = held || result.isLoading;
   const paused = isPausedWithoutData(result);
   const entries = useMemo(() => (data ? resultEntries(data) : []), [data]);
   // Long small-game seasons can fill an unfiltered page: say so, and point to the animals and the Calendar.
@@ -165,9 +172,11 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
         />
       )}
 
+      {lastSeason && !paused && data && data.total > 0 && <LastSeasonNote />}
+
       <Group justify="space-between" gap="xs">
         <Text fw={600} aria-live="polite">
-          {!paused && data ? resultsCountLabel(data) : result.isLoading ? 'Searching…' : ''}
+          {!paused && data ? resultsCountLabel(data) : loading ? 'Searching…' : ''}
           {season !== null ? (
             <Text span c="dimmed" fw={400}>
               {' '}
@@ -175,12 +184,18 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
             </Text>
           ) : (
             // Room for the year on its way: without it the row would wrap once it is known, and move what is below.
-            result.isLoading && (
+            loading && (
               <Text span fw={400} aria-hidden style={{ visibility: 'hidden' }}>
                 {' '}
                 in {seasonLabel(ANY_YEAR)}
               </Text>
             )
+          )}
+          {/* The table's rows have no badge of their own. */}
+          {lastSeason && layout === 'table' && (
+            <Text span ml="xs">
+              <LastSeasonBadge />
+            </Text>
           )}
         </Text>
         <Group gap="xs" wrap="nowrap" style={{ flex: '1 1 auto', justifyContent: 'flex-end' }}>
@@ -266,7 +281,7 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
         onClearAll={onReset}
       />
 
-      {!data && result.isLoading && (
+      {!data && loading && (
         <SimpleGrid cols={{ base: 1, sm: cardColumns }} spacing="sm" aria-busy>
           {Array.from({ length: 6 }, (_, i) => (
             <Skeleton key={i} height={120} radius="md" />
@@ -377,6 +392,7 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
                     searchDates={dates}
                     rutFiltered={rutFiltered}
                     bucks={sort.some((r) => r.key === 'trophy_success')}
+                    lastSeason={lastSeason}
                     onShowOnMap={showOnMap(entry.hunt.public_land_id)}
                     onPreviewOnMap={previewOnMap(entry.hunt.public_land_id)}
                   />
@@ -386,6 +402,7 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
                     label={entry.cluster.label}
                     hunts={entry.hunts}
                     searchDates={dates}
+                    lastSeason={lastSeason}
                     onShowOnMap={showOnMap(entry.hunts[0].public_land_id)}
                     onPreviewOnMap={previewOnMap(entry.hunts[0].public_land_id)}
                   />

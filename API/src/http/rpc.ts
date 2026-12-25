@@ -29,6 +29,9 @@ export type {
   QuickFilterDto,
   QuickFilterEntryDto,
   QuickFiltersResponse,
+  SeasonOverviewDto,
+  SeasonOverviewResponse,
+  SeasonOverviewRowDto,
 } from './dto/hunts.js';
 export type {
   PlanApplicationDto,
@@ -46,6 +49,8 @@ export type { LandAntlersDto } from './routes/admin/public-lands.js';
 export type { AnimalGroup } from '../domain/animal-groups.js';
 export type { AnimalIconKey } from '../domain/calendar.js';
 export type { HarvestStatDto, HarvestStatsResponse } from './routes/harvest-stats.js';
+export type { SeasonAreasResponse, SeasonPageResponse } from './routes/seasons.js';
+export type { SeasonArea, SeasonDays, SeasonLine, SeasonPage, ZoneTable } from '../domain/season-pages.js';
 export type { PublicLandDto } from './routes/public-lands.js';
 export type { LandMapFeature, LandOutlinesResponse } from '../services/public-lands.js';
 export type {

@@ -26,6 +26,9 @@ import {
   type CountyNoticesResponse,
   type RutResponse,
   type SearchScope,
+  type SeasonAreasResponse,
+  type SeasonOverviewResponse,
+  type SeasonPageResponse,
   type ZoneMapResponse,
 } from './client';
 import { saveBlob } from './download';
@@ -68,6 +71,33 @@ export function useFilterOptions(season: number | null, scope?: SearchScope): Us
       unwrap(api.hunts.filters.$get({ query: { season: String(season), ...(scope === undefined ? {} : { scope }) } })),
     enabled: season !== null,
   });
+}
+
+/** The latest hunt year at a glance (`components/season/`). The same on every day, so no day is in its key. */
+export function useSeasonOverview(): UseQueryResult<SeasonOverviewResponse> {
+  return useQuery({
+    queryKey: ['season-overview'],
+    queryFn: () => unwrap(api.hunts['season-overview'].$get()),
+  });
+}
+
+/** An animal's season page; without a hunt year, or with one we don't hold, the latest. */
+export function useSeasonPage(animal: string, season: number | undefined): UseQueryResult<SeasonPageResponse> {
+  return useQuery({
+    queryKey: ['season-page', animal, season ?? 'latest'],
+    queryFn: () =>
+      unwrap(
+        api.seasons[':animal'].$get({
+          param: { animal },
+          query: season === undefined ? {} : { season: String(season) },
+        }),
+      ),
+  });
+}
+
+/** Every area with a hunt this year, for the list of seasons. */
+export function useSeasonAreas(): UseQueryResult<SeasonAreasResponse> {
+  return useQuery({ queryKey: ['season-areas'], queryFn: () => unwrap(api.seasons.$get()) });
 }
 
 /**

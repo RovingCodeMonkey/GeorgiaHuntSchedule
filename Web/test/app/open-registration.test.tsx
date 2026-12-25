@@ -13,6 +13,7 @@ import { resetSavedSearchVisit } from '../../src/search/useSavedSearch';
 import { friendMarksHandler, INVITE_CONFIG, marksHandlers, meHandler, meUser } from '../msw/auth';
 import { animalGroupsOf, huntPage } from '../msw/hunts';
 import { QUICK_FILTERS, quickFiltersHandler } from '../msw/quickFilters';
+import { IN_SEASON } from '../msw/season';
 
 const options: FilterOptions = {
   seasons: [2026],
@@ -28,6 +29,7 @@ const options: FilterOptions = {
   landChanges: [],
   statsUrl: null,
   assistantUrl: null,
+  ...IN_SEASON,
   quickFilters: QUICK_FILTERS,
   publicLands: [{ id: 1, name: 'Allatoona WMA' }],
   animalGroups: animalGroupsOf(['Deer']),
@@ -157,9 +159,7 @@ describe('creating an account', () => {
 
     await user.click(screen.getByRole('button', { name: 'Start again' }));
     expect(await screen.findByRole('heading', { name: 'Create an account' })).toBeInTheDocument();
-    expect(
-      screen.getByText('Mark hunts, plan with friends and keep your search on every device.'),
-    ).toBeInTheDocument();
+    expect(screen.getByText('Mark hunts, plan with friends and keep your search on every device.')).toBeInTheDocument();
     expect(screen.getByLabelText(/^Email/)).toHaveValue('');
     expect(screen.getByLabelText(/^Password/)).toHaveValue('');
   });

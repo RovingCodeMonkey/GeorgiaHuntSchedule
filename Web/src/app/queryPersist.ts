@@ -11,6 +11,9 @@ export const SEARCH_MAX_AGE = 7 * DAY;
 const SEARCHES: ReadonlySet<unknown> = new Set(['hunts', 'locations', 'names']);
 const REFERENCE = [
   'filters',
+  'season-overview',
+  'season-page',
+  'season-areas',
   'public-land',
   'hunt-booklet',
   'harvest-stats',

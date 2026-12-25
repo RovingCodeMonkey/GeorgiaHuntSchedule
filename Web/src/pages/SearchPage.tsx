@@ -1,4 +1,4 @@
-import { Box, Center, Container, Loader, ScrollArea } from '@mantine/core';
+import { Box, Center, Container, Loader, ScrollArea, Skeleton } from '@mantine/core';
 import { searchTitle } from '@ga-hunts/api/addresses';
 import { useQueryClient } from '@tanstack/react-query';
 import { CatchBoundary, lazyRouteComponent, useNavigate } from '@tanstack/react-router';
@@ -20,12 +20,14 @@ import type { HuntMapHandle } from '../components/map/HuntMap';
 import { OfflineUnavailableState } from '../components/OfflineUnavailableState';
 import { QueryErrorAlert } from '../components/QueryErrorAlert';
 import { ResultsPane } from '../components/results/ResultsPane';
+import { LastSeasonMapNote } from '../components/season/LastSeason';
 import { harvestFromSearch } from '../harvest/links';
 import { documentTitle, useWholeTitle } from '../hooks/useDocumentTitle';
 import { useAutoLocate, useGeolocation } from '../hooks/useGeolocation';
 import { countLabel } from '../search/format';
 import { landNameMap } from '../search/options';
 import { effectiveSort } from '../search/request';
+import { hasFilterParams } from '../search/saved';
 import { scopeOf, type View } from '../search/schema';
 import { rutFilterAvailable } from '../rut/rut';
 import { reconcileWithOptions } from '../search/season';
@@ -51,6 +53,21 @@ function CalendarFailed(): JSX.Element {
   return (
     <QueryErrorAlert
       title="Could not load the calendar"
+      error={new Error('Reloading the page usually fixes it.')}
+      onRetry={() => {
+        window.location.reload();
+      }}
+    />
+  );
+}
+
+// Seen only while no season is open.
+const SeasonFront = lazyRouteComponent(() => import('../components/season/SeasonOverview'), 'SeasonFront');
+
+function SeasonFrontFailed(): JSX.Element {
+  return (
+    <QueryErrorAlert
+      title="Could not load the seasons"
       error={new Error('Reloading the page usually fixes it.')}
       onRetry={() => {
         window.location.reload();
@@ -101,7 +118,10 @@ export function SearchPage(): JSX.Element {
   const hasLocation = resolved.location !== null;
   const sort = effectiveSort(search, hasLocation, resolved.recommend);
 
-  const hunts = useHuntSearch(showList ? resolved.pageBody : null);
+  // While no season is open, a search with nothing set opens on the seasons at a glance instead of a list.
+  const { offSeason } = resolved;
+  const front = showList && offSeason !== null && !hasFilterParams(search) ? offSeason : null;
+  const hunts = useHuntSearch(showList && front === null ? resolved.pageBody : null);
   // Public land: hunts as points. Statewide: the deer zone map, with each zone's hunt count.
   const statewide = scope === 'statewide';
   const locations = useHuntLocations(resolved.allBody, showMap && !statewide);
@@ -116,8 +136,9 @@ export function SearchPage(): JSX.Element {
   const mappedLands = useMemo(() => new Set(locations.data?.features.map((f) => f.id) ?? []), [locations.data]);
   const cardsShowOnMap = view === 'split' && !statewide;
   // Live result count for the drawer's button: from whichever query the current view runs.
+  const emptyPending = resolved.phasePending || (offSeason !== null && hunts.isPlaceholderData);
   const resultCount = showList
-    ? hunts.isPlaceholderData
+    ? hunts.isPlaceholderData || front !== null || (emptyPending && hunts.data?.total === 0)
       ? undefined
       : hunts.data?.total
     : statewide
@@ -206,6 +227,12 @@ export function SearchPage(): JSX.Element {
     />
   ) : resolved.seasonsPaused ? (
     <OfflineUnavailableState onRetry={resolved.refetchSeasons} />
+  ) : front !== null ? (
+    <CatchBoundary getResetKey={() => front} errorComponent={SeasonFrontFailed}>
+      <Suspense fallback={<Skeleton height={480} radius="md" aria-busy />}>
+        <SeasonFront phase={front} today={resolved.today} view={search.view} mapLink={view !== 'split'} />
+      </Suspense>
+    </CatchBoundary>
   ) : (
     <ResultsPane
       result={hunts}
@@ -223,6 +250,8 @@ export function SearchPage(): JSX.Element {
       layout={isDesktop && view === 'list' ? 'table' : 'cards'}
       cardColumns={view === 'split' ? 1 : isTablet ? 2 : 1}
       mappedLands={cardsShowOnMap ? mappedLands : undefined}
+      lastSeason={offSeason === 'ended'}
+      emptyPending={emptyPending}
       onShowOnMap={(publicLandId) => {
         huntMapRef.current?.showLand(publicLandId);
       }}
@@ -281,7 +310,12 @@ export function SearchPage(): JSX.Element {
           dates={resolved.dates}
           onLocate={geo.locate}
           geoStatus={geo.status}
-          topLeftExtra={view === 'map' ? <BackToCalendar /> : undefined}
+          topLeftExtra={
+            <>
+              {view === 'map' && <BackToCalendar />}
+              {offSeason === 'ended' && resolved.season !== null && <LastSeasonMapNote season={resolved.season} />}
+            </>
+          }
           onShowHunts={(publicLandId) => {
             update({ public_land: [publicLandId], view: isDesktop ? 'split' : 'list' });
           }}
@@ -389,6 +423,7 @@ export function SearchPage(): JSX.Element {
                   hasLocation={hasLocation}
                   landNames={landNames}
                   season={resolved.season}
+                  offSeason={offSeason}
                   animalGroups={groups}
                   animals={options.data?.animals}
                 />

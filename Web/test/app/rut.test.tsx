@@ -11,6 +11,7 @@ import { useUiStore } from '../../src/state/ui';
 import { meHandler } from '../msw/auth';
 import { quickFiltersHandler } from '../msw/quickFilters';
 import { animalGroupsOf, huntPage } from '../msw/hunts';
+import { IN_SEASON } from '../msw/season';
 
 const options: FilterOptions = {
   seasons: [2026],
@@ -26,6 +27,7 @@ const options: FilterOptions = {
   landChanges: [],
   statsUrl: null,
   assistantUrl: null,
+  ...IN_SEASON,
   quickFilters: [],
   publicLands: [{ id: 1, name: 'Lake Seminole WMA' }],
   animalGroups: animalGroupsOf(['Bear', 'Deer']),
