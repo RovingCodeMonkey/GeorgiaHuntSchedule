@@ -88,6 +88,8 @@ import {
   animals,
   counties,
   huntCounties,
+  huntInvites,
+  huntMarks,
   hunts,
   huntSpecifications,
   imports,
@@ -95,6 +97,7 @@ import {
   publicLands,
   seedFiles,
   specifications,
+  tripItems,
   weaponTypes,
 } from './schema.js';
 
@@ -722,7 +725,9 @@ interface ManualRow {
  *     dismissed), and the matched booklet rows are absorbed into the staff row;
  *  4. otherwise update the closest match in place (`assignMatches`: every record takes its own
  *     row before any is merged away) and absorb its other matches that no record took;
- *  5. otherwise insert the row.
+ *  5. otherwise insert the row;
+ *  6. last, delete the season's rows whose own printed state-season line no longer gives them (`dropLineRows`). Any
+ *     other row without a match stays: the file may lack hunts only Gemini could read.
  * Rows of the same import never match each other (an updated row carries this import's id), so a
  * range the booklet now prints as two keeps its id on the first and adds the second.
  */
@@ -884,6 +889,9 @@ function importSeasonTx(tx: SqliteTx, input: SeasonImport): ImportSummary {
     rowsUpdated++;
     rowsReplaced += absorbHunts(tx, best, leftovers(plan));
   }
+  const left = dropLineRows(tx, importId, input);
+  rowsReplaced += left.dropped;
+  warnings.push(...left.warnings);
 
   tx.update(imports)
     .set({
@@ -895,6 +903,72 @@ function importSeasonTx(tx: SqliteTx, input: SeasonImport): ImportSummary {
     .where(eq(imports.id, importId))
     .run();
   return { importId, seasonStartYear, rowsInserted, rowsReplaced, rowsUpdated, rowsKept };
+}
+
+/**
+ * Rows of animals the booklet's line doesn't open after all: "SMALL GAME: State seasons." once gave foxes at an area whose
+ * notes say "No fox or bobcat hunting.". The import reads that same line for the other animals, so the line is known to be
+ * read whole, and no hunt is left to merge the row into. It goes, unless a user has it (a mark, an invite or a trip plan):
+ * then it stays, and the import warns staff, who can correct or delete it.
+ */
+function dropLineRows(
+  tx: SqliteTx,
+  importId: number,
+  { records, seasonStartYear }: SeasonImport,
+): { dropped: number; warnings: string[] } {
+  const place = (type: string, name: string): string => `${type}|${name}`;
+  const linesAt = new Map<string, Set<string>>();
+  for (const record of records) {
+    const line = stateSeasonLine(record);
+    if (line === null) continue;
+    const at = place(record.location_type, record.location_name);
+    linesAt.set(at, (linesAt.get(at) ?? new Set()).add(line));
+  }
+  const unread = tx
+    .select({
+      id: hunts.id,
+      locationType: hunts.locationType,
+      locationName: hunts.locationName,
+      animal: animals.name,
+      sourceText: hunts.sourceText,
+    })
+    .from(hunts)
+    .innerJoin(animals, eq(animals.id, hunts.animalId))
+    .where(and(eq(hunts.seasonStartYear, seasonStartYear), eq(hunts.origin, 'import'), ne(hunts.importId, importId)))
+    .all()
+    .filter((row) =>
+      [...(linesAt.get(place(row.locationType, row.locationName)) ?? [])].some((l) => row.sourceText.startsWith(l)),
+    );
+  const used = usedHunts(
+    tx,
+    unread.map((row) => row.id),
+  );
+  const dropIds = unread.filter((row) => !used.has(row.id)).map((row) => row.id);
+  for (const part of chunks(dropIds, IN_CHUNK)) tx.delete(hunts).where(inArray(hunts.id, part)).run();
+  return {
+    dropped: dropIds.length,
+    warnings: unread
+      .filter((row) => used.has(row.id))
+      .map(
+        (row) =>
+          `The booklet doesn't open hunt #${String(row.id)} (${row.locationName}, ${row.animal}). It stays because users ` +
+          'marked or planned it; correct or delete it on its edit page',
+      ),
+  };
+}
+
+/** Which of these hunts a user has: a mark, an invite or a trip plan (what `absorbHunts` moves). */
+function usedHunts(tx: SqliteTx, ids: readonly number[]): Set<number> {
+  const used = new Set<number>();
+  for (const part of chunks(ids, IN_CHUNK)) {
+    const rows = [
+      ...tx.select({ id: huntMarks.huntId }).from(huntMarks).where(inArray(huntMarks.huntId, part)).all(),
+      ...tx.select({ id: huntInvites.huntId }).from(huntInvites).where(inArray(huntInvites.huntId, part)).all(),
+      ...tx.select({ id: tripItems.huntId }).from(tripItems).where(inArray(tripItems.huntId, part)).all(),
+    ];
+    for (const { id } of rows) if (id !== null) used.add(id);
+  }
+  return used;
 }
 
 /**
