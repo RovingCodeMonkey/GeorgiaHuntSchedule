@@ -1,4 +1,5 @@
 import type { BookletProfile } from '../profile.js';
+import { GEORGIA_SEASON_ANIMALS } from './georgia-seasons.js';
 import { GEORGIA_STATE_NAME, GEORGIA_WEB_NAME } from './georgia-web-name.js';
 
 /** Small-game animals: their seasons default to small-game weapons, and they make the Small Game group. */
@@ -130,6 +131,10 @@ export const georgiaProfile: BookletProfile = {
     { key: 'migratory-birds', label: 'Migratory birds', group: 'migratory-birds' },
     { key: 'small-game', label: 'Small game', group: 'small-game' },
   ],
+
+  seasonAnimals: GEORGIA_SEASON_ANIMALS,
+  // "Zone Yellow" (deer), "Northern Zone (Bear)".
+  seasonZone: /^(?:Zone (\w+)|(\w+) Zone)\b/,
 
   listings: {
     sectionTitles: [

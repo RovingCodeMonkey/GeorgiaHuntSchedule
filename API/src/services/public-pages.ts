@@ -2,6 +2,7 @@
  * What the public pages say without the app: for search engines, shared links, and readers without JavaScript
  * (`http/pages/`). The same facts as the app shows, read from the same stores, with nothing merged or left out silently.
  */
+import { dateRange } from '../domain/day-words.js';
 import type { SpecificationTag } from '../domain/hunt.js';
 import type { Stores, StoredHunt } from '../domain/stores.js';
 import { NOT_SPECIFIED } from '../domain/vocabulary.js';
@@ -77,31 +78,33 @@ export async function listedAreas(stores: Stores): Promise<{ readonly id: number
 /** Tags said in the dates column instead, when a hunt has no dates. */
 const UNDATED_TAGS: readonly string[] = ['State Season', 'Dates Not Published'];
 
-function pageHunt(hunt: StoredHunt, landName: string): PageHunt {
-  const { specifications: tags, start_date: start, end_date: end } = hunt;
-  const dated = start !== null && end !== null;
+/** Why a hunt has no dates; null when it has. */
+export function undatedText({ specifications: tags, start_date: start, end_date: end }: StoredHunt): string | null {
+  if (start !== null && end !== null) return null;
+  return tags.includes('State Season') ? 'State season' : 'Dates not published';
+}
+
+/** The rules shown on the hunt's card, each once: "Quota: 30" says "Quota" too. */
+export function huntRules(hunt: StoredHunt): string[] {
+  const { specifications: tags } = hunt;
+  const dated = undatedText(hunt) === null;
   const numbered = tags.some((t) => t.startsWith('Quota: '));
+  return tags.filter((t) => !(t === 'Quota' && numbered) && (dated || !UNDATED_TAGS.includes(t)));
+}
+
+export const isForEveryone = ({ specifications: tags }: StoredHunt): boolean =>
+  !tags.some((t) => LIMITED_TAGS.includes(t));
+
+function pageHunt(hunt: StoredHunt, landName: string): PageHunt {
+  const { start_date: start, end_date: end } = hunt;
   return {
     animal: hunt.animal === NOT_SPECIFIED ? null : hunt.animal,
     weapon: hunt.weapon_type === NOT_SPECIFIED ? null : hunt.weapon_type,
     notes: hunt.bag_limit_notes.trim(),
-    forEveryone: !tags.some((t) => LIMITED_TAGS.includes(t)),
-    dates: dated ? dateRange(start, end) : tags.includes('State Season') ? 'State season' : 'Dates not published',
+    forEveryone: isForEveryone(hunt),
+    dates: start !== null && end !== null ? dateRange(start, end) : (undatedText(hunt) ?? ''),
     start,
     place: hunt.location_name === landName ? null : hunt.location_name,
-    rules: tags.filter((t) => !(t === 'Quota' && numbered) && (dated || !UNDATED_TAGS.includes(t))),
+    rules: huntRules(hunt),
   };
-}
-
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
-/** "2026-09-12" → "Sep 12". */
-export const monthDay = (iso: string): string =>
-  `${MONTHS[Number(iso.slice(5, 7)) - 1] ?? ''} ${String(Number(iso.slice(8, 10)))}`;
-
-/** As the app writes them (`Web/src/search/format.ts`): "Sep 12 – Oct 16, 2026", "Dec 19, 2026 – Jan 31, 2027". */
-export function dateRange(start: string, end: string): string {
-  const [startYear, endYear] = [start.slice(0, 4), end.slice(0, 4)];
-  if (start === end) return `${monthDay(start)}, ${startYear}`;
-  return `${monthDay(start)}${startYear === endYear ? '' : `, ${startYear}`} – ${monthDay(end)}, ${endYear}`;
 }

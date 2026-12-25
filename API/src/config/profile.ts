@@ -7,6 +7,7 @@ import type { LocationType, SpecificationTag, Weekday } from '../domain/hunt.js'
 import type { LegendEntry } from '../domain/legend.js';
 import type { QuickFilter } from '../domain/quick-filters.js';
 import type { QuotaDeadlines } from '../domain/quota-deadlines.js';
+import type { SeasonAnimal } from '../domain/season-pages.js';
 import type { RegulationsInfo } from '../domain/season-words.js';
 import type { TableSpec } from '../domain/table-spec.js';
 
@@ -78,6 +79,12 @@ export interface BookletProfile {
    * opening that search, open soon, on public land (`domain/quick-filters.ts`).
    */
   readonly quickFilters: readonly QuickFilter[];
+
+  /** The animals with a season page (`/hunt/<webName>/seasons/<key>`), in the order the site lists them. */
+  readonly seasonAnimals: readonly SeasonAnimal[];
+
+  /** A statewide listing that is one of the state's zones; its first group that matched is the zone's short name. */
+  readonly seasonZone: RegExp;
 
   readonly listings: {
     /** Big section titles that set the default location type for following areas. */

@@ -3,13 +3,13 @@
 <!-- plan
 index: Analytics and SEO
 status: In progress
-next: Parts 1, 2 and 4 are built; next is `feat/season-pages` (part 3), with the between-seasons wording now chosen
+next: Parts 1 to 4 are built; what is left is the owner's, once the site is live (part 5 and the checks by hand)
 mockups: yes
-build: Opus, medium
-gemini: Orchestrator (Neon)
+build: none
+gemini: none
 -->
 
-Status: **In progress** (Dec 24, 2026): parts 1, 2 and 4 are built, part 3 is to do. The owner approved the mockups. Claims no migration.
+Status: **In progress** (Dec 25, 2026): parts 1 to 4 are built. Part 5 and the checks by hand are the owner's, after launch. The owner approved the mockups. Claims no migration.
 
 Mockups: [season page, phone](mockups/AnimalPagePhone.html), [season page, desktop](mockups/AnimalPageDesktop.html),
 [Google and shared links](mockups/SearchAndShare.html). Open them in a browser; they need no network.
@@ -189,7 +189,13 @@ Rules:
 
 ## Part 3: season pages (`feat/season-pages`)
 
-Build with: Opus, medium (Antigravity: Orchestrator (Neon)).
+**Built** (Dec 25, 2026). How it works now is in
+[Pages for search engines](../../architecture/api-search-and-ranking.md#pages-for-search-engines) and
+[Season pages](../../design/screens/seasons.md). How it differs from the text below:
+
+- **Feral hog** has a page although the booklet gives it no statewide dates: the page says so and lists the areas.
+- **Ducks** also cover "Waterfowl", the only word 11 areas use.
+- **A second small route,** `GET /api/seasons`, has the A to Z list of areas.
 
 Build as in the approved mockups.
 

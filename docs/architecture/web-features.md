@@ -79,6 +79,10 @@ Detailed per-feature architecture, components, pure domain helpers, MSW mocks, a
     - `SeasonTimeline` lives inside `<Tabs.Panel value="seasons">` on every screen size (below 48em the `.stacked` grid puts each row's name above its bar, and `PHONE_ROWS` (6) rows show until "Show all N rows"); `AreaSeasons` provides an inline `"Show all N upcoming seasons"` toggle and `TagBadges` on every `SeasonRow`;
     - `AreaMap` plots `land.access` pin even over outlines (and centers on `land.access` when `point`/`outline` are absent), and includes a fullscreen expand toggle on every screen size (`Escape` or button, locking body scroll with `role="dialog"` / `aria-modal` and safe-area top padding); `BookletExcerpt` linkifies phone numbers as `tel:`. `AreaShell` skips to `#main-content` and shows `OfflineBanner`.
 
+- **Season pages (`/hunt/$state/seasons` and `/hunt/$state/seasons/$animal`, lazy, `src/pages/SeasonsPage.tsx`, `SeasonPage.tsx`, `src/components/season/`):** facts from `useSeasonAreas` and `useSeasonPage` (both kept for offline use; [how they are made](api-search-and-ranking.md#pages-for-search-engines)). The page picks the sentence from `summary` by `useSeasonPhase` and the year.
+  - "Rut dates by county" opens the Statewide map on a layer that isn't in the URL: `openCountyMapWith` leaves it in `src/state/countyMap.ts`, and `ZoneMap` reads it once.
+  - Tests: `test/app/season-pages.test.tsx`, `e2e/season-pages.spec.ts`.
+
 ## Season calendar, My hunts & Availability
 
 `view=calendar`, `src/components/calendar/`:
