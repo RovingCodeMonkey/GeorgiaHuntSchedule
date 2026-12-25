@@ -1,16 +1,31 @@
 # Plan: state seasons with a limit, or left out
 
-<!-- plan
-index: State seasons with a limit ("through Jan. 1", "after Nov. 11") read without it, and some boxes left out
-status: Todo
-next: Read the limits of a state season, and keep the boxes whose prose ends in "No ... hunting.", as `fix/state-season-limits`
-mockups: no
-build: Opus, high
-gemini: Neon, extra
--->
+Status: **Done** (Dec 25, 2026), in one PR (no migration). Found while building
+[archery-only state seasons](2026-12-state-season-lines.md).
 
-Status: **Todo** (Dec 24, 2026). Found while building
-[archery-only state seasons](../history/2026-12-state-season-lines.md). Claims no migration.
+> Historical record, kept for the reasoning. The current rules are in
+> [Booklet and import rules](../../.claude/rules/booklet-import.md).
+
+## How the build differed
+
+- **More areas had the same faults**, found by reading every state-season line of the four booklets:
+  - A box with listed hunts lost the state season in its prose: waterfowl at B. F. Grant, Mead Farm and Rocky Mountain (Heath
+    Lake) in 2023 to 2025, at Lula Bridge and Phinizy Swamp in 2023 and 2024, and at Clybel in 2026; small game at Di-Lane;
+    deer at Rogers (2024) and Grand Bay (2023 to 2025).
+  - More limits: Conasauga River waterfowl (Saturdays in January, all four years; 2026 had every day of the season), Flat Creek
+    ("2nd season", all four years) and Flint River quail in 2025.
+- **Big Dukes Pond** was missing because "waterfowl" is broken over two lines there. B. F. Grant and Moody Forest were left out by
+  the box rules.
+- **Quail "on designated dates only"** at seven areas in 2026 (and by weekday at Sandhills) also replaces the daily quail season
+  the general small game line gave them.
+- **Dates broken inside their list** were lost where the second line starts at the margin, which showed when Alexander's quail
+  lost January 12 to February 13. The same fix brings back Big Hammock archery (Nov. 10 to Jan. 11, 2025), Yuchi doves (Dec. 19 to
+  Jan. 31, 2026), Clybel small game (from mid December, 2025 and 2026), Chestatee (2025, 2026) and Little River (2026).
+- **Rows:** 2023 went from 2,241 to 2,382, 2024 from 2,065 to 2,176, 2025 from 2,175 to 2,283 and 2026 from 4,890 to 4,892.
+- **Checked:** loaded over the old seeds, 30 booklet hunts merge into the right one, every other keeps its id, and each year
+  holds exactly the hunts of its seed. The feral hog hunts follow. The two 2026 hunts only Gemini could read (Altamaha
+  Butler Island waterfowl, Redlands coyote) are kept.
+- **Left for later:** [other words that narrow a state season](../plans/2026-12-state-season-leftovers.md).
 
 ## What is wrong
 
