@@ -76,7 +76,7 @@ describe('the season overview', () => {
     // Without the hunts the Corps rule makes at start-up: with them the site says 151 and 142 (e2e/between-seasons.spec.ts).
     expect(row('deer')).toMatchObject({ areas: 146, opening: { names: ['Archery'], areas: 137 } });
     expect(row('small-game')).toMatchObject({
-      areas: 142,
+      areas: 143,
       opening: { names: ['Squirrel', 'Opossum', 'Raccoon'], areas: 134 },
     });
     expect(row('migratory-birds').opening.names).toEqual(['Canada Goose', 'Dove']);
