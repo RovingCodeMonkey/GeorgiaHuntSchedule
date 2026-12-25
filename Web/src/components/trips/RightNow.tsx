@@ -29,6 +29,7 @@ export function RightNow({
   me,
   now,
   waiting,
+  hideHome = false,
   onCheckIn,
   onHome,
   onHeard,
@@ -38,6 +39,8 @@ export function RightNow({
   readonly now: Date;
   /** This user's own line is from a check-in still on the phone (`withWaiting`). */
   readonly waiting: boolean;
+  /** `PhoneSaidHome` already asks whether they are home. */
+  readonly hideHome?: boolean;
   readonly onCheckIn: () => void;
   /** "I’m home safe": the sheet, on that step. */
   readonly onHome: () => void;
@@ -53,7 +56,7 @@ export function RightNow({
   const mine = statusFor(trip, me);
   return (
     <>
-      {mine && isBack(mine.state) && (
+      {mine && isBack(mine.state) && !hideHome && (
         <Paper p="md" radius="md" bg="var(--mantine-primary-color-light)">
           <Group wrap="nowrap" gap="sm" align="flex-start">
             <IconShieldCheck size={22} aria-hidden style={{ flexShrink: 0 }} />

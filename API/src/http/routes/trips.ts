@@ -131,6 +131,11 @@ export interface TripDto {
   /** This user's own, for the others if they are 3 hours overdue. */
   readonly contact: TripContactDto;
   readonly question: TripQuestionDto | null;
+  /**
+   * This user's own phone said that they are home, and nothing was said since. For `PHONE_HOME_UNDO_MS` they can say it isn't
+   * so: `DELETE /:id/check-ins/:check_in_id`, and those who were told hear it.
+   */
+  readonly phone_said_home: { readonly check_in_id: number; readonly at: string } | null;
   /** Those who follow this user from home, and nobody else's. */
   readonly followers: readonly TripFollowerDto[];
 }
@@ -270,6 +275,7 @@ const tripDto = (t: VisibleTrip, sign: (f: TripFollowerState) => string | null):
   home_by: t.homeBy,
   contact: contactDto(t.contact),
   question: t.question && questionDto(t.question),
+  phone_said_home: t.phoneSaidHome && { check_in_id: t.phoneSaidHome.eventId, at: t.phoneSaidHome.at },
   followers: t.followers.map((f) => ({
     id: f.id,
     name: f.name,
@@ -399,7 +405,7 @@ async function emailInvites(c: Context<AppEnv>, tripId: number, invited: readonl
  * GET    /:tripId                  { trip }
  * GET    /:tripId/changes?after=n  { rev, plan_changed, events, removed }: the log's lines since that `rev`
  * POST   /:tripId/check-ins        { client_id, what, where?, at, sent_at?, back_by?, vehicle?, note?, phone? } → { trip, check_in }
- * DELETE /:tripId/check-ins/:id    takes one's own line back, within 10 seconds
+ * DELETE /:tripId/check-ins/:id    takes one's own line back, within 10 seconds; "home safe" from one's phone, within a day
  * PUT    /:tripId/check-ins/:id/place { lat, lon, accuracy_m?, at? }: the phone's place, once; only in `search`
  * POST   /:tripId/people/:userId/heard { client_id, how: out | home, back_by? } → { trip, check_in }
  * POST   /:tripId/due              { client_id, answer: back | later | not_going, at, sent_at? } → { trip, check_in }

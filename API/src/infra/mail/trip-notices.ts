@@ -8,12 +8,21 @@ import { linkKeys } from '../../domain/link-keys.js';
 import type { MailMessage } from '../../domain/mail.js';
 import { TELL_MS } from '../../domain/trip-due.js';
 import { firstName, nameList, sayerName, tripClock, tripMoment, tripSentence } from '../../domain/trip-events.js';
-import { followersTold } from '../../domain/trip-followers.js';
+import { followersTold, isAlone } from '../../domain/trip-followers.js';
 import type { NoticeFacts } from '../../domain/trip-notices.js';
 import { notHome } from '../../domain/trip-notices.js';
 import { dueIn, goingMember, memberDates, visibleLog, visibleTrip, type VisibleQuestion } from '../../domain/trips.js';
 import { followerNoticeEmail } from './follower-notices.js';
-import { checkInSubject, dayWords, dueWhere, HEADERS, lateLines, outageLines, saidAtLines } from './notice-words.js';
+import {
+  checkInSubject,
+  dayWords,
+  dueWhere,
+  HEADERS,
+  lateLines,
+  outageLines,
+  phoneWrongLines,
+  saidAtLines,
+} from './notice-words.js';
 import { message, oneLine } from './templates.js';
 
 export interface NoticeLinks {
@@ -136,6 +145,17 @@ export function tripNoticeEmail(facts: NoticeFacts, links: NoticeLinks, now: Dat
     case 'marked': {
       const [line] = facts.event ? visibleLog(trip, [facts.event], viewer, -1).events : [];
       if (!line) return null;
+      if (notice.kind === 'marked' && line.byPhone) {
+        return email(
+          isAlone(trip, about.id) ? 'We marked you home safe. Not home?' : 'We told everyone you’re home. Not home?',
+          [
+            `Your phone got home at ${tripMoment(line.at, now)}, so we marked you home safe.`,
+            'If you’re home, there is nothing to do. If you aren’t, open the trip and tap “I’m not home”.',
+          ],
+          { label: 'Open the trip', url: tripLink },
+          'You get this because your phone checks in for you. You can turn that off on your account page.',
+        );
+      }
       if (notice.kind === 'marked') {
         const by = oneLine(line.follower?.name ?? line.by?.name ?? sayerName(line));
         const home = line.kind === 'home';
@@ -166,6 +186,23 @@ export function tripNoticeEmail(facts: NoticeFacts, links: NoticeLinks, now: Dat
         notice.kind === 'clear' ? NO_TURNING_OFF : TURN_OFF,
       );
     }
+    case 'phone_home':
+      return email(
+        'Are you home?',
+        [
+          'Your phone got home, but you left only a short while ago, so we didn’t mark you home safe.',
+          'If you’re home, check in. If you aren’t, there is nothing to do.',
+        ],
+        { label: 'Check in', url: tripLink },
+        'You get this because your phone checks in for you. You can turn that off on your account page.',
+      );
+    case 'phone_wrong':
+      return email(
+        `${full} isn’t home yet`,
+        phoneWrongLines(first),
+        { label: 'See the trip', url: tripLink },
+        NO_TURNING_OFF,
+      );
     // Only ever to a follower.
     case 'following':
       return null;

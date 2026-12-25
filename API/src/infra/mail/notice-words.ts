@@ -62,6 +62,12 @@ export function lateLines(
   ];
 }
 
+/** To whoever heard "home safe" from a phone that was wrong. */
+export const phoneWrongLines = (first: string): string[] => [
+  `We told you that ${first} is home safe, because ${first}’s phone said so. ${first} says that’s wrong: they aren’t home yet.`,
+  `We’ll email you when ${first} gets home, or is overdue.`,
+];
+
 /** Never "is at": nobody knows where they are now. */
 export function lastHeard(first: string, status: Omit<VisibleStatus, 'userId'>, now: Date): string {
   if (status.state === null || status.since === null) return `${first} hasn’t checked in on this trip.`;
@@ -105,6 +111,11 @@ export function checkInSubject(full: string, line: Pick<TripLine, 'place'> & { k
 export function saidAtLines(line: TripLine & { readonly at: string }, receivedAt: string, now: Date): string[] {
   const first = firstName(oneLine(line.about.name));
   if (line.by?.id !== line.about.id) return [`That was at ${tripMoment(line.at, now)}.`];
+  if (line.byPhone === true) {
+    return [
+      `${first}’s phone noticed it at ${tripMoment(line.at, now)}, by itself. If ${first} isn’t home, they can say so, and we’ll tell you.`,
+    ];
+  }
   const late = Date.parse(receivedAt) - Date.parse(line.at) > NO_SIGNAL_MS;
   return [
     `${first} checked in at ${tripMoment(line.at, now)}.`,

@@ -7,7 +7,7 @@ import { linkKeys } from '../../domain/link-keys.js';
 import type { PushMessage } from '../../domain/push.js';
 import { firstName, heardLateAt, isBack, placeWords, sayerName, tripClock } from '../../domain/trip-events.js';
 import type { TripLine } from '../../domain/trip-events.js';
-import { followedTrip, followersTold } from '../../domain/trip-followers.js';
+import { followedTrip, isAlone } from '../../domain/trip-followers.js';
 import type { NoticeFacts } from '../../domain/trip-notices.js';
 import { dueIn, goingMember, visibleLog, visibleTrip, type VisibleStatus } from '../../domain/trips.js';
 import { checkInSubject, dueWhere, lastHeard } from '../mail/notice-words.js';
@@ -73,9 +73,7 @@ function memberWords(
       const { question } = view;
       if (!question || !due) return null;
       const home = question.due.what === 'home';
-      const alone =
-        followersTold(trip, about.id).length === 0 &&
-        !trip.members.some((m) => m.status === 'going' && m.user.id !== about.id);
+      const alone = isAlone(trip, about.id);
       const said = `You said ${tripClock(question.due.at, now)}.`;
       const next = question.nextAt === null ? null : tripClock(question.nextAt, now);
       return {
@@ -112,6 +110,14 @@ function memberWords(
       return due && outageWords(first, due.at, now);
     case 'marked': {
       if (!line) return null;
+      if (line.byPhone) {
+        return {
+          title: isAlone(trip, about.id)
+            ? 'We marked you home safe. Not home?'
+            : 'We told everyone you’re home. Not home?',
+          body: `Your phone got home at ${tripClock(line.at, now)}. If you didn’t, open the trip and tap “I’m not home”.`,
+        };
+      }
       const by = oneLine(sayerName(line));
       const home = line.kind === 'home';
       return {
@@ -126,6 +132,14 @@ function memberWords(
     case 'clear':
     case 'check_in':
       return line && event ? checkInWords(first, line, event, notice.kind === 'clear', now, oneLine(trip.name)) : null;
+    case 'phone_home':
+      return {
+        title: 'Are you home?',
+        body: 'Your phone got home, but you left only a short while ago. If you’re home, tap to check in.',
+        keepSeconds: HOUR,
+      };
+    case 'phone_wrong':
+      return phoneWrongNotice(first);
     // Emails only (`noticeChannels`).
     case 'not_home':
     case 'following':
@@ -150,15 +164,22 @@ function followerWords({ notice, trip, follower, event, counties }: NoticeFacts,
       const [line] = followed.lines;
       return line && event ? checkInWords(first, line, event, notice.kind === 'clear', now) : null;
     }
+    case 'phone_wrong':
+      return phoneWrongNotice(first);
     default:
       return null;
   }
 }
 
+const phoneWrongNotice = (first: string): Words => ({
+  title: `${first} isn’t home yet`,
+  body: `${first}’s phone said so too early.`,
+});
+
 function checkInWords(
   first: string,
   line: TripLine,
-  event: Pick<NonNullable<NoticeFacts['event']>, 'about' | 'by' | 'at' | 'createdAt'>,
+  event: Pick<NonNullable<NoticeFacts['event']>, 'about' | 'by' | 'at' | 'createdAt' | 'byPhone'>,
   clear: boolean,
   now: Date,
   tripName?: string,
@@ -168,6 +189,7 @@ function checkInWords(
   const parts = [
     ...(backBy === null ? [] : [`Expected by ${tripClock(backBy, now)}`]),
     ...(event.by?.id !== event.about.id ? [`${oneLine(sayerName(line))} said so at ${said}`] : []),
+    ...(event.byPhone ? [`Noticed by ${first}’s phone at ${said}`] : []),
     ...(heardLateAt(event) === null ? [] : [`Checked in at ${said}, without signal`]),
     ...(tripName === undefined ? [] : [tripName]),
   ];

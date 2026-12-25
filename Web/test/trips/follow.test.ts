@@ -77,6 +77,8 @@ describe('how they are', () => {
     const heard = { by: null, name: 'Someone on the trip', at: '2026-12-31T00:21:00.000Z' };
     const said = followed({ status: home.status && { ...home.status, heard } });
     expect(followNow(said, at('31T00:30')).lines[1]).toBe('Someone on the trip said so.');
+    const byPhone = followed({ status: home.status && { ...home.status, by_phone: true } });
+    expect(followNow(byPhone, at('31T00:30')).lines[1]).toBe('Sam’s phone noticed it by itself.');
     expect(followNow(withStatus({ state: 'not_going', place: null }), PM_4).title).toBe('Sam didn’t go');
   });
 });

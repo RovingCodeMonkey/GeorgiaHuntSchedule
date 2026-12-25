@@ -46,6 +46,7 @@ import { FollowedTrip } from '../../components/trips/FollowedTrip';
 import { FollowersSheet } from '../../components/trips/Followers';
 import { TripHeardSheet } from '../../components/trips/HeardSheet';
 import { MissingPanel, QuestionPanel } from '../../components/trips/LatePanels';
+import { PhoneSaidHome } from '../../components/trips/PhoneSaidHome';
 import { OverdueInfoSheet } from '../../components/trips/OverdueInfo';
 import { InviteFriendsSheet, LeaveTripModal, PeopleTab, YourDatesSheet } from '../../components/trips/PeopleTab';
 import { PinCard } from '../../components/trips/PinCard';
@@ -60,7 +61,7 @@ import { useFullscreenMapDialog } from '../../hooks/useFullscreenMapDialog';
 import { huntOfMark } from '../../marks/marks';
 import { useMarkLookup } from '../../marks/useMarks';
 import { NotifyCard } from '../../notify/NotifyCard';
-import { onFor, showsRightNow, statusFor } from '../../trips/core/checkIn';
+import { onFor, phoneSaidHome, showsRightNow, statusFor } from '../../trips/core/checkIn';
 import { areaAt } from '../../trips/core/geo';
 import { downloadTripCalendar } from '../../trips/ics';
 import {
@@ -458,6 +459,7 @@ function TripLoaded({
   );
 
   const waitingPanel = queued.length > 0 && <WaitingPanel trip={given} waiting={queued} now={now} />;
+  const saidHome = phoneSaidHome(trip, now);
   const planBody = (
     <>
       {waitingPanel}
@@ -469,6 +471,7 @@ function TripLoaded({
           now={now}
         />
       )}
+      {saidHome && <PhoneSaidHome trip={trip} said={saidHome} now={now} noSignal={noSignal !== null} />}
       {going
         .filter((p) => statusFor(trip, p.user.id)?.late?.search)
         .map((p) => (
@@ -488,6 +491,7 @@ function TripLoaded({
           me={me}
           now={now}
           waiting={trip !== given}
+          hideHome={saidHome !== null}
           onCheckIn={checkIn}
           onHome={() => {
             setSheet('home');

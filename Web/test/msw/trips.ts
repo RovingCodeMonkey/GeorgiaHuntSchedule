@@ -120,6 +120,7 @@ export function status(user: typeof SAM, over: Partial<TripStatusDto> = {}): Tri
     back_by: null,
     heard: null,
     received_at: null,
+    by_phone: false,
     vehicle: null,
     late: null,
     ...over,
@@ -188,6 +189,7 @@ export function samTrip(over: Partial<TripDto> = {}): TripDto {
     home_by: null,
     contact: { phone: '', vehicle: '', tag: '' },
     question: null,
+    phone_said_home: null,
     followers: [],
     ...over,
   };
