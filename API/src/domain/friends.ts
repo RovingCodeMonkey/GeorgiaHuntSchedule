@@ -4,6 +4,7 @@
  * email and phone are never shown to anyone else.
  */
 import { z } from 'zod';
+import { userNameProblem } from './user-names.js';
 
 /** How another user stands with the one asking. */
 export const FRIEND_RELATIONS = ['none', 'friend', 'outgoing', 'incoming'] as const;
@@ -22,9 +23,8 @@ export const MIN_NAME_QUERY = 3;
 export const MAX_NAME_RESULTS = 10;
 /** Phones aren't verified, so several accounts may give the same number. */
 export const MAX_PHONE_RESULTS = 5;
-/** Longest search text and invite name accepted. */
+/** Longest search text accepted. */
 export const MAX_QUERY_LENGTH = 200;
-export const MAX_NAME_LENGTH = 80;
 
 /**
  * A US phone number as E.164 (`+15551234567`), or null when it isn't one. Punctuation and spaces
@@ -59,7 +59,15 @@ export const FriendRequestBodySchema = z.object({ user_id: z.string().trim().min
 export const UserIdParamSchema = z.object({ userId: z.string().trim().min(1).max(100) });
 export const FriendInviteBodySchema = z.object({
   email: z.email().max(254),
-  name: z.string().trim().max(MAX_NAME_LENGTH).optional(),
+  /** Blank or missing: the address's local part. */
+  name: z
+    .string()
+    .trim()
+    .superRefine((name, ctx) => {
+      const problem = name === '' ? null : userNameProblem(name);
+      if (problem !== null) ctx.addIssue({ code: 'custom', message: problem });
+    })
+    .optional(),
 });
 
 /** The account's friend settings (phone null = none given). */

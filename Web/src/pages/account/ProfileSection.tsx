@@ -4,10 +4,11 @@ import { useState, type JSX } from 'react';
 import { z } from 'zod';
 import { authClient } from '../../auth/client';
 import { useRefreshMe, type MeUser } from '../../auth/session';
+import { userNameSchema } from '../../auth/userName';
 import { runAction } from './account-data';
 import { ErrorText, Section } from './shared';
 
-const nameSchema = z.object({ name: z.string().trim().min(1, 'Enter your name').max(100) });
+const nameSchema = z.object({ name: userNameSchema });
 const emailSchema = z.object({ email: z.email('Enter an email address') });
 
 export function ProfileSection({ user }: { readonly user: MeUser }): JSX.Element {

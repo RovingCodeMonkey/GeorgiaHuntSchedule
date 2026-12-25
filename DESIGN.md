@@ -155,9 +155,9 @@ new file there and a row here.
    - A table that scrolls sideways can be reached and scrolled by keyboard.
    - `Web/e2e/a11y.spec.ts` runs axe on the main pages, the signed-in calendar, account and Friends pages and three
      staff pages, phone and desktop, light and dark, and fails on "serious" and "critical" findings.
-8. **Accounts stay out of the hunter's way.** Public pages never need sign-in, never load the sign-in code, and show
-   no sign-in entry while accounts are invite-only. Hiding a control is never the security: the API checks every
-   permission.
+8. **Accounts stay out of the hunter's way.** Public pages never need sign-in and never load the sign-in code. The only
+   sign-in entry is the header's Sign in button, shown while registration is open. Hiding a control is never the
+   security: the API checks every permission.
 9. **Harvest figures are the state's check-in results, labelled as such.** Success is harvest ÷ hunters who checked in.
    History only uses seasons before the hunt's own, and shows "—" rather than a guess when no earlier hunt matches.
    The average leans toward the typical rate for small hunts, and its tooltip says so; last season's figures are shown as reported.

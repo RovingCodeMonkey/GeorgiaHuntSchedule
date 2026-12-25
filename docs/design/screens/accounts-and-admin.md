@@ -3,8 +3,8 @@
 Part of the [design brief](../../../DESIGN.md), which holds the product, the design system and the rules a design must keep.
 
 Public search needs no account. Accounts exist for staff who correct the imported data, and for hunters who mark
-hunts and have friends. They are invite-only today (staff invite people, and users invite friends);
-a server setting (`SIGNUP_MODE`) opens registration later without design changes.
+hunts and have friends. Anyone can create one, from the header's Sign in button; staff are always invited. A server
+setting (`SIGNUP_MODE`) can close registration, or have an admin approve each new account.
 
 - **Sign-in pages** (`/login`, `/forgot-password`, `/reset-password`, `/accept-invite`, `/register`): one centred card
   under the site name, with "Back to hunt search" below it.
@@ -13,7 +13,16 @@ a server setting (`SIGNUP_MODE`) opens registration later without design changes
     staff count as having MFA while their password alone still signed them in.
   - Notices at the top of the card: password saved, email verified, signed out, admin session expired.
   - Forgot password gives the same answer whether or not the account exists.
-  - `/register` redirects to sign-in while accounts are invite-only.
+  - **Create an account** (`/register`, from "New here? Create an account" on Sign in): one line on what an account is
+    for ("Mark hunts, plan with friends and keep your search on every device."), Google/Microsoft, then name, email and
+    password twice. A name is at most 60 characters with no web address: it stands in the emails its owner sends.
+    Screenshot: `register-phone.png`.
+  - **Check your email** follows, the same whether or not the address already had an account, with "Didn’t get it? **Send it
+    again**" and "Wrong email? **Start again**" (an empty form).
+  - **The emailed link** lands signed in on the hunt search, with the toast "**Email confirmed.** You’re signed in." at the
+    bottom right. A link that ran out leads to Sign in, which says so.
+  - An account whose email is never confirmed is deleted after 7 days.
+  - While accounts are invite-only, `/register` redirects to sign-in, which has no "New here?" line.
 - **Account and security** (`/account`): stacked sections for profile, friends (see [Friends](marks-and-friends.md#friends-signed-in-users)), search, authenticator app (QR code, then backup
   codes), password, linked Google/Microsoft accounts, signed-in devices, and delete account.
   - **Search:** a **Remember my last search** switch (turning it off also forgets the saved search) and **Forget my

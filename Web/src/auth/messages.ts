@@ -30,7 +30,7 @@ const MESSAGES: Readonly<Record<string, string>> = {
   // OAuth callback errors (?error= on the login page)
   signup_disabled: 'There is no account for that email. Sign-in is by invitation; ask an administrator.',
   account_not_linked:
-    'That account isn’t linked to an invitation. Use the email address you were invited with, or sign in with your password.',
+    'That email address already has an account here. Sign in with your password, then link the other one from your account page.',
   unable_to_link_account:
     'We couldn’t link that account. Sign in with your password, then link it from your account page.',
   email_not_found: 'That provider didn’t share an email address.',

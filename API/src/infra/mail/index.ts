@@ -1,3 +1,5 @@
+import { mkdir, rename, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import nodemailer from 'nodemailer';
 import type { AuthConfig } from '../../config/env.js';
 import type { MailMessage, Mailer } from '../../domain/mail.js';
@@ -5,10 +7,10 @@ import type { Logger } from '../../lib/logger.js';
 
 /**
  * SMTP when `SMTP_URL` is set; otherwise (development only, enforced by `loadConfig`) each
- * email is written to the log so links can be followed locally.
+ * email is written to the log so links can be followed locally, and to `MAIL_OUTBOX_DIR` when a test asks for that.
  */
 export function createMailer(config: AuthConfig, logger: Logger): Mailer {
-  if (config.smtpUrl === null) return logMailer(logger);
+  if (config.smtpUrl === null) return logMailer(logger, config.mailOutboxDir);
   // The defaults wait up to 10 minutes: notices about someone overdue go out one after another.
   const transport = nodemailer.createTransport({
     url: config.smtpUrl,
@@ -23,16 +25,22 @@ export function createMailer(config: AuthConfig, logger: Logger): Mailer {
   };
 }
 
-/** Development stand-in: the message text (with its link) goes to the log. */
-export function logMailer(logger: Logger): Mailer {
+/** Development stand-in: the message text (with its link) goes to the log, and to a file each in `outboxDir`. */
+export function logMailer(logger: Logger, outboxDir: string | null = null): Mailer {
+  let written = 0;
   return {
-    send(message) {
+    async send(message) {
       logger.warn('email not sent (SMTP_URL unset); contents follow', {
         to: message.to,
         subject: message.subject,
         text: message.text,
       });
-      return Promise.resolve();
+      if (outboxDir === null) return;
+      await mkdir(outboxDir, { recursive: true });
+      const file = join(outboxDir, `${String(Date.now())}-${String(++written)}.json`);
+      // Renamed once it is whole: a test that watches the folder never reads half a message.
+      await writeFile(`${file}.part`, JSON.stringify(message));
+      await rename(`${file}.part`, file);
     },
   };
 }

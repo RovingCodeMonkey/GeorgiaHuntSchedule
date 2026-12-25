@@ -9,6 +9,7 @@ import { ConflictError, ValidationError } from '../../domain/errors.js';
 import type { Mailer } from '../../domain/mail.js';
 import { DEFAULT_ROLE, isRoleName, type RoleName } from '../../domain/permissions.js';
 import type { AssistantStore, AuditActor, AuditStore, LimitStore, TripStore } from '../../domain/stores.js';
+import { backgroundTasks } from '../../lib/background.js';
 import type { Logger } from '../../lib/logger.js';
 import { keyFromStoredSecret } from '../../lib/totp.js';
 import type { AuthDatabase } from '../db/index.js';
@@ -22,6 +23,7 @@ import {
   type TripInviteNotice,
 } from '../mail/templates.js';
 import { createBetterAuth, MIN_PASSWORD_LENGTH, type BetterAuthInstance } from './auth.js';
+import { deleteUnverifiedAccounts } from './unverified.js';
 import { createUserAdmin, type UserAdmin } from './users.js';
 
 export type { ActingAdmin, UserAdmin } from './users.js';
@@ -99,6 +101,10 @@ export interface AuthService {
   totpKey(email: string): Promise<Uint8Array | null>;
   /** Sets (or replaces) a user's password and signs out their sessions. Returns false for an unknown user. */
   setPassword(userId: string, password: string): Promise<boolean>;
+  /** Deletes sign-ups whose email was never confirmed (`UNVERIFIED_KEEP_DAYS`). Returns how many. */
+  deleteUnverified(now: Date, signal?: AbortSignal): Promise<number>;
+  /** Resolves once the sign-in emails on their way have been handed to the mail server. */
+  emailsSent(): Promise<void>;
   /** User management for the admin area (`/api/admin/users`). */
   readonly users: UserAdmin;
   /** Better Auth's server API (user management endpoints). */
@@ -124,7 +130,8 @@ export interface AuthServiceDeps {
 }
 
 export function createAuthService(deps: AuthServiceDeps): AuthService {
-  const auth = createBetterAuth(deps);
+  const background = backgroundTasks(deps.logger);
+  const auth = createBetterAuth({ ...deps, background });
   const { config } = deps;
 
   const providers: SignInProvider[] = [
@@ -162,6 +169,7 @@ export function createAuthService(deps: AuthServiceDeps): AuthService {
         },
         sessionId: found.session.id,
         createdAt: new Date(found.session.createdAt),
+        accountCreatedAt: new Date(u.createdAt),
         mfaVerified: found.session.mfaVerifiedAt != null,
       };
     },
@@ -345,6 +353,10 @@ export function createAuthService(deps: AuthServiceDeps): AuthService {
       await context.internalAdapter.deleteUserSessions(userId);
       return true;
     },
+
+    deleteUnverified: (now, signal) =>
+      deleteUnverifiedAccounts({ auth, audit: deps.audit, trips: deps.trips }, now, signal),
+    emailsSent: () => background.settled(),
 
     async sendFriendRequestNotice(to, fromName) {
       try {

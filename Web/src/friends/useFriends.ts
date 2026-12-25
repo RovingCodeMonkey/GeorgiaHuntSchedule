@@ -200,7 +200,7 @@ export function dropFriendQueries(queryClient: QueryClient): void {
 /** Our own plain messages (offline, limits, caps, a request that's gone); a fixed sentence otherwise. */
 export function friendErrorText(err: unknown, fallback: string): string {
   if (!(err instanceof ApiError)) return fallback;
-  if (['NETWORK', 'CONFLICT', 'RATE_LIMITED'].includes(err.code)) return err.message;
+  if (['NETWORK', 'CONFLICT', 'FORBIDDEN', 'RATE_LIMITED'].includes(err.code)) return err.message;
   if (err.code === 'NOT_FOUND') return 'That request or person is no longer there.';
   if (err.code === 'VALIDATION_FAILED' && err.message === 'That is your own email address') return err.message;
   return fallback;

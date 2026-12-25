@@ -1,16 +1,11 @@
-<!-- plan
-index: Cross-agent parity rule, capability matrix, and review/ship gates
-status: Todo
-next: After Phase 0 #5 merges, build as `chore/dual-agent-parity` (no migration)
-mockups: no
-build: Sonnet, high
-gemini: Helium, high
--->
-
 # Cross-agent parity rule, capability matrix, and review/ship gates
 
-Status: **Todo** (Dec 24, 2026). Phase 0 #6 (follow-up to Phase 0 #5,
-[`2026-12-antigravity-rules-and-sessions.md`](2026-12-antigravity-rules-and-sessions.md)). One PR, no migration.
+Status: **Done** (Dec 24, 2026), on branch `chore/dual-agent-parity` (no migration).
+
+> Historical record, kept for the reasoning. The current rules are in
+> [`.claude/rules/agent-tooling.md`](../../.claude/rules/agent-tooling.md),
+> [`review-checklist`](../../.agents/skills/review-checklist/SKILL.md), and
+> [`ship-pr`](../../.agents/skills/ship-pr/SKILL.md).
 
 ## Why this exists
 
@@ -58,15 +53,15 @@ Contents of `.claude/rules/agent-tooling.md`:
 Keep this compact matrix inside `.claude/rules/agent-tooling.md` so neither tool forces awkward symmetry where mechanisms
 intentionally differ:
 
-| Capability             | Shared layer                                       | Claude Code                                         | Antigravity / Gemini CLI                                       |
-| ---------------------- | -------------------------------------------------- | --------------------------------------------------- | -------------------------------------------------------------- |
-| Core & workspace rules | `AGENTS.md`, `API/AGENTS.md`, `Web/AGENTS.md`      | `CLAUDE.md` (`@AGENTS.md`) + subfolder auto-load    | `GEMINI.md` + `.agents/rules/{api,web}.md`                     |
-| Path-scoped rules      | Canonical prose in `.claude/rules/*.md`            | Auto-loaded via `paths:`                            | Auto-loaded via `.agents/rules/*.md` (`trigger: glob` + `@[]`) |
-| Reusable skills        | `.agents/skills/*/SKILL.md`                        | `.claude/skills/*/SKILL.md` shims                   | Native `.agents/skills/`                                       |
-| Guardrails             | `.githooks/` + `npm run check:docs`                | `PreToolUse` hook (`scripts/agent-guard.mjs`)       | `.githooks/` (N/A for `PreToolUse`)                            |
-| Parallel isolation     | `scripts/worktree.mjs` + per-worktree ports        | `EnterWorktree` / `remote-control --spawn worktree` | `New worktree mode` / subagents / `/swarm`                     |
-| Session & token guides | `docs/architecture/README.md`                      | `docs/architecture/claude-code-sessions.md`         | `docs/architecture/antigravity-sessions.md`                    |
-| Plan model tiers       | `docs/plans/README.md` (`scripts/plans-index.mjs`) | `build:`                                            | `gemini:`                                                      |
+| Capability             | Shared layer                                                   | Claude Code                                         | Antigravity / Gemini CLI                                       |
+| ---------------------- | -------------------------------------------------------------- | --------------------------------------------------- | -------------------------------------------------------------- |
+| Core & workspace rules | `AGENTS.md`, `API/AGENTS.md`, `Web/AGENTS.md`                  | `CLAUDE.md` (`@AGENTS.md`) + subfolder auto-load    | `GEMINI.md` + `.agents/rules/{api,web}.md`                     |
+| Path-scoped rules      | Canonical prose in `.claude/rules/*.md`                        | Auto-loaded via `paths:`                            | Auto-loaded via `.agents/rules/*.md` (`trigger: glob` + `@[]`) |
+| Reusable skills        | `.agents/skills/*/SKILL.md`                                    | `.claude/skills/*/SKILL.md` shims                   | Native `.agents/skills/`                                       |
+| Guardrails             | `.githooks/` + `npm run check:docs`                            | `PreToolUse` hook (`scripts/agent-guard.mjs`)       | `.githooks/` (N/A for `PreToolUse`)                            |
+| Parallel isolation     | `scripts/worktree.mjs` + per-worktree ports                    | `EnterWorktree` / `remote-control --spawn worktree` | `New worktree mode` / subagents / `/swarm`                     |
+| Session & token guides | `docs/architecture/README.md`                                  | `docs/architecture/claude-code-sessions.md`         | `docs/architecture/antigravity-sessions.md`                    |
+| Plan model tiers       | `docs/architecture/model-choice.md`, `scripts/plans-index.mjs` | `build:`                                            | `gemini:`                                                      |
 
 ## 2. Update shared workflow skills (`review-checklist` and `ship-pr`)
 
@@ -77,7 +72,8 @@ intentionally differ:
     either implemented in the same PR, explained as N/A in the PR description, or tracked in a plan.
 - **`.agents/skills/ship-pr/SKILL.md`** (`## 1. Documents, in the same PR`):
   - Add `.agents/rules/` alongside `.claude/rules/` in the keep-current list.
-  - Fix the `plan` block reminder to list `status`, `next`, `build`, **and `gemini`** (currently omits `gemini`).
+  - The `plan` block reminder already lists `gemini` beside `build` (done with
+    [Choosing a model and effort](../architecture/model-choice.md)).
   - Add a bullet reminding the author to run the dual-agent parity check before pushing whenever agent-tooling files changed.
 
 ## 3. Automated test coverage in `scripts/agent-docs.test.mjs`

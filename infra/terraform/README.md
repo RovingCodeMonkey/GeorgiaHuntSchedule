@@ -96,7 +96,7 @@ What each setting does is in [`deploy/.env.example`](../../deploy/.env.example).
 | `SOURCE_ARCHIVE_BUCKET`                                           | `ga-hunts-sources`, or what `server_env` says                                                  |
 | `DEPLOY_ROLE_ARN`, `RESTORE_TEST_ROLE_ARN`, `SEED_SYNC_ROLE_ARN`  | `deploy`, `restore-test`, `seed-sync` in `terraform output github_role_arns`                   |
 | `OWNER_PUBLIC_KEY`, `DEPLOY_PUBLIC_KEY`                           | The one line in `ga-hunts-owner.pub` and in `ga-hunts-deploy.pub`                              |
-| `SIGNUP_MODE`                                                     | `invite`, `open` or `approval`                                                                 |
+| `SIGNUP_MODE`                                                     | `invite` until SES gives production access, then `open` (blank means `open`)                   |
 | `REQUIRE_EXISTING_DB`                                             | `false` for the very first start only, then delete it                                          |
 | `DEPLOY_ENABLED`                                                  | `true` once the server runs: merges deploy, and the weekly restore test runs                   |
 | `GOOGLE_CLIENT_ID`, `MICROSOFT_CLIENT_ID`, `MICROSOFT_TENANT_ID`  | Only if used                                                                                   |

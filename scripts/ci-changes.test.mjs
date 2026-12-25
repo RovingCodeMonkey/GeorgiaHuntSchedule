@@ -40,6 +40,7 @@ test('documents and the tools for them need no scope', () => {
     'Web/CLAUDE.md',
     '.agents/skills/ship-pr/SKILL.md',
     '.claude/skills/ship-pr/SKILL.md',
+    '.agents/rules/api-http.md',
     '.claude/rules/api-http.md',
     '.gemini/settings.json',
     '.prettierrc.json',

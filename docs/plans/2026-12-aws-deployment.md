@@ -226,7 +226,8 @@ default, and the app already caps them (`MAX_UPLOAD_MB`, `REQUEST_TIMEOUT_MS`).
 GitHub environment `production` holds them; the deploy job writes `/opt/ga-hunts/.env` over SSH with `umask 077`.
 Parameter Store would need yet another access key on Lightsail, so it buys nothing here.
 
-- App: `BETTER_AUTH_SECRET`, `APP_URL`, `SMTP_URL` (SES SMTP credentials; leave the SES sandbox first), `MAIL_FROM`,
+- App: `BETTER_AUTH_SECRET`, `APP_URL`, `SIGNUP_MODE=open` (also what blank means; `invite` until SES gives production access,
+  because its sandbox only mails verified addresses), `SMTP_URL` (SES SMTP credentials; leave the SES sandbox first), `MAIL_FROM`,
   optional `GEMINI_API_KEY` and the Google/Microsoft OAuth pairs.
 - Litestream: `LITESTREAM_ACCESS_KEY_ID`, `LITESTREAM_SECRET_ACCESS_KEY`, bucket name.
 - App S3 ([source archive plan](../history/2026-12-source-archive-s3.md)): `SOURCE_ARCHIVE_BUCKET`,
@@ -491,8 +492,8 @@ included. When the server has run for some weeks and a restore, a rebuild and a 
   - "For now" means it may move. Keep the host name in settings only (`SITE_HOST`, `APP_URL`, `MAIL_FROM`), never in code.
     A move later needs redirects from this address kept running, and people who installed the app or saved a sign-in
     start again on the new one.
-- **Since then** (Dec 22, 2026): registration will be open to anyone
-  ([plan](2026-12-open-registration/README.md)), so `/opt/ga-hunts/.env` sets `SIGNUP_MODE=open`. The public launch is
+- **Since then** (Dec 22, 2026): registration is open to anyone
+  ([its record](../history/2026-12-open-registration/README.md)), so `/opt/ga-hunts/.env` sets `SIGNUP_MODE=open`. The public launch is
   planned for about July 2027. Two points from the [site review](../history/2026-12-site-review.md):
   - **Publish an A record only, no AAAA.** Docker can hand the app its own gateway address for IPv6 visitors, which
     would put them all in one rate-limit bucket. Adding IPv6 needs that checked. The limits
