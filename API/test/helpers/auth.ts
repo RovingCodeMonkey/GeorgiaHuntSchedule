@@ -1,3 +1,4 @@
+import type { ClientMetadataResourceFetch } from '@better-auth/oauth-provider';
 import { verifyPassword } from 'better-auth/crypto';
 import { createApp } from '../../src/app.js';
 import type { AppDeps } from '../../src/http/types.js';
@@ -17,7 +18,7 @@ export const PASSWORD = 'correct horse battery staple';
 
 type AuthAppExtra = Partial<
   Pick<AppDeps, 'harvestSource' | 'sourceArchive' | 'pageRenderer' | 'sourceProbes' | 'logger'>
-> & { readonly mailer?: ReturnType<typeof memoryMailer> };
+> & { readonly mailer?: ReturnType<typeof memoryMailer>; readonly cimdFetch?: ClientMetadataResourceFetch };
 
 /**
  * An app with sign-in enabled over a fresh in-memory database (or `database`, to run a second
@@ -25,7 +26,7 @@ type AuthAppExtra = Partial<
  */
 export function authApp(
   env: Record<string, string> = {},
-  { mailer: givenMailer, ...extra }: AuthAppExtra = {},
+  { mailer: givenMailer, cimdFetch, ...extra }: AuthAppExtra = {},
   database: Database = openDatabase('sqlite::memory:'),
 ) {
   const config = loadConfig({
@@ -46,6 +47,9 @@ export function authApp(
     audit: stores.audit,
     limits: stores.limits,
     trips: stores.trips,
+    assistants: stores.assistants,
+    assistantsEnabled: config.assistants,
+    ...(cimdFetch ? { cimdFetch } : {}),
     logger,
   });
   const app = createApp({ config, logger, profile: georgiaProfile, llm: null, stores, auth, ...extra });

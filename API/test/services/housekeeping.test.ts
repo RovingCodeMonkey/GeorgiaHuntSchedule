@@ -39,21 +39,29 @@ describe('a housekeeping run', () => {
     expect(second.run).not.toHaveBeenCalled();
   });
 
-  it('clears expired sign-ins and finished trips, and writes the day’s reminders', async () => {
+  it('clears expired sign-ins, assistant rows and finished trips, and writes the day’s reminders', async () => {
     const clearExpiredSignIns = vi.fn(() => Promise.resolve({ sessions: 1, verifications: 2, rateLimits: 3 }));
+    const pruneExpired = vi.fn(() =>
+      Promise.resolve({ accessTokens: 1, refreshTokens: 1, clientAssertions: 0, approvalTokens: 2, changes: 0 }),
+    );
     const clearOldTrips = vi.fn(() => Promise.resolve({ events: 4, people: 1, followers: 2 }));
     const remindNotHome = vi.fn(() => Promise.resolve(2));
     const outbox = { clearOldTrips, remindNotHome } as unknown as Stores['outbox'];
+    const assistants = { pruneExpired } as unknown as Stores['assistants'];
     const signal = new AbortController().signal;
-    await runHousekeeping(housekeepingTasks({ clearExpiredSignIns, outbox }), logger, { now: MIDNIGHT, signal });
+    await runHousekeeping(housekeepingTasks({ clearExpiredSignIns, outbox, assistants }), logger, {
+      now: MIDNIGHT,
+      signal,
+    });
     expect(clearExpiredSignIns).toHaveBeenCalledExactlyOnceWith(MIDNIGHT);
+    expect(pruneExpired).toHaveBeenCalledExactlyOnceWith(MIDNIGHT);
     expect(clearOldTrips).toHaveBeenCalledExactlyOnceWith(MIDNIGHT);
     expect(remindNotHome).toHaveBeenCalledExactlyOnceWith(georgiaToday(MIDNIGHT));
   });
 });
 
 describe('accounts whose email was never confirmed', () => {
-  const stores = {} as Pick<Stores, 'clearExpiredSignIns' | 'outbox'>;
+  const stores = {} as Pick<Stores, 'clearExpiredSignIns' | 'outbox' | 'assistants'>;
 
   it('are deleted in the daily run, and only with sign-in on', async () => {
     const deleteUnverified = vi.fn(() => Promise.resolve(3));

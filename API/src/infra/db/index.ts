@@ -9,6 +9,7 @@ import { ConfigError } from '../../domain/errors.js';
 import type { Stores } from '../../domain/stores.js';
 import * as authSchema from './sqlite/auth-schema.js';
 import { SqliteAuditStore } from './sqlite/audit-store.js';
+import { SqliteAssistantStore } from './sqlite/assistant-store.js';
 import { SqliteHarvestStatStore } from './sqlite/harvest-stat-store.js';
 import { backupSqlite } from './sqlite/backup.js';
 import { openSqlite } from './sqlite/client.js';
@@ -119,6 +120,7 @@ export function openDatabase(
       publicLands,
       lookups: new SqliteLookupStore(connection.db),
       audit: new SqliteAuditStore(connection.db),
+      assistants: new SqliteAssistantStore(connection.db),
       userBootstrap: (userId, today, startsBy) =>
         settle(() => userBootstrap(connection.db, userId, today, startsBy ?? today)),
       clearExpiredSignIns: (now) => settle(() => clearExpiredSignIns(connection.db, now)),
