@@ -35,6 +35,10 @@ export const seasonsPath = (state: string): string => `/hunt/${state}/seasons`;
 export const seasonPath = (state: string, animal: string): string => `/hunt/${state}/seasons/${animal}`;
 export const areaPath = (state: string, area: string): string => `/hunt/${state}/area/${area}`;
 export const ASSISTANT_GUIDE_PATH = '/ai-assistant';
+/** What the site is, what it keeps about people, and its rules: their words are `site-pages.ts`. */
+export const ABOUT_PATH = '/about';
+export const PRIVACY_PATH = '/privacy';
+export const TERMS_PATH = '/terms';
 
 // ----- Titles -----------------------------------------------------------------------------------
 
@@ -72,6 +76,9 @@ export const PAGE_ROUTES = {
   '/hunt/$state/seasons': 'public',
   '/hunt/$state/seasons/$animal': 'public',
   '/ai-assistant': 'public',
+  '/about': 'public',
+  '/privacy': 'public',
+  '/terms': 'public',
   '/': 'old',
   '/harvest': 'old',
   '/area/$area': 'old',
