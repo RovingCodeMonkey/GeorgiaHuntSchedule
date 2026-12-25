@@ -8,12 +8,24 @@
  */
 import { every } from 'hono/combine';
 import type { Context, Hono, MiddlewareHandler } from 'hono';
-import { ASSISTANT_GUIDE_PATH, areaParam, areaPath, harvestPath, parseLandId, searchPath, type PageMatch } from '../../domain/addresses.js';
+import {
+  ASSISTANT_GUIDE_PATH,
+  areaParam,
+  areaPath,
+  harvestPath,
+  parseLandId,
+  searchPath,
+  type PageMatch,
+} from '../../domain/addresses.js';
+import { isOffSeason, seasonPhase, type OffSeason, type SeasonDates } from '../../domain/season-phase.js';
+import { beforeText, endedText, seasonHeading } from '../../domain/season-words.js';
 import type { SharePictureText } from '../../domain/share-picture.js';
+import { georgiaToday } from '../../lib/georgia-today.js';
 import { areaFacts, latestSeason, listedAreas } from '../../services/public-pages.js';
+import { latestSeasonOverview } from '../../services/season-overview.js';
 import { EncodedJson } from '../encoded-json.js';
 import { apiSecurityHeaders, publicBodyAndTimeout } from '../middleware/api-defaults.js';
-import type { AppEnv } from '../types.js';
+import type { AppDeps, AppEnv } from '../types.js';
 import {
   areaContent,
   areaPictureText,
@@ -22,6 +34,7 @@ import {
   searchContent,
   siteName,
   sitePictureText,
+  type SeasonNotice,
 } from './content.js';
 import { fillPage, type PageContent } from './html.js';
 
@@ -46,8 +59,18 @@ export async function publicPage(c: Context<AppEnv>, template: string, match: Pa
   switch (match.route) {
     case '/ai-assistant':
       return kept('assistant-guide', async () => assistantGuideContent(profile, await latestSeason(stores)));
-    case '/hunt/$state':
-      return kept('search', async () => searchContent(profile, await latestSeason(stores)));
+    case '/hunt/$state': {
+      const dates = await responseCache.keep('season-dates', () => stores.hunts.latestSeasonDates());
+      const phase = seasonPhase(dates, georgiaToday());
+      // One copy per phase, so the page changes on the day a season opens or has closed.
+      return kept(`search:${phase}`, async () =>
+        searchContent(
+          profile,
+          await latestSeason(stores),
+          dates && isOffSeason(phase) ? await seasonNotice(deps, phase, dates) : null,
+        ),
+      );
+    }
     case '/hunt/$state/harvest':
       return kept('harvest', async () => harvestContent(profile, await stores.harvestStats.seasons()));
     case '/hunt/$state/area/$area': {
@@ -63,6 +86,18 @@ export async function publicPage(c: Context<AppEnv>, template: string, match: Pa
     default:
       return null;
   }
+}
+
+async function seasonNotice(
+  { stores, profile }: Pick<AppDeps, 'stores' | 'profile'>,
+  phase: OffSeason,
+  dates: SeasonDates,
+): Promise<SeasonNotice | null> {
+  const heading = seasonHeading(phase, dates.season);
+  if (phase === 'ended') return { heading, text: endedText(profile.stateName, dates, profile.regulations) };
+  const overview = await latestSeasonOverview(stores, profile);
+  // The page is kept for the whole phase, so it names the first day but not how many days are left.
+  return overview && { heading, text: beforeText(overview.first, null) };
 }
 
 /** A day: links keep their picture for longer than that anyway. */

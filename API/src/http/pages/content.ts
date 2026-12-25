@@ -34,7 +34,17 @@ const link = (path: string, text: string): string => `<a href="${escapeHtml(path
 const paragraph = (text: string): string => `<p>${escapeHtml(text)}</p>`;
 const page = (...parts: readonly string[]): string => `<main class="boot-page">${parts.join('\n')}</main>`;
 
-export function searchContent(state: StateNames, season: number | null): PageContent {
+/** What the search page says first while no season is open (`domain/season-words.ts`). */
+export interface SeasonNotice {
+  readonly heading: string;
+  readonly text: string;
+}
+
+export function searchContent(
+  state: StateNames,
+  season: number | null,
+  notice: SeasonNotice | null = null,
+): PageContent {
   const { stateName, webName } = state;
   const year = season === null ? '' : ` ${huntYearLabel(season)}`;
   const description =
@@ -47,6 +57,7 @@ export function searchContent(state: StateNames, season: number | null): PageCon
     picture: SITE_PICTURE,
     body: page(
       `<h1>${escapeHtml(`${stateName} hunting seasons${year}`)}</h1>`,
+      ...(notice ? [`<h2>${escapeHtml(notice.heading)}</h2>`, paragraph(notice.text)] : []),
       paragraph(description),
       paragraph(
         `The dates come from the ${stateName} DNR’s booklet of hunting regulations, which is the authority. ` +

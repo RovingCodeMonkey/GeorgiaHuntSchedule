@@ -1,6 +1,6 @@
 import { gunzipSync } from 'node:zlib';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { FilterOptionsResponse, HuntSearchResponse } from '../../src/http/rpc.js';
+import type { FilterOptionsResponse, HuntSearchResponse, SeasonOverviewResponse } from '../../src/http/rpc.js';
 import { ResponseCache } from '../../src/http/response-cache.js';
 import type { LogFields, Logger } from '../../src/lib/logger.js';
 import { authApp, signedInUser, type AuthApp } from '../helpers/auth.js';
@@ -217,6 +217,26 @@ describe('public answers through the cache', () => {
     // The land flags follow the first year asked for, so the order counts.
     expect(await twice('?season=2025&season=2026')).toBe('miss');
     expect(await twice('?season=2026&season=2025')).toBe('miss');
+  });
+
+  it('keeps the season overview from its first visit, with the days the filters give', async () => {
+    const overview = async (): Promise<SeasonOverviewResponse['overview']> => {
+      const res = await ctx.request('/api/hunts/season-overview');
+      expect(res.status).toBe(200);
+      return ((await res.json()) as SeasonOverviewResponse).overview;
+    };
+    const first = await overview();
+    expect(last()).toBe('miss');
+    expect(await overview()).toEqual(first);
+    expect(last()).toBe('hit');
+    // Whatever year and side the filters are asked for, the days are the latest year's on public land.
+    const filters = (await (
+      await ctx.request('/api/hunts/filters?season=2025&scope=statewide')
+    ).json()) as FilterOptionsResponse;
+    expect(filters.latestDates).toEqual(first?.dates);
+    expect(filters.latestDates?.season).toBe(2026);
+    expect(filters.regulations.bookletMonth).toBe('August');
+    expect(first?.rows[0]).toMatchObject({ key: 'deer', label: 'Deer', animal: 'Deer', icon: 'deer' });
   });
 
   it('keeps an area page from its first visit, and builds it again after a staff change', async () => {

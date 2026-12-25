@@ -27,6 +27,8 @@ import {
   type StoredHunt,
   type TrophySortData,
 } from '../../../domain/stores.js';
+import type { DatedHunt } from '../../../domain/season-overview.js';
+import type { SeasonDates } from '../../../domain/season-phase.js';
 import type { SearchScope } from '../../../domain/vocabulary.js';
 import type { SqliteDb } from './client.js';
 import {
@@ -536,6 +538,38 @@ export function latestSeason(db: SqliteDb): number | null {
       .from(hunts)
       .get()?.v ?? null
   );
+}
+
+/** A hunt without a last day is one day long. */
+const lastDay = sql<string>`coalesce(${hunts.endDate}, ${hunts.startDate})`;
+
+export function latestSeasonDates(db: SqliteDb): SeasonDates | null {
+  const season = latestSeason(db);
+  if (season === null) return null;
+  const row = db
+    .select({ opens: min(hunts.startDate), closes: max(lastDay) })
+    .from(hunts)
+    .where(and(eq(hunts.seasonStartYear, season), scopeWhere('public')))
+    .get();
+  return row?.opens && row.closes ? { season, opens: row.opens, closes: row.closes } : null;
+}
+
+export function datedHunts(db: SqliteDb, filter: HuntFilter): DatedHunt[] {
+  return db
+    .selectDistinct({
+      animal: animals.name,
+      weaponType: weaponTypes.name,
+      startDate: sql<string>`${hunts.startDate}`,
+      endDate: lastDay,
+      publicLandId: hunts.publicLandId,
+      placeName: sql<string>`coalesce(${publicLands.name}, ${hunts.locationName})`,
+    })
+    .from(hunts)
+    .innerJoin(animals, eq(animals.id, hunts.animalId))
+    .innerJoin(weaponTypes, eq(weaponTypes.id, hunts.weaponTypeId))
+    .leftJoin(publicLands, eq(publicLands.id, hunts.publicLandId))
+    .where(and(...conditions(db, filter), isNotNull(hunts.startDate)))
+    .all();
 }
 
 /** hunt id → county names or canonical specification tags, for one page of hunts. */

@@ -14,6 +14,8 @@ import type { LandChangeKind } from '../land-changes.js';
 import type { DayRange } from '../mark-days.js';
 import type { MarkView } from '../marks.js';
 import type { RutStageKey } from '../rut.js';
+import type { DatedHunt } from '../season-overview.js';
+import type { SeasonDates } from '../season-phase.js';
 import type { SearchScope } from '../vocabulary.js';
 import type { AuditActor } from './admin.js';
 
@@ -495,6 +497,10 @@ export interface HuntStore {
   seasons(): Promise<number[]>;
   /** The newest hunt year present, or null without hunts. Read for every search of `season: "latest"`, so it is quick. */
   latestSeason(): Promise<number | null>;
+  /** The latest hunt year's first opening and last closing on public land; null without a dated hunt there. */
+  latestSeasonDates(): Promise<SeasonDates | null>;
+  /** What the season overview reads of the matching hunts that have dates; hunts alike in all of it come once. */
+  datedHunts(filter: HuntFilter): Promise<DatedHunt[]>;
   /**
    * A season's current rows as an import (records linked to lands by name key), described by
    * its latest import. Replaying it into an empty database rebuilds the season (seed files).

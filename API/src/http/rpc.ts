@@ -29,6 +29,9 @@ export type {
   QuickFilterDto,
   QuickFilterEntryDto,
   QuickFiltersResponse,
+  SeasonOverviewDto,
+  SeasonOverviewResponse,
+  SeasonOverviewRowDto,
 } from './dto/hunts.js';
 export type {
   PlanApplicationDto,
