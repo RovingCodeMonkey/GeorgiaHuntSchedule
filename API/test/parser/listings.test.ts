@@ -69,7 +69,7 @@ describe('parseListings (Georgia 2026–2027 area pages)', () => {
 
   it('handles parenthetical species headers (Chattahoochee NF east/west of I-75)', () => {
     const hunts = huntsOf('Chattahoochee National Forest');
-    const east = hunts.filter((h) => h.location_name.includes('East of I-75'));
+    const east = hunts.filter((h) => h.location_name.includes('East of I-75') && h.animals.includes('Deer'));
     expect(east.length).toBe(3);
     expect(east.every((h) => h.specifications.includes('Buck Only'))).toBe(true);
   });

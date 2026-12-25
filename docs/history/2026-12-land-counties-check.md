@@ -1,16 +1,37 @@
 # Plan: lands whose counties disagree with their outline
 
-<!-- plan
-index: Lands whose counties disagree with their outline
-status: Todo
-next: The owner decides which counties to correct (the two lists below), then build as `fix/land-counties`
-mockups: no
-build: Opus, medium
-gemini: Orchestrator (Neon)
--->
+Status: **Done** (Dec 25, 2026), in one PR (no migration). Found while checking the counties of the
+[hunt seed drift](2026-12-hunt-seed-drift.md) fix.
 
-Status: **Todo** (Dec 24, 2026). Found while checking the counties of the [hunt seed drift](../history/2026-12-hunt-seed-drift.md)
-fix. Claims no migration.
+> Historical record, kept for the reasoning. The current rules are in
+> [Public lands](../architecture/api-domain-features.md#public-lands).
+
+## What the owner decided, and how the build differed
+
+- **Measured again (Dec 25, 2026):** 196 of the 200 lands have an outline; 46 differed from the file. The committed county lines
+  (`ga-counties.geojson`, 1:5,000,000) are up to a few hundred metres off along rivers and invented some differences, such as
+  Rayonier Corridor in Long. The shares below use the Census Bureau's detailed lines (TIGERweb), checked against DNR's area pages
+  and the booklet's acres.
+- **The owner approved 23 corrections:**
+  - Replaced: Oliver Bridge (Bulloch), Rogers (Wayne), Scotland Road VPA (Laurens), Townsend's Buck Island Tract (Long),
+    Ocmulgee's Gum Swamp Creek (Bleckley).
+  - Added: Lola Tract VPA (Lanier, 69%), Fishing Creek (Lincoln, 49%), Echeconnee Creek (Houston, 44%; Monroe removed), Treat Mountain
+    VPA (Polk, 37%), Flat Tub (Coffee, 35%), Little Satilla (Pierce, 33%, and Brantley, 12%), Richmond Hill (McIntosh, 17%), John's
+    Mountain (Whitfield, 13%; Chattooga removed), Lower Broad River (Lincoln, 5%).
+  - Removed, because none of the land is there: Broad River (Elbert), Coosawattee (Gilmer), Germany Creek (Wilkes), Wilson Shoals
+    (Habersham), Rayonier Corridor (Brantley, Charlton), Little River (Morgan), Big Hammock (Long).
+  - Filled: both parts of the Chattahoochee National Forest, with the counties in section 2.
+- **The other 23 stay as they are.** The outline's size doesn't fit the booklet's acres (Altamaha's Buffalo Swamp tracts, Lula Bridge,
+  Bullard Creek's Bell Telephone, Montgomery and Ocmulgee tracts); DNR names only the file's county, or the share is small (Morgan Lake,
+  Tallapoosa River VPA); about 1% or less differs (eight lands); or the outline is a larger land's or only part of the land (ten).
+- **Every zone stays**, also John's Mountain's Green although Whitfield is in Zone Orange, so no booklet was imported again and no
+  hunt date changed.
+- **Databases that already exist** follow the file at their next start: `addSeedLands` now gives a land its counties from the file
+  unless staff created or changed it (`version` above 1), and logs those it leaves. This also carries Okefenokee's three units.
+- **What readers see:** rut dates and nearby harvest follow the new counties, the national forest has both for the first time, and
+  Flat Tub now shows the CWD notice, because Coffee joined the management area on Nov 13, 2026.
+- **Checked:** the new seeds loaded over a database made from `main`'s changed the counties of these 23 lands and their hunts, every
+  hunt kept its id, and a second start changed nothing.
 
 ## Why
 

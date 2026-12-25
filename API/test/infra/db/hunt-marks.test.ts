@@ -240,6 +240,35 @@ describe('SqliteHuntMarkStore', () => {
       expect((await at()).map(([animal]) => animal).sort()).toEqual(['Bobcat', 'Quail', 'Rabbit', 'Squirrel']);
       expect((await at('Silver Lake WMA')).map(([animal]) => animal)).toEqual(['Fox']);
     });
+
+    it('moves to the part of the area that keeps the season, with its marks (quail in the national forest)', async () => {
+      const inForest = (animal: string, part = '', overrides: Partial<HuntInput> = {}): HuntInput =>
+        smallGame(animal, { location_name: `Forest (Outside of WMAS)${part}`, ...overrides });
+      const west = inForest('Quail', ' (West of I-75)', {
+        start_date: '2027-01-01',
+        end_date: '2027-01-31',
+        specifications: [],
+        source_text: 'Jan. 1-31',
+      });
+      await stores.hunts.importSeason(season([inForest('Squirrel'), inForest('Quail'), west]));
+      const quail = (await at('Forest (Outside of WMAS)')).find(([animal]) => animal === 'Quail')?.[1] ?? 0;
+      const westId = (await at(west.location_name))[0]?.[1];
+      await stores.marks.set(ann, quail, 'going');
+
+      const east = inForest('Quail', ' (East of I-75)');
+      const after = await stores.hunts.importSeason(season([inForest('Squirrel'), east, west]));
+      expect(after).toMatchObject({ rowsUpdated: 3, rowsReplaced: 0, rowsInserted: 0 });
+      expect(await at(east.location_name)).toEqual([['Quail', quail]]);
+      expect(await at(west.location_name)).toEqual([['Quail', westId]]);
+      expect((await at('Forest (Outside of WMAS)')).map(([animal]) => animal)).toEqual(['Squirrel']);
+      expect((await stores.marks.list(ann)).map((m) => m.huntId)).toEqual([quail]);
+
+      // An import that gives the whole area's season too keeps that row where it is.
+      await stores.hunts.importSeason(season([inForest('Rabbit')]));
+      const rabbit = await at('Forest (Outside of WMAS)');
+      await stores.hunts.importSeason(season([inForest('Rabbit', ' (East of I-75)'), inForest('Rabbit')]));
+      expect(await at('Forest (Outside of WMAS)')).toEqual(rabbit.filter(([animal]) => animal === 'Rabbit'));
+    });
   });
 
   it('keeps the days a mark covers, inside the hunt’s own dates', async () => {

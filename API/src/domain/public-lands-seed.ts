@@ -2,7 +2,8 @@
  * The committed list of public lands, `seed/public-lands.json` (written by `npm run import-lands`):
  * the owner's locations file (`data/ga-locations-2026.csv`) plus a land for every booklet place a
  * published map outlines that the file lacks. Start-up adds the lands a database has never had
- * (`PublicLandStore.addSeedLands`); it never renames or deletes one, so staff edits win.
+ * (`PublicLandStore.addSeedLands`) and corrects the counties of those staff never changed; it never renames or
+ * deletes one, so staff edits win.
  */
 import { z } from 'zod';
 import { LOCATION_TYPES } from './vocabulary.js';

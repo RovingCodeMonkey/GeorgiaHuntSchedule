@@ -18,7 +18,10 @@ Detailed reference for booklet-to-land linking, public lands catalog, single-lan
 - `origin` (`LAND_ORIGINS`): `owner` (`data/ga-locations-2026.csv`), `dnr` / `fws` / `dod` / `pad-us` / `corps` (booklet places without an owner row that a published map outlines; counties covered = `countiesCovered`, zones from those counties, no CSV point), `staff` (admin-created; never in the seed file).
 - Rebuilt by `npm run import-lands` (`buildPublicLandsSeed`, `services/land-catalog.ts`, pure): keeps owner rows first, preserves lands from prior runs, matches unlinked booklet places (including renames via `landLinks.aliases`, e.g., Fort Gordon → Fort Eisenhower) against DNR's hunting map, FWS refuges, DoD installations, and PAD-US (`outlines.nameWords`, refusing `prefix`/`parent` matches), plus `outlines.unions` and `outlines.parents` (Okefenokee hunt units). Intentionally left unlinked: the two combined Corps listings (each spans multiple lakes) and four DNR places with no published outline.
 - **Parts of a land** (`outlines.parents`) take the whole land's counties, unless the profile's `outlines.unitCounties` names their own (Okefenokee's three hunt units, from the refuge's hunting brochure).
-- Start-up (`seedPublicLands`, `services/public-lands.ts`) runs when `seed/public-lands.json` SHA-256 differs from `seed_files` (`public-lands`): `PublicLandStore.addSeedLands` adds only lands whose name key is neither in `public_lands` nor in `seeded_land_keys` (recording every key there so deleted/renamed lands stay deleted). Falls back to CSV only when the table is empty.
+- Start-up (`seedPublicLands`, `services/public-lands.ts`) runs when `seed/public-lands.json` SHA-256 differs from `seed_files` (`public-lands`): `PublicLandStore.addSeedLands` adds only lands whose name key is neither in `public_lands` nor in `seeded_land_keys` (recording every key there so deleted/renamed lands stay deleted).
+  - A land it already holds gets the file's **counties** (nothing else) unless staff created or changed it (`version` above 1); those left alone are logged as a warning.
+  - To correct a county, change the CSV, then run `npm run import-lands` and `npm run relink-lands`.
+- Falls back to CSV only when the table is empty.
 
 ## One public land
 

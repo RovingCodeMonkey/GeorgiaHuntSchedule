@@ -498,6 +498,39 @@ describe('seeded public lands', () => {
     ]);
   });
 
+  it('gives a land the file’s corrected counties, unless staff changed it, and nothing else', async () => {
+    const landOf = async (name: string) => {
+      const land = (await stores.publicLands.listDetailed()).find((l) => l.name === name);
+      if (!land) throw new Error(`${name} is missing`);
+      return land;
+    };
+    const beta = await landOf('Beta WMA');
+    const position = { lat: 34.2, lon: -84.6 };
+    const staffEdit = {
+      name: 'Beta WMA',
+      locationType: 'WMA' as const,
+      zones: ['Green'],
+      counties: ['Cobb'],
+      position,
+    };
+    await stores.publicLands.update(beta.id, staffEdit, beta.version, actor);
+    const before = await landOf('Alpha WMA');
+
+    const corrected = { counties: ['Floyd', 'Polk'], zones: ['Orange'], point: { lat: 30, lon: -82 } };
+    current = seedOfLands(
+      { ...seedLand('Alpha WMA'), ...corrected },
+      { ...seedLand('Beta WMA', 'dnr'), counties: ['Polk'] },
+    );
+    await seedPublicLands(stores, files, csv, georgiaProfile, logger);
+    expect(await landOf('Alpha WMA')).toEqual({ ...before, counties: ['Floyd', 'Polk'] });
+    expect((await landOf('Beta WMA')).counties).toEqual(['Cobb']);
+
+    // A later correction still reaches the land.
+    current = seedOfLands({ ...seedLand('Alpha WMA'), counties: ['Polk'] });
+    await seedPublicLands(stores, files, csv, georgiaProfile, logger);
+    expect((await landOf('Alpha WMA')).counties).toEqual(['Polk']);
+  });
+
   it('marks lands staff create as theirs', async () => {
     await stores.publicLands.create(
       { name: 'Staff WMA', locationType: 'WMA', zones: [], counties: [], position: null },

@@ -178,7 +178,7 @@ interface AreaState {
   /** Where the area's hunts start in the parser's hunts. */
   readonly firstHunt: number;
   /** Animals with a limited season of their own, which the area's general small game season then leaves out. */
-  readonly ownSeasons: { readonly animal: string; readonly location: string }[];
+  readonly ownSeasons: { readonly animal: string; readonly part: string | null }[];
   readonly attributes: string[];
   readonly text: string[];
   /** Every line of the listing, for area-level statements. */
@@ -856,6 +856,7 @@ class ListingStateMachine {
     const beside = box.hunts.length > 0;
     // "Heath Lake: State season.": the prose names the part of the area it opens.
     const part = beside ? partOf(prose, vocab) : null;
+    const parts = part ? [part] : beside ? [{ name: null, season: rest }] : seasonParts(rest, vocab);
     const named = [...new Set(box.hunts.flatMap((h) => h.decoded.animals ?? []))].filter((a) => !animals.includes(a));
     const under: BoxState = {
       ...box,
@@ -868,19 +869,20 @@ class ListingStateMachine {
       { animals: archers, weapon: ARCHERY },
       { animals: animals.filter((a) => !archers.includes(a)), weapon: null },
     ];
-    for (const group of groups) {
+    const drafts = groups.flatMap((group) => parts.map(({ name, season }) => ({ group, name, season })));
+    for (const { group, name, season } of drafts) {
       if (group.animals.length === 0) continue;
       this.emit(
         {
           kind: 'hunt',
           ...group,
-          subArea: part?.name ?? null,
+          subArea: name,
           ranges: [],
           stateSeason: true,
           ...(limit ? { seasonLimit: limit } : {}),
           ...(named.length > 0 ? { exceptAnimals: named } : {}),
           datesNotPublished: false,
-          weekdays: weekdaysOf(part?.season ?? rest, vocab),
+          weekdays: weekdaysOf(season, vocab),
           tags,
           quotaSlots: null,
           notes: '',
@@ -898,27 +900,41 @@ class ListingStateMachine {
   private ownSeason(animals: readonly string[], subArea: string | null): void {
     const area = this.area;
     if (!area) return;
-    for (const animal of animals) area.ownSeasons.push({ animal, location: placeName(area.name, subArea) });
+    for (const animal of animals) area.ownSeasons.push({ animal, part: subArea });
   }
 
   /**
    * Takes out of the area's general seasons ("SMALL GAME: State seasons") the animals with a season of their own, and
-   * the ones the area's notes or the season's own close ("No fox or bobcat hunting.").
+   * the ones the area's notes or the season's own close ("No fox or bobcat hunting."). An animal with a season of its
+   * own in one part only ("QUAIL (WEST OF I-75)") keeps the general one in the other part.
    */
   private leaveOutAnimals(area: AreaState): void {
     const { profile } = this.deps;
     const { expansion } = profile.stateSeasons;
     const closed = closedAnimals(area.text.join(' '), profile);
+    const ownAt = (place: string): string[] =>
+      area.ownSeasons.filter((s) => placeName(area.name, s.part) === place).map((s) => s.animal);
+    const inOtherPart: DraftHunt[] = [];
     for (let k = area.firstHunt; k < this.hunts.length; k++) {
       const hunt = this.hunts[k];
       if (!hunt?.follows_state_season) continue;
       const covers = new Set(hunt.animals.flatMap((a) => expansion[a] ?? []));
-      const own = area.ownSeasons.filter((s) => s.location === hunt.location_name).map((s) => s.animal);
-      const out = [...own, ...closed, ...closedAnimals(hunt.bag_limit_notes, profile)].filter((a) => covers.has(a));
-      if (out.length === 0) continue;
-      const except = [...new Set([...(hunt.except_animals ?? []), ...out])];
-      this.hunts[k] = { ...hunt, except_animals: except };
+      const out = new Set(
+        [...ownAt(hunt.location_name), ...closed, ...closedAnimals(hunt.bag_limit_notes, profile)].filter((a) =>
+          covers.has(a),
+        ),
+      );
+      const { except_animals: printed = [], ...general } = hunt;
+      for (const { animal, part } of hunt.location_name === area.name ? area.ownSeasons : []) {
+        const other = part === null ? undefined : this.vocab.otherPart[part];
+        if (other === undefined || !covers.has(animal) || out.has(animal) || printed.includes(animal)) continue;
+        out.add(animal);
+        const place = placeName(area.name, other);
+        if (!ownAt(place).includes(animal)) inOtherPart.push({ ...general, animals: [animal], location_name: place });
+      }
+      if (out.size > 0) this.hunts[k] = { ...hunt, except_animals: [...new Set([...printed, ...out])] };
     }
+    this.hunts.push(...inOtherPart);
   }
 
   /**
@@ -1409,6 +1425,27 @@ function partOf(prose: string, vocab: BookletProfile['listings']): { name: strin
   if (!season) return null;
   const name = /(?:^|\.\s+)([A-Z][A-Za-z0-9 '’&-]{1,40}):\s*$/.exec(prose.slice(0, season.index))?.[1];
   return name === undefined ? null : { name, season: prose.slice(season.index) };
+}
+
+/**
+ * The season of each part a box's prose names, and of the rest of the area (name null): "Big Lazer Creek PFA: Wed. & Sat.
+ * during … state season. WMA outside of PFA is open during … state season.". Prose naming no part is one season.
+ */
+function seasonParts(
+  prose: string,
+  vocab: BookletProfile['listings'],
+): readonly { readonly name: string | null; readonly season: string }[] {
+  const named: { name: string; season: string }[] = [];
+  const others: string[] = [];
+  for (const sentence of prose.split(/(?<=\.)\s+(?=[A-Z])/)) {
+    if (!vocab.stateSeasonText.test(sentence)) continue;
+    const start = vocab.partSeasonText.exec(sentence);
+    const name = start?.[1] ?? start?.[2];
+    if (start && name !== undefined) named.push({ name, season: sentence.slice(start[0].length) });
+    else others.push(sentence);
+  }
+  if (named.length === 0) return [{ name: null, season: prose }];
+  return [...(others.length > 0 ? [{ name: null, season: others.join(' ') }] : []), ...named];
 }
 
 function placeName(area: string, subArea: string | null): string {

@@ -724,7 +724,8 @@ interface ManualRow {
  *     and an archery-only area's state-season span matches every "State Season" row (`weaponMatches`); a row an
  *     older parser named after a weapon label ("X (Archery & Primitive)") matches records of area X (`earlierNames`);
  *     and a "State season" row matches whatever its dates when it came from the record's own printed line
- *     (`samePrintedLine`), and whatever its weapon when that line says archery only (`archeryOnlyLine`);
+ *     (`samePrintedLine`), and whatever its weapon when that line says archery only (`archeryOnlyLine`); from that
+ *     line, a record of one part ("X (East of I-75)") matches the whole area's row it took over (`wholeAreaName`);
  *  3. if a staff row of the season covers the new row (by its current values, the booklet values it
  *     was edited from, or the version already waiting on it), skip the new row: its values wait on
  *     the staff row as pending import data (unless they equal the row's values or the version staff
@@ -788,7 +789,9 @@ function importSeasonTx(tx: SqliteTx, input: SeasonImport): ImportSummary {
   };
 
   // First pass, before any write: each record's matches and the staff rows covering it.
+  const given = new Set(records.map((r) => placeOf(r.location_type, r.location_name, r.animal)));
   const plans = records.map((record): RecordPlan => {
+    const whole = wholeAreaName(record, given);
     const animalId = idOf(animalIds, record.animal);
     const weaponTypeId = idOf(weaponIds, record.weapon_type);
     const publicLandId = record.publicLandKey === null ? null : (landIds.get(record.publicLandKey) ?? null);
@@ -797,9 +800,9 @@ function importSeasonTx(tx: SqliteTx, input: SeasonImport): ImportSummary {
         ? []
         : manualRows.filter(
             (m) =>
-              sameHunt(record, m.current) ||
-              (m.booklet !== null && sameHunt(record, m.booklet)) ||
-              (m.pending !== null && sameHunt(record, m.pending)),
+              sameHunt(record, m.current, whole) ||
+              (m.booklet !== null && sameHunt(record, m.booklet, whole)) ||
+              (m.pending !== null && sameHunt(record, m.pending, whole)),
           );
     // A later record of this import may match the version now waiting on the staff row.
     for (const row of covering) row.pending = record;
@@ -825,12 +828,13 @@ function importSeasonTx(tx: SqliteTx, input: SeasonImport): ImportSummary {
             ne(hunts.importId, importId),
             eq(hunts.origin, 'import'),
             eq(hunts.locationType, record.location_type),
-            inArray(hunts.locationName, earlierNames(record.location_name)),
+            inArray(hunts.locationName, [...earlierNames(record.location_name), ...(whole === null ? [] : [whole])]),
             eq(hunts.animalId, animalId),
             or(sameDates(record, seasonStartYear), samePrintedLine(record, weaponTypeId, seasonStartYear)),
           ),
         )
         .all()
+        .filter((m) => m.locationName !== whole || fromSameLine(record, m.sourceText))
         .filter((m) => weaponMatches(record, weaponTypeId, m, defaults)),
     };
   });
@@ -1081,6 +1085,27 @@ function stateSeasonLine(record: HuntInput): string | null {
   return record.source_text.slice(0, mark + STATE_SEASON_MARK.length);
 }
 
+/** Whether an earlier row came from the same printed state-season line as this record. */
+function fromSameLine(record: HuntInput, earlierSource: string): boolean {
+  const line = stateSeasonLine(record);
+  return line !== null && earlierSource.startsWith(line);
+}
+
+const placeOf = (type: string, name: string, animal: string): string => [type, name, animal.trim()].join('|');
+
+/**
+ * The whole area's name, for a state-season record of one part ("X (East of I-75)") that an older parser gave to all of
+ * X: quail in the national forest, whose west part has dates of its own. Null for any other record, and where the
+ * import gives the animal at the whole area too (`given`), whose row that is.
+ */
+function wholeAreaName(record: HuntInput, given: ReadonlySet<string>): string | null {
+  const name = record.location_name;
+  const part = name.endsWith(')') ? name.lastIndexOf(' (') : -1;
+  if (part === -1 || stateSeasonLine(record) === null) return null;
+  const whole = name.slice(0, part);
+  return given.has(placeOf(record.location_type, whole, record.animal)) ? null : whole;
+}
+
 /**
  * Whether an earlier row came from the same printed line as this Archery record, and the line says archery only
  * ("DEER: State seasons; archery only."). An older parser missed those words and gave the line the state's primitive
@@ -1245,11 +1270,14 @@ function manualRowsOf(tx: SqliteTx, seasonStartYear: number): ManualRow[] {
     }));
 }
 
-/** The same identity as the SQL rule: same names, and overlapping dates or both undated. */
-function sameHunt(a: HuntInput, b: HuntIdentity): boolean {
+/** The same identity as the SQL rule: same names (`whole`: see `wholeAreaName`), and overlapping dates or both undated. */
+function sameHunt(a: HuntInput, b: HuntIdentity, whole: string | null): boolean {
   if (
     a.location_type !== b.location_type ||
-    !earlierNames(a.location_name).includes(b.location_name) ||
+    !(
+      earlierNames(a.location_name).includes(b.location_name) ||
+      (b.location_name === whole && fromSameLine(a, b.source_text))
+    ) ||
     a.animal.trim() !== b.animal.trim() ||
     (a.weapon_type.trim() !== b.weapon_type.trim() &&
       !(b.weapon_type.trim() === FIREARMS && labelSeason(a, b.location_name)) &&
