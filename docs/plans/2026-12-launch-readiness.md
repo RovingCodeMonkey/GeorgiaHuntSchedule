@@ -2,15 +2,35 @@
 
 <!-- plan
 index: Public launch readiness (privacy, terms, contact, email health)
-status: Todo
-next: Owner sets up mail for the contact address (steps in it), then build as `feat/launch-readiness`; must merge before the July launch
+status: In progress
+next: Built (Dec 25). The owner's part is left: mail for the contact address (before the pull request merges), approving the three pages, applying `base`, and the trophy sort's order
 mockups: no
-build: Opus, high
-gemini: Neon, high
+build: none
+gemini: none
 -->
 
-Status: **Todo** (Dec 22, 2026). Found by the [site review](../history/2026-12-site-review.md). The owner decided the
+Status: **In progress** (Dec 25, 2026): everything here is built, and what is left is [the owner's](#whats-left-for-the-owner). Found by the [site review](../history/2026-12-site-review.md). The owner decided the
 site is free and for any Georgia hunter (Dec 22). Claims no migration.
+
+## What's left, for the owner
+
+- [ ] **Make the contact address work** ([the steps](../ops/runbook.md#the-contact-address)). The pull request must not merge before that.
+- [ ] **Read and approve the three pages.** Their words are in `API/src/domain/site-pages.ts`. Say whether About may name you (question 1).
+- [ ] After the merge, apply `infra/terraform/base` once ([how](../../infra/terraform/README.md#later-changes)) and open the link in Amazon's
+      confirmation email, or no alarm arrives.
+- [ ] [Check the trophy sort's order](#owners-task-check-the-trophy-sorts-order).
+
+Then this plan moves to `docs/history/`. The [launch checklist](../ops/launch-checklist.md) holds the rest.
+
+## How it was built, where that differs from the text below
+
+- **The bounce alarm is at 2%, not 3%.** Amazon now asks for less than 2%, and names that number for an alarm.
+- **Alarms go to the contact address** (`alarm_email` in `infra/terraform/base/variables.tf`), which is public already.
+- **Without `CONTACT_EMAIL`** the pages name no address and "Report a problem" isn't there, so nobody writes to an address that bounces.
+- **Staff entries that stay** are those about people who are or ever were staff. For everyone else a deletion by the person, by staff or by
+  the seven-day sweep also clears names and typed reasons, not only the email.
+- **Staff deleting an account** now passes its trips on, as deleting your own does. Before, the trips went with it.
+- The line "Always confirm dates with the official Georgia DNR regulations." left the filters: the new one stands where the dates are.
 
 ## Why
 

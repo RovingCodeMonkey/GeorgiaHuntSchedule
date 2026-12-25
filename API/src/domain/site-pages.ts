@@ -53,13 +53,6 @@ export interface SitePage {
 export const SITE_PAGE_PATHS = [ABOUT_PATH, PRIVACY_PATH, TERMS_PATH] as const;
 export type SitePagePath = (typeof SITE_PAGE_PATHS)[number];
 
-/** Each page's name in links to it. */
-export const SITE_PAGE_NAMES: Readonly<Record<SitePagePath, string>> = {
-  [ABOUT_PATH]: 'About this site',
-  [PRIVACY_PATH]: 'Privacy',
-  [TERMS_PATH]: 'Terms',
-};
-
 export function sitePage(path: SitePagePath, facts: SiteFacts): SitePage {
   return path === ABOUT_PATH ? aboutPage(facts) : path === PRIVACY_PATH ? privacyPage(facts) : termsPage(facts);
 }
@@ -189,6 +182,7 @@ function privacyPage(facts: SiteFacts): SitePage {
           'Someone at home can follow you, as a friend or by a private link. They see your own plans and check-ins and, until you are home, your phone number, vehicle and plate; once you are 3 hours overdue, also where your phone was. Anyone who has the link can open it. It ends when you turn it off, or a week after everyone is home.',
           'The name and email address you give for a follower are kept until then. Every email to them has a way to stop them all.',
           'An email about someone overdue holds their name, last place, vehicle, phone number and county. It never holds the exact spot or the plate. You can’t turn these off while you are on a trip.',
+          'If you turn on notifications, your browser gives us an address for that device at the company that makes it: Google, Apple, Mozilla or Microsoft. We keep it until you turn them off or sign out there. Each message passes through that company encrypted, so it can’t read it, but the names and places in it can show on a locked screen. You can turn off the ones about check-ins; those about someone overdue stop only when you turn off all of them.',
           'Your phone or computer keeps a copy of your trips that are on or near, and any check-in still waiting for a signal, with where the phone was. The copy goes when you sign out, or a week after the trip. Anyone who can use the unlocked device can read it.',
           'Check-ins, vehicles, phone numbers and times are deleted 90 days after everyone is home safe. If someone never says they are home, they stay. The trip and its plans stay until it is deleted.',
         ],

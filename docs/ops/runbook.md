@@ -88,6 +88,7 @@ About an hour, plus a day or so of waiting for DNS and for Amazon's answer about
 10. Turn on the [visit counts](#turn-on-the-visit-counts), and tell [Google and Bing](#google-and-bing) about the site.
 11. Turn on the [weekly seed-file pull request](#the-weekly-seed-file-pull-request).
 12. Turn on [notifications on phones](#notifications-on-phones).
+13. Turn on [the contact address](#the-contact-address), once mail to it arrives.
 
 Before the site opens to the public, practise each of these once on the real server: going [back to an earlier
 moment](#back-to-an-earlier-moment) (and `undo`), a [rebuild](#rebuild-the-server), and going [back to an earlier
@@ -396,6 +397,64 @@ Once, after the first deploy, on your own computer:
    iPhone the site must be on the Home Screen first; the page shows how.
 
 To stop them, delete the three and re-run the deploy. The phones stay listed, and work again when the same keys are back.
+
+## The contact address
+
+Visitors write to `huntgeorgia@rovingcodemonkey.io`: about a wrong date, their account, or their data. Amazon's alarms and the companies
+that deliver notifications use it too. The site shows no address until the setting `CONTACT_EMAIL` is set, so set it only once mail
+arrives.
+
+1. `rovingcodemonkey.io` is at Namecheap, which forwards mail for free
+   ([Namecheap's steps](https://www.namecheap.com/support/knowledgebase/article.aspx/308/2214/how-to-set-up-free-email-forwarding/)).
+   First check that the domain doesn't receive mail somewhere already: turning forwarding on replaces that service's settings. If it does,
+   add the address there instead, and go on with step 4.
+2. Domain List, **Manage**, **Advanced DNS**, Mail Settings: choose **Email Forwarding** and save. Leave the SPF record that Namecheap adds.
+3. On the **Domain** tab, Redirect Email, **Add Forwarder**: alias `huntgeorgia`, forwarded to your own inbox.
+4. An hour later, send a message to the address from a **different** address than the one it forwards to. It must arrive. Look in the
+   spam folder too.
+5. On GitHub, in the `production` environment, set the variable `CONTACT_EMAIL` to `huntgeorgia@rovingcodemonkey.io`, and re-run the deploy
+   ([how](#change-a-key-or-secret)).
+6. Open the site's `/about` page: the address is there, and "Report a problem" is at the end of every area's page.
+
+Forwarding only receives. Your reply goes out from your own address, and shows it.
+
+To use another address later, change the variable and re-run the deploy. `alarm_email` in `infra/terraform/base/variables.tf` and
+`VAPID_SUBJECT` name the address too.
+
+### Requests about an account
+
+The privacy page says that people may ask what the site holds about them, and have it corrected or deleted.
+
+- **Is it really them?** Answer only to the email address of the account. Anyone can write that they are somebody else.
+- **Delete:** they can do it themselves on their account page. Or in the admin area: **Users**, the account's menu, **Delete…**. Their
+  marks, free days, friends and settings go at once, and the change history says "deleted user" from then on. Backups keep the old data
+  for up to 120 days more.
+- **What we hold:** most of it is on their own pages: My hunts, the calendar, Friends, Trips and the account page.
+
+### A child's account
+
+The site doesn't ask for an age. If you **learn** that an account belongs to a child under 13, US law (COPPA) applies to it:
+
+1. Delete the account, as above, unless a parent agrees to it. Don't leave it for later.
+2. If the parent wants the child to keep it, first read the
+   [FTC's questions and answers](https://www.ftc.gov/business-guidance/resources/complying-coppa-frequently-asked-questions) on how a parent's
+   consent must be checked. A simple "yes" by email may not be enough. Until you are sure, delete it.
+
+## Too many emails bounce
+
+Amazon stops a site's email when too much of it bounces or is reported as spam, and then nobody can confirm an account, reset a password or
+hear that someone is overdue. An alarm named after bounces or complaints comes to the contact address before that: at 2% bounced, or 0.05%
+reported. Amazon asks for less than 2% and 0.1%.
+
+1. In the Amazon SES console (`us-east-1`), open **Reputation metrics**, and see whether it is still rising. While few emails go out, a
+   single bounce can pass 2%: one alarm in the first weeks proves little.
+2. **Many new accounts with made-up addresses?** Look at the newest accounts in the admin area, **Users**. If someone is signing up by the
+   dozen, set the variable `SIGNUP_MODE` to `invite` and re-run the deploy ([how](#change-a-key-or-secret)), until it stops.
+3. **Reported as spam?** Usually invites or trip emails to people who don't know the sender. Look at who sends them, and close an account that
+   writes to strangers.
+4. Addresses that bounced or complained are on SES's **suppression list**, and get nothing more. If a real person says that no email
+   arrives, look for their address there and remove it.
+5. If Amazon has put the account "under review" or paused it, answer its message in the AWS console: what happened, and what you changed.
 
 ## Change a key or secret
 

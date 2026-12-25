@@ -90,6 +90,8 @@ Every change goes through a pull request; the owner reviews and merges.
   - Free days live only on the account: NEVER in the URL, offline storage, or friends' views.
   - Trips are personal: `visibleTrip` (`API/src/domain/trips.ts`) is the only way a trip leaves the API, but for the part someone at home
     follows (`followedTrip`, `API/src/domain/trip-followers.ts`), and a plan a viewer may not see is left out of the answer, never sent with a flag.
+  - A change to what the site stores about people, shows to others or sends to another server also changes the Privacy page's words
+    (`API/src/domain/site-pages.ts`) in the same PR, and says so in the PR: the owner approves them.
 - **Secrets:** NEVER read or commit `.env` (`.env.example` is fine), Terraform state or `*.tfvars`, or a `ga-hunts-*` key.
 - **AWS:** NEVER run `terraform apply` or `terraform destroy` from a session: nearly any change to `infra/terraform/box` replaces the
   server.

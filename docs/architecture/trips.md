@@ -191,8 +191,8 @@ Migration `0049_push_notifications` adds `devices` (one a session and one an add
   change by someone else is a `StaleChangeError`, which the routes answer 409 `STALE` with the current trip.
 - **Re-imports:** `absorbHunts` calls `moveTripItems`, so a plan follows its merged hunt; a trip that already has the
   kept hunt keeps that plan and gains the other's people. Deleting a hunt deletes its plan.
-- **Account deletion:** Better Auth's `beforeDelete` calls `stores.trips.leaveAll(userId)` after `guardLastOwner`, so
-  each trip passes on (`handOver`) instead of going with the account.
+- **Account deletion:** Better Auth's `databaseHooks.user.delete.before` calls `stores.trips.leaveAll(userId)`, whether the person or
+  staff delete the account, so each trip passes on (`handOver`) instead of going with it.
 
 ## Routes (`API/src/http/routes/trips.ts`, `/api/trips`)
 

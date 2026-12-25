@@ -155,7 +155,11 @@ Part of the [design brief](../../../DESIGN.md), which holds the product, the des
     each take one of the two by priority: the line the active filter is about (rut while a rut stage is picked), then
     harvest history. The rut line is deer only and the bear and turkey lines their own animal only, so they never compete; the hog line is on rule-made hog hunts only, which have none of the others. The Corps permit line comes first at a Corps lake: it says whether you may go at all. Rule notices (CWD) are badges beside the location, not lines. Whatever doesn't fit goes in **Details**, never a third line, so a phone still shows two or three cards a
     screen.
+  - Details ends with **Report a problem**, a link that starts an email about this hunt
+    ([how](about-pages.md#where-people-read-dates)). The booklet window that the table opens has it too.
 - **Pagination**, with 25, 50 or 100 per page.
+- Under it, in small dimmed text: "Not a Georgia DNR site. Check the **official regulations** before you hunt." Not shown when nothing was
+  found.
 - **Nothing found, but specialty hunts would match:** the empty state says how many ("4 quota, youth or other
   specialty hunts would match. They're hidden unless picked under Specialty hunts.") and offers **Include specialty
   hunts (4)**, which picks every Specialty hunts chip the year has.
