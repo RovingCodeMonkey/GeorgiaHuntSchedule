@@ -96,10 +96,9 @@ test('a trip’s news comes to the phone, and “Are you back?” is answered fr
   await page.goto('about:blank');
   await tapButton(worker, question.title, 'back');
   expect((await onScreen(worker)).map((n) => n.title)).toContain('You’re checked in');
-  const { trip: after } = await given<{ trip: { me: { user: { id: string } }; late: unknown[] } }>(
-    kayla.request.get(tripPath),
-  );
-  expect(after.late).toEqual([]);
+  // It is in the log the others read.
+  const log = await given<{ events: { text: string }[] }>(kayla.request.get(`${tripPath}/changes?after=0`));
+  expect(log.events.at(-1)?.text).toMatch(new RegExp(`^sam-${stamp} is back`));
 
   // The account page: on, a test, a choice kept, and off.
   await page.goto('/account');
@@ -108,7 +107,7 @@ test('a trip’s news comes to the phone, and “Are you back?” is answered fr
   const before = pushesTo(endpoint).length;
   await section.getByRole('button', { name: 'Send a test' }).click();
   await expect.poll(() => pushesTo(endpoint).length).toBe(before + 1);
-  await section.getByText('Check-ins', { exact: true }).click();
+  await section.getByRole('switch', { name: /^Check-ins/ }).click();
   await expect(section.getByRole('switch', { name: /^Check-ins/ })).not.toBeChecked();
   await section.scrollIntoViewIfNeeded();
   await page.screenshot({ path: `test-results/notify-account-${project}.png` });
