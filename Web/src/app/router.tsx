@@ -238,6 +238,13 @@ const accountRoute = createRoute({
   component: lazyRouteComponent(() => import('../pages/account/AccountPage'), 'AccountPage'),
 });
 
+/** OAuth 2.1 consent page for linking an AI assistant (lazy, behind sign-in). */
+const linkAssistantRoute = createRoute({
+  getParentRoute: () => signedInRoute,
+  path: '/link-assistant',
+  component: lazyRouteComponent(() => import('../pages/LinkAssistantPage'), 'LinkAssistantPage'),
+});
+
 /** The user's trips: on now, coming up, past. Personal, behind sign-in like every route here. */
 const tripsRoute = createRoute({
   getParentRoute: () => signedInRoute,
@@ -446,6 +453,7 @@ const routeTree = rootRoute.addChildren([
   stopEmailsRoute,
   signedInRoute.addChildren([
     accountRoute,
+    linkAssistantRoute,
     tripsRoute,
     newTripRoute,
     tripRoute,

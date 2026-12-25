@@ -32,7 +32,7 @@ export interface UnverifiedAccounts {
  * is null with sign-in off.
  */
 export function housekeepingTasks(
-  stores: Pick<Stores, 'clearExpiredSignIns' | 'outbox'>,
+  stores: Pick<Stores, 'clearExpiredSignIns' | 'outbox' | 'assistants'>,
   sourceDeps: DataSourceDeps | null = null,
   accounts: UnverifiedAccounts | null = null,
 ): HousekeepingTask[] {
@@ -51,6 +51,10 @@ export function housekeepingTasks(
           },
         ]
       : []),
+    {
+      name: 'assistant-housekeeping',
+      run: async ({ now }) => ({ ...(await stores.assistants.pruneExpired(now)) }),
+    },
     {
       name: 'finished-trips',
       run: async ({ now }) => ({ ...(await stores.outbox.clearOldTrips(now)) }),

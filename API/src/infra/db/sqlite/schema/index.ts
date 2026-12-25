@@ -12,3 +12,4 @@ export * from './hunts.js';
 export * from './harvest.js';
 export * from './social.js';
 export * from './trips.js';
+export * from './assistants.js';

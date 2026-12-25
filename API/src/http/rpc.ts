@@ -130,6 +130,13 @@ export type { AuthPublicConfig, ManagedSession, ManagedUser, SignInProvider, Use
 export type { UserListResponse, UserSessionsResponse } from './routes/admin/users.js';
 export type { MeNotices, MeResponse, MeUser, TripNowDto } from './routes/auth.js';
 export type {
+  AssistantLastChangeDto,
+  LinkedAssistantDto,
+  MyAssistantsResponse,
+  UndoAssistantChangeResponse,
+  UnlinkAssistantResponse,
+} from './routes/assistants.js';
+export type {
   BulkMarksResponse,
   FreeDaysResponse,
   HuntMarkDto,
