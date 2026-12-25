@@ -761,6 +761,7 @@ function importSeasonTx(tx: SqliteTx, input: SeasonImport): ImportSummary {
     none: weaponIdOf(NOT_SPECIFIED),
     smallGame: weaponIdOf(SMALL_GAME_WEAPONS),
     firearms: weaponIdOf(FIREARMS),
+    archery: weaponIdOf(ARCHERY),
   };
 
   // First pass, before any write: each record's matches and the staff rows covering it.
@@ -955,6 +956,7 @@ function assignMatches(plans: readonly RecordPlan[]): Map<number, number> {
 
 const SMALL_GAME_WEAPONS = 'Small Game Weapons';
 const FIREARMS = 'Firearms';
+const ARCHERY = 'Archery';
 
 /**
  * What an older parser added to an area's name when its booklet printed one label for two weapons: it read the label
@@ -998,13 +1000,27 @@ function archeryOnlyLine(record: HuntInput, earlierSource: string): boolean {
   return line !== null && /\barchery only\b/i.test(line) && earlierSource.startsWith(line);
 }
 
-/** The ids of the weapons a row gets when the booklet prints none, and Firearms (`labelSeason`). */
+/**
+ * Whether an earlier Archery row came from the same printed line as this record of another weapon, and the line limits
+ * only some of its animals to archery ("Sept. 14-Jan. 12. Archery only for deer." under "DEER & SMALL GAME"). An older
+ * parser gave Archery to all of them.
+ */
+function archeryForOthers(record: HuntInput, earlierSource: string): boolean {
+  return (
+    record.weapon_type !== ARCHERY &&
+    /\barchery only for\b/i.test(record.source_text) &&
+    earlierSource === record.source_text
+  );
+}
+
+/** The ids of the weapons a row gets when the booklet prints none, Firearms (`labelSeason`) and Archery. */
 interface DefaultWeapons {
   /** "Not Specified". */
   readonly none: number | undefined;
   /** "Small Game Weapons", small game's default. */
   readonly smallGame: number | undefined;
   readonly firearms: number | undefined;
+  readonly archery: number | undefined;
 }
 
 /**
@@ -1013,7 +1029,8 @@ interface DefaultWeapons {
  * archery-only area's Archery hunt and the row had small game's default weapon (an area whose notes make every
  * animal archery only); or the record is an archery-only area's state-season span, which once came out as one row
  * per zone weapon ("State Season" rows with Archery, Primitive Weapons and Firearms); or the row was named after a
- * weapon label (`labelSeason`); or both came from one line that says archery only (`archeryOnlyLine`).
+ * weapon label (`labelSeason`); or both came from one line that says archery only (`archeryOnlyLine`), or only for
+ * other animals (`archeryForOthers`).
  */
 function weaponMatches(
   record: HuntInput,
@@ -1024,6 +1041,7 @@ function weaponMatches(
   if (m.weaponTypeId === weaponTypeId || m.weaponTypeId === defaults.none) return true;
   if (m.weaponTypeId === defaults.firearms && labelSeason(record, m.locationName)) return true;
   if (archeryOnlyLine(record, m.sourceText)) return true;
+  if (m.weaponTypeId === defaults.archery && archeryForOthers(record, m.sourceText)) return true;
   const archeryOnly = record.weapon_type === 'Archery' && record.specifications.includes('Archery Only Area');
   if (archeryOnly && m.weaponTypeId === defaults.smallGame) return true;
   const tags = (text: string): readonly string[] => text.split(SPEC_SEPARATOR);
@@ -1143,7 +1161,8 @@ function sameHunt(a: HuntInput, b: HuntIdentity): boolean {
     a.animal.trim() !== b.animal.trim() ||
     (a.weapon_type.trim() !== b.weapon_type.trim() &&
       !(b.weapon_type.trim() === FIREARMS && labelSeason(a, b.location_name)) &&
-      !archeryOnlyLine(a, b.source_text))
+      !archeryOnlyLine(a, b.source_text) &&
+      !(b.weapon_type.trim() === ARCHERY && archeryForOthers(a, b.source_text)))
   ) {
     return false;
   }
@@ -1182,14 +1201,21 @@ function sameDates(record: HuntInput, seasonStartYear: number): SQL | undefined 
  * weapon when the line says archery only. An older parser gave a label's line ("PRIMITIVE  State season.") every state
  * season under that one weapon. The ones the area doesn't have share no day with the row that stays, so only the line
  * tells they were the same hunt.
+ *
+ * It also took the date that limits a season for the hunt's own ("Sundays, Wednesdays during State Season after
+ * Nov. 11", or only the wrapped "Nov. 15."), so a row whose whole text ends the printed line matches too.
  */
 function samePrintedLine(record: HuntInput, weaponTypeId: number, seasonStartYear: number): SQL | undefined {
   const line = stateSeasonLine(record);
   if (line === null) return undefined;
+  const printed = line.slice(0, -STATE_SEASON_MARK.length);
   return and(
     eq(hunts.seasonStartYear, seasonStartYear),
     archeryOnlyLine(record, line) ? undefined : eq(hunts.weaponTypeId, weaponTypeId),
-    sql`substr(${hunts.sourceText}, 1, length(${line})) = ${line}`,
+    or(
+      sql`substr(${hunts.sourceText}, 1, length(${line})) = ${line}`,
+      sql`${hunts.sourceText} <> '' and substr(${printed}, -length(${hunts.sourceText})) = ${hunts.sourceText}`,
+    ),
   );
 }
 

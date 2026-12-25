@@ -382,6 +382,61 @@ describe('SqliteHuntStore.importSeason', () => {
     });
   });
 
+  it.each([
+    ['QUAIL: Sun. & Wed. during state season after Nov. 15.', 'Nov. 15.'],
+    ['Sundays, Wednesdays during State Season after Nov. 11', 'Sundays, Wednesdays during State Season after Nov. 11'],
+  ])('merges the day once read from a limited season into that season ("%s")', async (line, oldSource) => {
+    const quail = (start: string, end: string, source: string, name = 'Flint River WMA'): HuntInput =>
+      hunt({
+        location_name: name,
+        animal: 'Quail',
+        weapon_type: 'Small Game Weapons',
+        start_date: start,
+        end_date: end,
+        specifications: source.includes('→') ? ['State Season'] : [],
+        source_text: source,
+      });
+    const limited = quail('2026-11-16', '2027-02-28', `${line} → Statewide: Quail`);
+    // Not the same hunt: another day of the area, and a hunt that stores no line.
+    const others = [
+      quail('2026-11-07', '2026-11-07', 'Nov. 7'),
+      quail('2026-11-08', '2026-11-08', ''),
+      quail('2026-11-11', '2026-11-11', oldSource, 'Joe Kurz WMA'),
+    ];
+    await stores.hunts.importSeason(season([quail('2026-11-11', '2026-11-11', oldSource), ...others]));
+    const summary = await stores.hunts.importSeason(season([limited, ...others]));
+    expect(summary).toMatchObject({ rowsUpdated: 4, rowsReplaced: 0, rowsInserted: 0 });
+    const at = await listAll(stores, { locationNames: ['Flint River WMA'] });
+    expect(at.map((h) => [h.id, h.start_date]).sort()).toEqual([
+      [1, '2026-11-16'],
+      [2, '2026-11-07'],
+      [3, '2026-11-08'],
+    ]);
+  });
+
+  it('gives a small game hunt its own weapon where the line says "archery only for deer", keeping its id', async () => {
+    const line = 'Sept. 14-Jan. 12. Archery only for deer.';
+    const row = (animal: string, weapon: string, source = line): HuntInput =>
+      hunt({
+        location_name: 'Sparks Cut Off VPA',
+        animal,
+        weapon_type: weapon,
+        specifications: [],
+        source_text: source,
+      });
+    const other = row('Small Game', 'Archery', 'Sept. 14-Jan. 12, archery only');
+    await stores.hunts.importSeason(season([row('Deer', 'Archery'), row('Small Game', 'Archery'), other]));
+    const summary = await stores.hunts.importSeason(
+      season([row('Deer', 'Archery'), row('Small Game', 'Small Game Weapons'), other]),
+    );
+    expect(summary).toMatchObject({ rowsUpdated: 3, rowsReplaced: 0, rowsInserted: 0 });
+    expect((await listAll(stores)).map((h) => [h.id, h.animal, h.weapon_type]).sort()).toEqual([
+      [1, 'Deer', 'Archery'],
+      [2, 'Small Game', 'Small Game Weapons'],
+      [3, 'Small Game', 'Archery'],
+    ]);
+  });
+
   it('matches undated rows within the same season only', async () => {
     const undated = hunt({ start_date: null, end_date: null, specifications: ['Dates Not Published'] });
     await stores.hunts.importSeason(season([undated], 2025));
