@@ -17,12 +17,16 @@ How to do most of them is in the [runbook](runbook.md).
 
 ## The words
 
-| What                                                                                                                                                               | Checked |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- |
-| The owner has read and approved `/about`, `/privacy` and `/terms` as the live site shows them                                                                      |         |
-| The privacy page names everything the site now stores, shows to others or sends elsewhere (`API/src/domain/site-pages.ts`), trips and phone notifications included |         |
+| What                                                                                                                                                                                         | Checked       |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| The owner has read and approved `/about`, `/privacy` and `/terms`                                                                                                                            | Owner, Dec 25 |
+| The live site shows the three pages as approved, with the contact address, and any later change to their words was approved in its pull request                                              |               |
+| The privacy page names everything the site now stores, shows to others or sends elsewhere (`API/src/domain/site-pages.ts`), trips, phone notifications and home safe from the phone included |               |
 
 ## Email
+
+The contact address was moved here from before the merge (owner, Dec 25): the site must not go live before mail to it arrives. Set it up as the first
+step of the [first deploy](runbook.md#first-deploy), because Amazon's confirmation goes to it.
 
 | What                                                                                                                               | Checked |
 | ---------------------------------------------------------------------------------------------------------------------------------- | ------- |

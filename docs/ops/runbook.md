@@ -62,7 +62,8 @@ place in S3 ruin the copy.
 
 About an hour, plus a day or so of waiting for DNS and for Amazon's answer about email.
 
-1. Do ["The first time"](../../infra/terraform/README.md#the-first-time): AWS, DNS, email, keys, and GitHub's secrets and variables.
+1. **Make [the contact address](#the-contact-address) receive mail** (its steps 1 to 4, about ten minutes and an hour's wait): Amazon writes to it
+   in the next part. Then do ["The first time"](../../infra/terraform/README.md#the-first-time): AWS, DNS, email, keys, and GitHub's secrets and variables.
    Wait until SES has given production access. Before that, emails only reach addresses you verified there, so nobody could
    confirm a new account. To start sooner, set the variable `SIGNUP_MODE` to `invite`; blank or `open` lets anyone sign up.
 2. Every merge into `main` already publishes an image. On GitHub, open the package `georgiahuntschedule` and make it **public**, so
@@ -88,7 +89,7 @@ About an hour, plus a day or so of waiting for DNS and for Amazon's answer about
 10. Turn on the [visit counts](#turn-on-the-visit-counts), and tell [Google and Bing](#google-and-bing) about the site.
 11. Turn on the [weekly seed-file pull request](#the-weekly-seed-file-pull-request).
 12. Turn on [notifications on phones](#notifications-on-phones).
-13. Turn on [the contact address](#the-contact-address), once mail to it arrives.
+13. **Show [the contact address](#the-contact-address) on the site** (its steps 5 and 6). The site must not open to the public without it.
 
 Before the site opens to the public, practise each of these once on the real server: going [back to an earlier
 moment](#back-to-an-earlier-moment) (and `undo`), a [rebuild](#rebuild-the-server), and going [back to an earlier

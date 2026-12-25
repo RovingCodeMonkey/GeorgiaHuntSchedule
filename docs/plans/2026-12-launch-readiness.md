@@ -3,7 +3,7 @@
 <!-- plan
 index: Public launch readiness (privacy, terms, contact, email health)
 status: In progress
-next: Built (Dec 25). The owner's part is left: mail for the contact address (before the pull request merges), approving the three pages, applying `base`, and the trophy sort's order
+next: Built (Dec 25), and the owner approved the three pages. Left for the owner: mail for the contact address as part of going live, applying `base`, and the trophy sort's order
 mockups: no
 build: none
 gemini: none
@@ -14,10 +14,10 @@ site is free and for any Georgia hunter (Dec 22). Claims no migration.
 
 ## What's left, for the owner
 
-- [ ] **Make the contact address work** ([the steps](../ops/runbook.md#the-contact-address)). The pull request must not merge before that.
-- [ ] **Read and approve the three pages.** Their words are in `API/src/domain/site-pages.ts`. Say whether About may name you (question 1).
-- [ ] After the merge, apply `infra/terraform/base` once ([how](../../infra/terraform/README.md#later-changes)) and open the link in Amazon's
-      confirmation email, or no alarm arrives.
+- [x] **Read and approve the three pages** (Dec 25, 2026). Their words are in `API/src/domain/site-pages.ts`.
+- [ ] **When going live, make the contact address work** ([the steps](../ops/runbook.md#the-contact-address)), before `infra/terraform/base` is applied.
+      The owner moved this from before the merge to the first deploy (Dec 25): the site isn't live, and names no address until `CONTACT_EMAIL` is set.
+- [ ] Then apply `infra/terraform/base` ([how](../../infra/terraform/README.md)) and open the link in Amazon's confirmation email, or no alarm arrives.
 - [ ] [Check the trophy sort's order](#owners-task-check-the-trophy-sorts-order).
 
 Then this plan moves to `docs/history/`. The [launch checklist](../ops/launch-checklist.md) holds the rest.
@@ -108,8 +108,8 @@ email addresses, phone numbers, hunting plans and friendships from strangers. To
 
 ## Owner's task: make the contact address work
 
-**Not done yet.** Until it is, mail to the address bounces, so this must be finished before the About and Privacy pages go
-live. It is also on the opening checklist in [the build order](README.md). `rovingcodemonkey.io`'s DNS is at Namecheap,
+**Not done yet**, and part of going live (owner, Dec 25). Until it is, mail to the address bounces, so `CONTACT_EMAIL` stays blank and the
+pages name no address. It is on the [launch checklist](../ops/launch-checklist.md). `rovingcodemonkey.io`'s DNS is at Namecheap,
 which forwards mail for free ([Namecheap's steps](https://www.namecheap.com/support/knowledgebase/article.aspx/308/2214/how-to-set-up-free-email-forwarding/)):
 
 - [ ] First check whether `rovingcodemonkey.io` already receives mail anywhere. Free forwarding can't run beside another
@@ -128,9 +128,9 @@ Left from the [trophy sorts](../history/2026-12-trophy-sort/README.md) (section 
 `npm run recommend -w @ga-hunts/api -- --sort=trophy --lat=… --lon=…` for a few towns and look at the top 20. The two
 numbers to adjust are the 40″ step (`trophy.stepInches`) and the half weight for estimates (`antlerFactor`).
 
-## Question for the owner
+## Answered by the owner (Dec 25, 2026)
 
-1. **May the About page name you?** The default is "run by a Georgia hunter", with no name.
+- **The About page doesn't name the owner.** It says "run by a Georgia hunter", and the owner approved the page with those words.
 
 ## Tests
 
