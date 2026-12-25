@@ -44,6 +44,8 @@ export interface MeUser {
   readonly notices: MeNotices;
   /** The trip that is on for the user, for the strip under the header, so no page asks twice. */
   readonly trip_now: TripNowDto | null;
+  /** The trips to keep on this phone for when it has no signal, each with its `rev`. */
+  readonly phone_trips: readonly { readonly id: number; readonly rev: number }[];
 }
 
 /** A trip that is on: from noon the day before the user's first day, or their first check-in, until they are home safe. */
@@ -131,6 +133,7 @@ export const meRoutes = new Hono<AppEnv>().get('/', async (c) => {
         back_by: own.tripNow.backBy,
         question: own.tripNow.question,
       },
+      phone_trips: own.phoneTrips.map(({ id, rev }) => ({ id, rev })),
     },
   });
 });

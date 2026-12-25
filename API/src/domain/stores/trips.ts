@@ -125,6 +125,8 @@ export interface CheckInInput {
   readonly backBy: string | null;
   readonly vehicle: { readonly itemId: number } | { readonly here: true } | { readonly elsewhere: string } | null;
   readonly note: string;
+  /** Where the phone was, when it comes with the check-in. */
+  readonly phone: PhonePlace | null;
 }
 
 /** Someone else on the trip heard from a person: they are OK and still out, or home. */
@@ -181,6 +183,13 @@ export interface TripNow {
     readonly place: string | null;
     readonly step: 1 | 2 | 3;
   } | null;
+}
+
+/** A trip the user's phone keeps for when it has no signal. */
+export interface PhoneTrip {
+  readonly id: number;
+  /** Another than the phone has: it asks for the trip again. */
+  readonly rev: number;
 }
 
 /** The question behind an email's link. */

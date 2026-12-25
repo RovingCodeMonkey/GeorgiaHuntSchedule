@@ -46,6 +46,7 @@ describe('check-ins (SqliteTripStore)', () => {
     backBy: null,
     vehicle: null,
     note: '',
+    phone: null,
     ...over,
   });
   const pin = (over: Partial<Exclude<TripItemInput, { kind: 'hunt' }>> = {}): TripItemInput => ({
@@ -138,6 +139,67 @@ describe('check-ins (SqliteTripStore)', () => {
     const now = new Date().toISOString();
     await stores.trips.checkIn(trip, ann, input({ at: '2027-01-01T00:00:00.000Z' }));
     expect((await statusSeenBy(bob, ann))?.since).toBe(now);
+  });
+
+  it('says when a check-in waited for a signal, to everyone on the trip', async () => {
+    const tapped = new Date().toISOString();
+    later(2 * HOUR);
+    const got = new Date().toISOString();
+    await stores.trips.checkIn(trip, bob, input({ what: 'arrived', where: { words: 'the lake' }, at: tapped }));
+    for (const who of [ann, bob]) {
+      expect(await statusSeenBy(who, bob)).toMatchObject({ since: tapped, receivedAt: got });
+      expect((await log(who))?.events.at(-1)).toMatchObject({ at: tapped, receivedAt: got });
+    }
+    // One that comes at once waited for nothing.
+    later(HOUR);
+    await stores.trips.checkIn(trip, bob, input({ at: new Date(Date.now() - 60_000).toISOString() }));
+    expect((await statusSeenBy(ann, bob))?.receivedAt).toBeNull();
+  });
+
+  it('takes the phone’s place with a check-in, once, and never refuses the check-in for it', async () => {
+    const phone = { lat: 33.4567, lon: -84.1, accuracyM: 9, at: START, county: 'Henry' };
+    const HAS_ONE = 'This check-in has a place';
+    const again = (id: number) => stores.trips.savePhonePlace(trip, id, bob, phone);
+    later(3 * HOUR);
+    const first = input({ at: START, phone });
+    const id = await stores.trips.checkIn(trip, bob, first);
+    await expect(again(id)).rejects.toThrow(HAS_ONE);
+    expect(await stores.trips.checkIn(trip, bob, { ...first, phone: { ...phone, lat: 34 } })).toBe(id);
+    expect(JSON.stringify([await view(ann), await log(ann), await view(bob)])).not.toContain('33.4567');
+
+    // Sent again with the place it didn't have yet: added soon after.
+    const second = input();
+    const added = await stores.trips.checkIn(trip, bob, second);
+    expect(await stores.trips.checkIn(trip, bob, { ...second, phone })).toBe(added);
+    await expect(again(added)).rejects.toThrow(HAS_ONE);
+    // Not later, and not to one taken back.
+    const third = input();
+    const late = await stores.trips.checkIn(trip, bob, third);
+    later(HOUR);
+    expect(await stores.trips.checkIn(trip, bob, { ...third, phone })).toBe(late);
+    await expect(again(late)).rejects.toThrow('too late');
+    const fourth = input();
+    const undone = await stores.trips.checkIn(trip, bob, fourth);
+    await stores.trips.undoCheckIn(trip, undone, bob);
+    expect(await stores.trips.checkIn(trip, bob, { ...fourth, phone })).toBe(undone);
+    await expect(again(undone)).rejects.toMatchObject({ code: 'NOT_FOUND' });
+  });
+
+  it('names the trips a phone keeps: a week either side of one’s own dates, or still out', async () => {
+    const kept = async (who: string, today: string) =>
+      (await stores.userBootstrap(who, today)).phoneTrips.map((t) => t.id);
+    expect(await kept(bob, '2026-10-02')).toEqual([]);
+    expect(await kept(bob, '2026-10-03')).toEqual([trip]);
+    expect(await kept(bob, '2026-10-19')).toEqual([trip]);
+    expect(await kept(bob, '2026-10-20')).toEqual([]);
+    // Someone only invited has none.
+    expect(await kept(cal, '2026-10-10')).toEqual([]);
+    const before = (await stores.userBootstrap(bob, '2026-10-10')).phoneTrips[0]?.rev ?? 0;
+    await stores.trips.checkIn(trip, bob, input());
+    expect((await stores.userBootstrap(bob, '2026-10-20')).phoneTrips).toEqual([{ id: trip, rev: before + 1 }]);
+    await home(bob);
+    await home(ann);
+    expect(await kept(bob, '2026-10-20')).toEqual([]);
   });
 
   it('refuses a time to be back that is before the check-in, or weeks away', async () => {

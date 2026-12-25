@@ -23,6 +23,7 @@ import {
   canSeePlace,
   easternMoment,
   easternTime,
+  heardLateAt,
   isBack,
   isOut,
   sayerName,
@@ -666,6 +667,8 @@ export interface VisibleStatus {
    * name to say it with (`sayerName`), and when.
    */
   readonly heard: { readonly by: TripPerson | null; readonly name: string; readonly at: string } | null;
+  /** When their latest word got here, if it waited for a signal (`heardLateAt`). */
+  readonly receivedAt: string | null;
   /** Not shown once they are home. */
   readonly vehicle: VisibleVehicle | null;
   readonly late: VisibleLate | null;
@@ -907,6 +910,7 @@ export function whereIs(trip: TripState, m: TripMemberState, show: ShowPlace, ot
     since: status?.since ?? null,
     backBy: status?.backBy ?? null,
     heard: status?.heard ? { by: status.heard.by, name: sayerName(status.heard), at: status.heard.at } : null,
+    receivedAt: status ? heardLateAt(status.latest) : null,
     vehicle,
     late,
   };
@@ -926,6 +930,8 @@ export interface VisibleEvent {
   readonly note: string;
   readonly backBy: string | null;
   readonly at: string;
+  /** When it got here, if it waited for a signal (`heardLateAt`). */
+  readonly receivedAt: string | null;
 }
 
 /**
@@ -971,6 +977,7 @@ export function logLines(events: readonly TripEventState[], show: ShowPlace): Vi
       note: e.note,
       backBy: e.backBy,
       at: e.at,
+      receivedAt: heardLateAt(e),
     });
   }
   return lines;
