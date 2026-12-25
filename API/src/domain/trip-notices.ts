@@ -36,11 +36,12 @@ export type NoticeChannel = (typeof NOTICE_CHANNELS)[number];
 
 /**
  * - To the person: `asked`, `again` (an hour later), `late_you` (the others were told), `marked` (someone else answered
- *   for them).
+ *   for them, or their phone did by itself), `phone_home` (are they home? Their phone is, but they only just left).
  * - To the others: `told`, `outage` (the site was down when they should have been told), `clear` (to whoever was told),
- *   `check_in`, `not_home` (a reminder that someone isn't marked home).
- * - To the person's followers (`trip-followers.ts`): `following` (someone asked them to), `told`, `outage`, `clear` and
- *   `check_in`.
+ *   `check_in`, `not_home` (a reminder that someone isn't marked home), `phone_wrong` (to whoever heard "home safe" from a
+ *   phone that was wrong).
+ * - To the person's followers (`trip-followers.ts`): `following` (someone asked them to), `told`, `outage`, `clear`,
+ *   `check_in` and `phone_wrong`.
  */
 export const NOTICE_KINDS = [
   'asked',
@@ -53,6 +54,8 @@ export const NOTICE_KINDS = [
   'check_in',
   'not_home',
   'following',
+  'phone_home',
+  'phone_wrong',
 ] as const;
 export type NoticeKind = (typeof NOTICE_KINDS)[number];
 
@@ -188,9 +191,13 @@ export function noticeStands(facts: NoticeFacts): boolean {
     case 'outage':
       return asking === DUE_STEP.asked || asking === DUE_STEP.overdue;
     case 'marked':
-      return event !== null && status?.heard?.id === event.id;
+      return event !== null && status?.latest.id === event.id && (event.byPhone || status.heard !== null);
     case 'check_in':
       return event !== null && status?.latest.id === event.id;
+    case 'phone_home':
+      return event !== null && status?.latest.id === event.id && !isBack(status.state);
+    case 'phone_wrong':
+      return event !== null && !isBack(status?.state ?? null);
   }
 }
 

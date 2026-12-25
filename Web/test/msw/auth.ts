@@ -60,6 +60,7 @@ export function accountHandlers(user: MeUser) {
     http.get('*/api/me/profile', () =>
       HttpResponse.json({ phone: null, findable_by_name: false, share_marks: true, email_notices: true }),
     ),
+    http.get('*/api/me/home-shortcut', () => HttpResponse.json({ shortcut: null })),
     http.get('*/api/auth/list-sessions', () =>
       HttpResponse.json([
         {

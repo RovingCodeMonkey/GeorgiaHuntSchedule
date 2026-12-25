@@ -113,10 +113,16 @@ export function withWaiting(trip: TripDto, waiting: readonly WaitingCheckIn[]): 
     since: later ? before.since : last.at,
     heard: null,
     received_at: null,
+    by_phone: false,
     vehicle: before?.vehicle ?? null,
     late: null,
   };
-  return { ...trip, question: null, now: [...trip.now.filter((s) => s.user_id !== mine.user_id), mine] };
+  return {
+    ...trip,
+    question: null,
+    phone_said_home: null,
+    now: [...trip.now.filter((s) => s.user_id !== mine.user_id), mine],
+  };
 }
 
 const capital = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);

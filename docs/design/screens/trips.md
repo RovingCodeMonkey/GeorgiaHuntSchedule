@@ -57,7 +57,7 @@ Friends join it for the days, hunts and place to sleep that suit them, and each 
     user's own line. Marking always asks first ("Only say so if you know"). Someone past their time isn't in the button for several.
   - Someone overdue has **I've heard from Sam** in place of Mark home safe, for the others.
   - Once the user is home: a green card, "You're home safe", who said so when it was someone else, and **Not home? Check in**.
-- **Someone misses their time.** Yellow is a question, red means that the others were told. Nothing but a tap ends it.
+- **Someone misses their time.** Yellow is a question, red means that the others were told. A tap ends it, or the user's own phone getting home (below).
   - **Asked** (at the time): the user alone gets a yellow panel above Right now, "Are you back?", with **I'm back**, **1 more hour**, and "I didn't
     go" for someone who never checked in. It says when the others will be told. An hour later: "You're overdue. Are you OK?", and the
     others' Right now says "Overdue · due back by 6:30 PM", without a notice of its own.
@@ -67,6 +67,12 @@ Friends join it for the days, hunts and place to sleep that suit them, and each 
   - **You've heard from Sam** (sheet): **Home safe**, or **OK, still out** with a new time. It says what the others will read, and that Sam is told.
   - **The email's page** (`/t/answer`, no signing in): the question with the same buttons, then "Thanks for answering". An old link: "This link
     has stopped working".
+- **The phone got home by itself** (set up on the [account page](accounts-and-admin.md)):
+  - The user's own page has a panel above Right now, "We told everyone you're home. Not home?" ("We marked you home safe" when there is nobody to tell), when the phone got home, and **I'm not
+    home**, for a day. That puts back where they were, and whoever heard it is told that the phone was wrong.
+  - Everyone else reads "noticed by Sam's phone" with it.
+  - It ends the red panel too, when the others were told that Sam is overdue: they hear "Sam is home safe", noticed by the phone.
+  - Someone who said "Leaving" a short while ago is asked "Are you home?" instead.
 - **Following from home:** someone who isn't going sees one person's part of a trip.
   - **Share** (a button in the trip's header until everyone is home, also **Let someone follow you** on the People tab) opens a sheet: **Private link** (who it's for, their
     email if the user wants us to write to them) or **Friend on this site**. A link then shows with **Send it** (the phone's own way), **Copy** and

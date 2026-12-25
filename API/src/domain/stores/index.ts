@@ -14,6 +14,7 @@ import type {
 } from './admin.js';
 import type { AssistantStore } from './assistants.js';
 import type { DeviceStore } from './devices.js';
+import type { HomeShortcutStore } from './home-shortcut.js';
 import type { AreaHarvestStore, AntlerStore, HarvestStatStore } from './harvest.js';
 import type { BookletStore, CorpsStore, FeralHogStore, HuntStore } from './hunts.js';
 import type {
@@ -40,6 +41,7 @@ export * from './admin.js';
 export * from './assistants.js';
 export * from './devices.js';
 export * from './harvest.js';
+export * from './home-shortcut.js';
 export * from './hunts.js';
 export * from './lands.js';
 export * from './social.js';
@@ -77,6 +79,7 @@ export interface Stores {
   readonly tripDue: TripDueStore;
   readonly outbox: OutboxStore;
   readonly devices: DeviceStore;
+  readonly homeShortcuts: HomeShortcutStore;
   readonly zoneMaps: ZoneMapStore;
   readonly rut: RutStore;
   readonly antlers: AntlerStore;

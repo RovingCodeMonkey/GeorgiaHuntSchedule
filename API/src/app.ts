@@ -110,9 +110,10 @@ export function createApp(deps: AppDeps): Hono<AppEnv> {
       return res;
     });
     // Our own write endpoints: form posts must come from a trusted origin (JSON posts already
-    // need a CORS preflight, which this API never grants). Not the one a mail program posts to: it has no origin, and the
-    // key in its address is all that counts there.
-    app.use('/api/*', except('/api/follow/unsubscribe', csrf({ origin: (origin) => origins.has(origin) })));
+    // need a CORS preflight, which this API never grants). Not the two that a mail program and a phone's automation post to:
+    // those have no origin, and only the key they send counts there, never a session.
+    const byKeyOnly = ['/api/follow/unsubscribe', '/api/trips/home-shortcut'];
+    app.use('/api/*', except(byKeyOnly, csrf({ origin: (origin) => origins.has(origin) })));
   }
   app.route('/api', apiRoutes);
 

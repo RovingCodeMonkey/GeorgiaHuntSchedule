@@ -15,8 +15,8 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 | [Analytics and SEO](2026-12-analytics-and-seo/README.md)                                                                                                   | In progress | Parts 1 to 4 are built; what is left is the owner's, once the site is live (part 5 and the checks by hand)                                                                                                        | Yes     | No PR               | No PR                      |
 | [Guide and prompts for using an AI assistant](2026-12-assistant-guide/README.md)                                                                           | In progress | PR 2 (`feat/assistant-guide`) built; run "Try the prompts for real" against a tunnel before merging, then move to history                                                                                         | Yes     | Opus, medium        | Orchestrator (Neon)        |
 | [AWS deployment](2026-12-aws-deployment.md)                                                                                                                | In progress | The owner's first deploy, by the runbook (docs/ops/runbook.md), which has the uptime check too; the site's address will likely be huntgeorgia.rovingcodemonkey.io                                                 | No      | No PR               | No PR                      |
-| [Public launch readiness (privacy, terms, contact, email health)](2026-12-launch-readiness.md)                                                             | In progress | Built (Dec 25). The owner's part is left: mail for the contact address (before the pull request merges), approving the three pages, applying `base`, and the trophy sort's order                                  | No      | No PR               | No PR                      |
-| [Trips: the shared design (who sees what, the overdue steps, data, messaging)](2026-12-trips/README.md)                                                    | In progress | Stages 1 and 2 are built; next is stage 3, `feat/trip-messages`. Before announcing trips, the owner tries an evening on real phones (its own plan)                                                                | Yes     | No PR               | No PR                      |
+| [Public launch readiness (privacy, terms, contact, email health)](2026-12-launch-readiness.md)                                                             | In progress | Built (Dec 25), and the owner approved the three pages. Left for the owner: mail for the contact address as part of going live, applying `base`, and the trophy sort's order                                      | No      | No PR               | No PR                      |
+| [Trips: the shared design (who sees what, the overdue steps, data, messaging)](2026-12-trips/README.md)                                                    | In progress | Stages 1 and 2 and home safe from the phone are built; next is stage 3, `feat/trip-messages`. Before announcing trips, the owner tries an evening on real phones (its own plan)                                   | Yes     | No PR               | No PR                      |
 | [Check that the leaner Claude Code setup works](2026-12-claude-setup-follow-up.md)                                                                         | Todo        | The owner compares `/usage` on January 6, 2027 (CI's short path passed on PR #197)                                                                                                                                | No      | No PR               | No PR                      |
 | [Help and FAQ page](2026-12-help-page.md)                                                                                                                  | Todo        | Once Phase 2 copy settles, fix stale prose below and build as `feat/help-page` (no migration)                                                                                                                     | No      | Sonnet, medium      | Helium, high               |
 | [Lands whose counties disagree with their outline](2026-12-land-counties-check.md)                                                                         | Todo        | The owner decides which counties to correct (the two lists below), then build as `fix/land-counties`                                                                                                              | No      | Opus, medium        | Orchestrator (Neon)        |
@@ -29,7 +29,6 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 | [Trips, stage 3: the trip's conversation, live both ways over WebSockets, with photos](2026-12-trips-3-messages.md)                                        | Todo        | After stage 2, build as four PRs, `feat/trip-messages` first (next free migration); the photo bucket needs the AWS deployment                                                                                     | Yes     | Opus, high          | Neon, high                 |
 | [Trips, stage 4: asking other groups in the area about someone overdue](2026-12-trips-4-other-groups.md)                                                   | Todo        | After stage 3, build as `feat/ask-other-groups` (next free migration)                                                                                                                                             | Yes     | Opus, high          | Neon, extra                |
 | [Trips, stage 5: a phone app that notices leaving, stopping and getting home](2026-12-trips-5-phone-app.md)                                                | Todo        | After stages 1 to 4 and a season of real trips, try the home circle on two real phones, then build `feat/app-sign-in`                                                                                             | No      | Later: Opus, high   | Later: Neon, extra         |
-| [Automatic "home safe" via iOS Shortcuts and Samsung Routines](2026-12-trips-home-safe-shortcuts.md)                                                       | Todo        | After Trips stage 2, build as `feat/trip-home-shortcut` (next free migration)                                                                                                                                     | No      | Opus, high          | Neon, extra                |
 | [Trips on real phones: the notification keys and one evening's try, before announcing trips](2026-12-trips-on-real-phones.md)                              | Todo        | Once the site is live, the owner sets the three keys (runbook, "Notifications on phones"), then tries an evening with a real iPhone and a real Android phone                                                      | No      | No PR               | No PR                      |
 | [Corps hunting areas and rule checks](2026-12-corps-hunting-areas.md)                                                                                      | Parked      | Owner gets Allatoona's last 2 maps and W.F. George's 8th; then the rule check                                                                                                                                     | No      | Later: Opus, medium | Later: Orchestrator (Neon) |
 | [Open design questions (brand, booklet links, alerts, onboarding, more states, area-by-name)](2026-12-design-open-questions.md)                            | Parked      | Owner picks one to turn into its own plan                                                                                                                                                                         | No      | No PR               | No PR                      |
@@ -54,10 +53,6 @@ names one.
 
 ### Now, by the owner (waiting on these costs time later)
 
-- **Set up mail for `huntgeorgia@rovingcodemonkey.io`** at Namecheap. The address is chosen but doesn't exist yet. About ten
-  minutes; the steps are in [launch readiness](2026-12-launch-readiness.md).
-- **Read and approve the About, Privacy and Terms pages,** and say whether About names you ([launch readiness](2026-12-launch-readiness.md)).
-  It says "run by a Georgia hunter" until then.
 - **Request AWS SES production access & Route 53 NS delegation** ([AWS deployment](2026-12-aws-deployment.md)).
 - **Say how much `/health` shows the public** ([plan](2026-12-security-hygiene.md); the default keeps it as it is) and **check trophy sort weights**
   ([launch readiness](2026-12-launch-readiness.md)).
@@ -140,7 +135,8 @@ the season.
    `feat/visit-counts` are **done**; the owner turns counting on by the [runbook](../ops/runbook.md#visit-counts).
    `feat/season-pages` is **done** too. What is left is the owner's, after launch.
 6. **Built:** [public launch readiness](2026-12-launch-readiness.md): privacy, terms, contact, email health. What is left is the owner's:
-   mail for the contact address (before the pull request is merged), and the [launch checklist](../ops/launch-checklist.md).
+   mail for the contact address, as the first step of the [first deploy](../ops/runbook.md#first-deploy), and the
+   [launch checklist](../ops/launch-checklist.md).
 7. **Done:** [A useful front page between seasons, and area cards in season](../history/2026-12-between-seasons/README.md).
 8. **Done:** [Security and housekeeping follow-ups](../history/2026-12-security-hygiene.md). Only the owner's choice about
    [`/health`](2026-12-security-hygiene.md) is left.
@@ -202,8 +198,8 @@ mid-September, and for firearms deer in mid-October at the latest.
 2. **Done:** [Check-ins, following from home, overdue notices and phone notifications](../history/2026-12-trips-2-check-ins.md) (five PRs).
    It only works for real on the live server, with its emails and its uptime check: the owner then sets the notification keys and
    tries [an evening on real phones](2026-12-trips-on-real-phones.md).
-3. [Automatic "home safe" via iOS Shortcuts and Samsung Routines](2026-12-trips-home-safe-shortcuts.md): one PR, small
-   migration. Promoted from Stage 5 §5 to ship OS-reliable auto-"home safe" right after Stage 2 without App Store review.
+3. **Done:** [Automatic "home safe" via iOS Shortcuts and Samsung Routines](../history/2026-12-trips-home-safe-shortcuts.md). To be tried on
+   real phones that same evening.
    _(Also consider pulling [late notices by text message](2026-12-trips-texts.md) right behind Stage 2 for 1-bar rural
    Georgia cell reliability.)_
 
@@ -220,8 +216,8 @@ than none.
 ### Phase 7: the phone app (no date)
 
 [This site as an app first, a separate app later](2026-12-trips-5-phone-app.md), after a season of real trips. Section 5
-(iOS Shortcuts / Samsung Routines webhook) is promoted to Phase 5 as
-[2026-12-trips-home-safe-shortcuts.md](2026-12-trips-home-safe-shortcuts.md).
+(iOS Shortcuts / Samsung Routines webhook) was built in Phase 5
+([home safe from the phone](../history/2026-12-trips-home-safe-shortcuts.md)).
 
 ### Parked (pick up only if asked)
 

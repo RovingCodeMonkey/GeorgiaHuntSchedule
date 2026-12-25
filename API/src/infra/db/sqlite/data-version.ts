@@ -74,6 +74,7 @@ export const PRIVATE_TABLES = [
   'devices',
   'free_days',
   'friendships',
+  'home_shortcuts',
   'hunt_invite_days',
   'hunt_invites',
   'hunt_mark_days',
