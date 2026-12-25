@@ -1,16 +1,24 @@
 # Plan: a weapon's "State season" gives it the other weapons' dates
 
-<!-- plan
-index: A weapon's "State season" gives it the other weapons' dates too (2023 and 2024)
-status: Todo
-next: Give a weapon that says "State season" only its own weapon's dates, as `fix/one-weapon-state-seasons`
-mockups: no
-build: Opus, high
-gemini: Neon, extra
--->
+Status: **Done** (Dec 24, 2026), in one PR (no migration). Found while building
+["Archery & Primitive" labels](2026-12-archery-primitive-label.md).
 
-Status: **Todo** (Dec 24, 2026). Found while building
-["Archery & Primitive" labels](../history/2026-12-archery-primitive-label.md). Claims no migration.
+> Historical record, kept for the reasoning. The current rules are in
+> [Booklet and import rules](../../.claude/rules/booklet-import.md).
+
+## How the build differed
+
+- **Only where the state has a season for that weapon.** Two areas in the 2026 booklet print "State Seasons" for small
+  game under "SHOTGUN & ARCHERY", and the state's small game seasons name no weapon. Filtering those by weapon left them
+  without dates, so the filter is used only for a weapon the statewide tables have a season for.
+- **The rows that go merge into the row that stays,** never into the area's hunt under another weapon. They share no day
+  with it, so a re-import knows them by their printed line (`samePrintedLine` in `hunt-store.ts`), and a mark or a trip
+  keeps the weapon it was made for.
+- **Rows:** 2023 went from 2,249 to 2,236 and 2024 from 2,080 to 2,064, all deer, at the areas in the table below and
+  as their booklet pages print them. No turkey or bear hunt changed, and 2025 and 2026 are the same.
+- **Checked:** loaded over the old seeds, 29 hunts merge away, none is inserted and every other hunt keeps its id. The
+  feral hog hunts at four areas follow the shorter deer dates in both years.
+- **Left for later:** [two other ways a state season is read wrong](../plans/2026-12-state-season-lines.md).
 
 ## What is wrong
 

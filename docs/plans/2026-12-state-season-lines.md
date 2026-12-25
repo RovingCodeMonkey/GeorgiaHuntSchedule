@@ -24,20 +24,20 @@ State seasons; archery only.
 The hunt gets no weapon, so `resolveStateSeasons` gives it the state's archery, primitive weapons and firearms seasons,
 each under its own weapon. The same words under a "»" line are read right (Bullard Creek, Montezuma Bluffs).
 
-| Booklet    | Areas with primitive weapons and firearms hunts they don't have                                                                                                                                                                                                                                                                      |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Booklet    | Areas with primitive weapons and firearms hunts they don't have                                                                                                                                                                                                                                             |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 2023       | Doerun Pitcherplant Bog, Flat Creek PFA, Keg Creek, Lake Walter F. George, Ocmulgee (Gum Swamp Creek), Oconee (Rock Hawk Trails & Effigy), Ohoopee Dunes South, Perry Dove Field, Phinizy Swamp, Sandhills - East, Sprewell Bluff - East, Walton, Sparks Cut Off VPA, Charles B. Hensen VPA (deer and bear) |
-| 2024       | Elmodel, Sandhills - East, Sprewell Bluff - East                                                                                                                                                                                                                                                                                     |
-| 2025, 2026 | None found                                                                                                                                                                                                                                                                                                                           |
+| 2024       | Elmodel, Sandhills - East, Sprewell Bluff - East                                                                                                                                                                                                                                                            |
+| 2025, 2026 | None found                                                                                                                                                                                                                                                                                                  |
 
 **2. A state season printed beside dates is left out.** Only the dates are stored:
 
-| Booklet | Area                 | Archery line                     |
-| ------- | -------------------- | -------------------------------- |
-| 2023    | Chickasawhatchee     | "State season; Dec. 28-Jan. 31"  |
-| 2023    | Oconee               | "State season & Dec. 1-Jan. 14"  |
-| 2023    | Ohoopee Dunes North  | "State season & Dec. 3-Jan. 14"  |
-| 2024    | Ohoopee Dunes North  | "State season & Dec. 8-Jan. 12"  |
+| Booklet | Area                | Archery line                    |
+| ------- | ------------------- | ------------------------------- |
+| 2023    | Chickasawhatchee    | "State season; Dec. 28-Jan. 31" |
+| 2023    | Oconee              | "State season & Dec. 1-Jan. 14" |
+| 2023    | Ohoopee Dunes North | "State season & Dec. 3-Jan. 14" |
+| 2024    | Ohoopee Dunes North | "State season & Dec. 8-Jan. 12" |
 
 ## What to change
 

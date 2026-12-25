@@ -17,7 +17,7 @@ Status: **Done** (Dec 24, 2026), in one PR (no migration). Found while checking 
   hunt it overlaps. Loaded over the old seeds, no year inserted a row: every row left is an old one, updated.
 - **Rows:** 2023 went from 2,258 to 2,249, 2024 from 2,090 to 2,080 and 2025 from 2,179 to 2,175. Only the areas in the table below
   changed, and 2026 is the same. A second load of the new seeds changes nothing.
-- **Left for later:** [a weapon's "State season" gives it the other weapons' dates](../plans/2026-12-one-weapon-state-seasons.md),
+- **Left for later:** [a weapon's "State season" gives it the other weapons' dates](2026-12-one-weapon-state-seasons.md),
   a mistake of the same kind under a label naming one weapon.
 
 ## What is wrong
