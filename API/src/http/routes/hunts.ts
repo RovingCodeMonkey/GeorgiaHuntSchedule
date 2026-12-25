@@ -43,6 +43,7 @@ import { IdParamSchema } from '../../domain/api.js';
 import type { HuntBookletDto } from '../../domain/booklet.js';
 import { NotFoundError } from '../../domain/errors.js';
 import { huntNotices } from '../../services/notices.js';
+import { siteOriginOf } from '../mcp/links.js';
 import type { TrophyRule } from '../../domain/antlers.js';
 import { huntAntlers } from '../../services/antlers.js';
 import { huntRuts } from '../../services/rut.js';
@@ -225,6 +226,7 @@ export const huntRoutes = new Hono<AppEnv>()
         landChanges:
           scope === 'statewide' || season === undefined ? [] : await stores.landChanges.kindsInSeason(season),
         statsUrl: c.var.deps.config.statsUrl,
+        assistantUrl: assistantUrlOf(c.var.deps.config),
       };
     };
     return cachedJson(c, entry, build, { revalidate: true });
@@ -259,6 +261,11 @@ function filterOptionsFor(
     weaponTypes: keep(stored.weaponTypes),
     animalGroups: animalGroupOptions(animalNames, groups),
   };
+}
+
+function assistantUrlOf(config: AppEnv['Variables']['deps']['config']): string | null {
+  const origin = config.assistants ? siteOriginOf(config) : null;
+  return origin === null ? null : `${origin}/mcp`;
 }
 
 /** A public search with the profile's animal groups applied (400 on an unknown group). */

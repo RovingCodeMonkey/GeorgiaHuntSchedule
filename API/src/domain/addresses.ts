@@ -31,6 +31,7 @@ export function parseLandId(param: string): number | null {
 export const searchPath = (state: string): string => `/hunt/${state}`;
 export const harvestPath = (state: string): string => `/hunt/${state}/harvest`;
 export const areaPath = (state: string, area: string): string => `/hunt/${state}/area/${area}`;
+export const ASSISTANT_GUIDE_PATH = '/ai-assistant';
 
 // ----- Titles -----------------------------------------------------------------------------------
 
@@ -49,6 +50,7 @@ export const searchTitle = (stateName: string, season: number | null): string =>
 export const harvestTitle = (stateName: string): string => `${stateName} WMA Harvest Results`;
 export const areaTitle = (name: string, season: number | null): string =>
   season === null ? `${name} Hunting Seasons` : `${name} Hunting Seasons ${huntYearLabel(season)}`;
+export const assistantGuideTitle = (stateName: string): string => `Plan ${stateName} Hunts with an AI Assistant`;
 
 // ----- Every page -------------------------------------------------------------------------------
 
@@ -64,6 +66,7 @@ export const PAGE_ROUTES = {
   '/hunt/$state': 'public',
   '/hunt/$state/harvest': 'public',
   '/hunt/$state/area/$area': 'public',
+  '/ai-assistant': 'public',
   '/': 'old',
   '/harvest': 'old',
   '/area/$area': 'old',

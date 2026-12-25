@@ -45,6 +45,7 @@ new file there and a row here.
 | [Results](docs/design/screens/results.md)                                | List cards, desktop table, clusters, sort, export                             |
 | [Map](docs/design/screens/map.md)                                        | The public-land map and the Statewide county map                              |
 | [Calendar](docs/design/screens/calendar.md)                              | All hunts, My hunts and Availability                                          |
+| [AI assistant guide](docs/design/screens/ai-assistant.md)                | `/ai-assistant`                                                               |
 | [Harvest results](docs/design/screens/harvest.md)                        | `/hunt/georgia/harvest`                                                       |
 | [Area page](docs/design/screens/area-page.md)                            | `/hunt/georgia/area/<number>-<name>`                                          |
 | [Hunt marks and friends](docs/design/screens/marks-and-friends.md)       | Marks, the plan sheet, My marks, friends and invites                          |
@@ -125,7 +126,7 @@ new file there and a row here.
    - Free days (the calendar's Availability) are the user's alone: never in the URL, offline storage or a friend's
      view.
    - A hunter may give an assistant their location; it reaches the site only in the request body, and is never stored,
-     logged or put in a link.
+     logged or put in a link. A town typed on the guide page stays in the page.
    - Visit counts go to our own counter only, without cookies: which public pages are opened and which search features are
      picked, never where someone is, a place they looked for, or who they are.
 2. **Location-type colours carry meaning.** Don't tie them to the accent, and keep a legend wherever they appear.

@@ -1,0 +1,71 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+@media (min-width: 62em) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    gap: 24px;
+  }
+
+  /* Match GuideDesktop.html: left has Connect + FAQ + footer; right has Builder + Follow-ups + Save. */
+  .connect {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .builder {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  .followups {
+    grid-column: 2;
+  }
+
+  .save {
+    grid-column: 2;
+  }
+
+  .faq {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .footer {
+    grid-column: 1;
+    grid-row: 3;
+  }
+}
+
+.chip {
+  min-height: 44px;
+}
+
+.faqItem {
+  border-top: 1px solid var(--mantine-color-default-border);
+}
+
+.faqSummary {
+  min-height: 44px;
+  padding: 11px 0;
+  font-weight: 600;
+  cursor: pointer;
+  list-style-position: inside;
+}
+
+.faqBody {
+  margin: 0 0 14px;
+  color: var(--mantine-color-text);
+  font-size: var(--mantine-font-size-sm);
+}

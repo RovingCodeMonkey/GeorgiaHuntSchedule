@@ -1,6 +1,7 @@
 import { Alert, Button, Group, Paper, Stack, Text, Title } from '@mantine/core';
 import { IconAlertTriangle } from '@tabler/icons-react';
 import type { JSX } from 'react';
+import { useAllFilterOptions } from '../../api/queries';
 import { SEARCH_LINK } from '../../app/addresses';
 import type { AnimalGroup } from '../../api/client';
 import {
@@ -14,6 +15,7 @@ import {
 import type { DayRange } from '../../marks/days';
 import { countLabel } from '../../search/format';
 import type { SearchState } from '../../search/schema';
+import { AnchorLink } from '../AnchorLink';
 import { ButtonLink } from '../ButtonLink';
 import { ActiveChips } from '../filters/ActiveChips';
 import { AnimalPicker } from '../filters/AnimalPicker';
@@ -50,6 +52,7 @@ export interface MyFreeDatesPanelProps {
  */
 export function MyFreeDatesPanel(props: MyFreeDatesPanelProps): JSX.Element {
   const { search, update, today, sets, counts, costs } = props;
+  const assistantUrl = useAllFilterOptions().data?.assistantUrl ?? null;
   return (
     <Paper withBorder radius="md" p="md" component="aside" aria-label="My free dates">
       <Stack gap="md">
@@ -139,6 +142,16 @@ export function MyFreeDatesPanel(props: MyFreeDatesPanelProps): JSX.Element {
                   </Group>
                 );
               })}
+              {assistantUrl !== null && (
+                <AnchorLink
+                  to="/ai-assistant"
+                  size="sm"
+                  fw={500}
+                  style={{ minHeight: 44, display: 'inline-flex', alignItems: 'center' }}
+                >
+                  Plan these days with an AI assistant
+                </AnchorLink>
+              )}
             </Stack>
           </section>
         )}

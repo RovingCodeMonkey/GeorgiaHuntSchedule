@@ -188,6 +188,18 @@ describe('serving the built Web app', () => {
     });
   });
 
+  it('names the assistant endpoint only when ASSISTANTS=on', async () => {
+    const assistantUrl = async (env: Record<string, string>) => {
+      const { app } = appWith({ WEB_DIST: fakeDist(), ...env });
+      const filters = (await (await app.request('/api/hunts/filters')).json()) as { assistantUrl: string | null };
+      return filters.assistantUrl;
+    };
+    expect(await assistantUrl({ APP_URL: 'https://hunts.example.org' })).toBeNull();
+    expect(await assistantUrl({ ASSISTANTS: 'on', APP_URL: 'https://hunts.example.org' })).toBe(
+      'https://hunts.example.org/mcp',
+    );
+  });
+
   describe('addresses', () => {
     const where = (res: Response) => [res.status, res.headers.get('location')];
 
