@@ -110,6 +110,10 @@ export interface BookletProfile {
     readonly restOfAreaText: RegExp;
     /** An animal's own dates are its only ones ("Quail hunting on designated dates only."). */
     readonly designatedDatesText: RegExp;
+    /** Animals whose listed dates are always their only ones, whether or not the booklet says so (quail). */
+    readonly ownDatesAnimals: readonly string[];
+    /** A whole sentence closing animals ("No fox or bobcat hunting."); group 1 lists them. */
+    readonly closedAnimalsText: RegExp;
     /** Text meaning "dates are not printed here" (e.g. "visit the refuge website"). */
     readonly datesNotPublishedText: RegExp;
     /** Box/line text stating there is no season (not a parsing gap). */
@@ -206,6 +210,10 @@ export interface BookletProfile {
       readonly remove?: readonly string[];
       readonly keepOnly?: readonly string[];
     }[];
+    /** The season is open only on the area's small game dates ("State season during small game dates"). */
+    readonly smallGameDatesText: RegExp;
+    /** Hunts for some hunters only, which don't make a day one of the area's small game dates. */
+    readonly limitedHuntTags: readonly SpecificationTag[];
     /** Statewide location variants for public land, most preferred first; "Statewide" is the fallback. */
     readonly publicLandPreference: readonly string[];
     /** Weapons that are separate methods, not the general season (Falconry, Trapping). */

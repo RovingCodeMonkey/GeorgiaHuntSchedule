@@ -8,6 +8,7 @@ import type { DraftHunt } from '../../src/domain/hunt.js';
 import { detectLegend } from '../../src/parser/legend.js';
 import { parseListings, type ListingParseResult } from '../../src/parser/listings.js';
 import { readSeasonLimit } from '../../src/parser/season-limit.js';
+import { closedAnimals } from '../../src/parser/vocab.js';
 import { loadPages, range, type FixtureSet } from '../helpers/fixtures.js';
 
 const ranges = (h: DraftHunt | undefined): string[] =>
@@ -57,10 +58,49 @@ describe('readSeasonLimit', () => {
   });
 });
 
+describe('closedAnimals', () => {
+  it.each([
+    ['No fox or bobcat hunting. No camping.', ['Fox', 'Bobcat']],
+    ['No fox squirrel, quail, bobcat, or fox hunting. No dog training allowed.', ['Quail', 'Bobcat', 'Fox']],
+    ['No quail or fox squirrel hunt- ing.', ['Quail']],
+    ['Kiosk on right; No fox/bobcat hunting', ['Fox', 'Bobcat']],
+    ['No furbearer season.', ['Raccoon', 'Opossum', 'Fox', 'Bobcat']],
+  ])('reads "%s"', (text, animals) => {
+    expect(closedAnimals(text, georgiaProfile)).toEqual(animals);
+  });
+
+  it.each([
+    'No fox squirrel hunting.',
+    'No furbearer hunting or dog training in archery only areas.',
+    'No furbearer hunting at night on north side of gorge.',
+    'No firearms deer hunting but legal firearms permitted for turkey and small game hunting.',
+    'No night hunting for small game.',
+    'Small game and waterfowl hunting prohibited during youth deer hunts.',
+  ])('closes nothing for "%s"', (text) => {
+    expect(closedAnimals(text, georgiaProfile)).toEqual([]);
+  });
+});
+
 describe('2023–2024 booklet', () => {
   let result: ListingParseResult;
   beforeAll(() => {
     result = listings(range(44, 64), '2023');
+  });
+
+  it('reads snipe as an animal of its own in a small game box (Altamaha)', () => {
+    const [snipe, ...more] = stateSeason(result, 'Altamaha WMA— Waterfowl Management Area', 'Snipe');
+    expect([snipe?.animals, snipe?.weekdays]).toEqual([['Snipe'], ['Wed', 'Thu', 'Fri', 'Sat', 'Sun']]);
+    expect(more).toEqual([]);
+    expect(stateSeason(result, 'Altamaha WMA— Waterfowl Management Area', 'Small Game')).toEqual([]);
+  });
+
+  it('keeps the Hunt & Learn rabbit days apart from the small game dates, and waterfowl open to all (Clybel)', () => {
+    const rabbit = hunts(result, 'Clybel WMA', 'Small Game').filter((h) => h.specifications.includes('Hunt & Learn'));
+    expect(rabbit.flatMap(ranges)).toEqual(['12/9-12/9', '1/5-1/7']);
+    // "Youth only on Youth Waterfowl Days." says nothing of the other days.
+    expect(stateSeason(result, 'Clybel WMA', 'Waterfowl').map((h) => h.specifications)).toEqual([
+      ['Shooting Hours End at Noon'],
+    ]);
   });
 
   it('keeps the box whose prose also closes something (Cedar Grove, Scotland Road, Spirit Creek Forest)', () => {
@@ -187,12 +227,27 @@ describe('2026–2027 booklet', () => {
     expect(generalLeavesOut('Flint River WMA')).toEqual(['Quail']);
   });
 
-  it('leaves quail out of the general season where it is "on designated dates only"', () => {
-    for (const area of ['Albany Nursery WMA', 'Alexander WMA', 'Elmodel WMA', 'Silver Lake WMA']) {
+  it('leaves quail out of the general season where the area lists quail dates, said to be the only ones or not', () => {
+    for (const area of [
+      'Albany Nursery WMA',
+      'Alexander WMA',
+      'Chattahoochee Fall Line WMA—Almo, Ft. Perry, Hilliard',
+      'John’s Mountain WMA',
+    ]) {
       expect(generalLeavesOut(area)).toEqual(['Quail']);
     }
-    // Areas that don't say so keep it, though they list quail dates.
-    expect(generalLeavesOut('Chattahoochee Fall Line WMA—Almo')).toBeUndefined();
+    // No quail dates of its own: the state's.
+    expect(generalLeavesOut('Allatoona WMA')).toBeUndefined();
+  });
+
+  it("leaves out the animals the area's notes or the season's own close", () => {
+    expect(generalLeavesOut('Elmodel WMA')).toEqual(['Quail', 'Fox', 'Bobcat']);
+    expect(generalLeavesOut('Featherfield WMA')).toEqual(['Fox', 'Bobcat', 'Quail']);
+    expect(generalLeavesOut('Upatoi Natural Area')).toEqual(['Quail', 'Bobcat', 'Fox']);
+    expect(generalLeavesOut('Doerun Pitcherplant Bog WMA')).toEqual(['Fox', 'Bobcat']);
+    // A note about a part of the area, or about firearms, closes nothing.
+    expect(generalLeavesOut('Clayhole Swamp WMA')).toBeUndefined();
+    expect(generalLeavesOut('Bullard Creek WMA')).toBeUndefined();
   });
 
   it('keeps Conasauga River waterfowl to the Saturdays of January, and Flat Creek to the last split', () => {

@@ -10,7 +10,7 @@ import { DEFAULT_LAYOUT_OPTIONS, joinItems, readingOrderLines, type Line } from 
 import { legendBox, resolveIcon } from './legend.js';
 import { readSeasonLimit } from './season-limit.js';
 import { areaKey, cleanNote, isUpperCase, joinHeaderLines, normalizeHeader, toTitleCase } from './text.js';
-import { isWeekdayLabel, speciesOf, speciesWithWeapon, weaponsOf, weekdaysOf } from './vocab.js';
+import { closedAnimals, isWeekdayLabel, speciesOf, speciesWithWeapon, weaponsOf, weekdaysOf } from './vocab.js';
 
 /** A problem the parser could not resolve; pages with issues are sent to the LLM. */
 export interface ParseIssue {
@@ -901,16 +901,22 @@ class ListingStateMachine {
     for (const animal of animals) area.ownSeasons.push({ animal, location: placeName(area.name, subArea) });
   }
 
-  /** Takes the animals with a season of their own out of the area's general ones ("SMALL GAME: State seasons"). */
-  private applyOwnSeasons(area: AreaState): void {
-    const { expansion } = this.deps.profile.stateSeasons;
+  /**
+   * Takes out of the area's general seasons ("SMALL GAME: State seasons") the animals with a season of their own, and
+   * the ones the area's notes or the season's own close ("No fox or bobcat hunting.").
+   */
+  private leaveOutAnimals(area: AreaState): void {
+    const { profile } = this.deps;
+    const { expansion } = profile.stateSeasons;
+    const closed = closedAnimals(area.text.join(' '), profile);
     for (let k = area.firstHunt; k < this.hunts.length; k++) {
       const hunt = this.hunts[k];
       if (!hunt?.follows_state_season) continue;
       const covers = new Set(hunt.animals.flatMap((a) => expansion[a] ?? []));
-      const own = area.ownSeasons.filter((s) => s.location === hunt.location_name && covers.has(s.animal));
-      if (own.length === 0) continue;
-      const except = [...new Set([...(hunt.except_animals ?? []), ...own.map((s) => s.animal)])];
+      const own = area.ownSeasons.filter((s) => s.location === hunt.location_name).map((s) => s.animal);
+      const out = [...own, ...closed, ...closedAnimals(hunt.bag_limit_notes, profile)].filter((a) => covers.has(a));
+      if (out.length === 0) continue;
+      const except = [...new Set([...(hunt.except_animals ?? []), ...out])];
       this.hunts[k] = { ...hunt, except_animals: except };
     }
   }
@@ -957,7 +963,7 @@ class ListingStateMachine {
     const firstPage = [...area.pages][0] ?? 0;
     this.emitNoteHunts(area, firstPage);
     this.applyArcheryAll(area);
-    this.applyOwnSeasons(area);
+    this.leaveOutAnimals(area);
 
     if (area.huntCount === 0) {
       const text = area.text.join(' ');
@@ -1080,6 +1086,12 @@ class ListingStateMachine {
     const subArea = decoded.subArea ?? box?.subArea ?? null;
     const weekdays = decoded.weekdays.length > 0 ? decoded.weekdays : (box?.weekdays ?? []);
     if (decoded.stateSeason && (decoded.seasonLimit || weekdays.length > 0)) this.ownSeason(animals, subArea);
+    if (decoded.ranges.length > 0) {
+      this.ownSeason(
+        animals.filter((a) => this.vocab.ownDatesAnimals.includes(a)),
+        subArea,
+      );
+    }
 
     const drafts = [archery, others].flatMap((group) =>
       (printedWeapons ?? [null]).map((printed) => ({ group, printed })),
@@ -1158,8 +1170,8 @@ class ListingStateMachine {
     const textOf = (items: readonly TextItem[]): string =>
       joinItems(items.filter((i) => !isGlyph(i)))
         .replace(/^[\s•»&,.;-]+/, '') // stray bullets / separators left by removed icons ("Q60 & WQ20 b Dec. 3-4")
-        // short label ("Archery only:", "Rabbit Hunts:", "Islands Unit —")
-        .replace(/^[A-Za-z][A-Za-z0-9 &/,'()-]{0,40}(?::|\s[—–])\s*/, '')
+        // short label ("Archery only:", "Rabbit Hunts:", "(Rabbit) Adult:", "Islands Unit —")
+        .replace(/^\(?[A-Za-z][A-Za-z0-9 &/,'()-]{0,40}(?::|\s[—–])\s*/, '')
         // weekday lead-in ("Tues. & Sat. from Nov. 14-Jan. 27")
         .replace(LEADING_WEEKDAYS, '');
     if (DATE_START.test(textOf(line.items))) return true;
@@ -1217,7 +1229,7 @@ class ListingStateMachine {
       kind === 'body' &&
       ((!datesSoFar && this.startsWithDate(next)) ||
         /^\s*[a-z]/.test(joinItems(next.items.filter((i) => !this.isGlyph(i)))) ||
-        /[,&/–—-]\s*$/.test(previous.text) ||
+        /[,&/:–—-]\s*$/.test(previous.text) || // "Adult: Dec. 9, Youth:" / "Jan. 5-7"
         MONTH_END.test(previous.text) || // "… 30, Oct." / "7, Nov. 18-26"
         /^\s*([/,&]|and\b)/.test(next.text))
     );
