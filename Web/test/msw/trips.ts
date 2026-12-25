@@ -120,6 +120,7 @@ export function status(user: typeof SAM, over: Partial<TripStatusDto> = {}): Tri
     back_by: null,
     heard: null,
     received_at: null,
+    by_phone: false,
     vehicle: null,
     late: null,
     ...over,
@@ -135,6 +136,7 @@ export function late(search: TripLateDto['search'] = null, over: Partial<TripLat
     asked_at: '2026-12-27T23:30:00.000Z',
     overdue_at: '2026-12-28T00:30:00.000Z',
     told_at: search ? '2026-12-28T02:30:00.000Z' : null,
+    phone_home_at: null,
     search,
     ...over,
   };
@@ -188,6 +190,7 @@ export function samTrip(over: Partial<TripDto> = {}): TripDto {
     home_by: null,
     contact: { phone: '', vehicle: '', tag: '' },
     question: null,
+    phone_said_home: null,
     followers: [],
     ...over,
   };

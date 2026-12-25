@@ -1,7 +1,7 @@
 import type { TripPersonDto, TripQuestionDto } from '@ga-hunts/api/rpc';
 import { firstName, phoneWords, type DueAnswer } from '@ga-hunts/api/trip-events';
 import { Anchor, Button, Group, Paper, Stack, Text, Title, VisuallyHidden } from '@mantine/core';
-import { IconCar, IconMapPin, IconPhone, IconPhoneCall, IconUrgent } from '@tabler/icons-react';
+import { IconCar, IconDeviceMobile, IconMapPin, IconPhone, IconPhoneCall, IconUrgent } from '@tabler/icons-react';
 import { useId, useState, type JSX, type ReactNode } from 'react';
 import { overdueFor, statusFor } from '../../trips/core/checkIn';
 import { followersTold } from '../../trips/core/follow';
@@ -169,6 +169,7 @@ export function MissingPanel({
           <Text size="sm">{words.said} No signal is the usual reason, so start here:</Text>
         </Stack>
         <Stack gap="xs" component="ul" m={0} p={0} style={{ listStyle: 'none' }}>
+          {words.phoneHome && <ClueRow icon={<IconDeviceMobile {...icon} />} clue={words.phoneHome} />}
           <ClueRow icon={<IconMapPin {...icon} />} clue={words.last} />
           {words.vehicle && <ClueRow icon={<IconCar {...icon} />} clue={words.vehicle} />}
           <ClueRow

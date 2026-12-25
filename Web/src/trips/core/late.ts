@@ -116,6 +116,8 @@ export interface SearchWords {
   readonly said: string;
   readonly last: Clue;
   readonly vehicle: Clue | null;
+  /** Their phone got home by itself, and nobody heard from them. */
+  readonly phoneHome: Clue | null;
   /** What to name to 911: "Seminole County, Georgia", or coordinates; null when nothing is known. */
   readonly where: string | null;
 }
@@ -195,6 +197,12 @@ export function searchWords(
       (asked.length === 0 ? '' : ` We asked at ${asked.join(' and ')} and got no answer.`),
     last: lastClue(first, status, now),
     vehicle: vehicleClue(status, now),
+    phoneHome: late.phone_home_at
+      ? {
+          title: `${first}’s phone got home at ${tripClock(late.phone_home_at, now)}`,
+          about: `Nobody has heard from ${first}, so call to be sure`,
+        }
+      : null,
     where: county ? `${county}, Georgia` : spot ? coordinates(spot) : null,
   };
 }
