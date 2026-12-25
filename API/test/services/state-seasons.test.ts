@@ -166,6 +166,36 @@ describe('resolveStateSeasons', () => {
     expect(drafts.map((r) => r.animals)).toEqual([['Squirrel']]);
   });
 
+  describe('waterfowl "during state season dates that overlap with small game dates"', () => {
+    const duck = draft({
+      location_type: 'Statewide',
+      location_name: 'Statewide',
+      animals: ['Duck'],
+      date_ranges: [range('11/21', '11/29'), range('12/12', '1/31')],
+    });
+    const text = 'Waterfowl allowed during state season dates that overlap with small game dates.';
+    const waterfowl = draft({ animals: ['Duck'], follows_state_season: true, source_text: text });
+    const smallGame = (values: Partial<DraftHunt>): DraftHunt =>
+      draft({ animals: ['Small Game'], weapon_type: 'Small Game Weapons', source_text: '', ...values });
+    const duckDays = (...others: DraftHunt[]): string[][] =>
+      resolveStateSeasons([waterfowl, ...others], [duck], buildLocationIndex([]), georgiaProfile)
+        .drafts.filter((r) => r.animals.includes('Duck'))
+        .map(days);
+
+    it("is open on the area's own small game dates only, never on its Hunt & Learn days", () => {
+      const open = smallGame({ date_ranges: [range('8/15', '9/25'), range('11/22', '12/11'), range('12/13', '1/7')] });
+      const learn = smallGame({ date_ranges: [range('1/8', '1/10')], specifications: ['Hunt & Learn'] });
+      expect(duckDays(open, learn)).toEqual([['11/22-11/29', '12/13-1/7']]);
+    });
+
+    it("keeps the state season where small game follows the state's, or prints no dates", () => {
+      const whole = [['11/21-11/29', '12/12-1/31']];
+      expect(duckDays(smallGame({ follows_state_season: true }))).toEqual(whole);
+      expect(duckDays()).toEqual(whole);
+      expect(duckDays(smallGame({ area_key: 'elsewhere', date_ranges: [range('12/1', '12/2')] }))).toEqual(whole);
+    });
+  });
+
   it('gives a split archery-only area one span per zone', () => {
     const rows = resolve(
       ['Green', 'Orange'],

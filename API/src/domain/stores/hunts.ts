@@ -56,7 +56,7 @@ export interface ImportSummary {
   readonly rowsInserted: number;
   /**
    * Earlier booklet rows removed: when a new row matched several, the others merged into the one
-   * kept, or rows a staff row now covers.
+   * kept, rows a staff row now covers, or rows their own printed line no longer gives.
    */
   readonly rowsReplaced: number;
   /** Earlier booklet rows a new row matched and updated in place (the hunt keeps its id). */

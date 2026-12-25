@@ -28,6 +28,34 @@ export function speciesOf(text: string, vocab: Listings): string[] | null {
 }
 
 /**
+ * The animals a note closes in sentences of their own ("No fox squirrel, quail, bobcat, or fox hunting."), a group as
+ * each of its animals ("No furbearer season."). Words that aren't an animal of ours (fox squirrel) close nothing, and
+ * neither does a sentence that says more than a list of names: a part of the area ("No furbearer hunting … in archery
+ * only areas."), or another rule ("No firearms deer hunting but legal firearms permitted for … small game hunting.").
+ */
+export function closedAnimals(text: string, profile: BookletProfile): string[] {
+  const { listings, stateSeasons } = profile;
+  const groups = Object.entries(stateSeasons.expansion).map(([name, animals]) => [singular(name), animals] as const);
+  const closed = new Set<string>();
+  // Notes are joined by "; ", and a word may be broken over two lines ("hunt- ing").
+  for (const sentence of text.replace(/([a-z])- (?=[a-z])/g, '$1').split(/(?<=[.;])\s+/)) {
+    const list = listings.closedAnimalsText.exec(sentence.trim())?.[1];
+    const names = (list?.split(/[,/&]|\band\b|\bor\b/i) ?? []).map((name) => name.trim()).filter(Boolean);
+    if (names.some((name) => name.split(' ').length > LONGEST_NAME)) continue;
+    for (const word of names) {
+      const group = groups.find(([name]) => name === singular(word))?.[1];
+      for (const animal of group ?? speciesOf(word, listings) ?? []) closed.add(animal);
+    }
+  }
+  return [...closed];
+}
+
+/** Words in the longest animal name a note closes ("fox squirrel", "small game"). */
+const LONGEST_NAME = 2;
+
+const singular = (word: string): string => normalizeHeader(word).replace(/S$/, '');
+
+/**
  * Resolves a weapon sub-header to canonical weapon types: one for "ARCHERY" or "SHOTGUN ONLY", each of them for a
  * label naming several ("ARCHERY & PRIMITIVE").
  */

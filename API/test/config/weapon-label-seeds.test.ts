@@ -80,6 +80,25 @@ describe('committed hunt seeds', () => {
     }
   });
 
+  it("keeps to an area's own quail days, and out of what its notes close (2026)", () => {
+    expect(datesOf(2026, 'John’s Mountain WMA', 'Quail')).toEqual([['2027-01-02', '2027-01-31']]);
+    expect(datesOf(2026, 'Chattahoochee Fall Line WMA—Almo, Ft. Perry, Hilliard', 'Quail')).toEqual(
+      ['2026-12-12', '2026-12-26', '2027-01-09', '2027-01-21'].map((day) => [day, day]),
+    );
+    for (const area of ['Elmodel WMA', 'Featherfield WMA', 'Upatoi Natural Area', 'Doerun Pitcherplant Bog WMA']) {
+      expect([area, ...datesOf(2026, area, 'Fox'), ...datesOf(2026, area, 'Bobcat')]).toEqual([area]);
+      expect(datesOf(2026, area, 'Rabbit')).toHaveLength(1);
+    }
+  });
+
+  it("opens waterfowl at Clybel only on the area's small game dates (2026)", () => {
+    expect(datesOf(2026, 'Clybel WMA', 'Duck')).toEqual([
+      ['2026-11-22', '2026-11-29'],
+      ['2026-12-13', '2027-01-07'],
+      ['2027-01-11', '2027-01-31'],
+    ]);
+  });
+
   it('keeps the two 2026 hunts only Gemini could read', () => {
     expect(datesOf(2026, 'Redlands WMA', 'Coyote')).toEqual([['2027-05-16', '2027-05-31']]);
     const island = 'Altamaha WMA— Waterfowl Management Area (Butler Island)';
