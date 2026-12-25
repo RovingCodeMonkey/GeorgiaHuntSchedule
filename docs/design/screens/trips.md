@@ -3,7 +3,8 @@
 Part of the [design brief](../../../DESIGN.md), which holds the product, the design system and the rules a design must keep.
 
 A trip puts a person's Going hunts and free days together and says where they sleep and what they do each day. Trips
-are personal (they say when a home is empty), so they never enter the URL beyond their id, offline storage or search.
+are personal (they say when a home is empty), so they never enter the URL beyond their id, or search. The phone of someone on a trip keeps a copy of
+it for when there is no signal, until they sign out or a week after it.
 Friends join it for the days, hunts and place to sleep that suit them, and each sees what the others share.
 
 - **Trips list** (`/trips`, from **Trips** in the account menu, with a red number while an invite waits): **Trip
@@ -98,6 +99,19 @@ Friends join it for the days, hunts and place to sleep that suit them, and each 
   - **Home safe** has only "This ends the trip for you", the note and **I'm home safe**.
   - Afterwards a green message with **Undo** for ten seconds.
   - Times are always Georgia's. A phone on another time is told so.
+- **Without signal** the trips that are on, or start within a week, open from the phone, on a weak signal after 2 to 3 seconds. A grey bar says so:
+  "No signal. This is your trip as it was at 12:00 PM. You can check in; changing the trip needs signal."
+  - **A check-in waits on the phone.** The sheet closes and a yellow panel, **Waiting for signal**, stands above Right now: "At Camp, site 14, tapped 6:10 PM"
+    with **Take back**, "It's on this phone, not sent yet.", and what the others still go by: "Until then, the site still expects you by 6:30 PM, and
+    tells the others at 9:30 PM." Android sends it by itself; an iPhone says in bold to open the site again when there is signal. It is never called sent.
+    The strip says "Waiting for signal: …" too.
+  - Once it went: "Your check-in went out", on whatever page is open. One the site refused stays as a red panel with the reason and **Got it**.
+  - **What needs signal says so:** "Add a pin (needs signal)", "Share (needs signal)" and the ⋯ menu are off; other taps that change the trip answer with why.
+  - The map has its borders and pins on a plain ground, where the phone has no pictures of it.
+  - In the check-in sheet, where signal is weak: a warning beside the time that it is better to pick one when they can answer.
+  - The others read "Sam's phone had no signal until 8:40 PM" under a check-in that came late (Right now, Check-ins, and the page of someone following).
+  - **Sign out** is refused while a check-in waits: "Signing out would lose it."
+  - A trip that isn't on the phone: "This trip isn't on your phone", with a link to **Your trips**, which lists those that are.
 - **People** (the tab): everyone with their face, "Made this trip", their own dates ("Dec 27–28, part of the trip",
   "Dec 26 – Jan 1, staying longer") and "can edit the trip"; someone who hasn't answered shows "Invited today" and **No
   answer yet**.

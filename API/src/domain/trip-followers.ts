@@ -112,6 +112,8 @@ export interface FollowedPlan {
 export interface FollowedLine extends TripLine {
   readonly id: number;
   readonly at: string;
+  /** When it got here, if their phone had no signal at the tap; else null. */
+  readonly receivedAt: string | null;
 }
 
 export interface FollowedTrip {
@@ -278,6 +280,7 @@ function linesFor(
         from: line.from,
         backBy: line.backBy,
         at: line.at,
+        receivedAt: line.receivedAt,
       },
     ];
   });

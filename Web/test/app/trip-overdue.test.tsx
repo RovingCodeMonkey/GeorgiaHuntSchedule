@@ -125,26 +125,30 @@ describe('the question on the trip’s page', () => {
     expect(screen.queryByRole('region', { name: 'Are you back at camp?' })).not.toBeInTheDocument();
   });
 
-  it('an answer that fails is sent again as it was tapped', async () => {
+  it('an answer that gets no reply waits on the phone, and is sent again as it was tapped', async () => {
     vi.setSystemTime(new Date(PM_6_40));
     let fails = true;
     open(SAM, () => tripOf(SAM, { now: [samAt({})], question: question() }), {
       answer: (route) => {
         if (route !== 'POST due' || !fails) return undefined;
-        fails = false;
         return HttpResponse.json({ error: { code: 'INTERNAL', message: 'boom' } }, { status: 500 });
       },
     });
-    const user = userEvent.setup();
-    const button = await screen.findByRole('button', { name: 'I’m back at camp' });
-    await user.click(button);
-    expect(await screen.findByText('Could not save that. Try again.')).toBeInTheDocument();
+    await userEvent.setup().click(await screen.findByRole('button', { name: 'I’m back at camp' }));
+    const waiting = await screen.findByRole('region', { name: 'Waiting for signal' });
+    expect(waiting).toHaveTextContent('At Camp, site 14, tapped 6:40 PM');
+    // What the others go by until it is through.
+    expect(waiting).toHaveTextContent('the site still expects you by 6:30 PM, and tells the others at 9:30 PM');
+    // Answered as far as this user goes: the question is gone.
+    expect(screen.queryByRole('button', { name: 'I’m back at camp' })).not.toBeInTheDocument();
+    fails = false;
     vi.setSystemTime(new Date('2026-12-27T23:45:00Z'));
-    await user.click(button);
-    await waitFor(() => {
-      expect(sent).toHaveLength(2);
+    act(() => {
+      window.dispatchEvent(new Event('online'));
     });
-    expect(sent[1]?.body).toEqual({ ...(sent[0]?.body as object), sent_at: '2026-12-27T23:45:00.000Z' });
+    await waitFor(() => {
+      expect(sent.at(-1)?.body).toEqual({ ...(sent[0]?.body as object), sent_at: '2026-12-27T23:45:00.000Z' });
+    });
   });
 
   it('someone who never checked in can say they didn’t go', async () => {

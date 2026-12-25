@@ -59,6 +59,8 @@ export interface FollowDto {
     readonly kind: string;
     readonly text: string;
     readonly at: string;
+    /** As in `TripEventDto`. */
+    readonly received_at: string | null;
   }[];
   /** "I've heard from Sam": once the person is 3 hours overdue. */
   readonly can_say_heard: boolean;
@@ -105,7 +107,13 @@ export function followDto({ trip, follower, more }: FollowerView, now: Date): Fo
       counties: f.counties,
       plans: f.plans.map(planDto),
       private_areas: f.privateAreas,
-      events: f.lines.map((line) => ({ id: line.id, kind: line.kind, text: lineText(line), at: line.at })),
+      events: f.lines.map((line) => ({
+        id: line.id,
+        kind: line.kind,
+        text: lineText(line),
+        at: line.at,
+        received_at: line.receivedAt,
+      })),
       can_say_heard: f.canSayHeard,
       gets_emails: f.getsEmails,
     }

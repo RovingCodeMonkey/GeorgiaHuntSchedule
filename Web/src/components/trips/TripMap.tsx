@@ -68,7 +68,7 @@ export default function TripMap({
   const mapRef = useRef<MapRef>(null);
   const isWide = useMediaQuery('(min-width: 62em)', true, { getInitialValueInEffect: false });
   const scheme = useComputedColorScheme('light');
-  const { basemap, onError, resetFallback } = useBasemapFallback(mapRef);
+  const { basemap, onError, resetFallback } = useBasemapFallback(mapRef, { drawAnyway: true });
   const [idle, setIdle] = useState(false);
   const [zoom, setZoom] = useState(10);
   useEffect(() => {

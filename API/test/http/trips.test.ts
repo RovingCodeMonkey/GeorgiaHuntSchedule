@@ -227,8 +227,39 @@ describe('/api/trips', () => {
       vehicle: { place: { name: 'Upper camp' } },
     });
     expect((await me(bob))?.trip_now).toMatchObject({ id: tripId, state: 'arrived', place: 'Ridge stand' });
+    expect((await me(bob))?.phone_trips).toContainEqual({ id: tripId, rev: (await trip(bob))?.rev });
     expect((await as(bob, `${path}/check-ins/${String(eventId)}`, { method: 'DELETE' })).status).toBe(200);
     expect((await trip(ann))?.now).toEqual([]);
+  });
+
+  it('takes a check-in that waited for a signal, with where the phone was, and says so', async () => {
+    const path = `/api/trips/${String(tripId)}`;
+    const now = Date.now();
+    const json = {
+      client_id: 'waited-01',
+      what: 'arrived',
+      where: { words: 'the creek' },
+      at: new Date(now - 2 * 60 * 60_000).toISOString(),
+      sent_at: new Date(now).toISOString(),
+      phone: { lat: 31.6543, lon: -85.1234, accuracy_m: 12.6, at: new Date(now - 2 * 60 * 60_000).toISOString() },
+    };
+    const res = await as(bob, `${path}/check-ins`, { json });
+    expect(res.status).toBe(200);
+    const { trip: answer, check_in: line } = (await res.json()) as TripCheckInResponse;
+    expect(answer?.now[0]?.received_at).toEqual(expect.any(String));
+    const changes = (await (await as(ann, `${path}/changes?after=0`)).json()) as TripChangesResponse;
+    expect(changes.events.at(-1)?.received_at).toBe(answer?.now[0]?.received_at);
+    for (const who of [ann, bob]) {
+      for (const url of [path, `${path}/changes?after=0`, '/api/me']) {
+        expect(await (await as(who, url)).text(), url).not.toContain('31.6543');
+      }
+    }
+    // It has its place now, and home safe never has one.
+    const place = { method: 'PUT', json: { lat: 31, lon: -85 } };
+    expect((await as(bob, `${path}/check-ins/${String(line.id)}/place`, place)).status).toBe(409);
+    const home = { client_id: 'waited-02', what: 'home', at: json.at, phone: json.phone };
+    expect((await as(bob, `${path}/check-ins`, { json: home })).status).toBe(400);
+    expect((await as(bob, `${path}/check-ins/${String(line.id)}`, { method: 'DELETE' })).status).toBe(200);
   });
 
   it('marks someone home, holds them to the trip while out, and puts a vehicle on the map', async () => {

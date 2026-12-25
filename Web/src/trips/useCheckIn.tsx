@@ -1,30 +1,31 @@
 /**
  * Sending check-ins: one's own, the answer to "Are you back?", and what someone heard from another ("Dale is home safe"),
- * each with Undo for ten seconds. Where the phone is goes in a second request, in its body, once the phone knows: the check-in never waits for it.
+ * each with Undo for ten seconds. One's own is kept on the phone until the site has it (`useWaiting.ts`). Where the phone is goes
+ * in a second request, in its body, once the phone knows, or with a check-in that still waits: the check-in never waits for it.
  */
-import type { CheckInBody, TripDto, TripPersonDto } from '@ga-hunts/api/rpc';
+import type { TripDto, TripPersonDto } from '@ga-hunts/api/rpc';
 import { CHECK_IN_UNDO_MS, firstName, type DueAnswer } from '@ga-hunts/api/trip-events';
 import { Button, Group, Text } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
+import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useRef } from 'react';
 import { api, unwrap } from '../api/client';
+import { meQuery } from '../auth/session';
 import { followerNames } from './core/follow';
 import { listNames } from './core/plan';
-import { useTripChange } from './useTrips';
+import { shownFor, shownForAnswer } from './core/waiting';
+import type { CheckInDraft, PhoneSpot, WaitingCheckIn } from './core/waitingItem';
+import { addPhone } from './sendWaiting';
+import { applyTrip, TRIP_KEY, useTripChange } from './useTrips';
+import { sendOrKeep } from './useWaiting';
 
 /** An id of this phone's own for a check-in, so sending it twice is harmless. */
 export function newClientId(): string {
   return [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-/** What the sheet says; the id and the time it was tapped are added here. */
-export type CheckInDraft = Omit<CheckInBody, 'client_id' | 'at'>;
-
 /** Where the phone was, or why it can't say. */
-export type PhoneFix =
-  | { readonly lat: number; readonly lon: number; readonly accuracy_m: number; readonly at: string }
-  | 'denied'
-  | 'unavailable';
+export type PhoneFix = PhoneSpot | 'denied' | 'unavailable';
 
 /** Asks the phone where it is (the browser asks the user the first time). Call it from the tap itself. */
 export function askPhone(): Promise<PhoneFix> {
@@ -85,115 +86,104 @@ function seenBy(trip: TripDto): string {
   return names.length === 0 ? '' : ` ${listNames(names)} can see it.`;
 }
 
+/** What the sheet hears: it went, it waits on the phone for a signal, or the site refused it (why has been said). */
+export type Said = 'sent' | 'waiting' | 'refused';
+
 /**
- * Checks this user in; resolves to whether it went (it has said why not). `phone`: where the phone is, asked at the tap.
- * Tapping again after a failure sends the same check-in, with the time of the first tap.
+ * Says something about oneself: it is kept on the phone first and leaves only once the site has it, so it is said at the
+ * latest when there is signal again. `words`: what the green message says once it went.
  */
-export function useCheckIn(trip: TripDto): (draft: CheckInDraft, phone: Promise<PhoneFix> | null) => Promise<boolean> {
+function useSay(
+  trip: TripDto,
+): (said: WaitingCheckIn['said'], words: string, phone?: Promise<PhoneFix> | null) => Promise<Said> {
   const change = useTripChange(trip.id);
-  const tried = useRef<{ key: string; client_id: string; at: string } | null>(null);
+  const queryClient = useQueryClient();
   return useCallback(
-    async (draft, phone) => {
-      const key = JSON.stringify(draft);
-      if (tried.current?.key !== key) {
-        tried.current = { key, client_id: newClientId(), at: new Date().toISOString() };
-      }
-      const { client_id, at } = tried.current;
-      const tripId = String(trip.id);
-      const sent: number[] = [];
-      const done = await change(
-        async () => {
-          const answer = await unwrap(
-            api.trips[':tripId']['check-ins'].$post({
-              param: { tripId },
-              // `sent_at`: by it the server puts a phone's wrong clock right.
-              json: { ...draft, client_id, at, sent_at: new Date().toISOString() },
-            }),
-          );
-          sent.push(answer.check_in.id);
-          return answer;
-        },
-        { me: true },
-      );
-      const [eventId] = sent;
-      if (done === undefined || eventId === undefined) return false;
-      tried.current = null;
-      const param = { tripId, eventId: String(eventId) };
+    async (said, words, phone = null) => {
+      const at = new Date().toISOString();
+      const client_id = newClientId();
+      const item: WaitingCheckIn = {
+        client_id,
+        user_id: trip.me.user.id,
+        trip_id: trip.id,
+        at,
+        said,
+        shown: 'draft' in said ? shownFor(trip, said.draft) : shownForAnswer(trip, said.answer, at),
+        phone: null,
+        tried: false,
+        by_itself: false,
+        refused: null,
+      };
+      const signedIn = queryClient.getQueryData(meQuery.queryKey)?.user?.id;
+      const outcome = await sendOrKeep(item, signedIn);
+      const waits = outcome.kind === 'waiting';
       let undone = false;
-      showSaid(`${draft.what === 'home' ? 'You’re home safe.' : 'Checked in.'}${seenBy(trip)}`, () => {
-        undone = true;
-        void change(() => unwrap(api.trips[':tripId']['check-ins'][':eventId'].$delete({ param })), { me: true });
-      });
-      if (phone) {
-        void phone.then(async (fix) => {
-          if (undone) return;
-          if (typeof fix === 'string') {
-            notifications.show({
-              color: 'gray',
-              message:
-                fix === 'denied'
-                  ? 'Checked in, without where your phone is: this site isn’t allowed to see your location.'
-                  : 'Checked in, without where your phone is: it couldn’t tell.',
-            });
-            return;
-          }
-          // Nothing depends on it now, and the check-in stands without it: a failure isn't worth a message.
-          await unwrap(api.trips[':tripId']['check-ins'][':eventId'].place.$put({ param, json: fix })).catch(
-            () => undefined,
-          );
+      if (outcome.kind === 'refused') {
+        // The pin or the trip may be gone: the page then shows it as it is.
+        void queryClient.invalidateQueries({ queryKey: [...TRIP_KEY, trip.id], exact: true });
+        notifications.show({ id: `trip-${String(trip.id)}-failed`, color: 'red', message: outcome.message });
+        return 'refused';
+      }
+      if (outcome.kind === 'waiting') {
+        notifications.show({ color: 'yellow', autoClose: 10_000, ...waitingWords(outcome.by_itself) });
+      } else {
+        applyTrip(queryClient, trip.id, outcome.trip, { me: true });
+        const param = { tripId: String(trip.id), eventId: String(outcome.event_id) };
+        showSaid(`${words}${seenBy(trip)}`, () => {
+          undone = true;
+          void change(() => unwrap(api.trips[':tripId']['check-ins'][':eventId'].$delete({ param })), { me: true });
         });
       }
-      return true;
+      void phone?.then((fix) => {
+        if (undone) return;
+        if (typeof fix !== 'string') {
+          void addPhone(client_id, fix);
+          return;
+        }
+        notifications.show({
+          color: 'gray',
+          message: `${waits ? 'Your check-in goes' : 'Checked in,'} without where your phone is: ${
+            fix === 'denied' ? 'this site isn’t allowed to see your location' : 'it couldn’t tell'
+          }.`,
+        });
+      });
+      return waits ? 'waiting' : 'sent';
     },
-    [change, trip],
+    [change, queryClient, trip],
   );
 }
 
-/**
- * Answers "Are you back?"; resolves to whether it went (it has said why not). Tapping again after a failure sends the same
- * answer, so "1 more hour" is an hour from the first tap.
- */
-export function useAnswerDue(trip: TripDto): (answer: DueAnswer) => Promise<boolean> {
-  const change = useTripChange(trip.id);
-  const tried = useRef<{ key: string; client_id: string; at: string } | null>(null);
+/** Never "sent": it is on this phone and nowhere else. An iPhone sends nothing while the site is closed. */
+const waitingWords = (byItself: boolean): { title: string; message: string } => ({
+  title: 'Waiting for signal',
+  message: byItself
+    ? 'Your check-in is on this phone, not sent yet. It goes by itself once there is signal.'
+    : 'Your check-in is on this phone, not sent yet. It goes once there is signal and this site is open.',
+});
+
+/** Checks this user in. `phone`: where the phone is, asked at the tap. */
+export function useCheckIn(trip: TripDto): (draft: CheckInDraft, phone: Promise<PhoneFix> | null) => Promise<Said> {
+  const say = useSay(trip);
   return useCallback(
-    async (answer) => {
-      const key = `${answer} ${trip.question?.at ?? ''}`;
-      if (tried.current?.key !== key) {
-        tried.current = { key, client_id: newClientId(), at: new Date().toISOString() };
-      }
-      const { client_id, at } = tried.current;
-      const tripId = String(trip.id);
-      const home = trip.question?.what === 'home';
-      const sent: number[] = [];
-      const done = await change(
-        async () => {
-          const reply = await unwrap(
-            api.trips[':tripId'].due.$post({
-              param: { tripId },
-              json: { client_id, answer, at, sent_at: new Date().toISOString() },
-            }),
-          );
-          sent.push(reply.check_in.id);
-          return reply;
-        },
-        { me: true },
-      );
-      const [eventId] = sent;
-      if (done === undefined || eventId === undefined) return false;
-      tried.current = null;
-      const said = {
+    (draft, phone) => say({ draft }, draft.what === 'home' ? 'You’re home safe.' : 'Checked in.', phone),
+    [say],
+  );
+}
+
+/** Answers "Are you back?": "1 more hour" is an hour from the tap, whenever it gets through. */
+export function useAnswerDue(trip: TripDto): (answer: DueAnswer) => Promise<Said> {
+  const say = useSay(trip);
+  const home = trip.question?.what === 'home';
+  return useCallback(
+    (answer) => {
+      const words = {
         back: home ? 'You’re home safe.' : 'Checked in.',
         later: 'We’ll ask you again in an hour.',
         not_going: 'You didn’t go.',
       }[answer];
-      showSaid(`${said}${seenBy(trip)}`, () => {
-        const param = { tripId, eventId: String(eventId) };
-        void change(() => unwrap(api.trips[':tripId']['check-ins'][':eventId'].$delete({ param })), { me: true });
-      });
-      return true;
+      return say({ answer, home }, words);
     },
-    [change, trip],
+    [say, home],
   );
 }
 

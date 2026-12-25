@@ -159,7 +159,15 @@ describe('someone on a trip is overdue', () => {
     // Everyone home, and the trip gone, so that nothing of it is due in the next test. Not by request: the limit on
     // changes counts in real time, for all of these tests together.
     vi.setSystemTime(Date.now() + MINUTE);
-    const home = { what: 'home', where: null, sentAt: null, backBy: null, vehicle: null, note: '' } as const;
+    const home = {
+      what: 'home',
+      where: null,
+      sentAt: null,
+      backBy: null,
+      vehicle: null,
+      note: '',
+      phone: null,
+    } as const;
     for (const who of [sam, dale, marcus]) {
       const clientId = `client-${String(++sent)}`;
       await ctx.stores.trips.checkIn(tripId, who.userId, { ...home, clientId, at: new Date().toISOString() });

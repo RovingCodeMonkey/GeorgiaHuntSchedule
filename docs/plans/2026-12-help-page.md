@@ -112,7 +112,7 @@ changed since this plan.
 - **Where they go:** PNG files in `Web/public/help/`, served as `/help/…png`. Each stays under 150 KB.
 - **How they show:** with `loading="lazy"`, `width` and `height` set so the page doesn't jump, and alt text that
   says what the picture shows.
-- **Not in the offline copy:** add `globIgnores: ['help/**']` to the PWA settings in `Web/vite.config.ts`, so
+- **Not in the offline copy:** add `globIgnores: ['help/**']` to `injectManifest` in `Web/vite.config.ts`, so
   installing the app doesn't download them. Offline, the text still shows, with the alt text in place of the pictures.
 - **Guard test:** like `scripts/screenshots.test.mjs`, it checks that:
   - every file in `Web/public/help/` is used in `sections.tsx`;

@@ -3,10 +3,14 @@ import { Button, Group, Stack, Text } from '@mantine/core';
 import { IconTent } from '@tabler/icons-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { lazy, Suspense, useEffect, useState, type JSX } from 'react';
-import { refreshMe } from '../../auth/session';
+import { refreshMe, useMe } from '../../auth/session';
+import { useUiStore } from '../../state/ui';
+import { showCopies } from '../../trips/copies';
 import { isPastTime, stripLine } from '../../trips/core/checkIn';
+import { waitingFor, waitingLine, withWaiting } from '../../trips/core/waiting';
 import { useNow } from '../../trips/useNow';
-import { useTrip } from '../../trips/useTrips';
+import { usePhoneUser, useTrip } from '../../trips/useTrips';
+import { useWaitingCheckIns } from '../../trips/useWaiting';
 import { AnchorLink } from '../AnchorLink';
 import { ButtonLink } from '../ButtonLink';
 import { QueryErrorAlert } from '../QueryErrorAlert';
@@ -21,9 +25,16 @@ const CheckInSheet = lazy(loadSheet);
 export default function TripStrip({ trip }: { readonly trip: TripNowDto }): JSX.Element | null {
   const now = useNow();
   const queryClient = useQueryClient();
+  const kept = useUiStore((s) => s.tripsOnPhone);
   const [checkingIn, setCheckingIn] = useState(false);
   // The strip knows where this user is; the sheet offers places, so it needs the trip.
   const full = useTrip(trip.id, checkingIn);
+  // Check-ins still on this phone: the strip never says they went.
+  const me = useMe().data;
+  const phone = usePhoneUser();
+  const user = me?.user?.id ?? phone?.id ?? '';
+  const waiting = waitingFor(useWaitingCheckIns(), { id: trip.id, me: { user: { id: user } } });
+  const last = waiting.filter((w) => w.refused === null).at(-1);
   const close = (): void => {
     setCheckingIn(false);
   };
@@ -52,11 +63,11 @@ export default function TripStrip({ trip }: { readonly trip: TripNowDto }): JSX.
             {trip.name}
           </AnchorLink>
           <Text size="xs" truncate="end">
-            {stripLine(trip, now)}
+            {last ? `Waiting for signal: ${waitingLine(last, now)}` : stripLine(trip, now)}
           </Text>
         </Stack>
       </Group>
-      {trip.question ? (
+      {trip.question && !last ? (
         <ButtonLink to="/trips/$tripId" params={{ tripId: String(trip.id) }} mih={44} style={{ flexShrink: 0 }}>
           Answer
         </ButtonLink>
@@ -66,6 +77,8 @@ export default function TripStrip({ trip }: { readonly trip: TripNowDto }): JSX.
           style={{ flexShrink: 0 }}
           loading={checkingIn && full.isPending}
           onClick={() => {
+            // At once from the phone's copy, if there is one: the site's own answer takes its place.
+            if (kept) void showCopies(queryClient, user).catch(() => null);
             setCheckingIn(true);
           }}
         >
@@ -74,7 +87,7 @@ export default function TripStrip({ trip }: { readonly trip: TripNowDto }): JSX.
       )}
       {checkingIn && full.data && (
         <Suspense fallback={null}>
-          <CheckInSheet trip={full.data} onClose={close} />
+          <CheckInSheet trip={withWaiting(full.data, waiting)} onClose={close} />
         </Suspense>
       )}
       {checkingIn && !full.data && full.error && (

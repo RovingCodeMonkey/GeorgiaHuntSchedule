@@ -6,7 +6,7 @@ import { countHuntInvites } from './hunt-invite-store.js';
 import { readShowMarks } from './hunt-mark-store.js';
 import { storedSearch } from './saved-search-store.js';
 import { userSettings } from './schema.js';
-import { tripNow } from './trip-check-ins.js';
+import { phoneTrips, tripNow } from './trip-check-ins.js';
 import { countTripInvites } from './trip-store.js';
 
 /** Everything a page load asks about the signed-in user (`Stores.userBootstrap`), reading their settings once. */
@@ -27,5 +27,6 @@ export function userBootstrap(db: SqliteDb, userId: string, today: string, start
       tripInvites: countTripInvites(db, userId, today),
     },
     tripNow: tripNow(db, userId, { today, startsBy }),
+    phoneTrips: phoneTrips(db, userId, today),
   };
 }

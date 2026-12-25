@@ -1,9 +1,10 @@
 import { zValidator } from '@hono/zod-validator';
 import { Hono, type Context, type TypedResponse } from 'hono';
+import type { z } from 'zod';
 import { NotFoundError, StaleChangeError } from '../../domain/errors.js';
 import { linkKeys } from '../../domain/link-keys.js';
 import type { DayRange } from '../../domain/mark-days.js';
-import type { TripSpot, TripSummary } from '../../domain/stores.js';
+import type { PhonePlace, TripSpot, TripSummary } from '../../domain/stores.js';
 import {
   CheckInBodySchema,
   DueAnswerBodySchema,
@@ -332,6 +333,17 @@ async function placeAt(c: Context<AppEnv>, spot: { lat: number; lon: number }): 
   return placeOf(c.var.deps.stores, counties, spot.lat, spot.lon);
 }
 
+/** Where a phone was, with its Georgia county. */
+async function phonePlace(c: Context<AppEnv>, body: z.output<typeof PhonePlaceBodySchema>): Promise<PhonePlace> {
+  return {
+    lat: body.lat,
+    lon: body.lon,
+    accuracyM: body.accuracy_m === undefined ? null : Math.round(body.accuracy_m),
+    at: body.at ?? null,
+    county: (await placeAt(c, body)).county,
+  };
+}
+
 /** A pin's spot with the land and county under it, worked out here so the store stays free of map files. */
 async function spotOf(
   c: Context<AppEnv>,
@@ -386,7 +398,7 @@ async function emailInvites(c: Context<AppEnv>, tripId: number, invited: readonl
  * POST   /                         { name, from, to, hunts: [{ hunt_id, days? }], invite?, note? } → { trip }
  * GET    /:tripId                  { trip }
  * GET    /:tripId/changes?after=n  { rev, plan_changed, events, removed }: the log's lines since that `rev`
- * POST   /:tripId/check-ins        { client_id, what, where?, at, sent_at?, back_by?, vehicle?, note? } → { trip, check_in }
+ * POST   /:tripId/check-ins        { client_id, what, where?, at, sent_at?, back_by?, vehicle?, note?, phone? } → { trip, check_in }
  * DELETE /:tripId/check-ins/:id    takes one's own line back, within 10 seconds
  * PUT    /:tripId/check-ins/:id/place { lat, lon, accuracy_m?, at? }: the phone's place, once; only in `search`
  * POST   /:tripId/people/:userId/heard { client_id, how: out | home, back_by? } → { trip, check_in }
@@ -480,7 +492,7 @@ export const tripRoutes = new Hono<AppEnv>()
     zValidator('json', CheckInBodySchema, rejectInvalid),
     async (c) => {
       const { tripId } = c.req.valid('param');
-      const { where, vehicle, ...body } = c.req.valid('json');
+      const { where, vehicle, phone, ...body } = c.req.valid('json');
       const id = await c.var.deps.stores.trips.checkIn(tripId, c.var.session.user.id, {
         clientId: body.client_id,
         what: body.what,
@@ -490,6 +502,7 @@ export const tripRoutes = new Hono<AppEnv>()
         backBy: body.back_by ?? null,
         vehicle: vehicle && 'item_id' in vehicle ? { itemId: vehicle.item_id } : (vehicle ?? null),
         note: body.note ?? '',
+        phone: phone ? await phonePlace(c, phone) : null,
       });
       return c.json<TripCheckInResponse>({ trip: await viewOf(c, tripId), check_in: { id } });
     },
@@ -511,14 +524,8 @@ export const tripRoutes = new Hono<AppEnv>()
     zValidator('json', PhonePlaceBodySchema, rejectInvalid),
     async (c) => {
       const { tripId, eventId } = c.req.valid('param');
-      const body = c.req.valid('json');
-      await c.var.deps.stores.trips.savePhonePlace(tripId, eventId, c.var.session.user.id, {
-        lat: body.lat,
-        lon: body.lon,
-        accuracyM: body.accuracy_m === undefined ? null : Math.round(body.accuracy_m),
-        at: body.at ?? null,
-        county: (await placeAt(c, body)).county,
-      });
+      const place = await phonePlace(c, c.req.valid('json'));
+      await c.var.deps.stores.trips.savePhonePlace(tripId, eventId, c.var.session.user.id, place);
       return c.json({ saved: true as const });
     },
   )

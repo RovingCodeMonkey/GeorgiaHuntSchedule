@@ -62,6 +62,7 @@ describe('following a trip from home', () => {
       backBy,
       vehicle: null,
       note: 'a note for the trip',
+      phone: null,
     });
   const pass = async (): Promise<MailMessage[]> => {
     const before = ctx.mailer.sent.length;

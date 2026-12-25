@@ -1,6 +1,7 @@
 /**
- * The signed-in user's trips: the list, one trip, and every change to one. Personal: never persisted offline
- * (only allowlisted public queries are), dropped on sign-out (`dropPersonalQueries`). A change answers with the trip as
+ * The signed-in user's trips: the list, one trip, and every change to one. Personal: never in the saved copy of public
+ * answers, dropped on sign-out (`dropPersonalQueries`); the trips that are on or near are kept on the phone in a store of
+ * their own (`TripKeeper.tsx`). A change answers with the trip as
  * it is then, which replaces the cached one; a change someone else beat answers 409 `STALE` with the current trip,
  * which replaces it too, and the page says so. An open trip asks for others' changes by itself (`useTripLive`), so a form
  * keeps the `rev` it was opened on and only takes the newer one after a 409 (`onStale`): saving over a change nobody saw
@@ -20,6 +21,7 @@ import { useCallback } from 'react';
 import { api, ApiError, unwrap } from '../api/client';
 import { refreshMe, useMe } from '../auth/session';
 import { refreshMarks } from '../marks/useMarks';
+import type { SavedTrip } from './core/waiting';
 
 export const TRIPS_KEY = ['trips'] as const;
 export const TRIP_KEY = ['trip'] as const;
@@ -29,12 +31,30 @@ export type { TripDto, TripsResponse };
 /** How often an open trip asks for changes, while it is on screen. */
 const LIVE_MS = 30_000;
 
-const cachedTrip = (queryClient: QueryClient, id: number): TripDto | undefined =>
+export const cachedTrip = (queryClient: QueryClient, id: number): TripDto | undefined =>
   queryClient.getQueryData<TripDto>([...TRIP_KEY, id]);
+
+/**
+ * Whose copies on the phone the pages opened from, while the site hasn't said who is signed in (`openSaved.ts`). A name to go
+ * by, never a session. Under the trips' key, so whatever drops trips drops it too.
+ */
+export const PHONE_USER_KEY = [...TRIP_KEY, 'phone'] as const;
+export type PhoneUser = SavedTrip['user'];
+
+export function usePhoneUser(): PhoneUser | null {
+  return useQuery<PhoneUser>({ queryKey: PHONE_USER_KEY, enabled: false, staleTime: Infinity }).data ?? null;
+}
+
+/** Whether to ask for trips: someone is signed in, or may be, as this phone has their copies. */
+function useMayHaveTrips(): boolean {
+  const me = useMe().data;
+  const phone = usePhoneUser();
+  return me ? me.user !== null : phone !== null;
+}
 
 /** The user's trips: on now, invites, coming up, past (only while signed in). */
 export function useTrips(): UseQueryResult<TripsResponse> {
-  const signedIn = Boolean(useMe().data?.user);
+  const signedIn = useMayHaveTrips();
   return useQuery({
     queryKey: TRIPS_KEY,
     queryFn: () => unwrap(api.trips.$get()),
@@ -43,24 +63,26 @@ export function useTrips(): UseQueryResult<TripsResponse> {
   });
 }
 
-/** One trip as this user sees it, once `wanted`. A trip they aren't on (or no longer on) is a 404 `ApiError`. */
-export function useTrip(id: number, wanted = true): UseQueryResult<TripDto> {
-  const signedIn = Boolean(useMe().data?.user);
-  const queryClient = useQueryClient();
-  return useQuery({
+/** One trip as this user sees it. A trip they aren't on (or no longer on) is a 404 `ApiError`. */
+export const tripQuery = (queryClient: QueryClient, id: number) =>
+  ({
     queryKey: [...TRIP_KEY, id],
-    queryFn: async () => {
+    queryFn: async (): Promise<TripDto> => {
       const { trip } = await unwrap(api.trips[':tripId'].$get({ param: { tripId: String(id) } }));
       if (!trip) throw new ApiError('No such trip', 404, 'NOT_FOUND', null);
       // Asked before this user's own change and answered after it: the change's answer is the newer one.
       const known = cachedTrip(queryClient, id);
       return known && known.rev > trip.rev ? known : trip;
     },
-    enabled: signedIn && wanted,
     staleTime: 15_000,
     // A trip that isn't there won't appear by asking again.
-    retry: (count, error) => !(error instanceof ApiError && error.status === 404) && count < 2,
-  });
+    retry: (count: number, error: Error) => !(error instanceof ApiError && error.status === 404) && count < 2,
+  }) as const;
+
+/** One trip, once `wanted` (`tripQuery`). */
+export function useTrip(id: number, wanted = true): UseQueryResult<TripDto> {
+  const signedIn = useMayHaveTrips();
+  return useQuery({ ...tripQuery(useQueryClient(), id), enabled: signedIn && wanted });
 }
 
 /**
@@ -96,19 +118,22 @@ export function useTripLive(trip: Pick<TripDto, 'id' | 'rev'>): void {
   });
 }
 
-/** The trip's log, oldest first. Asked again when the trip's `rev` moves; the lines so far stay meanwhile. */
-export function useTripLog(trip: Pick<TripDto, 'id' | 'rev'>): UseQueryResult<readonly TripEventDto[]> {
-  return useQuery({
+/** The trip's log as it is at the trip's `rev`, oldest first. */
+export const tripLogQuery = (trip: Pick<TripDto, 'id' | 'rev'>) =>
+  ({
     queryKey: [...TRIP_KEY, trip.id, 'log', trip.rev],
-    queryFn: async () => {
+    queryFn: async (): Promise<readonly TripEventDto[]> => {
       const { events } = await unwrap(
         api.trips[':tripId'].changes.$get({ param: { tripId: String(trip.id) }, query: { after: '0' } }),
       );
       return events;
     },
     staleTime: Infinity,
-    placeholderData: keepPreviousData,
-  });
+  }) as const;
+
+/** The trip's log. Asked again when the trip's `rev` moves; the lines so far stay meanwhile. */
+export function useTripLog(trip: Pick<TripDto, 'id' | 'rev'>): UseQueryResult<readonly TripEventDto[]> {
+  return useQuery({ ...tripLogQuery(trip), placeholderData: keepPreviousData });
 }
 
 /** The trip a 409 `STALE` answer carries (someone else changed it first), else undefined. */
@@ -124,6 +149,28 @@ export function tripErrorText(error: unknown): string {
   return 'Could not save that. Try again.';
 }
 
+/** What a change touches beside the trip: the user's marks, and what `/api/me` says about trips. */
+export interface Touched {
+  readonly marks?: boolean;
+  readonly me?: boolean;
+}
+
+/** Puts a change's answer in the cache: the trip as it is now, or null once the user is off it. */
+export function applyTrip(
+  queryClient: QueryClient,
+  tripId: number,
+  trip: TripDto | null,
+  { marks = false, me = false }: Touched = {},
+): void {
+  // Several changes at once (marking people home) can be answered out of order: the newest stays.
+  if (trip) {
+    queryClient.setQueryData<TripDto>([...TRIP_KEY, tripId], (known) => (known && known.rev > trip.rev ? known : trip));
+  } else queryClient.removeQueries({ queryKey: [...TRIP_KEY, tripId] });
+  void queryClient.invalidateQueries({ queryKey: TRIPS_KEY });
+  if (marks) void refreshMarks(queryClient);
+  if (me) void refreshMe(queryClient);
+}
+
 /**
  * Runs one change to a trip and puts the answer in the cache. Resolves to the trip as it is now (null once the user
  * is off it), or undefined when it failed (it has said why). A stale change shows the other person's change and
@@ -131,28 +178,18 @@ export function tripErrorText(error: unknown): string {
  * number on the account menu changes, or it says where they are, which the strip shows. `onStale` gets the trip as it is
  * now, for a form to go on from.
  */
-export function useTripChange(tripId: number): (
+export function useTripChange(
+  tripId: number,
+): (
   run: () => Promise<TripResponse>,
-  options?: {
-    readonly marks?: boolean;
-    readonly me?: boolean;
-    readonly onStale?: (trip: TripDto) => void;
-  },
+  options?: Touched & { readonly onStale?: (trip: TripDto) => void },
 ) => Promise<TripDto | null | undefined> {
   const queryClient = useQueryClient();
   return useCallback(
     async (run, options) => {
       try {
         const { trip } = await run();
-        // Several changes at once (marking people home) can be answered out of order: the newest stays.
-        if (trip) {
-          queryClient.setQueryData<TripDto>([...TRIP_KEY, tripId], (known) =>
-            known && known.rev > trip.rev ? known : trip,
-          );
-        } else queryClient.removeQueries({ queryKey: [...TRIP_KEY, tripId] });
-        void queryClient.invalidateQueries({ queryKey: TRIPS_KEY });
-        if (options?.marks) void refreshMarks(queryClient);
-        if (options?.me) void refreshMe(queryClient);
+        applyTrip(queryClient, tripId, trip, options);
         return trip;
       } catch (error) {
         // Removed from the trip meanwhile: ask again, so the page says so.

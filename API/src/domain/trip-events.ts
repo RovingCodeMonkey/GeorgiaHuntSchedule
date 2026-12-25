@@ -29,8 +29,12 @@ export const CHECK_IN_UNDO_MS = 10_000;
 export const CHECK_IN_UNDO_GRACE_MS = 5_000;
 /** The phone's place comes in this long after its check-in at most. */
 export const PHONE_PLACE_WINDOW_MS = 10 * 60_000;
+/** A check-in that took longer than this to get here waited for a signal. */
+export const NO_SIGNAL_MS = 10 * 60_000;
 /** Phone places go this long after everyone is home safe, so one wrong tap can still be put right. */
 export const PHONE_PLACES_KEPT_MS = 60 * 60_000;
+/** A phone keeps a trip for when it has no signal from this many days before it until as many after. */
+export const PHONE_TRIP_DAYS = 7;
 /** The log, the vehicles and how to reach people go this many days after everyone is home safe. */
 export const TRIP_LOG_KEPT_DAYS = 90;
 /** The furthest ahead someone can say they'll be back. */
@@ -67,9 +71,18 @@ const VehicleSchema = z.union([
   z.strictObject({ elsewhere: z.string().trim().max(MAX_PLACE_WORDS) }),
 ]);
 
+/** Where the phone was. Only ever in a body, and in no answer before its person is overdue. */
+export const PhonePlaceBodySchema = z.object({
+  lat: z.number().min(-90).max(90),
+  lon: z.number().min(-180).max(180),
+  accuracy_m: z.number().nonnegative().max(1_000_000).optional(),
+  at: Moment.optional(),
+});
+
 /**
  * POST /api/trips/:id/check-ins. `at` is when it was tapped, which can be hours before it arrives; `sent_at` is the phone's
- * own time as it sends it, by which the server puts a wrong clock right (`tappedAt`).
+ * own time as it sends it, by which the server puts a wrong clock right (`tappedAt`). `phone`: where the phone was, for a
+ * check-in that waited for a signal; else that comes after it (`PUT .../place`).
  */
 export const CheckInBodySchema = z
   .object({
@@ -81,11 +94,13 @@ export const CheckInBodySchema = z
     back_by: Moment.optional(),
     vehicle: VehicleSchema.optional(),
     note: Note.optional(),
+    phone: PhonePlaceBodySchema.optional(),
   })
   .refine((b) => b.what !== 'arrived' || b.where !== undefined, { error: 'Say where you are' })
   .refine((b) => b.what !== 'arrived' || !(b.where && 'home' in b.where), { error: 'Check in as home safe instead' })
   .refine((b) => b.what !== 'home' || (!b.where && !b.back_by), { error: 'Home safe has no place or time' })
-  .refine((b) => b.what === 'arrived' || !b.vehicle, { error: 'Say where your vehicle is when you arrive' });
+  .refine((b) => b.what === 'arrived' || !b.vehicle, { error: 'Say where your vehicle is when you arrive' })
+  .refine((b) => b.what !== 'home' || !b.phone, { error: 'Home safe has no place' });
 export type CheckInBody = z.infer<typeof CheckInBodySchema>;
 
 /** POST /api/trips/:id/people/:userId/heard: someone else on the trip heard from them. */
@@ -134,14 +149,6 @@ export const LinkAnswerBodySchema = z.object({ key: LinkKey, ...DueAnswerFields 
 /** POST /api/follow/heard and /api/follow/undo: a follower by their link heard from the person, or takes that back. */
 export const LinkHeardBodySchema = LinkKeyBodySchema.and(HeardBodySchema);
 export const LinkUndoBodySchema = LinkKeyBodySchema.extend({ check_in_id: ItemId });
-
-/** PUT /api/trips/:id/check-ins/:eventId/place: only ever in a body, and in no answer before its person is overdue. */
-export const PhonePlaceBodySchema = z.object({
-  lat: z.number().min(-90).max(90),
-  lon: z.number().min(-180).max(180),
-  accuracy_m: z.number().nonnegative().max(1_000_000).optional(),
-  at: Moment.optional(),
-});
 
 // ---------------------------------------------------------------------------
 // State, as the store loads it
@@ -205,6 +212,14 @@ export interface TripVehicleState {
 export function tappedAt(at: string, sentAt: string | null, now: Date): string {
   const off = sentAt === null ? 0 : now.getTime() - Date.parse(sentAt);
   return new Date(Math.min(Date.parse(at) + off, now.getTime())).toISOString();
+}
+
+/**
+ * When someone's own word got here, if their phone had no signal when they tapped (`NO_SIGNAL_MS`): "Sam's phone had no signal
+ * until 8:40 PM". Null for one that came at once, and for what others say.
+ */
+export function heardLateAt(e: Pick<TripEventState, 'about' | 'by' | 'at' | 'createdAt'>): string | null {
+  return e.by?.id === e.about.id && Date.parse(e.createdAt) - Date.parse(e.at) > NO_SIGNAL_MS ? e.createdAt : null;
 }
 
 /** Earlier first: by when it was tapped, then by when it arrived. */

@@ -223,30 +223,57 @@ describe('checking in', () => {
     expect(sent.map((s) => s.route)).toEqual(['POST check-in']);
   });
 
-  it('tapping again after a failure sends the same check-in with the first tap’s time', async () => {
+  it('one that gets no answer waits on the phone, and goes by itself with the time of the tap', async () => {
     let fails = true;
     useTripServer(() => onTrip(), {
-      answer: (route) => {
-        if (route !== 'POST check-in' || !fails) return undefined;
-        fails = false;
-        return HttpResponse.json({ error: { code: 'INTERNAL', message: 'boom' } }, { status: 500 });
-      },
+      answer: (route) =>
+        route === 'POST check-in' && fails
+          ? HttpResponse.json({ error: { code: 'INTERNAL', message: 'boom' } }, { status: 500 })
+          : undefined,
     });
     const user = userEvent.setup();
     renderAt('/trips/5');
     const sheet = await openSheet(user);
-    const button = within(sheet).getByRole('button', { name: 'Check in' });
-    await user.click(button);
-    expect(await screen.findByText('Could not save that. Try again.')).toBeInTheDocument();
+    await user.click(within(sheet).getByRole('checkbox', { name: 'Save where my phone is' }));
+    await user.click(within(sheet).getByRole('button', { name: 'Check in' }));
+    // The sheet closes: the check-in is safe, and never called sent.
+    const waiting = await screen.findByRole('region', { name: 'Waiting for signal' });
+    expect(waiting).toHaveTextContent('Heading to Food plot stand, tapped 2:00 PM');
+    expect(waiting).toHaveTextContent('It goes only while this site is open');
+    expect(screen.queryByRole('dialog', { name: 'Check in' })).not.toBeInTheDocument();
+    expect(screen.queryByText(/^Checked in\./)).not.toBeInTheDocument();
+    expect(screen.getByRole('listitem', { name: 'Sam Hunter' })).toHaveTextContent('Waiting for signal');
+
+    fails = false;
     vi.setSystemTime(new Date('2026-12-27T19:03:00Z'));
-    await user.click(button);
-    await waitFor(() => {
-      expect(sent.filter((s) => s.route === 'POST check-in')).toHaveLength(2);
+    act(() => {
+      window.dispatchEvent(new Event('online'));
     });
-    const [first, second] = sent.filter((s) => s.route === 'POST check-in');
+    expect(await screen.findByText('Your check-in went out')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByRole('region', { name: 'Waiting for signal' })).not.toBeInTheDocument();
+    });
+    const tries = sent.filter((s) => s.route === 'POST check-in');
     // Only when it was sent differs: by that the server puts a phone's wrong clock right.
-    expect(first?.body).toMatchObject({ sent_at: new Date(NOW).toISOString() });
-    expect(second?.body).toEqual({ ...(first?.body as object), sent_at: '2026-12-27T19:03:00.000Z' });
+    expect(tries[0]?.body).toMatchObject({ at: '2026-12-27T19:00:00.000Z', sent_at: '2026-12-27T19:00:00.000Z' });
+    expect(tries.at(-1)?.body).toEqual({ ...(tries[0]?.body as object), sent_at: '2026-12-27T19:03:00.000Z' });
+  });
+
+  it('one the site refuses is not kept, and the sheet stays open', async () => {
+    useTripServer(() => onTrip(), {
+      answer: (route) =>
+        route === 'POST check-in'
+          ? HttpResponse.json({ error: { code: 'VALIDATION', message: 'That time has passed.' } }, { status: 400 })
+          : undefined,
+    });
+    const user = userEvent.setup();
+    renderAt('/trips/5');
+    const sheet = await openSheet(user);
+    await user.click(within(sheet).getByRole('button', { name: 'Check in' }));
+    expect(await screen.findByText('That time has passed.')).toBeInTheDocument();
+    expect(sheet).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Waiting for signal' })).not.toBeInTheDocument();
+    expect(sent.filter((s) => s.route === 'POST check-in')).toHaveLength(1);
   });
 
   it('left open past the time it shows, it asks again instead of meaning tomorrow', async () => {

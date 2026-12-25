@@ -119,6 +119,7 @@ export function status(user: typeof SAM, over: Partial<TripStatusDto> = {}): Tri
     since: '2026-12-27T19:48:00.000Z',
     back_by: null,
     heard: null,
+    received_at: null,
     vehicle: null,
     late: null,
     ...over,
@@ -162,7 +163,8 @@ export function question(over: Partial<TripQuestionDto> = {}): TripQuestionDto {
 
 /** A line of the log. */
 export function logLine(id: number, text: string, over: Partial<TripEventDto> = {}): TripEventDto {
-  return { id, kind: 'arrived', about: SAM, by: SAM, text, note: '', at: '2026-12-27T19:48:00.000Z', ...over };
+  const at = '2026-12-27T19:48:00.000Z';
+  return { id, kind: 'arrived', about: SAM, by: SAM, text, note: '', at, received_at: null, ...over };
 }
 
 /** Sam's trip, Dec 26–30: Seminole Dec 26–28, Silver Lake Dec 29, then an open day. */
@@ -221,6 +223,13 @@ export function followed(over: Partial<FollowDto> = {}): FollowDto {
     days: p.days,
     hunt_days: p.hunt_days.flatMap((d) => d.days),
   });
+  const line = (id: number, kind: TripEventDto['kind'], text: string, at: string): FollowDto['events'][number] => ({
+    id,
+    kind,
+    text,
+    at,
+    received_at: null,
+  });
   const { user_id: _, ...now } = status(SAM, {
     place: place('Food plot stand', 12),
     back_by: '2026-12-27T23:30:00.000Z',
@@ -257,9 +266,9 @@ export function followed(over: Partial<FollowDto> = {}): FollowDto {
     ],
     private_areas: [],
     events: [
-      { id: 1, kind: 'arrived', text: 'Sam has arrived at Camp, site 14.', at: '2026-12-26T16:40:00.000Z' },
-      { id: 2, kind: 'leaving', text: 'Sam is leaving Camp, site 14.', at: '2026-12-27T19:10:00.000Z' },
-      { id: 3, kind: 'arrived', text: 'Sam has arrived at Food plot stand.', at: '2026-12-27T19:48:00.000Z' },
+      line(1, 'arrived', 'Sam has arrived at Camp, site 14.', '2026-12-26T16:40:00.000Z'),
+      line(2, 'leaving', 'Sam is leaving Camp, site 14.', '2026-12-27T19:10:00.000Z'),
+      line(3, 'arrived', 'Sam has arrived at Food plot stand.', '2026-12-27T19:48:00.000Z'),
     ],
     can_say_heard: false,
     gets_emails: true,

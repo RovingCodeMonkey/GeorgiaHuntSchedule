@@ -20,6 +20,7 @@ export function BackShell({
   fillViewport = false,
   share = 'page',
   back = 'search',
+  noSignal = null,
   body,
 }: {
   readonly title: string;
@@ -30,6 +31,8 @@ export function BackShell({
   readonly share?: 'page' | false;
   /** Where Back goes when there is no history (a link opened in a new tab). */
   readonly back?: 'search' | 'trips';
+  /** What the page shows without signal, in place of the usual line about being offline. */
+  readonly noSignal?: string | null;
   readonly body: ReactNode;
 }): JSX.Element {
   const router = useRouter();
@@ -65,7 +68,7 @@ export function BackShell({
         </Group>
       </AppShell.Header>
       <AppShell.Main id={MAIN_CONTENT_ID} tabIndex={-1} className={fillViewport ? layout.mainFill : undefined}>
-        <OfflineBanner />
+        <OfflineBanner words={noSignal} />
         {body}
       </AppShell.Main>
     </AppShell>

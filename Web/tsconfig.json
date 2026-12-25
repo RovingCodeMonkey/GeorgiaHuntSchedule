@@ -29,5 +29,7 @@
     "vitest.config.ts",
     "playwright.config.ts",
     "eslint.config.js"
-  ]
+  ],
+  // It has types of its own (src/sw/tsconfig.json).
+  "exclude": ["src/sw/sw.ts"]
 }

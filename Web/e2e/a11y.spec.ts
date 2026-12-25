@@ -337,6 +337,21 @@ for (const colorScheme of ['light', 'dark'] as const) {
         await expect(page.getByRole('region', { name: 'Your trip now' })).toContainText('at The boat ramp');
         found['Trip strip'] = await seriousProblems(page);
 
+        // The signal goes while the sheet is open: the check-in waits on the phone.
+        await page.goto(`/trips/${String(now.id)}`);
+        await page.getByRole('button', { name: 'Check in' }).click();
+        await checkIn.getByText('Arrived', { exact: true }).click();
+        await checkIn.getByRole('textbox', { name: 'Say where' }).fill('The boat ramp');
+        await page.context().setOffline(true);
+        await expect(checkIn.getByText(/^Signal is weak here\./)).toBeVisible();
+        found['Check in, no signal'] = await seriousProblems(page);
+        await checkIn.getByRole('button', { name: 'Check in' }).click();
+        const waiting = page.getByRole('region', { name: 'Waiting for signal' });
+        await expect(waiting).toBeVisible();
+        found['Waiting for signal'] = await seriousProblems(page);
+        await page.context().setOffline(false);
+        await expect(waiting).toBeHidden({ timeout: 45_000 });
+
         // Ann misses the time: the question, the page its email opens, and what Bob gets once the others are told.
         const nowPath = `/api/trips/${String(now.id)}`;
         expect((await page.request.post(`${nowPath}/invites`, { data: { user_ids: [bobId] } })).ok()).toBe(true);
