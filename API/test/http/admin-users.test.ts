@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ManagedSession, ManagedUser } from '../../src/domain/auth.js';
+import type { TripResponse } from '../../src/http/rpc.js';
 import { APP_URL, authApp, cookiesFrom, PASSWORD, signedInUser, type AuthApp } from '../helpers/auth.js';
 
 type Json = Record<string, unknown>;
@@ -170,6 +171,28 @@ describe('/api/admin/users', () => {
     expect((await as(`/api/admin/users/${other.userId}`, { method: 'DELETE' })).status).toBe(404);
     expect((await as(`/api/admin/users/${admin.userId}`, { method: 'DELETE' })).status).toBe(409);
     expect((await as(`/api/admin/users/${admin.userId}/disable`, { json: {} })).status).toBe(409);
+  });
+
+  it('keeps no address of someone it deleted, and passes their trips on', async () => {
+    const { ctx, as } = await withAdmin();
+    const kid = await signedInUser(ctx, { email: 'kid@example.org', role: 'user' });
+    const pal = await signedInUser(ctx, { email: 'pal@example.org', role: 'user' });
+    const ask = (who: typeof kid, path: string, init: { method?: string; json?: unknown } = {}) =>
+      ctx.request(path, { ...init, cookie: who.cookie });
+    await ask(kid, '/api/me/friends/requests', { json: { user_id: pal.userId } });
+    await ask(pal, `/api/me/friends/requests/${kid.userId}/accept`, { method: 'POST' });
+    const made = await ask(kid, '/api/trips', {
+      json: { name: 'Opening week', from: '2027-09-11', to: '2027-09-12', invite: [pal.userId] },
+    });
+    const trip = `/api/trips/${String(((await made.json()) as TripResponse).trip?.id)}`;
+    expect((await ask(pal, `${trip}/me`, { method: 'PUT', json: { status: 'going' } })).status).toBe(200);
+
+    expect((await as(`/api/admin/users/${kid.userId}`, { method: 'DELETE' })).status).toBe(200);
+    const { entries } = await ctx.stores.audit.list({ limit: 500 });
+    expect(entries.map((e) => e.action)).toEqual(expect.arrayContaining(['user.delete', 'user.remove']));
+    expect(JSON.stringify(entries)).not.toContain('kid@example.org');
+    expect(JSON.stringify(entries)).toContain('pal@example.org');
+    expect(((await (await ask(pal, trip)).json()) as TripResponse).trip?.me.role).toBe('maker');
   });
 
   it('rejects malformed user ids before doing anything', async () => {

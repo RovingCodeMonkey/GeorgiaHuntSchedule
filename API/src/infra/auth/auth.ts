@@ -156,7 +156,11 @@ export function createBetterAuth(deps: AuthDeps) {
       requestId: null,
     };
     try {
-      await audit.record({ actor, action, entity: 'user', entityId, after });
+      if (action === 'user.delete' && entityId !== null) {
+        await audit.recordDeletedUser({ actor, action, entity: 'user', entityId, after });
+      } else {
+        await audit.record({ actor, action, entity: 'user', entityId, after });
+      }
     } catch (err) {
       log.error('audit write failed', { error: err, action });
     }
@@ -223,7 +227,6 @@ export function createBetterAuth(deps: AuthDeps) {
         },
         beforeDelete: async (user) => {
           await guardLastOwner(user.id);
-          await deps.trips.leaveAll(user.id);
         },
       },
       /** Second line of defence behind `disableSignUp`: no self-made accounts while invite-only. */
@@ -394,9 +397,13 @@ export function createBetterAuth(deps: AuthDeps) {
             await record(ctx, 'user.update', user.id, auditUser(user));
           },
         },
+        // Whoever deletes it: the person themselves (`deleteUser` above) or staff.
         delete: {
+          before: async (user) => {
+            await deps.trips.leaveAll(user.id);
+          },
           after: async (user, ctx) => {
-            await record(ctx, 'user.delete', user.id, { email: user.email });
+            await record(ctx, 'user.delete', user.id, { email: user.email, role: user.role });
           },
         },
       },

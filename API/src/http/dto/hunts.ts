@@ -274,6 +274,8 @@ export interface FilterOptionsResponse extends FilterOptions {
   readonly statsUrl: string | null;
   /** The public `/mcp` endpoint URL for AI assistants; null while `ASSISTANTS` is off. */
   readonly assistantUrl: string | null;
+  /** Where visitors write to (`CONTACT_EMAIL`); null: the pages show no address. */
+  readonly contactEmail: string | null;
   /**
    * The latest hunt year's first opening and last closing on public land, whatever year and side were asked for: the
    * Web tells by them whether anything is open. Null before any booklet is imported.

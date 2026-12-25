@@ -235,6 +235,7 @@ export const huntRoutes = new Hono<AppEnv>()
           scope === 'statewide' || season === undefined ? [] : await stores.landChanges.kindsInSeason(season),
         statsUrl: c.var.deps.config.statsUrl,
         assistantUrl: assistantUrlOf(c.var.deps.config),
+        contactEmail: c.var.deps.config.contactEmail,
         latestDates: await stores.hunts.latestSeasonDates(),
         regulations: profile.regulations,
       };

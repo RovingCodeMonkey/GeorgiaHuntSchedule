@@ -58,7 +58,7 @@ export async function deleteUnverifiedAccounts(
       });
       if (gone === 0) continue;
       deleted++;
-      await audit.record({
+      await audit.recordDeletedUser({
         actor: { userId: null, label: 'daily clean-up', requestId: null },
         action: 'user.delete',
         entity: 'user',
