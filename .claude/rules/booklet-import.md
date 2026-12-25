@@ -28,6 +28,7 @@ paths:
   - Animals closed in a sentence of their own, in the area's notes or the hunt's ("No fox or bobcat hunting."), leave its state seasons too (`closedAnimals`). A sentence that says more ("No furbearer hunting … in archery only areas") closes nothing.
   - A state season "during small game dates" keeps only the days of the area's own small game season (`smallGameDates` in `state-seasons.ts`), or all of them where small game follows the state season or prints no dates.
   - A box's state season counts wherever it stands: in its prose beside hunt lines, or before "No furbearer hunting." (which closes only itself). "No hunt this year." at the start closes the box.
+  - Prose that gives a part of the area days of its own ("Big Lazer Creek PFA: Wed. & Sat. during … state season.") gives one draft for that part and one for the rest, if it opens the rest (`seasonParts`).
   - A hunt printing a firearm (`firearmWeapons`) never carries the "Archery Only Area" tag (Clayhole Swamp's firearms deer hunts lie outside its archery-only part).
 - **Re-import rule (`importSeasonTx` in `hunt-store.ts`):** hunt ids stay stable across re-imports within a DB.
   - Matches earlier booklet rows on same type, name, animal, and overlapping weapon/dates (with `"Not Specified"` → named weapon, an archery-only area's Archery record → a `"Small Game Weapons"` row, and archery-only state-season exceptions).

@@ -1,16 +1,20 @@
 # Plan: waterfowl where a part of an area has days of its own
 
-<!-- plan
-index: Waterfowl where only a part of an area has its own days (Big Lazer Creek and West Point, past seasons)
-status: Todo
-next: Build as `fix/season-area-parts` (no migration)
-mockups: no
-build: Opus, high
-gemini: Neon, extra
--->
+Status: **Done** (Dec 25, 2026), in PR #259 (no migration), with the owner's answer about quail in the national forest. Found while
+building [state-season words not read](2026-12-state-season-notes.md).
 
-Status: **Todo** (Dec 25, 2026). Found while building
-[state-season words not read](../history/2026-12-state-season-notes.md). Claims no migration.
+> Historical record, kept for the reasoning. The current rules are in
+> [Booklet and import rules](../../.claude/rules/booklet-import.md).
+
+## How the build differed
+
+- **Parts named in the prose** become places of their own: "Big Lazer Creek WMA (Big Lazer Creek PFA)" and "West Point WMA (Daniels
+  Pond and Pond 1)". The rest of the area has the whole season, without the weekdays. In 2025 Big Lazer Creek opens only the PFA, so
+  the whole area has none.
+- **Small game dates** still take nothing off: neither area prints any.
+- **Re-import:** the whole area's hunts keep their ids and marks. In 2025 Big Lazer Creek's move to the PFA with them (`wholeAreaName`).
+- **Rows:** 2023 went from 2,382 to 2,416, 2024 from 2,178 to 2,204 and 2025 from 2,293 to 2,309. 2026 keeps 4,887. No other area
+  changed.
 
 ## What is wrong
 

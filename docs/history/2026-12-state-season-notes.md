@@ -24,7 +24,7 @@ Status: **Done** (Dec 25, 2026), in one PR (no migration). Found while building
 - **Rows:** 2023 kept 2,382, 2024 went from 2,176 to 2,178, 2025 from 2,283 to 2,293 and 2026 from 4,892 to 4,887.
 - **Checked:** every changed row in the four booklets was looked at. Loaded over the old seeds, each year holds exactly the hunts
   of its seed. The two 2026 hunts only Gemini could read are kept.
-- **Left for later:** [parts of an area with days of their own](../plans/2026-12-state-season-area-parts.md), found on the way.
+- **Left for later:** [parts of an area with days of their own](2026-12-state-season-area-parts.md) (built the same day), found on the way.
 
 ## What is wrong
 
