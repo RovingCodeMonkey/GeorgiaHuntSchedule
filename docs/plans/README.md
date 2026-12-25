@@ -20,6 +20,7 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 | [Antigravity glob-scoped rules and session optimization guide](2026-12-antigravity-rules-and-sessions.md)                                                       | Todo        | Build as `chore/antigravity-rules-and-sessions` (no migration)                                                                                                    | No      | Opus, medium   | Orchestrator (Neon)  |
 | [A useful front page between seasons](2026-12-between-seasons.md)                                                                                               | Todo        | Show the owner designs for the off-season front page, then build as `feat/between-seasons`; must merge before the July launch                                     | No      | Opus, medium   | Orchestrator (Neon)  |
 | [Check that the leaner Claude Code setup works](2026-12-claude-setup-follow-up.md)                                                                              | Todo        | The owner compares `/usage` on January 6, 2027 (CI's short path passed on PR #197)                                                                                | No      | —              | —                    |
+| [Cross-agent parity rule, capability matrix, and review/ship gates](2026-12-dual-agent-parity.md)                                                               | Todo        | After Phase 0 #5 merges, build as `chore/dual-agent-parity` (no migration)                                                                                        | No      | Sonnet, high   | Helium, high         |
 | [Help and FAQ page](2026-12-help-page.md)                                                                                                                       | Todo        | After `open-registration` (and once Phase 2 copy settles), fix stale prose below and build as `feat/help-page` (no migration)                                     | No      | Sonnet, medium | Helium, high         |
 | [Lands whose counties disagree with their outline](2026-12-land-counties-check.md)                                                                              | Todo        | The owner decides which counties to correct (the two lists below), then build as `fix/land-counties`                                                              | No      | Opus, medium   | Orchestrator (Neon)  |
 | [Public launch readiness (privacy, terms, contact, email health)](2026-12-launch-readiness.md)                                                                  | Todo        | Owner sets up mail for the contact address (steps in it), then build as `feat/launch-readiness`; must merge before the July launch                                | No      | Opus, high     | Neon, high           |
@@ -91,6 +92,10 @@ resuming feature phases:
    `Web/AGENTS.md`, and `.claude/rules/*.md` so Antigravity auto-loads path rules without duplication,
    `docs/architecture/antigravity-sessions.md`, plus `format:check`, `scripts/ci-changes.mjs`, and `scripts/agent-docs.test.mjs`
    guard tests.
+6. [Cross-agent parity rule, capability matrix, and review/ship gates](2026-12-dual-agent-parity.md) (one PR after #5, no
+   migration, `Sonnet, high` / `Helium, high`): path-scoped `.claude/rules/agent-tooling.md` + `.agents/rules/agent-tooling.md`
+   parity rule and capability matrix (0 tokens during normal feature work), dual-agent checks in `review-checklist` and
+   `ship-pr` (including the missing `gemini` plan-block reminder), and `scripts/agent-docs.test.mjs` coverage.
 
 ### Phase 1: approved features (January to March)
 
