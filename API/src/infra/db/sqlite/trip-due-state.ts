@@ -24,7 +24,6 @@ export const toDue = (row: DueRow): TripDueState | null =>
         askedAt: row.askedAt,
         overdueAt: row.overdueAt,
         toldAt: row.toldAt,
-        phoneHomeAt: row.phoneHomeAt,
       };
 
 export function loadDues(db: TripDb, tripId: number): TripDueState[] {

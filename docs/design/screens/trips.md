@@ -57,7 +57,7 @@ Friends join it for the days, hunts and place to sleep that suit them, and each 
     user's own line. Marking always asks first ("Only say so if you know"). Someone past their time isn't in the button for several.
   - Someone overdue has **I've heard from Sam** in place of Mark home safe, for the others.
   - Once the user is home: a green card, "You're home safe", who said so when it was someone else, and **Not home? Check in**.
-- **Someone misses their time.** Yellow is a question, red means that the others were told. Nothing but a tap ends it.
+- **Someone misses their time.** Yellow is a question, red means that the others were told. A tap ends it, or the user's own phone getting home (below).
   - **Asked** (at the time): the user alone gets a yellow panel above Right now, "Are you back?", with **I'm back**, **1 more hour**, and "I didn't
     go" for someone who never checked in. It says when the others will be told. An hour later: "You're overdue. Are you OK?", and the
     others' Right now says "Overdue · due back by 6:30 PM", without a notice of its own.
@@ -71,7 +71,7 @@ Friends join it for the days, hunts and place to sleep that suit them, and each 
   - The user's own page has a panel above Right now, "We told everyone you're home. Not home?" ("We marked you home safe" when there is nobody to tell), when the phone got home, and **I'm not
     home**, for a day. That puts back where they were, and whoever heard it is told that the phone was wrong.
   - Everyone else reads "noticed by Sam's phone" with it.
-  - Once the others were told that Sam is overdue, the red panel only gains a line that Sam's phone got home, and that someone should still make sure of Sam. It stays red.
+  - It ends the red panel too, when the others were told that Sam is overdue: they hear "Sam is home safe", noticed by the phone.
   - Someone who said "Leaving" a short while ago is asked "Are you home?" instead.
 - **Following from home:** someone who isn't going sees one person's part of a trip.
   - **Share** (a button in the trip's header until everyone is home, also **Let someone follow you** on the People tab) opens a sheet: **Private link** (who it's for, their

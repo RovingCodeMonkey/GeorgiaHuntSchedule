@@ -64,11 +64,6 @@ describe('how they are', () => {
     expect(words.title).toBe('Sam is 3 hours overdue');
     expect(words.lines[0]).toContain('We asked Sam at 6:30 PM and 7:30 PM and got no answer.');
     expect(words.last?.about).toContain('red dot on the map');
-    // Their phone came home, and still nobody heard from them.
-    const phone = late(SEARCH, { phone_home_at: '2026-12-28T02:35:00.000Z' });
-    expect(followNow(withStatus({ late: phone }), PM_9_40).lines[1]).toBe(
-      'Sam’s phone got home at 9:35 PM, but nobody has heard from Sam. Try the steps below first.',
-    );
   });
 
   it('home safe, and who said so', () => {

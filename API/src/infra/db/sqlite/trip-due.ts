@@ -4,7 +4,7 @@
  */
 import { and, asc, eq, inArray, isNotNull, lte } from 'drizzle-orm';
 import { newNonce } from '../../../domain/link-keys.js';
-import { dueOf, DUE_STEP, isAlarm, keepsDue, nextStep, retryAt, type TripDueState } from '../../../domain/trip-due.js';
+import { dueOf, DUE_STEP, isAlarm, keepsDue, nextStep, retryAt } from '../../../domain/trip-due.js';
 import { isBack, statusOf } from '../../../domain/trip-events.js';
 import {
   NOTICE_CHANNELS,
@@ -134,23 +134,6 @@ const dueRow = (tx: SqliteTx, tripId: number, userId: string): typeof tripDue.$i
     .where(and(eq(tripDue.tripId, tripId), eq(tripDue.userId, userId)))
     .get();
 
-/** The notices that told the others of one alarm, sent or still to go; a person has one for each phone and the email. */
-const toldOf = (
-  tx: SqliteTx,
-  tripId: number,
-  nonce: string,
-): (Recipient & { readonly outcome: string | null; readonly key: string })[] =>
-  tx
-    .select({ toId: outbox.toId, followerId: outbox.followerId, outcome: outbox.outcome })
-    .from(outbox)
-    .where(and(eq(outbox.tripId, tripId), eq(outbox.nonce, nonce), inArray(outbox.kind, ['told', 'outage'])))
-    .all()
-    .map((r) => ({ ...r, key: recipientKey(r) }));
-
-/** Whether the others know of this alarm: from then on only a person's word ends it (`domain/home-shortcut.ts`). */
-export const othersKnow = (tx: SqliteTx, tripId: number, due: TripDueState): boolean =>
-  due.step === DUE_STEP.told || toldOf(tx, tripId, due.nonce).length > 0;
-
 function isStay(tx: SqliteTx, itemId: number | null): boolean {
   if (itemId === null) return false;
   const item = tx.select({ kind: tripItems.kind }).from(tripItems).where(eq(tripItems.id, itemId)).get();
@@ -217,7 +200,6 @@ export function settleDue(
           askedAt: due.askedAt,
           overdueAt: due.overdueAt,
           toldAt: due.toldAt,
-          phoneHomeAt: due.phoneHomeAt,
         }
       : null;
   const values = {
@@ -230,7 +212,6 @@ export function settleDue(
     askedAt: null,
     overdueAt: null,
     toldAt: null,
-    phoneHomeAt: null,
     failures: 0,
     before: ended ?? before,
   };
@@ -240,7 +221,13 @@ export function settleDue(
     .run();
   if (!ended || !cause || !('eventId' in cause)) return none;
 
-  const told = toldOf(tx, tripId, ended.nonce).filter((r) => r.key !== sayerKey(cause.by));
+  const told = tx
+    .select({ toId: outbox.toId, followerId: outbox.followerId, outcome: outbox.outcome })
+    .from(outbox)
+    .where(and(eq(outbox.tripId, tripId), eq(outbox.nonce, ended.nonce), inArray(outbox.kind, ['told', 'outage'])))
+    .all()
+    .map((r) => ({ ...r, key: recipientKey(r) }))
+    .filter((r) => r.key !== sayerKey(cause.by));
   // Also for one still going out: it is dropped then when they were never told (`noticeStands`).
   enqueue(
     tx,
@@ -303,43 +290,6 @@ const listeners = (state: TripState, userId: string): Recipient[] => [
   ...state.members.filter((m) => m.status === 'going' && m.user.id !== userId).map((m) => member(m.user.id)),
   ...followersOf(state, userId),
 ];
-
-/**
- * Someone's phone got home, but the others were told that they are overdue: whoever was told hears where the phone is, and the
- * person is asked to confirm. The alarm goes on. `state` is the trip before it.
- */
-export function reportPhoneHome(tx: SqliteTx, state: TripState, due: TripDueState, now: Date): void {
-  const at = now.toISOString();
-  const rev = state.rev + 1;
-  tx.insert(tripEvents)
-    .values({
-      tripId: state.id,
-      aboutId: due.userId,
-      byId: due.userId,
-      kind: 'phone_home',
-      byPhone: true,
-      at,
-      createdAt: at,
-      rev,
-    })
-    .run();
-  tx.update(tripDue).set({ phoneHomeAt: at }).where(eq(tripDue.id, due.id)).run();
-  tx.update(trips).set({ rev }).where(eq(trips.id, state.id)).run();
-  const others = new Map(toldOf(tx, state.id, due.nonce).map((r) => [r.key, r]));
-  enqueue(
-    tx,
-    [member(due.userId), ...others.values()].map(({ toId, followerId }) => ({
-      kind: 'phone_home' as const,
-      tripId: state.id,
-      aboutId: due.userId,
-      to: { toId, followerId },
-      of: due.nonce,
-      nonce: due.nonce,
-      createdAt: at,
-      deliverAfter: at,
-    })),
-  );
-}
 
 /** "Are you home?", once for each word of theirs: their phone got home, but too soon after they left to believe it. */
 export function askPhoneHome(tx: SqliteTx, tripId: number, userId: string, eventId: number, now: Date): void {

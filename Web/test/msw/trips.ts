@@ -136,7 +136,6 @@ export function late(search: TripLateDto['search'] = null, over: Partial<TripLat
     asked_at: '2026-12-27T23:30:00.000Z',
     overdue_at: '2026-12-28T00:30:00.000Z',
     told_at: search ? '2026-12-28T02:30:00.000Z' : null,
-    phone_home_at: null,
     search,
     ...over,
   };

@@ -1,7 +1,7 @@
 # Plan: Automatic "home safe" via iOS Shortcuts and Samsung Routines
 
 Status: **Done** (Dec 25, 2026), as one PR (#258, migration `0050_home_shortcuts`). Left for the owner: trying it on a real iPhone and a real
-Samsung, and whether it may ever end an alarm (step 5 of [Trips on real phones](../plans/2026-12-trips-on-real-phones.md)).
+Samsung (step 5 of [Trips on real phones](../plans/2026-12-trips-on-real-phones.md)).
 
 > Historical record, kept for the reasoning and how the build differed from the plan. The current rules are in
 > [Trips](../architecture/trips.md#home-safe-from-a-phone-apisrcdomainhome-shortcutts-pure) and the screen files for
@@ -9,10 +9,10 @@ Samsung, and whether it may ever end an alarm (step 5 of [Trips on real phones](
 
 ## How the build differed
 
-- **It doesn't always mark home safe.** A phone comes home without its owner too: back for something forgotten, still on the Wi-Fi while loading the truck, or carried
-  home by someone else. So someone who only said "Leaving" less than 2 hours ago is asked, and someone who never checked in is left alone.
-- **It never ends an alarm the others were told about.** They hear that the phone is home, and a person confirms. A wrong "home safe" would stop a search. The owner was asked
-  whether it may, and hadn't answered when this was built.
+- **It doesn't always mark home safe.** Someone who only said "Leaving" less than 2 hours ago may be back for something forgotten, or still on the Wi-Fi while loading the
+  truck, so they are asked. Someone who never checked in is left alone.
+- **It also ends an alarm the others were told about.** It was first built not to, because a phone can come home without its owner. The owner decided on Dec 25, 2026: "we can
+  assume a Persons phone reaching home marks them safe". The all-clear says that the phone noticed it.
 - **A way back for a day** ("We told everyone you're home. Not home?"), which the plan didn't have. Whoever heard it is told that it was wrong.
 - **The key only in a header.** The plan also allowed it in the address or the body. Addresses end up in logs and browsers.
 - **No "Send test ping".** A test from the page would only show that the page works. The page waits for the phone's own first call instead.

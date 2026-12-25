@@ -53,7 +53,6 @@ export function lateLines(
   return [
     `${first} expected to be ${where} by ${tripMoment(late.due.at, now)} and hasn’t checked in.` +
       (asked.length === 0 ? '' : ` We asked ${first} at ${asked.join(' and ')} and got no answer.`),
-    ...(late.phoneHomeAt === null ? [] : [phoneHomeWords(first, late.phoneHomeAt, now)]),
     `${last}${vehicle} Phones often have no signal out there, so this may be nothing.`,
     `Call or text ${first} first${number}. If you can’t get through, call 911 and ` +
       (county ? `say it’s for ${county}, Georgia.` : `tell them where ${first} was last.`) +
@@ -62,17 +61,6 @@ export function lateLines(
     `We’ll email you as soon as ${first} checks in.`,
   ];
 }
-
-/** A phone can come home without its owner, so this never says that they are home. */
-export const phoneHomeWords = (first: string, at: string, now: Date): string =>
-  `${first}’s phone got home at ${tripClock(at, now)}, but nobody has heard from ${first}.`;
-
-/** To the one who was told that they are overdue, once their phone gets home by itself. */
-export const phoneHomeLines = (first: string, at: string, contact: TripContact | null, now: Date): string[] => [
-  phoneHomeWords(first, at, now),
-  `${first} may be home and not have checked in, or the phone may have come home without ${first}. Call or text ${first}${contact?.phone ? `: ${phoneWords(contact.phone)}` : ''}. If you can’t get through or think something is wrong, call 911.`,
-  `We’ll email you as soon as ${first} checks in.`,
-];
 
 /** To whoever heard "home safe" from a phone that was wrong. */
 export const phoneWrongLines = (first: string): string[] => [
@@ -105,7 +93,6 @@ export function outageLines(first: string, due: TripDueState, contact: TripConta
       : `This site was down and couldn’t check until now, so ${first} has only just been asked.`;
   return [
     `${first} expected to be ${due.what} by ${tripMoment(due.at, now)}. ${why}`,
-    ...(due.phoneHomeAt === null ? [] : [phoneHomeWords(first, due.phoneHomeAt, now)]),
     `Call or text ${first}${phone}. If you can’t get through or think something is wrong, call 911.`,
     `We’ll email you again when ${first} checks in, or if we still get no answer.`,
   ];

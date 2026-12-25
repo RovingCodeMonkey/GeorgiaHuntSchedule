@@ -19,7 +19,7 @@ import {
   meHandler,
   meUser,
 } from '../msw/auth';
-import { DALE, late, person, SAM, samTrip, SEARCH, status, tripHandlers, type Sent } from '../msw/trips';
+import { DALE, person, SAM, samTrip, status, tripHandlers, type Sent } from '../msw/trips';
 import { InRouter } from '../router';
 
 vi.mock('../../src/components/trips/TripMap', () => ({ default: () => <div>Trip map</div> }));
@@ -175,15 +175,5 @@ describe('on the trip’s page', () => {
     open(() => samsTrip());
     expect(await screen.findByText('You’re home safe')).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: /Not home\?$/ })).not.toBeInTheDocument();
-  });
-
-  it('tells the others where the phone of someone overdue is, and still asks them to call', async () => {
-    vi.setSystemTime(new Date('2026-12-28T03:40:00Z'));
-    const overdue = status(SAM, { late: late(SEARCH, { phone_home_at: '2026-12-28T03:30:00.000Z' }) });
-    open(() => samsTrip({ me: person(DALE), now: [overdue], phone_said_home: null }), DALE);
-    const panel = await screen.findByRole('region', { name: /^Sam is .* overdue$/ });
-    expect(panel).toHaveTextContent('Sam’s phone got home at 10:30 PM');
-    expect(panel).toHaveTextContent('Nobody has heard from Sam, so call to be sure');
-    expect(within(panel).getByRole('button', { name: 'I’ve heard from Sam' })).toBeInTheDocument();
   });
 });

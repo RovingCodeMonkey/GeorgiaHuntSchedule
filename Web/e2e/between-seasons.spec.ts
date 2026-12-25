@@ -53,7 +53,8 @@ test('in July the front page says the season has ended and leads to last season�
 
   await deer.click();
   await expect(page.getByRole('note').filter({ hasText: 'These are last season’s hunts.' })).toBeVisible();
-  await expect(page.getByText(/(?<![\d,])\d{3} hunts\b/)).toBeVisible();
+  // From its start: the map's corner reads "…2026–27" and then "2 hunts" in one breath.
+  await expect(page.getByText(/^\d{3} hunts\b/)).toBeVisible();
   await expect(page.getByText('Last season', { exact: true }).first()).toBeVisible();
   await expect(page.getByRole('button', { name: 'Deer', pressed: true })).toBeVisible();
   await picture(page, 'season-last-deer');

@@ -410,7 +410,9 @@ test('a phone set up on the account page marks its owner home safe, who takes it
 }, testInfo) => {
   test.setTimeout(180_000);
   const project = testInfo.project.name;
-  const { kayla, kaylaId, close } = await twoFriends(page, browser, testInfo);
+  // Addresses of its own, as above.
+  await page.context().setExtraHTTPHeaders({ 'x-forwarded-for': `10.0.10.${project === 'phone' ? '1' : '2'}` });
+  const { kayla, kaylaId, close } = await twoFriends(page, browser, testInfo, '10.0.11');
   await page.goto('/account');
   const section = page.getByRole('region', { name: 'Home safe from your phone' });
   await section.getByRole('button', { name: 'Set it up' }).click();

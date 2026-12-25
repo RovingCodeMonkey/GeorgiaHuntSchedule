@@ -1,8 +1,8 @@
 /**
  * "Home safe" from someone's own phone: its automation (an iPhone's Shortcuts, a Samsung routine) calls the site when it gets
- * home, with a key of its owner's. Pure. A phone can come home without its owner, and a wrong "home safe" is worse than none,
- * so it only marks someone who has clearly been out, and it never ends an alarm the others were told about: then the site
- * says where the phone is, and a person still confirms it. Plan: docs/history/2026-12-trips-home-safe-shortcuts.md.
+ * home, with a key of its owner's. Pure. The owner decided (Dec 25, 2026) that a phone reaching home means its person is safe,
+ * so this also ends an alarm the others were told about. It only marks someone who is out, and they can say that it was
+ * wrong for a day. Plan: docs/history/2026-12-trips-home-safe-shortcuts.md.
  */
 import { createHash, randomBytes } from 'node:crypto';
 import { isAlarm, type TripDueState } from './trip-due.js';
@@ -39,27 +39,23 @@ export const PHONE_SURE_AFTER_MS = 2 * 60 * 60_000;
 
 /**
  * - `home`: home safe, as if they had tapped it.
- * - `report`: the others were told that they are overdue: say that the phone got home, and leave the alarm on.
  * - `ask`: "Are you home?", and nothing changes.
  */
-export type PhoneHomeMove = 'home' | 'report' | 'ask';
+export type PhoneHomeMove = 'home' | 'ask';
 
 /**
  * What it means for one trip that someone's phone got home; null when it means nothing there. `events` are the lines about
- * them since they joined. `othersTold`: of this alarm.
+ * them since they joined.
  */
 export function phoneHomeMove(
   events: readonly TripEventState[],
   due: TripDueState | null,
-  othersTold: boolean,
   now: Date,
 ): PhoneHomeMove | null {
-  const alarm = isAlarm(due);
-  if (alarm && othersTold) return due.phoneHomeAt === null ? 'report' : null;
   const status = statusOf(events);
   if (status !== null && isBack(status.state)) return null;
-  // They said they would be home by a time that has passed.
-  if (alarm && due.what === 'home') return 'home';
+  // The time they gave has passed, and here is their phone at home: also when the others were told.
+  if (isAlarm(due)) return 'home';
   // Never checked in: a phone that comes home the evening before a trip says nothing about the trip.
   if (status === null) return null;
   if (status.state === 'leaving' && status.toHome) return 'home';

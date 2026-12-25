@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "44b05d87-04f3-4837-8943-01436b9be966",
+  "id": "b73fefe4-0636-43d6-889c-9608e3f6ba8a",
   "prevId": "2695fad5-7a44-42e2-98b9-229a4d8b6a7b",
   "tables": {
     "account": {
@@ -7310,13 +7310,6 @@
         },
         "told_at": {
           "name": "told_at",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "phone_home_at": {
-          "name": "phone_home_at",
           "type": "text",
           "primaryKey": false,
           "notNull": false,

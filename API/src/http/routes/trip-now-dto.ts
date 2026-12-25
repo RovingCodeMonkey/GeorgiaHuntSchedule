@@ -74,8 +74,6 @@ export interface TripLateDto {
   readonly overdue_at: string | null;
   /** When the others were told; null before that. */
   readonly told_at: string | null;
-  /** When their phone got home by itself after that, though nobody heard from them. */
-  readonly phone_home_at: string | null;
   /** For the others, once they are told. */
   readonly search: {
     readonly phone: {
@@ -170,7 +168,6 @@ const lateDto = (l: VisibleLate): TripLateDto => ({
   asked_at: l.askedAt,
   overdue_at: l.overdueAt,
   told_at: l.toldAt,
-  phone_home_at: l.phoneHomeAt,
   search: l.search && {
     phone: l.search.phone && {
       lat: l.search.phone.lat,

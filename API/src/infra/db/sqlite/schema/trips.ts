@@ -244,7 +244,7 @@ export const tripEvents = sqliteTable(
     followerId: integer('follower_id').references(() => tripFollowers.id, { onDelete: 'set null' }),
     /**
      * `TRIP_EVENT_KINDS`: leaving, arrived, home, out ("Sam is OK"), not_going; the site's asked, overdue and told; and
-     * phone_home and phone_wrong, about someone's own phone.
+     * phone_wrong, about someone's own phone.
      */
     kind: text('kind').notNull(),
     /** Said by their phone by itself (`domain/home-shortcut.ts`), without a tap. */
@@ -338,8 +338,6 @@ export interface DueBefore {
   readonly askedAt: string | null;
   readonly overdueAt: string | null;
   readonly toldAt: string | null;
-  /** Absent in a row written before phones could say that they are home. */
-  readonly phoneHomeAt?: string | null;
 }
 
 /**
@@ -369,8 +367,6 @@ export const tripDue = sqliteTable(
     askedAt: text('asked_at'),
     overdueAt: text('overdue_at'),
     toldAt: text('told_at'),
-    /** When their phone got home after the others were told: they hear it, and the alarm goes on. */
-    phoneHomeAt: text('phone_home_at'),
     /** Steps that failed in a row (`retryAt`). */
     failures: integer('failures').notNull().default(0),
     before: text('before', { mode: 'json' }).$type<DueBefore>(),

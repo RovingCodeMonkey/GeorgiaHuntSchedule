@@ -46,7 +46,6 @@ const due = (step: DueStep, over: Partial<TripDueState> = {}): TripDueState => (
   askedAt: null,
   overdueAt: null,
   toldAt: null,
-  phoneHomeAt: null,
   ...over,
 });
 
@@ -80,42 +79,39 @@ describe('the key a phone calls with', () => {
 describe('phoneHomeMove', () => {
   it('means nothing for someone who isn’t out', () => {
     // They never checked in: a phone at home the evening before says nothing.
-    expect(phoneHomeMove([], null, false, NOW)).toBeNull();
-    expect(phoneHomeMove([event('arrived', 1), event('home', 9)], null, false, NOW)).toBeNull();
-    expect(phoneHomeMove([event('not_going', 1)], null, false, NOW)).toBeNull();
+    expect(phoneHomeMove([], null, NOW)).toBeNull();
+    expect(phoneHomeMove([event('arrived', 1), event('home', 9)], null, NOW)).toBeNull();
+    expect(phoneHomeMove([event('not_going', 1)], null, NOW)).toBeNull();
     // Their only check-in was taken back.
-    expect(phoneHomeMove([event('arrived', 1, { removed: true })], null, false, NOW)).toBeNull();
+    expect(phoneHomeMove([event('arrived', 1, { removed: true })], null, NOW)).toBeNull();
   });
 
   it('is home safe for someone who has been somewhere, or said they were heading home', () => {
-    expect(phoneHomeMove([event('leaving', 9.5), event('arrived', 9.9)], null, false, NOW)).toBe('home');
-    expect(phoneHomeMove([event('leaving', 9.9, { place: HOME_PLACE })], null, false, NOW)).toBe('home');
-    expect(phoneHomeMove([event('out', 2)], null, false, NOW)).toBe('home');
+    expect(phoneHomeMove([event('leaving', 9.5), event('arrived', 9.9)], null, NOW)).toBe('home');
+    expect(phoneHomeMove([event('leaving', 9.9, { place: HOME_PLACE })], null, NOW)).toBe('home');
+    expect(phoneHomeMove([event('out', 2)], null, NOW)).toBe('home');
   });
 
   it('asks when they only just left, until that was 2 hours ago', () => {
     const left = event('leaving', 10 - PHONE_SURE_AFTER_MS / HOUR + 0.1);
-    expect(phoneHomeMove([left], null, false, NOW)).toBe('ask');
-    expect(phoneHomeMove([left], null, false, new Date(NOW.getTime() + 0.1 * HOUR))).toBe('home');
+    expect(phoneHomeMove([left], null, NOW)).toBe('ask');
+    expect(phoneHomeMove([left], null, new Date(NOW.getTime() + 0.1 * HOUR))).toBe('home');
     // An arrival before they were last home isn't one of this time out.
-    expect(phoneHomeMove([event('arrived', 1), event('home', 5), left], null, false, NOW)).toBe('ask');
+    expect(phoneHomeMove([event('arrived', 1), event('home', 5), left], null, NOW)).toBe('ask');
     // "Leaving" said again doesn't start the 2 hours again.
-    expect(phoneHomeMove([event('leaving', 6), event('leaving', 9.9)], null, false, NOW)).toBe('home');
+    expect(phoneHomeMove([event('leaving', 6), event('leaving', 9.9)], null, NOW)).toBe('home');
   });
 
-  it('answers the question they were asked, but never ends an alarm the others know of', () => {
-    const out = [event('arrived', 2)];
-    for (const step of [DUE_STEP.asked, DUE_STEP.overdue] as const) {
-      expect(phoneHomeMove(out, due(step), false, NOW)).toBe('home');
-      expect(phoneHomeMove(out, due(step), true, NOW)).toBe('report');
+  it('answers for them once their time has passed, also when the others were told', () => {
+    for (const step of [DUE_STEP.asked, DUE_STEP.overdue, DUE_STEP.told] as const) {
+      expect(phoneHomeMove([event('arrived', 2)], due(step), NOW)).toBe('home');
+      // Gone for less than 2 hours, but they said that they would be back by now.
+      expect(phoneHomeMove([event('leaving', 9)], due(step), NOW)).toBe('home');
+      // They never checked in, but said when they would be home.
+      expect(phoneHomeMove([], due(step, { what: 'home' }), NOW)).toBe('home');
     }
-    expect(phoneHomeMove(out, due(DUE_STEP.told), true, NOW)).toBe('report');
-    // Said once.
-    const reported = due(DUE_STEP.told, { phoneHomeAt: NOW.toISOString() });
-    expect(phoneHomeMove(out, reported, true, NOW)).toBeNull();
-    // They never checked in, but said when they would be home, and that time is past.
-    expect(phoneHomeMove([], due(DUE_STEP.asked, { what: 'home' }), false, NOW)).toBe('home');
-    expect(phoneHomeMove([], due(DUE_STEP.waiting, { what: 'home' }), false, NOW)).toBeNull();
+    expect(phoneHomeMove([event('leaving', 9)], due(DUE_STEP.waiting), NOW)).toBe('ask');
+    expect(phoneHomeMove([], due(DUE_STEP.waiting, { what: 'home' }), NOW)).toBeNull();
   });
 });
 
@@ -135,7 +131,6 @@ describe('the lines a phone writes', () => {
   it('say that nobody tapped', () => {
     expect(tripSentence(line('home', true), clock)).toBe('Sam is home safe, noticed by Sam’s phone.');
     expect(tripSentence(line('home'), clock)).toBe('Sam is home safe.');
-    expect(tripSentence(line('phone_home', true), clock)).toBe('Sam’s phone got home, but nobody has heard from Sam.');
     expect(tripSentence(line('phone_wrong'), clock)).toBe('Sam isn’t home yet. Sam’s phone said so too early.');
   });
 });

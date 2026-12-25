@@ -5,13 +5,12 @@
  */
 import { linkKeys } from '../../domain/link-keys.js';
 import type { PushMessage } from '../../domain/push.js';
-import type { TripDueState } from '../../domain/trip-due.js';
 import { firstName, heardLateAt, isBack, placeWords, sayerName, tripClock } from '../../domain/trip-events.js';
 import type { TripLine } from '../../domain/trip-events.js';
 import { followedTrip, isAlone } from '../../domain/trip-followers.js';
 import type { NoticeFacts } from '../../domain/trip-notices.js';
 import { dueIn, goingMember, visibleLog, visibleTrip, type VisibleStatus } from '../../domain/trips.js';
-import { checkInSubject, dueWhere, lastHeard, phoneHomeWords } from '../mail/notice-words.js';
+import { checkInSubject, dueWhere, lastHeard } from '../mail/notice-words.js';
 import { oneLine } from '../mail/templates.js';
 
 const HOUR = 60 * 60;
@@ -134,25 +133,11 @@ function memberWords(
     case 'check_in':
       return line && event ? checkInWords(first, line, event, notice.kind === 'clear', now, oneLine(trip.name)) : null;
     case 'phone_home':
-      if (notice.toId !== about.id) return phoneHomeNotice(first, due, now);
-      if (notice.nonce === null) {
-        return {
-          title: 'Are you home?',
-          body: 'Your phone got home, but you left only a short while ago. If you’re home, tap to check in.',
-          keepSeconds: HOUR,
-        };
-      }
-      return (
-        due && {
-          title: 'Your phone got home. Are you OK?',
-          body: 'The others still think you’re overdue. Check in, and we tell them you’re OK.',
-          // "I’m home" answers only a question about home.
-          question:
-            due.what === 'home'
-              ? { key: answerKey(due.id, due.nonce), buttons: [{ answer: 'back', label: 'I’m home' }] }
-              : null,
-        }
-      );
+      return {
+        title: 'Are you home?',
+        body: 'Your phone got home, but you left only a short while ago. If you’re home, tap to check in.',
+        keepSeconds: HOUR,
+      };
     case 'phone_wrong':
       return phoneWrongNotice(first);
     // Emails only (`noticeChannels`).
@@ -179,23 +164,12 @@ function followerWords({ notice, trip, follower, event, counties }: NoticeFacts,
       const [line] = followed.lines;
       return line && event ? checkInWords(first, line, event, notice.kind === 'clear', now) : null;
     }
-    case 'phone_home':
-      return phoneHomeNotice(first, dueIn(trip, follower.userId), now);
     case 'phone_wrong':
       return phoneWrongNotice(first);
     default:
       return null;
   }
 }
-
-/** To whoever was told that they are overdue. */
-const phoneHomeNotice = (first: string, due: TripDueState | null, now: Date): Words | null =>
-  due === null || due.phoneHomeAt === null
-    ? null
-    : {
-        title: `${first}’s phone got home`,
-        body: `At ${tripClock(due.phoneHomeAt, now)}, but nobody has heard from ${first}. Call or text ${first} to be sure.`,
-      };
 
 const phoneWrongNotice = (first: string): Words => ({
   title: `${first} isn’t home yet`,
@@ -230,12 +204,9 @@ function checkInWords(
 function lateWords(first: string, status: Omit<VisibleStatus, 'userId'> | null | undefined, now: Date): Words | null {
   if (!status?.late) return null;
   const vehicle = status.vehicle ? ` The vehicle is at ${placeWords(status.vehicle.place)}.` : '';
-  const { phoneHomeAt } = status.late;
-  const heard =
-    phoneHomeAt === null ? `${lastHeard(first, status, now)}${vehicle}` : phoneHomeWords(first, phoneHomeAt, now);
   return {
     title: `${first} is 3 hours overdue`,
-    body: `Can you check on ${first}? ${heard}`,
+    body: `Can you check on ${first}? ${lastHeard(first, status, now)}${vehicle}`,
   };
 }
 

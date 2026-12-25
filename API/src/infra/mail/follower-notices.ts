@@ -14,7 +14,6 @@ import {
   HEADERS,
   lateLines,
   outageLines,
-  phoneHomeLines,
   phoneWrongLines,
   saidAtLines,
 } from './notice-words.js';
@@ -86,15 +85,6 @@ export function followerNoticeEmail(facts: NoticeFacts, links: NoticeLinks, now:
           ? `That’s the last email about this trip, unless ${first} checks in again.`
           : `We’ll email you again when ${first} heads home, gets home, or is overdue.`,
       ]);
-    }
-    case 'phone_home': {
-      const at = dueIn(trip, follower.userId)?.phoneHomeAt ?? null;
-      if (at === null) return null;
-      return email(
-        `${first}’s phone got home, but not a word from ${first}`,
-        phoneHomeLines(first, at, followed.contact, now),
-        `See where ${first} was last`,
-      );
     }
     case 'phone_wrong':
       return email(`${full} isn’t home yet`, phoneWrongLines(first));

@@ -642,8 +642,6 @@ export interface VisibleLate {
   readonly askedAt: string | null;
   readonly overdueAt: string | null;
   readonly toldAt: string | null;
-  /** When their phone got home, though nobody heard from them. */
-  readonly phoneHomeAt: string | null;
   /** Once the others are told, and never for the person themself. */
   readonly search: VisibleSearch | null;
 }
@@ -907,7 +905,6 @@ export function whereIs(trip: TripState, m: TripMemberState, show: ShowPlace, ot
       askedAt: due.askedAt,
       overdueAt: due.overdueAt,
       toldAt: due.toldAt,
-      phoneHomeAt: due.phoneHomeAt,
       search: search ? { phone: search.phone, counties: search.counties, contact: m.contact } : null,
     };
   }

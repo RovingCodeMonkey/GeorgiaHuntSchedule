@@ -32,7 +32,6 @@ function LineIcon({ kind }: { readonly kind: string }): JSX.Element {
       return <IconBell {...props} />;
     case 'overdue':
       return <IconClockExclamation {...props} />;
-    case 'phone_home':
     case 'phone_wrong':
       return <IconDeviceMobile {...props} />;
     case 'told':

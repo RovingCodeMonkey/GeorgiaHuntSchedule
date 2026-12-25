@@ -152,12 +152,7 @@ function lateNow(
   return {
     tone: told ? 'told' : 'overdue',
     title: told ? `${first} is ${overdueFor(late, now)} overdue` : `${first} is overdue`,
-    lines: [
-      `${expected}${askedWords}${next}`,
-      late.phone_home_at
-        ? `${first}’s phone got home at ${time(late.phone_home_at)}, but nobody has heard from ${first}. Try the steps below first.`
-        : 'Phones often have no signal out there, so try the steps below first.',
-    ],
+    lines: [`${expected}${askedWords}${next}`, 'Phones often have no signal out there, so try the steps below first.'],
     last: lastClue(first, status, now),
   };
 }

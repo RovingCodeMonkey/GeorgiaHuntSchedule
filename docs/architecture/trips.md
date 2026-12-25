@@ -80,7 +80,7 @@ the latest one in `now[].late.search` while its person is 3 hours overdue (`load
 - **The steps (`nextStep`):** asked at the time; an hour later overdue and asked again; two hours after that the others are told.
   The next step counts from **now**, so after an outage the person is still asked first. When the others should have known by then, they
   hear at once that the site was down (`outage`).
-- **Nothing automatic ends an alarm the others were told about,** also not a [phone that got home](#home-safe-from-a-phone-apisrcdomainhome-shortcutts-pure). A check-in tapped before the time that arrives after it leaves it as it is (`keepsDue`), unless it says that
+- **Only a person's word ends an alarm, or [their own phone getting home](#home-safe-from-a-phone-apisrcdomainhome-shortcutts-pure).** A check-in tapped before the time that arrives after it leaves it as it is (`keepsDue`), unless it says that
   they were safe (home, or arrived where they stay) or gives a time still to come. Any other new word or time starts from the top. Undoing the tap that ended one puts it back where it was (`before`).
 - **Where they were due (`duePlace`)** is home, or where they stay: "back by" on the way to a stand is back from it.
 - **When the trip or someone's own part moves**, a home-by time moves with its last day (`movedHomeBy`), for people who haven't checked in, and only to days still to
@@ -123,10 +123,10 @@ app HTTP Shortcuts (routines can't call a web address). It is a backup to checki
 - **`POST /api/trips/home-shortcut`** takes it as `Authorization: Bearer`, never in the address, and always answers `{ received: true }`: whoever finds a key must not learn from it
   whether its owner is out. A wrong, replaced or turned-off key, or a disabled account, all answer the same 401. No session and no `Origin`, so it is an exception to the CSRF check
   (`app.ts`), and it is mounted before `/trips`. At most 20 calls in 10 minutes a key and 60 an address. The server's log says only what became of it.
-- **What it means (`phoneHomeMove`),** for each trip its owner is on, because a phone can come home without its owner:
-  - `home`: home safe, as if tapped. When they said they were heading home, arrived anywhere, have been out for 2 hours (`PHONE_SURE_AFTER_MS`), or missed their home-by time.
-  - `ask`: they only said "Leaving", less than 2 hours ago (back for the shells, or still on the Wi-Fi). They are asked "Are you home?", and nothing changes.
-  - `report`: the others were told of this alarm. They hear that the phone is home (`trip_due.phone_home_at`), and **the alarm stays on** until a person confirms.
+- **What it means (`phoneHomeMove`),** for each trip its owner is on. The owner decided (Dec 25, 2026) that a phone reaching home means its person is safe:
+  - `home`: home safe, as if tapped. When they said they were heading home, arrived anywhere, have been out for 2 hours (`PHONE_SURE_AFTER_MS`), or a time they gave has passed.
+    It ends an alarm too, and the all-clear goes to whoever was told, saying that the phone noticed it.
+  - `ask`: they only said "Leaving", less than 2 hours ago (back for the shells, or still on the Wi-Fi while loading the truck). They are asked "Are you home?", and nothing changes.
   - Nothing for someone who is home already or never checked in.
 - **"We told everyone you're home. Not home?"** (`TripDto.phone_said_home`): undoing works for 24 hours (`PHONE_HOME_UNDO_MS`) while it is their latest word, not only for 10 seconds.
   After the first seconds it leaves a line `phone_wrong` in the log, whoever heard "home safe" hears that it was wrong (`correctNotices`), and what was
@@ -207,8 +207,8 @@ Migration `0047_trip_followers` adds `trip_followers` (who is followed, a friend
 
 Migration `0049_push_notifications` adds `devices` (one a session and one an address), `user_settings.push_check_ins` and `outbox.device_id`.
 
-Migration `0050_home_shortcuts` adds `home_shortcuts` (one row a user: the key's hash, `created_at`, `last_used_at`), `trip_events.by_phone` and
-`trip_due.phone_home_at`. The log's kinds `phone_home` and `phone_wrong` are only the phone's.
+Migration `0050_home_shortcuts` adds `home_shortcuts` (one row a user: the key's hash, `created_at`, `last_used_at`) and `trip_events.by_phone`.
+The log's kind `phone_wrong` is "I'm not home".
 
 - **`rev`:** every write adds one to `trips.rev` and stamps what it changed: `plan_rev` for people and plans,
   `info_rev` for the name and dates, `trip_items.rev` for a plan. A change names the `rev` it was made on; a later
@@ -391,7 +391,7 @@ The one place personal data is kept offline: `trips/phoneStore.ts`, two IndexedD
 - `API/test/domain/trip-due.test.ts`, `API/test/http/trip-overdue.test.ts` and `API/test/services/due-timer.test.ts`: every step and outage, every
   route for every viewer at every step, the emails (kept in memory by a test mailer) and what they leave out, retries, the link's key, the 90 days,
   the reminders, and a timer that stopped.
-- `API/test/domain/home-shortcut.test.ts` and `API/test/http/home-shortcut.test.ts`: when the phone is believed, asked about or only reported, the same answer whatever it did, keys that are
+- `API/test/domain/home-shortcut.test.ts` and `API/test/http/home-shortcut.test.ts`: when the phone is believed or asked about, an alarm it ends, the same answer whatever it did, keys that are
   wrong, replaced or off, the limits, "Not home?" and who hears it. `Web/test/app/phone-home.test.tsx` has the account section and the panel, and `Web/e2e/trips.spec.ts` the phone's own
   request, without cookies.
 - `API/test/http/push.test.ts` and `API/test/infra/push/pusher.test.ts`: turning on and off, whose devices, which notices go which way, a service that says gone or fails, the

@@ -20,7 +20,6 @@ import {
   HEADERS,
   lateLines,
   outageLines,
-  phoneHomeLines,
   phoneWrongLines,
   saidAtLines,
 } from './notice-words.js';
@@ -187,44 +186,16 @@ export function tripNoticeEmail(facts: NoticeFacts, links: NoticeLinks, now: Dat
         notice.kind === 'clear' ? NO_TURNING_OFF : TURN_OFF,
       );
     }
-    case 'phone_home': {
-      if (notice.toId !== about.id) {
-        const at = due?.phoneHomeAt ?? null;
-        if (at === null) return null;
-        return email(
-          `${first}’s phone got home, but not a word from ${first}`,
-          phoneHomeLines(first, at, member?.contact ?? null, now),
-          { label: `See where ${first} was last`, url: tripLink },
-          NO_TURNING_OFF,
-        );
-      }
-      const yours = 'You get this because your phone checks in for you. You can turn that off on your account page.';
-      if (notice.nonce === null) {
-        return email(
-          'Are you home?',
-          [
-            'Your phone got home, but you left only a short while ago, so we didn’t mark you home safe.',
-            'If you’re home, check in. If you aren’t, there is nothing to do.',
-          ],
-          { label: 'Check in', url: tripLink },
-          yours,
-        );
-      }
-      if (!due) return null;
+    case 'phone_home':
       return email(
-        'Your phone got home. Are you OK?',
+        'Are you home?',
         [
-          'Your phone got home, but the others still think that you’re overdue. A phone can get home without you, so we need to hear it from you.',
-          'Answer, and we tell them that you’re OK.',
-          HELP,
+          'Your phone got home, but you left only a short while ago, so we didn’t mark you home safe.',
+          'If you’re home, check in. If you aren’t, there is nothing to do.',
         ],
-        // The answer page can say "home" only when that is what they were asked.
-        due.what === 'home'
-          ? { label: 'Answer', url: links.answer(due.id, due.nonce) }
-          : { label: 'Check in', url: tripLink },
-        yours,
+        { label: 'Check in', url: tripLink },
+        'You get this because your phone checks in for you. You can turn that off on your account page.',
       );
-    }
     case 'phone_wrong':
       return email(
         `${full} isn’t home yet`,

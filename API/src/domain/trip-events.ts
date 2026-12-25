@@ -18,10 +18,9 @@ export type TripStateKind = (typeof TRIP_STATES)[number];
 export const TRIP_DUE_KINDS = ['asked', 'overdue', 'told'] as const;
 
 /**
- * About someone's own phone (`home-shortcut.ts`): it got home while the others were worried, and "I'm not home" to one that
- * said so too early. They change nobody's status either.
+ * "I'm not home", to someone's own phone that said so too early (`home-shortcut.ts`). It changes nobody's status either.
  */
-export const TRIP_PHONE_KINDS = ['phone_home', 'phone_wrong'] as const;
+export const TRIP_PHONE_KINDS = ['phone_wrong'] as const;
 
 /** The kinds of line in a trip's log. A page skips the words for one it doesn't know. */
 export const TRIP_EVENT_KINDS = [...TRIP_STATES, ...TRIP_DUE_KINDS, ...TRIP_PHONE_KINDS] as const;
@@ -515,8 +514,6 @@ export function tripSentence(line: TripLine, time: (iso: string) => string): str
     }
     case 'told':
       return `${name} is 3 hours overdue.${line.place ? ` Last heard from at ${placeWords(line.place)}.` : ''}`;
-    case 'phone_home':
-      return `${name}’s phone got home, but nobody has heard from ${name}.`;
     case 'phone_wrong':
       return `${name} isn’t home yet. ${name}’s phone said so too early.`;
     default:

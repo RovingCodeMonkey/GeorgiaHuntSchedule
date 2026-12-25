@@ -31,7 +31,7 @@ setting (`SIGNUP_MODE`) can close registration, or have an admin approve each ne
   - **Home safe from your phone** (about [trips](trips.md)): the phone checks its owner in by itself when it gets home. **Set it up** makes a key and shows, this once, the address, the
     header name and the key with a **Copy** each, then numbered steps for **iPhone** (Shortcuts) or **Samsung or Android** (with the free app HTTP Shortcuts), open on the phone in hand.
     "Waiting for your phone…" turns into "Your phone last got through at 7:10 PM" by itself. Later only that line, **Make a new key** and **Turn off** are left. It says that this is a
-    backup, that only the moment is sent and never where the phone is, and that it can't end an alarm the others heard about.
+    backup, that only the moment is sent and never where the phone is, and that it can be taken back for a day.
   - **Search:** a **Remember my last search** switch (turning it off also forgets the saved search) and **Forget my
     saved search** (disabled when there is none; toast "Saved search forgotten.").
   - MFA is required only for staff (anyone with admin-area access); for everyone else the authenticator app is

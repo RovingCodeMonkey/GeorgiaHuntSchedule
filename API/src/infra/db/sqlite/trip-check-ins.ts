@@ -61,16 +61,7 @@ import {
   trips,
   tripVehicles,
 } from './schema.js';
-import {
-  afterLine,
-  askPhoneHome,
-  correctNotices,
-  forgetDue,
-  othersKnow,
-  reportPhoneHome,
-  settleDue,
-  type Sayer,
-} from './trip-due.js';
+import { afterLine, askPhoneHome, correctNotices, forgetDue, settleDue, type Sayer } from './trip-due.js';
 import { loadLatestEvents, loadTripEvents, NO_PLACE, sinceJoining, toColumns, type PlaceColumns } from './trip-log.js';
 import { loadTripState } from './trip-state.js';
 
@@ -421,10 +412,8 @@ export function phoneHomeTx(tx: SqliteTx, userId: string, now: Date): PhoneHomeM
   return theirs.flatMap(({ id, joinedAt }) => {
     const state = loadTripState(tx, id);
     if (!state) return [];
-    const due = dueIn(state, userId);
     const lines = loadTripEvents(tx, id).filter((e) => e.about.id === userId && e.createdAt >= (joinedAt ?? ''));
-    const move = phoneHomeMove(lines, due, due !== null && othersKnow(tx, id, due), now);
-    if (move === 'report' && due) reportPhoneHome(tx, state, due, now);
+    const move = phoneHomeMove(lines, dueIn(state, userId), now);
     if (move === 'ask') {
       const latest = statusIn(state, userId)?.latest;
       if (latest) askPhoneHome(tx, id, userId, latest.id, now);

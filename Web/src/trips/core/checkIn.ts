@@ -176,10 +176,9 @@ export function personLine(status: Omit<TripStatusDto, 'user_id'> | null, now: D
       status.state === 'out' ? 'Last heard from' : status.state === 'arrived' ? `Last ${words}` : `Was ${words}`;
     const heard =
       by && status.heard && status.state !== 'out' ? `${by} heard from them ${time(status.heard.at)}` : null;
-    const phone = status.late.phone_home_at ? `the phone got home ${time(status.late.phone_home_at)}` : null;
     return {
       where: status.since === null ? last : `${last}${status.state === 'out' ? ' ' : ', '}${time(status.since)}`,
-      when: [lateWords(status.late, now), heard, phone].filter((p) => p !== null).join(' · '),
+      when: [lateWords(status.late, now), heard].filter((p) => p !== null).join(' · '),
       vehicle,
     };
   }

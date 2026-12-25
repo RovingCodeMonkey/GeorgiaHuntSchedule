@@ -7,5 +7,4 @@ CREATE TABLE `home_shortcuts` (
 );
 --> statement-breakpoint
 CREATE UNIQUE INDEX `home_shortcuts_token_idx` ON `home_shortcuts` (`token_hash`);--> statement-breakpoint
-ALTER TABLE `trip_due` ADD `phone_home_at` text;--> statement-breakpoint
 ALTER TABLE `trip_events` ADD `by_phone` integer DEFAULT false NOT NULL;

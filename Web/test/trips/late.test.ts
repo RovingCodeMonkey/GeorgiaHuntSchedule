@@ -127,7 +127,6 @@ describe('what the others need', () => {
         about: '2:48 PM · in Lake Seminole WMA · Sam’s phone at 2:48 PM is the red dot on the map',
       },
       vehicle: { title: 'Vehicle: Gate 4', about: 'White Ford F-150, tag ABC 1234 · since 2:31 PM' },
-      phoneHome: null,
       where: 'Seminole County, Georgia',
     });
   });

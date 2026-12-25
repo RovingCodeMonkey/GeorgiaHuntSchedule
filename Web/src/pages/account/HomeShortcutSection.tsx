@@ -110,9 +110,8 @@ export function HomeShortcutSection(): JSX.Element {
         </>
       )}
       <Text size="sm">
-        It only counts while you’re out on a trip. We tell you when it checked you in, and you can take that back. If
-        the others were already told that you’re overdue, it only tells them that your phone is home: you still need to
-        check in.
+        It only counts while you’re out on a trip. If the others were told that you’re overdue, it tells them you’re
+        home safe. We tell you when it checked you in, and you can take that back for a day.
       </Text>
     </Section>
   );

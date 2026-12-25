@@ -328,59 +328,50 @@ describe('home safe from a phone', () => {
   });
 
   describe('once the others were told that Sam is overdue', () => {
-    it('says where the phone is, and leaves the alarm on until a person ends it', async () => {
+    it('ends the alarm, and tells everyone who was worried', async () => {
       await momFollows();
       await passAt(1_000);
       await told();
       await phoneHomeAt(DUE + 4 * HOUR);
-      await phoneHomeAt(DUE + 4 * HOUR + MINUTE);
-      const status = await samNow();
-      expect(status).toMatchObject({ state: 'arrived', by_phone: false });
-      expect(status?.late).toMatchObject({ told_at: at(DUE + 3 * HOUR), phone_home_at: at(DUE + 4 * HOUR) });
-      expect(status?.late?.search).not.toBeNull();
-      expect((await trip(sam)).question?.step).toBe(3);
-      expect((await trip(sam)).phone_said_home).toBeNull();
-      expect((await log(dale)).at(-1)?.text).toBe('sam’s phone got home, but nobody has heard from sam.');
-
-      const { phones, emails } = await passAt(DUE + 4 * HOUR + 2 * MINUTE);
-      expect(phones).toEqual(['dale: sam’s phone got home', 'sam: Your phone got home. Are you OK?']);
+      await phoneHomeAt(DUE + 4 * HOUR + 1_000);
+      expect(await samNow()).toMatchObject({ state: 'home', by_phone: true, late: null });
+      expect((await trip(sam)).question).toBeNull();
+      expect((await log(dale)).at(-1)?.text).toBe('sam is home safe, noticed by sam’s phone.');
+      const { phones, emails } = await passAt(DUE + 4 * HOUR + MINUTE);
+      expect(phones).toEqual(['dale: sam is home safe', 'sam: We told everyone you’re home. Not home?']);
       expect(emails).toEqual([
-        'dale: sam’s phone got home, but not a word from sam',
-        'mom: sam’s phone got home, but not a word from sam',
-        'sam: Your phone got home. Are you OK?',
+        'dale: sam is home safe',
+        'mom: sam is home safe',
+        'sam: We told everyone you’re home. Not home?',
       ]);
-      expect(mailTo('dale')).toContain('sam’s phone got home at 10:30 PM');
-      expect(mailTo('dale')).toContain('Call or text sam: (404) 555-0142.');
-      // The question was about camp, so "I'm home" can't answer it.
-      expect(pushTo('sam')?.question).toBeNull();
-      expect(mailTo('sam')).toContain(`/trips/${String(tripId)}`);
-
-      go(DUE + 5 * HOUR);
-      await checkIn(sam, 'home');
-      expect((await samNow())?.late).toBeNull();
-      expect((await passAt(DUE + 5 * HOUR + MINUTE)).phones).toEqual(['dale: sam is home safe']);
+      // They can tell that Sam didn't say so.
+      expect(mailTo('dale')).toContain('sam’s phone noticed it at 10:30 PM');
+      expect(pushTo('dale')?.body).toContain('Noticed by sam’s phone at 10:30 PM');
+      expect(await passAt(DUE + 6 * HOUR)).toEqual({ phones: [], emails: [] });
     });
 
-    it('lets Sam answer from the notification when home is what was asked', async () => {
-      await checkIn(sam, 'leaving', { where: { home: true }, backBy: at(DUE) });
-      await passAt(DUE);
-      await passAt(DUE + HOUR);
-      await passAt(DUE + 3 * HOUR);
-      await phoneHomeAt(DUE + 4 * HOUR);
-      await passAt(DUE + 4 * HOUR + MINUTE);
-      const question = pushTo('sam')?.question;
-      expect(question?.buttons).toEqual([{ answer: 'back', label: 'I’m home' }]);
-      expect(mailTo('sam')).toContain('/t/answer#');
-      const json = { key: question?.key, client_id: 'answer-from-push', answer: 'back', at: new Date().toISOString() };
-      expect((await ctx.request('/api/answers', { json })).status).toBe(200);
-      expect(await samNow()).toMatchObject({ state: 'home', by_phone: false, late: null });
-    });
-
-    it('drops the notice when Sam checks in before it goes', async () => {
+    it('goes on when Sam says at once that it was wrong', async () => {
       await told();
       await phoneHomeAt(DUE + 4 * HOUR);
-      await checkIn(sam, 'home');
-      expect((await passAt(DUE + 4 * HOUR + MINUTE)).phones).toEqual(['dale: sam is home safe']);
+      go(DUE + 4 * HOUR + 5_000);
+      expect((await notHome()).status).toBe(200);
+      expect((await samNow())?.late).toMatchObject({ told_at: at(DUE + 3 * HOUR) });
+      expect(await passAt(DUE + 4 * HOUR + MINUTE)).toEqual({ phones: [], emails: [] });
+    });
+
+    it('tells them when Sam says later that it was wrong, and asks Sam from the top', async () => {
+      await momFollows();
+      await passAt(1_000);
+      await told();
+      await phoneHomeAt(DUE + 4 * HOUR);
+      await passAt(DUE + 4 * HOUR + MINUTE);
+      go(DUE + 5 * HOUR);
+      expect((await notHome()).status).toBe(200);
+      const { phones, emails } = await passAt(DUE + 5 * HOUR + MINUTE);
+      expect(phones).toEqual(['dale: sam isn’t home yet', 'sam: Are you back at Camp?']);
+      expect(emails).toContain('dale: sam isn’t home yet');
+      expect(emails).toContain('mom: sam isn’t home yet');
+      expect((await trip(sam)).question?.step).toBe(1);
     });
   });
 

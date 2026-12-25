@@ -36,7 +36,7 @@ locked phone does.
    - [ ] The same on the Samsung, with a routine that opens a shortcut of the app HTTP Shortcuts.
    - [ ] Checked in on a trip, come home with each phone locked in a pocket: the other reads "home safe, noticed by Sam's phone" within ten minutes.
    - [ ] **I'm not home** on the trip's page takes it back, and the other is told.
-   - [ ] **The owner's decision:** once the others were told that someone is overdue, their phone getting home does not end the alarm. It only tells them, and a person confirms. Keep it so?
+   - [ ] The same once the others were told that someone is overdue: it ends the alarm, and they are told.
 6. Look a week later whether the iPhone still has the trip and the permission. iPhones clear what a site keeps when it isn't used.
 
 Anything that goes wrong gets a plan of its own here.
