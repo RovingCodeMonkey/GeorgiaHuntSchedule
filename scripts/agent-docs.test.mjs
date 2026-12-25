@@ -143,6 +143,16 @@ test('.agents/rules is flat, has valid frontmatter, and keeps every expanded rul
   }
 });
 
+test('every session guide in docs/architecture/ is listed in .claude/rules/agent-tooling.md', () => {
+  const rule = read('.claude/rules/agent-tooling.md');
+  const sessionDocs = readdirSync(join(ROOT, ARCHITECTURE)).filter((name) => name.endsWith('-sessions.md'));
+  assert.ok(sessionDocs.length > 0, 'expected at least one *-sessions.md guide');
+  for (const file of sessionDocs) {
+    const path = `${ARCHITECTURE}/${file}`;
+    assert.ok(rule.includes(path), `.claude/rules/agent-tooling.md must reference ${path}`);
+  }
+});
+
 test('each shared skill has a Claude Code file with the same name and description that points to it', () => {
   assert.deepEqual(readdirSync(join(ROOT, '.claude/skills')).sort(), [...SKILLS].sort());
   for (const name of SKILLS) {

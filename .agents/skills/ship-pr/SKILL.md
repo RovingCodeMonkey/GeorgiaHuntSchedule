@@ -10,13 +10,15 @@ Never merge, push to `main`, or force-push. The owner reviews and merges.
 ## 1. Documents, in the same PR
 
 - Keep the screen files in `docs/design/screens/` (screens or filters changed), [`DESIGN.md`](../../../DESIGN.md) (themes or rules), the root, `API/` and `Web/` `AGENTS.md` files,
-  `.claude/rules/`, [`docs/architecture/`](../../../docs/architecture/README.md), and [`README.md`](../../../README.md) current.
+  `.claude/rules/`, `.agents/rules/`, [`docs/architecture/`](../../../docs/architecture/README.md), and [`README.md`](../../../README.md) current.
 - Design screenshots in `docs/design/screenshots/` must each be named in `DESIGN.md` or a screen file and stay under 1.25 MB
   (`scripts/screenshots.test.mjs`): git keeps every committed picture for good.
 - Anything knowingly left undone gets a plan in `docs/plans/` ("Work left for later" in
   [`docs/plans/README.md`](../../../docs/plans/README.md)).
-- If the PR builds a plan, update its `plan` block (`status`, `next`, and `build` for the PR after this one). If it finishes the plan,
+- If the PR builds a plan, update its `plan` block (`status`, `next`, `build`, and `gemini` for the PR after this one). If it finishes the plan,
   follow "When a plan's PR merges" in `docs/plans/README.md`, which moves it to `docs/history/`.
+- If the PR changes agent-tooling files (`CLAUDE.md`, `GEMINI.md`, `.claude/`, `.agents/`, `.gemini/`, `*-sessions.md`, or
+  `scripts/agent-*`), run the dual-agent parity check in `.claude/rules/agent-tooling.md` before pushing.
 - Run `npm run plans` after any change to a `plan` block.
 
 ## 2. Sync, before every push

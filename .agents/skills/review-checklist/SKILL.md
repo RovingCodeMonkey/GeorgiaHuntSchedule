@@ -40,6 +40,7 @@ change touches. Report only what you confirmed in the code, with the file, the l
 
 ## Documents and plans
 
-- What the change made untrue in `AGENTS.md`, `API/AGENTS.md`, `Web/AGENTS.md`, `.claude/rules/` or `docs/architecture/` is fixed.
+- What the change made untrue in `AGENTS.md`, `API/AGENTS.md`, `Web/AGENTS.md`, `.claude/rules/`, `.agents/rules/` or `docs/architecture/` is fixed.
+- If the PR changes `CLAUDE.md`, `GEMINI.md`, `.claude/`, `.agents/`, `.gemini/`, `docs/architecture/*-sessions.md`, or `scripts/agent-*`, the counterpart for the other AI tools (Claude Code ↔ Antigravity / Gemini CLI) was investigated and either implemented in the same PR, explained as N/A in the PR description, or tracked in a plan (`.claude/rules/agent-tooling.md`).
 - The plan's `plan` block is current, `npm run plans` was run, and anything left for later has its own plan.
 - New behaviour has a test that fails without the change.

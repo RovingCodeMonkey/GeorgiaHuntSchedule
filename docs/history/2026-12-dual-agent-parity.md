@@ -1,16 +1,11 @@
-<!-- plan
-index: Cross-agent parity rule, capability matrix, and review/ship gates
-status: Todo
-next: After Phase 0 #5 merges, build as `chore/dual-agent-parity` (no migration)
-mockups: no
-build: Sonnet, high
-gemini: Helium, high
--->
-
 # Cross-agent parity rule, capability matrix, and review/ship gates
 
-Status: **Todo** (Dec 24, 2026). Phase 0 #6 (follow-up to Phase 0 #5,
-[`2026-12-antigravity-rules-and-sessions.md`](2026-12-antigravity-rules-and-sessions.md)). One PR, no migration.
+Status: **Done** (Dec 24, 2026), on branch `chore/dual-agent-parity` (no migration).
+
+> Historical record, kept for the reasoning. The current rules are in
+> [`.claude/rules/agent-tooling.md`](../../.claude/rules/agent-tooling.md),
+> [`review-checklist`](../../.agents/skills/review-checklist/SKILL.md), and
+> [`ship-pr`](../../.agents/skills/ship-pr/SKILL.md).
 
 ## Why this exists
 
