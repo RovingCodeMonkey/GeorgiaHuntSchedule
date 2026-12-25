@@ -3,7 +3,7 @@
  */
 import { sql } from 'drizzle-orm';
 import { foreignKey, index, integer, primaryKey, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
-import { user } from '../auth-schema.js';
+import { session, user } from '../auth-schema.js';
 import { hunts } from './hunts.js';
 
 /**
@@ -72,8 +72,41 @@ export const userSettings = sqliteTable(
     rememberSearch: integer('remember_search', { mode: 'boolean' }).notNull().default(true),
     /** The number, vehicle and tag they gave on their last trip: a new one starts from these. Never used for friend search. */
     tripContact: text('trip_contact', { mode: 'json' }).$type<{ phone: string; vehicle: string; tag: string }>(),
+    /** Their phones (`devices`) hear of check-ins on their trips. */
+    pushCheckIns: integer('push_check_ins', { mode: 'boolean' }).notNull().default(true),
   },
   (t) => [index('user_settings_phone_idx').on(t.phone)],
+);
+
+/**
+ * The phones and computers that get a user's notifications (`domain/push.ts`), each belonging to the sign-in that turned it
+ * on: signing out there, or being signed out from elsewhere, deletes it. Personal data, never audited; `endpoint` and the
+ * keys are as good as a way to write to that phone, so they are never logged and never leave the API.
+ */
+export const devices = sqliteTable(
+  'devices',
+  {
+    /** Never used again (autoincrement): the outbox's keys name it. */
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    sessionId: text('session_id')
+      .notNull()
+      .references(() => session.id, { onDelete: 'cascade' }),
+    /** `DEVICE_KINDS`: which sender it takes. */
+    kind: text('kind', { enum: ['browser'] }).notNull(),
+    endpoint: text('endpoint').notNull(),
+    p256dh: text('p256dh').notNull(),
+    auth: text('auth').notNull(),
+    /** ISO timestamp. */
+    createdAt: text('created_at').notNull(),
+  },
+  (t) => [
+    index('devices_user_idx').on(t.userId),
+    uniqueIndex('devices_session_idx').on(t.sessionId),
+    uniqueIndex('devices_endpoint_idx').on(t.endpoint),
+  ],
 );
 
 /**

@@ -503,7 +503,7 @@ included. When the server has run for some weeks and a restore, a rebuild and a 
 - Photo uploads for avatars are not planned yet (only Google and Microsoft sign-in photos show). If they come, they
   need storage: the sources bucket's key pattern (a separate bucket and key) fits, with images served through the app.
 - [Trips](2026-12-trips/README.md), after the launch, change three things here: a private bucket for photos with a key of
-  its own (stage 3), keys for phone notifications in `.env` (stage 2), and connections that stay open. The app must close
+  its own (stage 3), keys for phone notifications (stage 2, done: the `VAPID_*` settings), and connections that stay open. The app must close
   those first at shutdown (`stop` in `API/src/lib/shutdown.ts`), or one that doesn't answer holds a deploy for 8 seconds. Caddy needs no change.
 
 ## Notes from the Dec 23 review

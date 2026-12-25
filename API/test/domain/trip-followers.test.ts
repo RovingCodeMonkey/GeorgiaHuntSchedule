@@ -4,7 +4,7 @@ import { DUE_STEP, type TripDueState } from '../../src/domain/trip-due.js';
 import { FollowerBodySchema, type PlaceState, type TripEventState } from '../../src/domain/trip-events.js';
 import {
   followedTrip,
-  followersByEmail,
+  followersTold,
   followersOver,
   followersUntil,
   opensAnew,
@@ -90,6 +90,7 @@ const mom: TripFollowerState = {
   nonce: 'n',
   email: 'mom@example.org',
   emailsStopped: false,
+  byPhone: false,
   lastOpenedAt: null,
   works: true,
 };
@@ -190,7 +191,7 @@ describe('followedTrip', () => {
       counties: ['Decatur'],
       privateAreas: ['Silver Lake WMA'],
       canSayHeard: false,
-      getsEmails: true,
+      getsNotices: true,
     });
     expect(followed?.plans.map((p) => p.id)).toEqual([1, 2, 5]);
     expect(followed?.lines.map((l) => l.kind)).toEqual(['arrived']);
@@ -273,8 +274,8 @@ describe('who may still look', () => {
   it('emails a friend, and a link with an address, until they stop it', () => {
     const friend = { ...mom, id: 2, email: null, friend: { id: 'user-Eve', name: 'Eve', image: null } };
     const followers = [mom, friend, { ...mom, id: 3, email: null }, { ...mom, id: 4, emailsStopped: true }];
-    expect(followersByEmail(example({ followers }), 'user-Sam').map((f) => f.id)).toEqual([9, 2]);
-    expect(followersByEmail(example({ followers }), 'user-Dale')).toEqual([]);
+    expect(followersTold(example({ followers }), 'user-Sam').map((f) => f.id)).toEqual([9, 2]);
+    expect(followersTold(example({ followers }), 'user-Dale')).toEqual([]);
   });
 
   it('writes down that a page is open once an hour', () => {

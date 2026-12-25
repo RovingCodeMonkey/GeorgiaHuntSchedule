@@ -23,8 +23,11 @@ setting (`SIGNUP_MODE`) can close registration, or have an admin approve each ne
     bottom right. A link that ran out leads to Sign in, which says so.
   - An account whose email is never confirmed is deleted after 7 days.
   - While accounts are invite-only, `/register` redirects to sign-in, which has no "New here?" line.
-- **Account and security** (`/account`): stacked sections for profile, friends (see [Friends](marks-and-friends.md#friends-signed-in-users)), search, authenticator app (QR code, then backup
+- **Account and security** (`/account`): stacked sections for profile, friends (see [Friends](marks-and-friends.md#friends-signed-in-users)), notifications, search, authenticator app (QR code, then backup
   codes), password, linked Google/Microsoft accounts, signed-in devices, and delete account.
+  - **Notifications** (about [trips](trips.md); not there on a site without its keys): this phone or computer by name ("Chrome on Android", "This phone · on since Dec 22") with
+    **Turn on**, or **Send a test** and **Turn off**. Blocked or impossible, it says so and what to do. **Tell me about:** a **Check-ins** switch, and **Someone overdue**, always
+    on. While they are on, check-ins come there and not by email; someone overdue comes both ways. Each device is turned on by itself, and signing it out turns it off.
   - **Search:** a **Remember my last search** switch (turning it off also forgets the saved search) and **Forget my
     saved search** (disabled when there is none; toast "Saved search forgotten.").
   - MFA is required only for staff (anyone with admin-area access); for everyone else the authenticator app is

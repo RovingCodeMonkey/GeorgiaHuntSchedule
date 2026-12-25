@@ -46,6 +46,11 @@ export interface MeUser {
   readonly trip_now: TripNowDto | null;
   /** The trips to keep on this phone for when it has no signal, each with its `rev`. */
   readonly phone_trips: readonly { readonly id: number; readonly rev: number }[];
+  /**
+   * Notifications on phones: the key a browser asks for them with, and whether this one gets them. Null while the server
+   * sends none.
+   */
+  readonly push: { readonly key: string; readonly on: boolean } | null;
 }
 
 /** A trip that is on: from noon the day before the user's first day, or their first check-in, until they are home safe. */
@@ -106,7 +111,8 @@ export const meRoutes = new Hono<AppEnv>().get('/', async (c) => {
   const { user } = session;
   const staff = hasPermission(user.role, ADMIN_AREA);
   const now = new Date();
-  const own = await c.var.deps.stores.userBootstrap(user.id, georgiaToday(now), startsBy(now));
+  const { config, stores } = c.var.deps;
+  const own = await stores.userBootstrap(user.id, georgiaToday(now), startsBy(now));
   return c.json<MeResponse>({
     config: auth.publicConfig(),
     user: {
@@ -134,6 +140,10 @@ export const meRoutes = new Hono<AppEnv>().get('/', async (c) => {
         question: own.tripNow.question,
       },
       phone_trips: own.phoneTrips.map(({ id, rev }) => ({ id, rev })),
+      push: config.push && {
+        key: config.push.publicKey,
+        on: (await stores.devices.ofSession(session.sessionId)) !== null,
+      },
     },
   });
 });

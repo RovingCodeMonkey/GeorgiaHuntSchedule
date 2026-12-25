@@ -352,6 +352,8 @@ export interface TripFollowerState {
   readonly nonce: string;
   readonly email: string | null;
   readonly emailsStopped: boolean;
+  /** A friend with a phone that gets notifications (`push.ts`): those come whether or not they stopped the emails. */
+  readonly byPhone: boolean;
   /** ISO timestamp; null until they open the page. */
   readonly lastOpenedAt: string | null;
   /** False for a friend who isn't one any more, or whose account is off. */

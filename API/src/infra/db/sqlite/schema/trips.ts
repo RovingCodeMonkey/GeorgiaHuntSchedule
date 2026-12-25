@@ -6,6 +6,7 @@ import { check, index, integer, primaryKey, real, sqliteTable, text, uniqueIndex
 import { user } from '../auth-schema.js';
 import { hunts } from './hunts.js';
 import { publicLands } from './lands.js';
+import { devices } from './social.js';
 
 // ----- trips (domain/trips.ts) ------------------------------------------------
 
@@ -375,7 +376,7 @@ export const tripDue = sqliteTable(
 
 /**
  * Notices to send, each written in the transaction that caused it. No address and no words in it: both are looked up as it
- * goes out. `key` is one per event, person and channel, so nothing is sent twice.
+ * goes out. `key` is one per event, person and channel (for a phone, one per phone), so nothing is sent twice.
  */
 export const outbox = sqliteTable(
   'outbox',
@@ -394,6 +395,8 @@ export const outbox = sqliteTable(
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
     followerId: integer('follower_id').references(() => tripFollowers.id, { onDelete: 'cascade' }),
+    /** The phone a push goes to; null for an email, and once that phone is gone. */
+    deviceId: integer('device_id').references(() => devices.id, { onDelete: 'set null' }),
     eventId: integer('event_id').references(() => tripEvents.id, { onDelete: 'cascade' }),
     nonce: text('nonce'),
     /** ISO timestamps. */
@@ -413,6 +416,7 @@ export const outbox = sqliteTable(
     index('outbox_about_idx').on(t.aboutId),
     index('outbox_to_idx').on(t.toId),
     index('outbox_follower_idx').on(t.followerId),
+    index('outbox_device_idx').on(t.deviceId),
     index('outbox_event_idx').on(t.eventId),
   ],
 );

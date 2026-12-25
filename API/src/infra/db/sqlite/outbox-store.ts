@@ -14,6 +14,7 @@ import {
 import { followersOver } from '../../../domain/trip-followers.js';
 import { statusIn, type TripFollowerState } from '../../../domain/trips.js';
 import type { SqliteDb } from './client.js';
+import { devicesOf } from './device-store.js';
 import { usable } from './friend-store.js';
 import { settle } from './lookups.js';
 import {
@@ -135,17 +136,31 @@ export class SqliteOutboxStore implements OutboxStore {
   /** Where a notice goes: a member's or a friend's account, or the address a member gave for someone at home. */
   private addressOf(row: OutboxRow, follower: TripFollowerState | null): NoticeFacts['to'] | null {
     if (follower && !follower.friend) {
-      return follower.email === null ? null : { email: follower.email, usable: true, wantsEmails: true };
+      const noPhone = { hasPhone: false, wantsCheckIns: false, device: null };
+      return follower.email === null ? null : { email: follower.email, usable: true, wantsEmails: true, ...noPhone };
     }
+    const id = follower?.friend?.id ?? row.toId;
     const account = this.db
-      .select({ email: user.email, usable: sql<number>`${usable()}`, wantsEmails: userSettings.emailNotices })
+      .select({
+        email: user.email,
+        usable: sql<number>`${usable()}`,
+        wantsEmails: userSettings.emailNotices,
+        wantsCheckIns: userSettings.pushCheckIns,
+      })
       .from(user)
       .leftJoin(userSettings, eq(userSettings.userId, user.id))
-      .where(eq(user.id, follower?.friend?.id ?? row.toId))
+      .where(eq(user.id, id))
       .get();
-    return account
-      ? { email: account.email, usable: Boolean(account.usable), wantsEmails: account.wantsEmails ?? true }
-      : null;
+    if (!account) return null;
+    const phones = devicesOf(this.db, id);
+    return {
+      email: account.email,
+      usable: Boolean(account.usable),
+      wantsEmails: account.wantsEmails ?? true,
+      hasPhone: phones.length > 0,
+      wantsCheckIns: account.wantsCheckIns ?? true,
+      device: phones.find((d) => d.id === row.deviceId) ?? null,
+    };
   }
 
   close(id: number, outcome: 'sent' | 'dropped' | 'failed'): Promise<void> {

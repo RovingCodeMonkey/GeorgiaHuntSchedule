@@ -10,7 +10,7 @@ gemini: Neon, high
 -->
 
 Status: **Todo** (Dec 22, 2026). Read the [shared design](2026-12-trips/README.md) first: it holds the comparison of
-ways to do this, with the measurements. Needs [stage 2](2026-12-trips-2-check-ins.md), whose log, `client_id`, outbox
+ways to do this, with the measurements. Needs [stage 2](../history/2026-12-trips-2-check-ins.md), whose log, `client_id`, outbox
 and notifications this uses.
 
 The owner chose this on Dec 22: "Two way and websockets. Users should be able to view messages either on the website or

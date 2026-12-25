@@ -106,6 +106,7 @@ export function AccountMenu(): JSX.Element | null {
     const { authClient } = await import('../../auth/client');
     await authClient.signOut();
     await phone?.emptyPhone(user.id);
+    if (useUiStore.getState().pushFor !== null) await (await import('../../notify/browserPush')).forgetHere();
     await refreshMe(queryClient);
     // Drop anything fetched with the old session (admin data, account settings, marks, friends, personal searches).
     dropPersonalQueries(queryClient);

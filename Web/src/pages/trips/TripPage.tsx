@@ -1,5 +1,5 @@
 import '@mantine/core/styles/Tabs.layer.css';
-import { easternTime, tripClock } from '@ga-hunts/api/trip-events';
+import { easternTime, startsBy, tripClock } from '@ga-hunts/api/trip-events';
 import {
   ActionIcon,
   Box,
@@ -59,6 +59,7 @@ import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { useFullscreenMapDialog } from '../../hooks/useFullscreenMapDialog';
 import { huntOfMark } from '../../marks/marks';
 import { useMarkLookup } from '../../marks/useMarks';
+import { NotifyCard } from '../../notify/NotifyCard';
 import { onFor, showsRightNow, statusFor } from '../../trips/core/checkIn';
 import { areaAt } from '../../trips/core/geo';
 import { downloadTripCalendar } from '../../trips/ics';
@@ -240,6 +241,8 @@ function TripLoaded({
 
   const going = trip.people.filter((p) => p.status === 'going');
   const waiting = trip.people.filter((p) => p.status === 'invited');
+  /** On already, or it starts tomorrow. */
+  const startsSoon = on || ownDates(trip, trip.me).from === startsBy(now);
 
   const openPin = (p: TripPlanDto): void => {
     setOpened(p);
@@ -491,6 +494,13 @@ function TripLoaded({
           }}
           onHeard={setHeardFrom}
         />
+      )}
+      {noSignal === null && trip.ended_at === null && (going.length > 1 || startsSoon) && (
+        <NotifyCard tripId={trip.id}>
+          {going.length > 1
+            ? 'When someone on this trip checks in or is overdue.'
+            : 'When you’re due back and haven’t checked in.'}
+        </NotifyCard>
       )}
       <DayRow trip={trip} day={shownDay} today={today} onDay={setDay} />
       <TripPlan

@@ -10,6 +10,7 @@ import type { Stores } from '../../domain/stores.js';
 import * as authSchema from './sqlite/auth-schema.js';
 import { SqliteAuditStore } from './sqlite/audit-store.js';
 import { SqliteAssistantStore } from './sqlite/assistant-store.js';
+import { SqliteDeviceStore } from './sqlite/device-store.js';
 import { SqliteHarvestStatStore } from './sqlite/harvest-stat-store.js';
 import { backupSqlite } from './sqlite/backup.js';
 import { openSqlite } from './sqlite/client.js';
@@ -111,6 +112,7 @@ export function openDatabase(
       followers: new SqliteTripFollowerStore(connection.db),
       tripDue: new SqliteTripDueStore(connection.db),
       outbox: new SqliteOutboxStore(connection.db),
+      devices: new SqliteDeviceStore(connection.db),
       zoneMaps: new SqliteZoneMapStore(connection.db),
       rut: new SqliteRutStore(connection.db),
       antlers: new SqliteAntlerStore(connection.db),

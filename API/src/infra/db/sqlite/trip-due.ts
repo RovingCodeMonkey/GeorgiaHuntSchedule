@@ -6,8 +6,17 @@ import { and, asc, eq, inArray, isNotNull, lte } from 'drizzle-orm';
 import { newNonce } from '../../../domain/link-keys.js';
 import { dueOf, DUE_STEP, isAlarm, keepsDue, nextStep, retryAt } from '../../../domain/trip-due.js';
 import { isBack, statusOf } from '../../../domain/trip-events.js';
-import { NOTICE_HOLD_MS, stepNotices, worthAnEmail, type NoticeKind } from '../../../domain/trip-notices.js';
-import { followersByEmail } from '../../../domain/trip-followers.js';
+import {
+  NOTICE_CHANNELS,
+  NOTICE_HOLD_MS,
+  noticeChannels,
+  stepNotices,
+  worthAnEmail,
+  worthANotification,
+  type NoticeChannel,
+  type NoticeKind,
+} from '../../../domain/trip-notices.js';
+import { followersTold } from '../../../domain/trip-followers.js';
 import type { DayRange } from '../../../domain/mark-days.js';
 import {
   dueIn,
@@ -20,8 +29,9 @@ import {
   type TripState,
 } from '../../../domain/trips.js';
 import type { SqliteDb } from './client.js';
+import { devicesOf } from './device-store.js';
 import type { SqliteTx } from './lookups.js';
-import { outbox, tripDue, tripEvents, tripItems, tripMembers, trips, type DueBefore } from './schema.js';
+import { outbox, tripDue, tripEvents, tripFollowers, tripItems, tripMembers, trips, type DueBefore } from './schema.js';
 import { toDue } from './trip-due-state.js';
 import { loadLatestEvents, loadTripEvents, toColumns } from './trip-log.js';
 import { loadTripState } from './trip-state.js';
@@ -39,7 +49,7 @@ const recipientKey = (to: Recipient): string => (to.followerId === null ? to.toI
 const sayerKey = (by: Sayer): string => ('userId' in by ? by.userId : `f${String(by.followerId)}`);
 const member = (toId: string): Recipient => ({ toId, followerId: null });
 const followersOf = (state: TripState, userId: string): Recipient[] =>
-  followersByEmail(state, userId).map((f) => ({ toId: userId, followerId: f.id }));
+  followersTold(state, userId).map((f) => ({ toId: userId, followerId: f.id }));
 
 interface NewNotice {
   readonly kind: NoticeKind;
@@ -52,22 +62,39 @@ interface NewNotice {
   readonly eventId?: number;
   readonly createdAt: string;
   readonly deliverAfter: string;
+  /** Not by all of `noticeChannels(kind)`. */
+  readonly channels?: readonly NoticeChannel[];
 }
 
-/** Writes notices to send. One that is there already (the same event, person and channel) stays as it is. */
+/** The account a notice goes to: a member's, or a friend's who follows one. Null for someone with a link. */
+function accountOf(tx: SqliteTx, to: Recipient): string | null {
+  if (to.followerId === null) return to.toId;
+  const row = tx
+    .select({ friendId: tripFollowers.friendId })
+    .from(tripFollowers)
+    .where(eq(tripFollowers.id, to.followerId))
+    .get();
+  return row?.friendId ?? null;
+}
+
+/**
+ * Writes notices to send: one for each of the person's phones, then the email. One that is there already (the same event,
+ * person, channel and phone) stays as it is.
+ */
 export function enqueue(tx: SqliteTx, notices: readonly NewNotice[]): number {
   let written = 0;
-  for (const n of notices) {
+  const add = (n: NewNotice, channel: NoticeChannel, deviceId: number | null): void => {
     written += tx
       .insert(outbox)
       .values({
-        key: [n.kind, n.of, recipientKey(n.to), 'email'].join(':'),
-        channel: 'email',
+        key: [n.kind, n.of, recipientKey(n.to), channel, ...(deviceId === null ? [] : [deviceId])].join(':'),
+        channel,
         kind: n.kind,
         tripId: n.tripId,
         aboutId: n.aboutId,
         toId: n.to.toId,
         followerId: n.to.followerId,
+        deviceId,
         eventId: n.eventId ?? null,
         nonce: n.nonce ?? null,
         createdAt: n.createdAt,
@@ -75,6 +102,16 @@ export function enqueue(tx: SqliteTx, notices: readonly NewNotice[]): number {
       })
       .onConflictDoNothing()
       .run().changes;
+  };
+  for (const n of notices) {
+    for (const channel of n.channels ?? noticeChannels(n.kind)) {
+      if (channel === 'email') {
+        add(n, channel, null);
+        continue;
+      }
+      const account = accountOf(tx, n.to);
+      for (const device of account === null ? [] : devicesOf(tx, account)) add(n, channel, device.id);
+    }
   }
   return written;
 }
@@ -209,7 +246,7 @@ export function settleDue(
 }
 
 /**
- * After a line about someone was written: their time, and what others hear by email. `state` is the trip before it, and
+ * After a line about someone was written: their time, and what others hear. `state` is the trip before it, and
  * `before` where they were then.
  */
 export function afterLine(
@@ -235,16 +272,17 @@ export function afterLine(
   const saidIt = sayerKey(line.by);
   const notices: NewNotice[] = saidIt === line.aboutId ? [] : [notice('marked', member(line.aboutId))];
   const after = statusOf(loadLatestEvents(tx, state.id).filter((e) => e.about.id === line.aboutId));
-  if (after?.latest.id === line.id && worthAnEmail(state, before, event)) {
+  if (after?.latest.id === line.id && worthANotification(before, event)) {
+    const channels = worthAnEmail(state, before, event) ? NOTICE_CHANNELS : (['push'] as const);
     for (const to of listeners(state, line.aboutId)) {
       const key = recipientKey(to);
-      if (key !== saidIt && !cleared.has(key)) notices.push(notice('check_in', to));
+      if (key !== saidIt && !cleared.has(key)) notices.push({ ...notice('check_in', to), channels });
     }
   }
   enqueue(tx, notices);
 }
 
-/** Who hears about someone by email: the others on the trip, and those who follow them from home. */
+/** Who hears about someone: the others on the trip, and those who follow them from home. */
 const listeners = (state: TripState, userId: string): Recipient[] => [
   ...state.members.filter((m) => m.status === 'going' && m.user.id !== userId).map((m) => member(m.user.id)),
   ...followersOf(state, userId),

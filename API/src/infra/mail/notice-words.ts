@@ -63,7 +63,7 @@ export function lateLines(
 }
 
 /** Never "is at": nobody knows where they are now. */
-function lastHeard(first: string, status: Omit<VisibleStatus, 'userId'>, now: Date): string {
+export function lastHeard(first: string, status: Omit<VisibleStatus, 'userId'>, now: Date): string {
   if (status.state === null || status.since === null) return `${first} hasn’t checked in on this trip.`;
   const at = tripClock(status.since, now);
   const by = status.heard
@@ -96,7 +96,7 @@ export function outageLines(first: string, due: TripDueState, contact: TripConta
 export function checkInSubject(full: string, line: Pick<TripLine, 'place'> & { kind: string }, clear: boolean): string {
   if (line.kind === 'home') return `${full} is home safe`;
   if (line.kind === 'not_going') return `${full} didn’t go`;
-  if (clear) return `${full} is OK`;
+  if (clear || line.kind === 'out') return `${full} is OK`;
   if (line.kind === 'arrived') return `${full} has arrived${line.place ? ` at ${placeWords(line.place)}` : ''}`;
   return line.place?.kind === 'home' ? `${full} is heading home` : `${full} is on the way`;
 }

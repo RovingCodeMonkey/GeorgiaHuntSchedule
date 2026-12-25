@@ -2,7 +2,7 @@
  * Following from home (trips, stage 2): someone who isn't going sees one member's own part of a trip, by a private link or
  * as a friend on the site. Pure. `followedTrip` is the only way any of it reaches them: no other member's name, no message,
  * no note, no name of the trip, and where a phone was only once its person is 3 hours overdue.
- * Plan: docs/plans/2026-12-trips-2-check-ins.md, section 6.
+ * Plan: docs/history/2026-12-trips-2-check-ins.md, section 6.
  */
 import type { DayRange } from './mark-days.js';
 import { DUE_STEP, tellsAt } from './trip-due.js';
@@ -78,12 +78,13 @@ const OPENED_EVERY_MS = 60 * 60_000;
 export const opensAnew = (lastOpenedAt: string | null, now: Date): boolean =>
   lastOpenedAt === null || now.getTime() - Date.parse(lastOpenedAt) >= OPENED_EVERY_MS;
 
-/** A friend, or someone whose address the member gave, until they stop the emails. */
-const getsEmails = (f: TripFollowerState): boolean => (f.email !== null || f.friend !== null) && !f.emailsStopped;
+/** By email (a friend, or someone whose address the member gave, until they stop the emails) or on a friend's phone. */
+const getsNotices = (f: TripFollowerState): boolean =>
+  f.byPhone || ((f.email !== null || f.friend !== null) && !f.emailsStopped);
 
-/** The followers of a member who get emails. */
-export const followersByEmail = (trip: TripState, userId: string): TripFollowerState[] =>
-  trip.followers.filter((f) => f.userId === userId && getsEmails(f) && stillFollows(trip, f));
+/** The followers of a member who are told what happens. */
+export const followersTold = (trip: TripState, userId: string): TripFollowerState[] =>
+  trip.followers.filter((f) => f.userId === userId && getsNotices(f) && stillFollows(trip, f));
 
 /** Whether a follower may say that they heard from the person: once the others were told, 3 hours after the time. */
 export const mayHaveHeard = (trip: TripState, userId: string): boolean => dueIn(trip, userId)?.step === DUE_STEP.told;
@@ -139,8 +140,8 @@ export interface FollowedTrip {
   readonly privateAreas: readonly (string | null)[];
   readonly lines: readonly FollowedLine[];
   readonly canSayHeard: boolean;
-  /** Whether this follower gets emails: the page says "we'll tell you" only then. */
-  readonly getsEmails: boolean;
+  /** Whether this follower gets emails or notifications: the page says "we'll tell you" only then. */
+  readonly getsNotices: boolean;
 }
 
 /** What the store loads beside the trip for its followers. */
@@ -214,7 +215,7 @@ export function followedTrip(
     privateAreas: mine.filter((i) => !followersSee(i)).map((i) => i.landName),
     lines: linesFor(events, follower, person.joinedAt ?? '', show),
     canSayHeard: mayHaveHeard(trip, id),
-    getsEmails: getsEmails(follower),
+    getsNotices: getsNotices(follower),
   };
 }
 

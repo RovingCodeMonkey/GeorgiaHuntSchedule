@@ -10,7 +10,7 @@ gemini: Neon, extra
 -->
 
 Status: **Todo** (Dec 22, 2026). Read the [shared design](2026-12-trips/README.md) first. Needs [stage
-2](2026-12-trips-2-check-ins.md); it is last before the app because it is the only part that writes to people who never
+2](../history/2026-12-trips-2-check-ins.md); it is last before the app because it is the only part that writes to people who never
 chose to be part of the trip, and because it needs other people using trips to be worth anything.
 
 ## What the user gets

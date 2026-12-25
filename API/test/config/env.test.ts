@@ -3,6 +3,7 @@ import { loadConfig } from '../../src/config/env.js';
 import { ConfigError } from '../../src/domain/errors.js';
 import { requireLlmProvider } from '../../src/infra/llm/index.js';
 import { createLogger } from '../../src/lib/logger.js';
+import { vapidEnv } from '../helpers/push.js';
 
 const logger = createLogger('error');
 
@@ -96,7 +97,40 @@ describe('loadConfig sign-in settings', () => {
     const auth = loadConfig({ ...prod, APP_URL: 'https://hunts.example.org/', SMTP_URL: 'smtps://u:p@mail:465' }).auth;
     expect(auth).toMatchObject({ appUrl: 'https://hunts.example.org', secureCookies: true });
     expect(auth?.trustedOrigins).toEqual(['https://hunts.example.org']);
-    const mailFiles = { ...prod, APP_URL: 'https://hunts.example.org', SMTP_URL: 'smtp://mail:25', MAIL_OUTBOX_DIR: 'x' };
+    const mailFiles = {
+      ...prod,
+      APP_URL: 'https://hunts.example.org',
+      SMTP_URL: 'smtp://mail:25',
+      MAIL_OUTBOX_DIR: 'x',
+    };
     expect(() => loadConfig(mailFiles)).toThrow(/MAIL_OUTBOX_DIR/);
+  });
+
+  it('takes all three keys for notifications or none, and only a pair that belongs together', () => {
+    const vapid = vapidEnv();
+    const auth = { BETTER_AUTH_SECRET: secret };
+    expect(loadConfig(auth).push).toBeNull();
+    // Notifications go to accounts: without sign-in there are none.
+    expect(loadConfig(vapid).push).toBeNull();
+    expect(loadConfig({ ...auth, ...vapid }).push).toEqual({
+      publicKey: vapid.VAPID_PUBLIC_KEY,
+      privateKey: vapid.VAPID_PRIVATE_KEY,
+      subject: 'mailto:owner@example.org',
+      outboxDir: null,
+    });
+    expect(() => loadConfig({ ...auth, ...vapid, VAPID_SUBJECT: '' })).toThrow(/VAPID_SUBJECT/);
+    expect(() => loadConfig({ ...auth, ...vapid, VAPID_SUBJECT: 'owner@example.org' })).toThrow(/mailto:/);
+    for (const wrong of [vapidEnv().VAPID_PRIVATE_KEY, vapid.VAPID_PUBLIC_KEY, 'x'.repeat(43), 'A'.repeat(43)]) {
+      expect(() => loadConfig({ ...auth, ...vapid, VAPID_PRIVATE_KEY: wrong })).toThrow(/not a pair/);
+    }
+    const live = {
+      ...auth,
+      ...vapid,
+      NODE_ENV: 'production',
+      APP_URL: 'https://hunts.example.org',
+      SMTP_URL: 'smtp://mail:25',
+    };
+    expect(loadConfig(live).push).not.toBeNull();
+    expect(() => loadConfig({ ...live, PUSH_OUTBOX_DIR: 'x' })).toThrow(/PUSH_OUTBOX_DIR/);
   });
 });

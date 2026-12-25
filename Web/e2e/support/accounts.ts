@@ -1,8 +1,8 @@
 import { execFileSync } from 'node:child_process';
 import { createHmac } from 'node:crypto';
 import { join } from 'node:path';
-import { expect, type BrowserContext, type Page } from '@playwright/test';
-import { ADMIN_E2E_ENV, API_DIR } from './admin-env';
+import { expect, type Browser, type BrowserContext, type Page, type TestInfo } from '@playwright/test';
+import { ADMIN_E2E_ENV, ADMIN_E2E_URL, API_DIR } from './admin-env';
 
 export const PASSWORD = 'correct horse battery staple e2e';
 
@@ -116,4 +116,51 @@ function base32Decode(text: string): Buffer {
   const bytes: number[] = [];
   for (let i = 0; i + 8 <= bits.length; i += 8) bytes.push(parseInt(bits.slice(i, i + 8), 2));
   return Buffer.from(bytes);
+}
+
+/** A request outside the page takes a connection of its own: the server may just have closed the last one. */
+const FRESH = { headers: { connection: 'close' } } as const;
+
+const userId = async (page: Page): Promise<string> => {
+  const me = (await (await page.request.get('/api/me')).json()) as { user: { id: string } };
+  return me.user.id;
+};
+
+/** Two friends signed in, each in a browser of their own; Kayla's address starts with `network`. */
+export async function twoFriends(
+  page: Page,
+  browser: Browser,
+  testInfo: TestInfo,
+  network = '10.0.6',
+): Promise<{
+  readonly stamp: string;
+  readonly kayla: Page;
+  readonly kaylaId: string;
+  readonly samId: string;
+  readonly close: () => Promise<void>;
+}> {
+  const project = testInfo.project.name;
+  const stamp = `${project}-${String(Date.now())}`;
+  const [samEmail, kaylaEmail] = [`sam-${stamp}@example.org`, `kayla-${stamp}@example.org`] as const;
+  const [samLink, kaylaLink] = inviteAll([samEmail, kaylaEmail], 'user');
+  if (!samLink || !kaylaLink) throw new Error('no invitations');
+  const kaylaContext = await browser.newContext({
+    ...testInfo.project.use,
+    baseURL: ADMIN_E2E_URL,
+    extraHTTPHeaders: { 'x-forwarded-for': `${network}.${project === 'phone' ? '1' : '2'}` },
+  });
+  const kayla = await kaylaContext.newPage();
+  await acceptInviteAndSignIn(page, samLink, samEmail);
+  await expect(page).toHaveURL(/\/account/);
+  await acceptInviteAndSignIn(kayla, kaylaLink, kaylaEmail);
+  await expect(kayla).toHaveURL(/\/account/);
+  const [samId, kaylaId] = [await userId(page), await userId(kayla)];
+  const asked = await page.request.post('/api/me/friends/requests', { ...FRESH, data: { user_id: kaylaId } });
+  expect(asked.ok(), String(asked.status())).toBe(true);
+  // A POST without a body needs the page's origin, as a browser sends it (the CSRF check).
+  const accepted = await kayla.request.post(`/api/me/friends/requests/${samId}/accept`, {
+    headers: { ...FRESH.headers, origin: new URL(ADMIN_E2E_URL).origin },
+  });
+  expect(accepted.ok(), String(accepted.status())).toBe(true);
+  return { stamp, kayla, kaylaId, samId, close: () => kaylaContext.close() };
 }

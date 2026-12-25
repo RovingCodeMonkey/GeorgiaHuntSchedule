@@ -112,6 +112,18 @@ Friends join it for the days, hunts and place to sleep that suit them, and each 
   - The others read "Sam's phone had no signal until 8:40 PM" under a check-in that came late (Right now, Check-ins, and the page of someone following).
   - **Sign out** is refused while a check-in waits: "Signing out would lose it."
   - A trip that isn't on the phone: "This trip isn't on your phone", with a link to **Your trips**, which lists those that are.
+- **Notifications on a phone or computer:**
+  - **Asking:** a card on the Plan tab, under Right now, and on the page of someone followed: "Hear about it on this phone" ("computer" on one), "When someone on this trip
+    checks in or is overdue.", **Turn on** and **Not now** (for that trip). It shows once someone else is going, or from the day before one's own first day. The browser's own
+    question comes only after **Turn on**. No card without signal, once the trip is over, and where they are on, blocked or impossible.
+  - **On an iPhone or iPad** in a browser, **Turn on** opens "One more step on an iPhone": Share, Add to Home Screen, open it from there. "Not worth it? You'll still get an
+    email when someone on the trip is overdue."
+  - **What they say:** short, first names, the place as its reader may see it. "Dale has arrived at Food plot stand". One per person and trip: a newer one takes the place of the
+    one before. A tap opens the trip.
+  - **"Are you back?"** has **I'm back** and **1 more hour** on it (not on iPhones, which show no buttons). A tap answers without opening the site, and the notification then says
+    "You're checked in", "We ask you again at 7:10 PM", or that the answer didn't go out.
+  - With the site closed, a check-in that waited for signal says "Your check-in went out", or why the site refused it.
+  - The choices are on the [account page](accounts-and-admin.md).
 - **People** (the tab): everyone with their face, "Made this trip", their own dates ("Dec 27–28, part of the trip",
   "Dec 26 – Jan 1, staying longer") and "can edit the trip"; someone who hasn't answered shows "Invited today" and **No
   answer yet**.

@@ -111,9 +111,10 @@ function alone<R>(run: () => Promise<R>): Promise<R> {
 
 /**
  * Sends what waits, oldest first, and stops at the first that can't go. `userId`: who is signed in, when the page knows; else
- * the site is asked, and only that user's go. Resolves to how many of theirs still wait.
+ * the site is asked, and only that user's go. `told` hears what the site said to each. Resolves to how many of theirs still
+ * wait.
  */
-export async function sendWaiting(userId?: string): Promise<number> {
+export async function sendWaiting(userId?: string, told?: (outcome: Outcome) => void): Promise<number> {
   return alone(async () => {
     const now = new Date();
     const all = await waitingCheckIns();
@@ -136,6 +137,7 @@ export async function sendWaiting(userId?: string): Promise<number> {
       const outcome = await sendOne(item);
       if (outcome === null) break;
       await finish(outcome);
+      told?.(outcome);
       left -= 1;
     }
     return left;

@@ -14,6 +14,7 @@ import { FriendSettingsSection } from './FriendSettingsSection';
 import { LinkedAssistantsSection } from './LinkedAssistantsSection';
 import { useLinkedAccounts } from './account-data';
 import { LinkedAccountsSection, SessionsSection } from './ConnectionsSection';
+import { NotificationsSection } from './NotificationsSection';
 import { PasswordSection } from './PasswordSection';
 import { ProfileSection } from './ProfileSection';
 import { SearchSettingsSection } from './SearchSettingsSection';
@@ -101,6 +102,7 @@ export function AccountPage(): JSX.Element {
           )}
           <ProfileSection user={user} />
           <FriendSettingsSection />
+          <NotificationsSection />
           <SearchSettingsSection user={user} />
           {!(needsMfa || authenticatorFirst) && <AuthenticatorSection user={user} hasPassword={hasPassword} />}
           <PasswordSection hasPassword={hasPassword} minLength={config.minPasswordLength} />
