@@ -26,7 +26,7 @@ Deer, turkey, bear, dove, ducks, quail, rabbit, squirrel and feral hog. Screensh
 - **Feral hog** has no statewide season in the booklet: the page says so, and lists the areas.
 - **At the end:** the other animals, and that the booklet is the authority, with a link to it at DNR.
 - **Between seasons** the page keeps its address and dates, says "The 2026–27 season has ended" and when the new booklet is
-  expected, and its sentence is in the past. An older hunt year reads in the past too. Screenshot: `season-ended-desktop.png`.
+  expected, and its sentence is in the past. An older hunt year reads in the past too. Screenshot: `season-ducks-ended-desktop.png`.
 - **An animal without a page:** "We have no season page for that animal", with a link to the list.
 
 ## The list (`/hunt/georgia/seasons`)
