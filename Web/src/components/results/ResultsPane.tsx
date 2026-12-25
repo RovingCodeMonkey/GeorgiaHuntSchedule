@@ -24,6 +24,7 @@ import { useUiStore } from '../../state/ui';
 import { countUse } from '../../stats/count';
 import { BackToCalendar } from '../calendar/BackToCalendar';
 import { EmptyState } from '../EmptyState';
+import { OfficialNote } from '../OfficialNote';
 import { OfflineUnavailableState } from '../OfflineUnavailableState';
 import { ActiveChips } from '../filters/ActiveChips';
 import { ShowAllHuntsButton, ShowIgnoredButton } from '../marks/ShowMarks';
@@ -426,6 +427,7 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
           }}
         />
       )}
+      {data && data.total > 0 && <OfficialNote />}
     </Stack>
   );
 }
