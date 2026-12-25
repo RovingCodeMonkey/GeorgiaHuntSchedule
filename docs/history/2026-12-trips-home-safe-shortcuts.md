@@ -1,6 +1,6 @@
 # Plan: Automatic "home safe" via iOS Shortcuts and Samsung Routines
 
-Status: **Done** (Dec 25, 2026), as one PR (#PRNUM, migration `0050_home_shortcuts`). Left for the owner: trying it on a real iPhone and a real
+Status: **Done** (Dec 25, 2026), as one PR (#258, migration `0050_home_shortcuts`). Left for the owner: trying it on a real iPhone and a real
 Samsung, and whether it may ever end an alarm (step 5 of [Trips on real phones](../plans/2026-12-trips-on-real-phones.md)).
 
 > Historical record, kept for the reasoning and how the build differed from the plan. The current rules are in
