@@ -430,11 +430,18 @@ const adminAuditRoute = createRoute({
   component: lazyRouteComponent(() => import('../pages/admin/AuditPage'), 'AuditPage'),
 });
 
+const assistantGuideRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/ai-assistant',
+  component: lazyRouteComponent(() => import('../pages/AssistantGuidePage'), 'AssistantGuidePage'),
+});
+
 const routeTree = rootRoute.addChildren([
   homeRoute,
   stateRoute.addChildren([searchRoute, harvestRoute, areaRoute]),
   oldHarvestRoute,
   oldAreaRoute,
+  assistantGuideRoute,
   loginRoute,
   forgotPasswordRoute,
   resetPasswordRoute,

@@ -24,6 +24,11 @@ test.describe('without JavaScript', () => {
     await page.getByRole('link', { name: 'Georgia hunting seasons' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Georgia hunting seasons 2026–27');
     await page.screenshot({ path: `test-results/page-text-search-${test.info().project.name}.png` });
+
+    const sitemap = await (await request.get('/sitemap.xml')).text();
+    expect(sitemap).toContain(`<loc>${PUBLIC_E2E_SITE}/ai-assistant</loc>`);
+    await page.goto('/ai-assistant');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Plan your season with an AI assistant');
   });
 });
 

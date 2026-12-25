@@ -36,4 +36,7 @@ export const ACTIONS = {
   directions: 'Directions',
   corpsPermit: 'Corps permit link',
   accountCreated: 'Account created',
+  guidePromptCopied: 'Assistant guide: prompt copied',
+  searchPromptCopied: 'Ask AI from search: prompt copied',
+  addToClaude: 'Assistant guide: Add to Claude',
 } as const;

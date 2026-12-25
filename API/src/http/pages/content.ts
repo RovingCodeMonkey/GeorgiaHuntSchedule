@@ -1,8 +1,10 @@
 /** The words of each public page. Pure: facts in (`services/public-pages.ts`), text and escaped HTML out. */
 import {
+  ASSISTANT_GUIDE_PATH,
   areaParam,
   areaPath,
   areaTitle,
+  assistantGuideTitle,
   harvestPath,
   harvestTitle,
   huntYearLabel,
@@ -120,6 +122,26 @@ export function areaContent(state: StateNames, area: AreaFacts): PageContent {
       `<p>${link(harvestPath(webName), `${stateName} WMA harvest results`)}</p>`,
     ),
     data: (siteUrl) => breadcrumbs(siteUrl, state, area.name, path),
+  };
+}
+
+export function assistantGuideContent(state: StateNames, season: number | null): PageContent {
+  const { stateName, webName } = state;
+  const year = season === null ? '' : ` ${huntYearLabel(season)}`;
+  const description =
+    `Connect Claude, ChatGPT or another AI assistant to ${stateName} Hunting Seasons${year} ` +
+    'to build a hunt plan around your dates, then review and save it here.';
+  return {
+    title: assistantGuideTitle(stateName),
+    description,
+    path: ASSISTANT_GUIDE_PATH,
+    picture: SITE_PICTURE,
+    body: page(
+      '<h1>Plan your season with an AI assistant</h1>',
+      paragraph(description),
+      `<p>${link(searchPath(webName), `${stateName} hunting seasons`)}</p>`,
+    ),
+    data: (siteUrl) => breadcrumbs(siteUrl, state, 'Plan with an AI assistant', ASSISTANT_GUIDE_PATH),
   };
 }
 

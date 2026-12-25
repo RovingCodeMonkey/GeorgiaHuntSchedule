@@ -31,6 +31,7 @@ const options: FilterOptions = {
   trophyAnimals: ['Deer'],
   landChanges: [],
   statsUrl: COUNTER,
+  assistantUrl: null,
   quickFilters: QUICK_FILTERS,
   publicLands: [{ id: 1, name: 'Allatoona WMA' }],
   animalGroups: animalGroupsOf(['Bear', 'Deer']),

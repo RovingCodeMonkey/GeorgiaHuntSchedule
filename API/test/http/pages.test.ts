@@ -77,6 +77,11 @@ describe('the public pages', () => {
       canonical: `${SITE}/hunt/georgia/harvest`,
       h1: 'Georgia WMA harvest results',
     });
+    expect(headOf(await html('/ai-assistant'))).toMatchObject({
+      title: 'Plan Georgia Hunts with an AI Assistant',
+      canonical: `${SITE}/ai-assistant`,
+      h1: 'Plan your season with an AI assistant',
+    });
     const path = `/hunt/georgia/area/${String(id)}-near-wma`;
     const area = await html(`${path}?season=2025`);
     expect(headOf(area)).toEqual({
@@ -255,6 +260,10 @@ describe('robots.txt and sitemap.xml', () => {
       '/hunt/georgia/harvest',
     ]);
     for (const path of paths) expect((await app.request(path)).status, path).toBe(200);
+
+    const withAssistants = await site({ APP_URL: `${SITE}/`, ASSISTANTS: 'on' });
+    const assistantSitemap = await (await withAssistants.app.request('/sitemap.xml')).text();
+    expect(assistantSitemap).toContain(`<loc>${SITE}/ai-assistant</loc>`);
   });
 
   it.each<Record<string, string>>([{}, { APP_URL: 'http://localhost:3000' }])(
