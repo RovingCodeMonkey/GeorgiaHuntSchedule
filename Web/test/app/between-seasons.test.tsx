@@ -33,6 +33,7 @@ const OPTIONS: FilterOptions = {
   trophyAnimals: ['Deer'],
   landChanges: [],
   statsUrl: null,
+  assistantUrl: null,
   ...SEASON_2026,
   quickFilters: QUICK_FILTERS,
   publicLands: [{ id: 1, name: 'Allatoona WMA' }],

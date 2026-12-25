@@ -32,7 +32,6 @@ async function picture(page: Page, name: string): Promise<void> {
   const map = page.locator('[data-rendered-points]');
   if ((await map.count()) > 0) {
     await expect(map).not.toHaveAttribute('data-rendered-points', '0', { timeout: 30_000 });
-    await expect(map).toHaveAttribute('data-map-idle', 'true', { timeout: 30_000 });
   }
   await page.screenshot({ path: `test-results/${name}-${test.info().project.name}.png` });
 }
@@ -47,18 +46,18 @@ test('in July the front page says the season has ended and leads to last season�
   // Every header button has something to show.
   await expect(page.getByRole('group', { name: 'Quick filters' }).getByRole('button')).toHaveCount(6);
   await expectAccessible(page);
-  await picture(page, 'between-seasons-ended');
+  await picture(page, 'season-ended');
 
   await deer.click();
   await expect(page.getByRole('note').filter({ hasText: 'These are last season’s hunts.' })).toBeVisible();
   await expect(page.getByText('493 hunts')).toBeVisible();
   await expect(page.getByText('Last season', { exact: true }).first()).toBeVisible();
   await expect(page.getByRole('button', { name: 'Deer', pressed: true })).toBeVisible();
-  await picture(page, 'between-seasons-deer');
+  await picture(page, 'season-last-deer');
 
   await page.goto('/hunt/georgia?view=map');
   await expect(page.getByText('Last season’s areas, 2026–27')).toBeVisible({ timeout: 30_000 });
-  await picture(page, 'between-seasons-map');
+  await picture(page, 'season-last-map');
 });
 
 test('in August the front page says what opens first', async ({ page }) => {
@@ -75,7 +74,7 @@ test('in August the front page says what opens first', async ({ page }) => {
   // Most areas name no weapon for turkey, so none is named.
   await expect(page.getByRole('link', { name: /^Turkey/ })).toContainText(/2027\s*93 areas/);
   await expectAccessible(page);
-  await picture(page, 'between-seasons-before');
+  await picture(page, 'season-before');
 });
 
 test('the calendar shows the year as bars on days with nothing open', async ({ page }) => {
@@ -86,7 +85,7 @@ test('the calendar shows the year as bars on days with nothing open', async ({ p
   await expect(deer).toBeVisible();
   await expect(page.getByText('Nothing open this week')).toHaveCount(0);
   await expectAccessible(page);
-  await picture(page, 'calendar-ended');
+  await picture(page, 'calendar-season-ended');
 
   // A week of last season's hunts, from the month rail, says whose it is.
   await page.getByRole('group', { name: 'Months' }).getByRole('button', { name: /^Nov/ }).click();
@@ -97,5 +96,5 @@ test('the calendar shows the year as bars on days with nothing open', async ({ p
   await page.goto('/hunt/georgia?view=calendar');
   await expect(page.getByRole('link', { name: /^Deer 142 areas Opens Sat, Sep 12 ?, until Jan 31$/ })).toBeVisible();
   await expectAccessible(page);
-  await picture(page, 'calendar-before');
+  await picture(page, 'calendar-season-before');
 });

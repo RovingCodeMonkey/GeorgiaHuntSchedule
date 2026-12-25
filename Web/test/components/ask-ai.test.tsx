@@ -9,6 +9,7 @@ import { DEFAULT_SHOW_MARKS } from '../../src/marks/marks';
 import type { ApiSearchBody } from '../../src/search/request';
 import { animalGroupsOf } from '../msw/hunts';
 import { QUICK_FILTERS } from '../msw/quickFilters';
+import { IN_SEASON } from '../msw/season';
 import { InRouter } from '../router';
 
 const filtersOf = (assistantUrl: string | null): FilterOptions => ({
@@ -25,6 +26,7 @@ const filtersOf = (assistantUrl: string | null): FilterOptions => ({
   landChanges: [],
   statsUrl: null,
   assistantUrl,
+  ...IN_SEASON,
   quickFilters: QUICK_FILTERS,
   publicLands: [{ id: 1, name: 'Allatoona WMA' }],
   animalGroups: animalGroupsOf(['Deer']),
@@ -129,7 +131,9 @@ describe('Ask an AI about these hunts', () => {
     await waitFor(() => {
       expect(screen.getByRole('status')).toHaveTextContent('Prompt copied');
     });
-    expect(await navigator.clipboard.readText()).toMatch(/^Use Georgia Hunting Seasons to look at public land deer hunts/);
+    expect(await navigator.clipboard.readText()).toMatch(
+      /^Use Georgia Hunting Seasons to look at public land deer hunts/,
+    );
     expect(await navigator.clipboard.readText()).not.toContain('33.75');
 
     // Switching to spreadsheet mode shows download steps again.

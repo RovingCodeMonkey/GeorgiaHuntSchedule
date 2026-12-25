@@ -11,6 +11,7 @@ import { AssistantGuidePage } from '../../src/pages/AssistantGuidePage';
 import { huntMark, INVITE_CONFIG, meUser } from '../msw/auth';
 import { animalGroupsOf } from '../msw/hunts';
 import { QUICK_FILTERS } from '../msw/quickFilters';
+import { IN_SEASON } from '../msw/season';
 import { InRouter } from '../router';
 
 const ASSISTANT_URL = 'https://huntgeorgia.rovingcodemonkey.io/mcp';
@@ -29,6 +30,7 @@ const filtersOf = (assistantUrl: string | null): FilterOptions => ({
   landChanges: [],
   statsUrl: null,
   assistantUrl,
+  ...IN_SEASON,
   quickFilters: QUICK_FILTERS,
   publicLands: [{ id: 1, name: 'Allatoona WMA' }],
   animalGroups: animalGroupsOf(['Deer', 'Turkey']),
