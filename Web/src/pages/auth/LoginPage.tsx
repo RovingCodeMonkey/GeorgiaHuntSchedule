@@ -19,7 +19,7 @@ import { useEffect, useState, type JSX } from 'react';
 import { z } from 'zod';
 import { authClient } from '../../auth/client';
 import { authErrorMessage, oauthErrorMessage } from '../../auth/messages';
-import { safeRedirect } from '../../auth/redirect';
+import { CONFIRMED_PATH, safeRedirect } from '../../auth/redirect';
 import { useMe, useRefreshMe } from '../../auth/session';
 import { isPausedWithoutData } from '../../api/queryState';
 import { SocialButtons } from '../../components/auth/SocialButtons';
@@ -95,7 +95,7 @@ export function LoginPage(): JSX.Element {
       const { data, error: err } = await authClient.signIn.email({ ...values, rememberMe: true });
       if (err) {
         if (err.code === 'EMAIL_NOT_VERIFIED') {
-          await authClient.sendVerificationEmail({ email: values.email, callbackURL: '/login?notice=verified' });
+          await authClient.sendVerificationEmail({ email: values.email, callbackURL: CONFIRMED_PATH });
         }
         setError(authErrorMessage(err));
         return;
@@ -218,7 +218,8 @@ export function LoginPage(): JSX.Element {
     );
   }
 
-  const notice = search.notice ? NOTICES[search.notice] : null;
+  // A confirmation link that failed comes back with both.
+  const notice = search.notice && search.error === undefined ? NOTICES[search.notice] : null;
   return (
     <AuthLayout title="Sign in">
       {notice && (

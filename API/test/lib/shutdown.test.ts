@@ -65,6 +65,28 @@ describe('shutdown', () => {
     expect(order).toEqual(['database', 'exit 0']);
   });
 
+  it('waits for what a finished request left running, but not for ever', async () => {
+    const port = await listen((_req, res) => res.end('done'));
+    let sent: (() => void) | undefined;
+    const finish = vi.fn(() => new Promise<void>((resolve) => (sent = resolve)));
+    const { shutdown, order } = shutdownOf({ drainMs: 5_000, finish });
+    expect(await ask(port)).toBe(200);
+    const ended = shutdown('SIGTERM');
+    await vi.waitFor(() => {
+      expect(finish).toHaveBeenCalledOnce();
+    });
+    expect(order).toEqual([]);
+    sent?.();
+    await ended;
+    expect(order).toEqual(['database', 'exit 0']);
+
+    // The first server has closed.
+    await listen((_req, res) => res.end('done'));
+    const stuck = shutdownOf({ finish: () => new Promise(() => undefined) });
+    await stuck.shutdown('SIGTERM');
+    expect(stuck.order).toEqual(['database', 'exit 0']);
+  });
+
   it('cuts off a request that never ends, and still closes the database', async () => {
     const arrived = once();
     const port = await listen(() => {

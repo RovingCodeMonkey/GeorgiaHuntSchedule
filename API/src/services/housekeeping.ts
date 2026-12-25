@@ -22,16 +22,35 @@ export interface HousekeepingTask {
 /** The hours (Georgia time) a run starts in, before the daily check for new data. */
 export const HOUSEKEEPING_WINDOW = { fromHour: 1, toHour: 2 } as const;
 
-/** Every task of the daily run, in order. `sourceDeps` (the server gives it): seed files are saved again too. */
+/** The sign-in service's part (`infra/auth/unverified.ts`). */
+export interface UnverifiedAccounts {
+  deleteUnverified(now: Date, signal: AbortSignal): Promise<number>;
+}
+
+/**
+ * Every task of the daily run, in order. `sourceDeps` (the server gives it): seed files are saved again too. `accounts`
+ * is null with sign-in off.
+ */
 export function housekeepingTasks(
   stores: Pick<Stores, 'clearExpiredSignIns' | 'outbox'>,
   sourceDeps: DataSourceDeps | null = null,
+  accounts: UnverifiedAccounts | null = null,
 ): HousekeepingTask[] {
   return [
     {
       name: 'expired-sign-ins',
       run: async ({ now }) => ({ ...(await stores.clearExpiredSignIns(now)) }),
     },
+    ...(accounts
+      ? [
+          {
+            name: 'unverified-accounts',
+            run: async ({ now, signal }: { now: Date; signal: AbortSignal }) => ({
+              accounts: await accounts.deleteUnverified(now, signal),
+            }),
+          },
+        ]
+      : []),
     {
       name: 'finished-trips',
       run: async ({ now }) => ({ ...(await stores.outbox.clearOldTrips(now)) }),

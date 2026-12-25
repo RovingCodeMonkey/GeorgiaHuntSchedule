@@ -45,6 +45,15 @@ export async function acceptInviteAndSignIn(page: Page, link: string, email: str
   await signIn(page, email);
 }
 
+/** Fills in and sends the "Create an account" form. */
+export async function fillRegistration(page: Page, name: string, email: string): Promise<void> {
+  await page.getByRole('textbox', { name: 'Name' }).fill(name);
+  await page.getByRole('textbox', { name: 'Email' }).fill(email);
+  await page.getByRole('textbox', { name: 'Password', exact: true }).fill(PASSWORD);
+  await page.getByRole('textbox', { name: 'Confirm password' }).fill(PASSWORD);
+  await page.getByRole('button', { name: 'Create account' }).click();
+}
+
 /** The email and password step of the sign-in page. */
 export async function signIn(page: Page, email: string): Promise<void> {
   await page.getByRole('textbox', { name: 'Email' }).fill(email);

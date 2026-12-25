@@ -179,6 +179,13 @@ export const searchSchema = z
       .regex(/^-?\d{1,2}(\.\d+)?,-?\d{1,3}(\.\d+)?$/)
       .optional()
       .catch(undefined),
+    /** From the link that confirms an email, with the reason when it failed: gone once read (`useEmailConfirmed`). */
+    notice: z.literal('verified').optional().catch(undefined),
+    error: z
+      .string()
+      .regex(/^\w{1,60}$/)
+      .optional()
+      .catch(undefined),
   })
   .transform((search) => withoutStaleSpecialtyOnly(migrateSpecifications(search)));
 

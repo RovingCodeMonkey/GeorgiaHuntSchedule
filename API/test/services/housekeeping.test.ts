@@ -52,6 +52,19 @@ describe('a housekeeping run', () => {
   });
 });
 
+describe('accounts whose email was never confirmed', () => {
+  const stores = {} as Pick<Stores, 'clearExpiredSignIns' | 'outbox'>;
+
+  it('are deleted in the daily run, and only with sign-in on', async () => {
+    const deleteUnverified = vi.fn(() => Promise.resolve(3));
+    const cleanUp = housekeepingTasks(stores, null, { deleteUnverified }).find((t) => t.name === 'unverified-accounts');
+    const { signal } = new AbortController();
+    expect(await cleanUp?.run({ now: MIDNIGHT, signal })).toEqual({ accounts: 3 });
+    expect(deleteUnverified).toHaveBeenCalledExactlyOnceWith(MIDNIGHT, signal);
+    expect(housekeepingTasks(stores).map((t) => t.name)).not.toContain('unverified-accounts');
+  });
+});
+
 describe('the daily timer', () => {
   beforeEach(() => {
     vi.useFakeTimers({ now: MIDNIGHT });

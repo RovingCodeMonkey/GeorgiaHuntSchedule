@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { writeFile } from 'node:fs/promises';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { ADMIN_E2E_URL } from './support/admin-env';
-import { acceptInviteAndSignIn, inviteAll, staffSignIn } from './support/accounts';
+import { acceptInviteAndSignIn, fillRegistration, inviteAll, staffSignIn } from './support/accounts';
 import { answerLink, putAtStep } from './support/late';
 
 /**
@@ -157,10 +157,20 @@ for (const colorScheme of ['light', 'dark'] as const) {
         await expectNoSeriousProblems(page);
       });
 
-      test('register', async ({ page }) => {
+      test('register, then "Check your email"', async ({ page, context }, testInfo) => {
+        await context.setExtraHTTPHeaders({ 'x-forwarded-for': address(testInfo.project.name, colorScheme, 9) });
         await page.goto('/register');
-        await expect(page.getByRole('main')).toBeVisible();
-        await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+        await expect(page.getByRole('heading', { level: 1, name: 'Create an account' })).toBeVisible();
+        await expectNoSeriousProblems(page);
+        await fillRegistration(page, 'Ana', `a11y-new-${testInfo.project.name}-${colorScheme}@example.org`);
+        await expect(page.getByRole('heading', { name: 'Check your email' })).toBeVisible();
+        await expectNoSeriousProblems(page);
+      });
+
+      test('search with the Sign in button', async ({ page }) => {
+        await page.goto('/hunt/georgia?view=list&when=any&animal=%5B%22Turkey%22%5D');
+        await expect(page.getByRole('banner').getByRole('link', { name: 'Sign in' })).toBeVisible();
+        await expect(page.getByText(/hunts? in 2026–2027$/)).toBeVisible();
         await expectNoSeriousProblems(page);
       });
     });

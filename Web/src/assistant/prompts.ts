@@ -63,6 +63,8 @@ export const PROMPT_KEYS = {
   period: false,
   mine: false,
   near: false,
+  notice: false,
+  error: false,
 } as const satisfies Record<keyof SearchState, boolean>;
 
 /** For an assistant that reads the downloaded file: what is in it, and what to do with it. */

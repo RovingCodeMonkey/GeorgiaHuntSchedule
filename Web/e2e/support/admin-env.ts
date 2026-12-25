@@ -30,6 +30,8 @@ export const ADMIN_E2E_PORT = e2ePort('E2E_ADMIN_PORT', 3100);
 export const ADMIN_E2E_URL = `http://127.0.0.1:${String(ADMIN_E2E_PORT)}`;
 export const API_DIR = resolve(import.meta.dirname, '..', '..', '..', 'API');
 export const ADMIN_E2E_DIR = join(tmpdir(), `ga-hunts-e2e${E2E_SLOT_SUFFIX}`);
+/** Where the server writes the emails it would send, a file each (support/outbox.ts reads them). */
+export const ADMIN_E2E_OUTBOX = join(ADMIN_E2E_DIR, 'mail');
 
 /**
  * Every setting the API reads that could reach the outside world or the real data is given here,
@@ -46,8 +48,9 @@ export const ADMIN_E2E_ENV: Readonly<Record<string, string>> = {
   BETTER_AUTH_SECRET: 'e2e-only-secret-0123456789-abcdefghij',
   APP_URL: ADMIN_E2E_URL,
   TRUSTED_ORIGINS: '',
-  SIGNUP_MODE: 'invite',
-  SMTP_URL: '', // emails go to the log
+  SIGNUP_MODE: 'open',
+  SMTP_URL: '', // emails go to the log, and to files
+  MAIL_OUTBOX_DIR: ADMIN_E2E_OUTBOX,
   PWNED_PASSWORD_CHECK: 'false', // no network
   // Each test sends its own client address (admin.spec.ts); the browser connects from localhost,
   // which stands in for a reverse proxy here.

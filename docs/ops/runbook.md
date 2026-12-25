@@ -59,7 +59,8 @@ place in S3 ruin the copy.
 About an hour, plus a day or so of waiting for DNS and for Amazon's answer about email.
 
 1. Do ["The first time"](../../infra/terraform/README.md#the-first-time): AWS, DNS, email, keys, and GitHub's secrets and variables.
-   Wait until SES has given production access. Before that, invitations only reach addresses you verified there.
+   Wait until SES has given production access. Before that, emails only reach addresses you verified there, so nobody could
+   confirm a new account. To start sooner, set the variable `SIGNUP_MODE` to `invite`; blank or `open` lets anyone sign up.
 2. Every merge into `main` already publishes an image. On GitHub, open the package `georgiahuntschedule` and make it **public**, so
    the server can fetch it without a password. It holds only public code and data.
 3. Set the repository variable `REQUIRE_EXISTING_DB` to `false`, for this one start: there is no database yet.

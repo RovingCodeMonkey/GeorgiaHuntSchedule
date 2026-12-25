@@ -7,7 +7,7 @@
  * the HTTP layer's `allow`. Better Auth's errors become the app's typed errors.
  */
 import { APIError } from 'better-auth/api';
-import type { ManagedSession, ManagedUser, UserStatus } from '../../domain/auth.js';
+import { SIGN_IN_PROVIDERS, type ManagedSession, type ManagedUser, type UserStatus } from '../../domain/auth.js';
 import {
   AppError,
   ConflictError,
@@ -92,6 +92,8 @@ export function createUserAdmin(deps: UserAdminDeps): UserAdmin {
     const accounts = await context.adapter.findMany<{ userId: string; providerId: string }>({
       model: 'account',
       where: [{ field: 'userId', operator: 'in', value: ids }],
+      // Without one, Better Auth reads 100 rows, and everyone after them would look like an unused invitation.
+      limit: ids.length * SIGN_IN_PROVIDERS.length,
     });
     return users.map((u) => {
       const providers = accounts

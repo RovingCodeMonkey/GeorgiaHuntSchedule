@@ -13,7 +13,7 @@ Going hunt; desktop with My free dates).
 
 - **Three modes, signed in only.** A first row switches **All hunts | My hunts | Availability**, with the **Friends**
   choice beside it (👥 All friends, Off, or one friend; only when the user has friends; not on Availability). Signed
-  out there is no switch and no Friends (rule 8); a `cal=mine` or `cal=availability` link shows "Sign in to plan your
+  out there is no switch and no Friends, and nothing here asks to sign in (rule 8); a `cal=mine` or `cal=availability` link shows "Sign in to plan your
   hunts".
 - **Each mode has its own zoom:** All hunts opens on a **Week**, My hunts and Availability on a **Month**; **Week | Month** switches
   (`period=week|month`, absent = the mode's own; switching modes clears it). `on=YYYY-MM-DD` (absent = today) picks the

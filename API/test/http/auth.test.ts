@@ -57,16 +57,16 @@ describe('auth-config', () => {
     const ctx = authApp({ GOOGLE_CLIENT_ID: 'g-id', GOOGLE_CLIENT_SECRET: 'g-secret' });
     expect(await (await ctx.request('/api/auth-config')).json()).toEqual({
       enabled: true,
-      signupMode: 'invite',
+      signupMode: 'open',
       providers: ['email', 'google'],
       minPasswordLength: 15,
     });
   });
 });
 
-describe('invite-only accounts (default)', () => {
+describe('invite-only accounts', () => {
   it('has no self sign-up', async () => {
-    const ctx = authApp();
+    const ctx = authApp({ SIGNUP_MODE: 'invite' });
     const res = await ctx.request('/api/auth/sign-up/email', {
       json: { email: 'new@example.org', password: PASSWORD, name: 'New' },
     });
