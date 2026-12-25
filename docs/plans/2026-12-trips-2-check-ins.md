@@ -50,7 +50,7 @@ Five PRs in this order. Each is safe to merge alone.
    What it left: "Left from the second PR" below.
 3. **Built:** `feat/trip-followers` (Opus, high / Neon, extra): section 6 (migration `0047_trip_followers`). How it works:
    [Following from home](../architecture/trips.md#following-from-home-apisrcdomaintrip-followersts-pure). What it left: "Left from the third PR" below.
-4. `feat/push-notifications` (Opus, high / Neon, high): section 7 (migration).
+4. `feat/push-notifications` (Opus, high / Neon, extra): section 7 (migration).
 5. **Built** (before the fourth, which it doesn't need): `feat/trip-offline` (Opus, high / Neon, extra): section 8. How it works:
    [Without signal](../architecture/trips.md#without-signal-websrctripscopiests-sendwaitingts-websrcswswts). What it left: "Left from the fifth PR" below.
 
