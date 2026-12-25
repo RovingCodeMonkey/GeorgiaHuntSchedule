@@ -1,8 +1,13 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import { LinkAssistantPage } from '../../src/pages/LinkAssistantPage';
 import { InRouter } from '../router';
+
+/** The answers sent to the consent address. The page's header asks for other things (the filter options) too. */
+function consentCalls(fetchMock: Mock<typeof fetch>): Parameters<typeof fetch>[] {
+  return fetchMock.mock.calls.filter(([url]) => url === '/api/auth/oauth2/consent');
+}
 
 describe('LinkAssistantPage', () => {
   const originalFetch = globalThis.fetch;
@@ -44,7 +49,7 @@ describe('LinkAssistantPage', () => {
       '',
       '/link-assistant?client_id=http%3A%2F%2Flocalhost%3A4000%2Fclient.json&sig=abc&ba_param=client_id',
     );
-    const fetchMock = vi.fn(() =>
+    const fetchMock = vi.fn<typeof fetch>(() =>
       Promise.resolve(
         new Response(JSON.stringify({ redirect: true, url: 'https://example.org/cb?error=access_denied' }), {
           status: 200,
@@ -66,14 +71,14 @@ describe('LinkAssistantPage', () => {
     await user.click(screen.getByRole('button', { name: /Continue/i }));
 
     await waitFor(() => {
-      expect(fetchMock).toHaveBeenCalledOnce();
+      expect(consentCalls(fetchMock)).toHaveLength(1);
     });
-    const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
-    expect(JSON.parse(init.body as string)).toMatchObject({ accept: false });
+    const [, init] = consentCalls(fetchMock)[0] ?? [];
+    expect(JSON.parse(init?.body as string)).toMatchObject({ accept: false });
   });
 
   it('reveals Can/Cannot permissions and sends accept=true when approving in chat', async () => {
-    const fetchMock = vi.fn(() =>
+    const fetchMock = vi.fn<typeof fetch>(() =>
       Promise.resolve(
         new Response(JSON.stringify({ redirect: true, url: 'https://claude.ai/cb?code=123' }), {
           status: 200,
@@ -96,9 +101,9 @@ describe('LinkAssistantPage', () => {
 
     await user.click(screen.getByRole('button', { name: /Continue/i }));
     await waitFor(() => {
-      expect(fetchMock).toHaveBeenCalledOnce();
+      expect(consentCalls(fetchMock)).toHaveLength(1);
     });
-    const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
-    expect(JSON.parse(init.body as string)).toMatchObject({ accept: true });
+    const [, init] = consentCalls(fetchMock)[0] ?? [];
+    expect(JSON.parse(init?.body as string)).toMatchObject({ accept: true });
   });
 });
