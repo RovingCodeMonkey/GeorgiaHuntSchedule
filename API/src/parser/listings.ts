@@ -788,7 +788,7 @@ class ListingStateMachine {
       if (!followsState) return;
       if (box.weekdays.length > 0 && cleanNote(prose.replace(this.vocab.stateSeasonText, ' ')) === '') {
         // "Wednesdays, Saturdays during" / "state season" heads the days listed below it: the same season, by its days.
-        this.ownSeason(box.animals ?? [], box.subArea);
+        this.ownSeason(box.animals, box.subArea);
         return;
       }
       this.emitProseSeason(box, text, prose, noteTags, boxNotes, proseLines);
