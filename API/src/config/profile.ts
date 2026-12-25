@@ -115,6 +115,8 @@ export interface BookletProfile {
      * (the area's line under its name, or its `a` icon). A printed weapon always wins.
      */
     readonly archeryOnlyAnimals: readonly string[];
+    /** A box's prose limiting its hunts to archery ("archery only"); group 1, when present, names the animals. */
+    readonly archeryOnlyText: RegExp;
     /**
      * Area notes saying an "Archery Only Area" is archery only for every animal ("No firearms hunting allowed").
      * There every hunt that prints no weapon takes Archery, except the animals its line excepts.

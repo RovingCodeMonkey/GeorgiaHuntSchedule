@@ -8,6 +8,7 @@ interface SeedRecord {
   readonly weapon_type: string;
   readonly start_date: string | null;
   readonly end_date: string | null;
+  readonly source_text: string;
 }
 
 function seedRecords(year: number): SeedRecord[] {
@@ -33,6 +34,29 @@ describe('committed hunt seeds', () => {
       ['2023-09-09', '2023-10-13'],
       ['2023-10-14', '2023-10-20'],
       ['2023-10-21', '2024-01-14'],
+    ]);
+  });
+
+  it.each([2023, 2024, 2025, 2026])('stores no firearms deer hunt from a line that says archery only (%i)', (year) => {
+    const wrong = seedRecords(year).filter(
+      (r) => r.animal === 'Deer' && r.weapon_type !== 'Archery' && /\barchery only\b/i.test(r.source_text),
+    );
+    expect([...new Set(wrong.map((r) => r.location_name))]).toEqual([]);
+  });
+
+  it('keeps the state season printed beside dates (Oconee 2023, Ohoopee Dunes North 2024)', () => {
+    const archery = (year: number, area: string): (string | null)[][] =>
+      seedRecords(year)
+        .filter((r) => r.location_name === area && r.animal === 'Deer' && r.weapon_type === 'Archery')
+        .map((r) => [r.start_date, r.end_date])
+        .sort();
+    expect(archery(2023, 'Oconee WMA')).toEqual([
+      ['2023-09-09', '2023-10-13'],
+      ['2023-12-01', '2024-01-14'],
+    ]);
+    expect(archery(2024, 'Ohoopee Dunes North WMA')).toEqual([
+      ['2024-09-14', '2024-10-11'],
+      ['2024-12-08', '2025-01-12'],
     ]);
   });
 

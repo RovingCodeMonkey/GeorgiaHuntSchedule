@@ -3,7 +3,7 @@
 <!-- plan
 index: Trips: the shared design (who sees what, the overdue steps, data, messaging)
 status: In progress
-next: Stages 1 and 2 are built; next is [stage 3](../2026-12-trips-3-messages.md), `feat/trip-messages`. Before announcing trips: [an evening on real phones](../2026-12-trips-on-real-phones.md)
+next: Stages 1 and 2 are built; next is stage 3, `feat/trip-messages`. Before announcing trips, the owner tries an evening on real phones (its own plan)
 mockups: yes
 build: none
 gemini: none
@@ -355,4 +355,4 @@ Decision 15 means that the website is only the first of several things that use 
 - Resolve **age policy / COPPA** (Terms + age attestation) before Stage 2 stores precise GPS, chat, and photos on a
   site that features Youth hunts.
 - Stage 1's `useTrips.ts` relies on TanStack Query refetches rather than calling `/changes`. The polling is on
-  [stage 2's list](../../history/2026-12-trips-2-check-ins.md#left-from-stage-1).
+  [stage 2's list](../../history/2026-12-trips-2-check-ins.md#left-from-stage-1-done-in-the-first-pr).

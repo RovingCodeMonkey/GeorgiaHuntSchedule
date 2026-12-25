@@ -256,6 +256,23 @@ describe('re-importing a season with staff rows', () => {
     });
   });
 
+  it('offers a staff row the archery hunt its line meant, when an older parser had made it firearms', async () => {
+    const line = 'DEER: State seasons; archery only. → Zone Green: GREEN: Firearms';
+    const stored = { specifications: ['State Season'], source_text: line };
+    await stores.hunts.importSeason(
+      season([booklet({ ...stored, weapon_type: 'Firearms', start_date: '2026-10-17', end_date: '2027-01-10' })]),
+    );
+    const { hunts } = await stores.hunts.searchHunts();
+    id = hunts.find((h) => h.weapon_type === 'Firearms')?.id ?? 0;
+    await edit({ bag_limit_notes: 'Corrected' });
+
+    const summary = await stores.hunts.importSeason(
+      season([booklet({ ...stored, start_date: '2026-10-17', end_date: '2027-01-10' })]),
+    );
+    expect(summary).toMatchObject({ rowsKept: 1, rowsInserted: 0 });
+    expect((await stores.hunts.pendingImport(id))?.values.weapon_type).toBe('Archery');
+  });
+
   it('absorbs the booklet rows a covered record matches into the staff row', async () => {
     // The booklet adds a second, overlapping deer row; then staff edit the first.
     await stores.hunts.importSeason(season([booklet(), booklet({ end_date: '2026-09-20', bag_limit_notes: 'b' })]));
