@@ -1,9 +1,9 @@
 # Plan: open design questions
 
 <!-- plan
-index: Open design questions (brand, booklet links, alerts, onboarding, more states, area-by-name, first page of results)
+index: Open design questions (brand, booklet links, alerts, onboarding, more states, area-by-name)
 status: Parked
-next: Owner picks one to turn into its own plan (pair #8 with `between-seasons`)
+next: Owner picks one to turn into its own plan
 mockups: no
 build: none
 gemini: none
@@ -30,8 +30,5 @@ design must keep. Each item needs its own plan, with its own questions answered,
 7. **Find an area by its name.** The page has no search box. Someone who types "Cedar Creek" into Google and lands here
    has to open Filters, scroll to Location and pick from a list. Many hunters arrive with a place in mind. Raised by the
    [site review](../history/2026-12-site-review.md) (Dec 22, 2026).
-8. **A better first page of results.** On Dec 22 the first screen of 1,864 hunts is squirrel, raccoon and opossum at
-   Alapaha River WMA, because everything opened Aug 15 and ties sort by name. The page already says small game fills it
-   and points to the Calendar. Options to draw: one row per area, a different default sort, or asking for an animal
-   first. [A useful front page between seasons](2026-12-between-seasons.md) changes the same screen, so design them
-   together. Raised by the same review.
+8. Answered (Dec 24, 2026): the first page of results shows one card for each area while no animal is picked
+   ([its plan](2026-12-between-seasons/README.md#pr-2-one-card-for-each-area-featarea-cards)).
