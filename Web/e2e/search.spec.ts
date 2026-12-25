@@ -281,7 +281,8 @@ test("a map area's hunts include the sub-areas it is linked to", async ({ page, 
   expect(grant).toBeDefined();
   await page.goto(`/hunt/georgia?when=any&public_land=%5B${String(grant?.id)}%5D`);
   await expect(page.getByLabel('Active filters').getByText('B. F. Grant WMA')).toBeVisible();
-  // Hunts the booklet lists under sub-area names, linked to the same land.
+  // Hunts the booklet lists under sub-area names, linked to the same land: in its one card.
+  await page.getByRole('button', { name: /^\d+ hunts at B\. F\. Grant WMA$/ }).click();
   await expect(page.getByText(/MARSH Pond/).first()).toBeVisible();
   await expect(page.getByText(/Not among .* hunts, so removed/)).toHaveCount(0);
 });
