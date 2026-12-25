@@ -1,6 +1,12 @@
 import { gunzipSync } from 'node:zlib';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { FilterOptionsResponse, HuntSearchResponse, SeasonOverviewResponse } from '../../src/http/rpc.js';
+import type {
+  FilterOptionsResponse,
+  HuntSearchResponse,
+  SeasonAreasResponse,
+  SeasonOverviewResponse,
+  SeasonPageResponse,
+} from '../../src/http/rpc.js';
 import { ResponseCache } from '../../src/http/response-cache.js';
 import type { LogFields, Logger } from '../../src/lib/logger.js';
 import { authApp, signedInUser, type AuthApp } from '../helpers/auth.js';
@@ -239,6 +245,30 @@ describe('public answers through the cache', () => {
     expect(filters.latestDates?.season).toBe(2026);
     expect(filters.regulations.bookletMonth).toBe('August');
     expect(first?.rows[0]).toMatchObject({ key: 'deer', label: 'Deer', animal: 'Deer', icon: 'deer' });
+  });
+
+  it('keeps a season page for each animal and hunt year held, and answers for the latest otherwise', async () => {
+    const page = async (path: string): Promise<SeasonPageResponse['page']> => {
+      const res = await ctx.request(`/api/seasons/${path}`);
+      expect(res.status, path).toBe(200);
+      return ((await res.json()) as SeasonPageResponse).page;
+    };
+    const latest = await page('deer');
+    expect(last()).toBe('miss');
+    expect(latest?.season).toBe(2026);
+    expect(latest?.areas.map((a) => a.name)).toContain('Near WMA');
+    // The same page, however it is asked for, so made-up years take no room.
+    for (const path of ['deer', 'Deer', 'deer?season=2026', 'deer?season=1999']) {
+      expect(await page(path)).toEqual(latest);
+      expect(last(), path).toBe('hit');
+    }
+    expect((await page('deer?season=2025'))?.season).toBe(2025);
+    expect(last()).toBe('miss');
+    expect((await ctx.request('/api/seasons/fox')).status).toBe(404);
+    expect((await ctx.request('/api/seasons/deer?season=x')).status).toBe(400);
+
+    const areas = (await (await ctx.request('/api/seasons')).json()) as SeasonAreasResponse;
+    expect(areas.areas.map((a) => a.name)).toEqual(['Far WMA', 'Near WMA', 'Other WMA']);
   });
 
   it('keeps an area page from its first visit, and builds it again after a staff change', async () => {

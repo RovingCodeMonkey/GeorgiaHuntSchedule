@@ -1,5 +1,6 @@
 /**
- * The public pages' addresses: `/hunt/<state>`, `/hunt/<state>/harvest` and `/hunt/<state>/area/<id>-<name>`.
+ * The public pages' addresses: `/hunt/<state>`, and under it `/harvest`, `/seasons`, `/seasons/<animal>` and
+ * `/area/<id>-<name>`.
  * Their titles, and the list of every page the app has. Pure and dependency-free: the server's redirects and pages and
  * the Web's links and router (`@ga-hunts/api/addresses`) share it, so both always agree. `state` is the profile's
  * `webName`.
@@ -30,6 +31,8 @@ export function parseLandId(param: string): number | null {
 
 export const searchPath = (state: string): string => `/hunt/${state}`;
 export const harvestPath = (state: string): string => `/hunt/${state}/harvest`;
+export const seasonsPath = (state: string): string => `/hunt/${state}/seasons`;
+export const seasonPath = (state: string, animal: string): string => `/hunt/${state}/seasons/${animal}`;
 export const areaPath = (state: string, area: string): string => `/hunt/${state}/area/${area}`;
 export const ASSISTANT_GUIDE_PATH = '/ai-assistant';
 
@@ -66,6 +69,8 @@ export const PAGE_ROUTES = {
   '/hunt/$state': 'public',
   '/hunt/$state/harvest': 'public',
   '/hunt/$state/area/$area': 'public',
+  '/hunt/$state/seasons': 'public',
+  '/hunt/$state/seasons/$animal': 'public',
   '/ai-assistant': 'public',
   '/': 'old',
   '/harvest': 'old',

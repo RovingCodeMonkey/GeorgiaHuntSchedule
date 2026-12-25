@@ -273,6 +273,20 @@ describe('re-importing a season with staff rows', () => {
     expect((await stores.hunts.pendingImport(id))?.values.weapon_type).toBe('Archery');
   });
 
+  it('offers a staff row the weapon its animal has where the line says archery only for another', async () => {
+    const stored = { animal: 'Small Game', source_text: 'Sept. 14-Jan. 12. Archery only for deer.' };
+    await stores.hunts.importSeason(season([booklet({ ...stored, weapon_type: 'Archery' })]));
+    const { hunts } = await stores.hunts.searchHunts({ animals: ['Small Game'] });
+    id = hunts[0]?.id ?? 0;
+    await edit({ bag_limit_notes: 'Corrected' });
+
+    const summary = await stores.hunts.importSeason(
+      season([booklet({ ...stored, weapon_type: 'Small Game Weapons' })]),
+    );
+    expect(summary).toMatchObject({ rowsKept: 1, rowsInserted: 0 });
+    expect((await stores.hunts.pendingImport(id))?.values.weapon_type).toBe('Small Game Weapons');
+  });
+
   it('absorbs the booklet rows a covered record matches into the staff row', async () => {
     // The booklet adds a second, overlapping deer row; then staff edit the first.
     await stores.hunts.importSeason(season([booklet(), booklet({ end_date: '2026-09-20', bag_limit_notes: 'b' })]));

@@ -15,7 +15,7 @@ Status: **Done** (Dec 24, 2026), in one PR (no migration). Found while building
   5 and 1 are new (the state season beside dates; Chickasawhatchee lies in two zones), and the four hunts printed beside a
   state season lose the leftover note "State season &". 2025 and 2026 are the same.
 - **Checked:** loaded over the old seeds, every booklet hunt keeps its id. The feral hog hunts at five areas follow.
-- **Left for later:** [other state-season lines read wrong](../plans/2026-12-state-season-limits.md), found on the way.
+- **Left for later:** [other state-season lines read wrong](2026-12-state-season-limits.md), found on the way.
 
 ## What is wrong
 

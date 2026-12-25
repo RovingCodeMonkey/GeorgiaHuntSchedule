@@ -23,6 +23,18 @@ export interface FirstOpening {
   readonly area: string | null;
 }
 
+/** "Duck season", from the word before it in a sentence. */
+export const seasonName = (word: string): string => `${word.charAt(0).toUpperCase()}${word.slice(1)} season`;
+
+/** The season pages' titles: here and not in `addresses.ts`, which every visitor's first load holds. */
+export const seasonsTitle = (stateName: string, season: number | null): string =>
+  `${stateName} Hunting Seasons by Animal${season === null ? '' : ` ${huntYearLabel(season)}`}`;
+/** `word`: "feral hog" as in "feral hog season". */
+export const seasonTitle = (stateName: string, word: string, season: number): string => {
+  const animal = word.replace(/\b[a-z]/g, (letter) => letter.toUpperCase());
+  return `${stateName} ${animal} Season ${huntYearLabel(season)}: Dates by WMA`;
+};
+
 const DAY_MS = 86_400_000;
 const dayStart = (iso: string): number => Date.parse(`${iso}T00:00:00Z`);
 

@@ -28,6 +28,10 @@ describe('parseDateList', () => {
     expect(fmt(input)).toEqual(expected);
   });
 
+  it('reads a month whose point stands before the day ("Jan .12")', () => {
+    expect(fmt('Sept. 14-Jan .12; archery only.')).toEqual(['9/14-1/12']);
+  });
+
   it('ignores numbers that are not part of a month-led list', () => {
     expect(fmt('Bag limit 2/person or 5/party Dog/Bear: Oct. 3-11')).toEqual(['10/3-10/11']);
     expect(fmt('Hunt is 12:00 p.m. -7:00 p.m.')).toEqual([]);

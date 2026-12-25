@@ -15,14 +15,18 @@ import {
   harvestPath,
   parseLandId,
   searchPath,
+  seasonPath,
+  seasonsPath,
   type PageMatch,
 } from '../../domain/addresses.js';
+import type { SeasonAnimal } from '../../domain/season-pages.js';
 import { isOffSeason, seasonPhase, type OffSeason, type SeasonDates } from '../../domain/season-phase.js';
 import { beforeText, endedText, seasonHeading } from '../../domain/season-words.js';
 import type { SharePictureText } from '../../domain/share-picture.js';
 import { georgiaToday } from '../../lib/georgia-today.js';
 import { areaFacts, latestSeason, listedAreas } from '../../services/public-pages.js';
 import { latestSeasonOverview } from '../../services/season-overview.js';
+import { seasonAnimal, seasonPage } from '../../services/season-pages.js';
 import { EncodedJson } from '../encoded-json.js';
 import { apiSecurityHeaders, publicBodyAndTimeout } from '../middleware/api-defaults.js';
 import type { AppDeps, AppEnv } from '../types.js';
@@ -37,6 +41,7 @@ import {
   type SeasonNotice,
 } from './content.js';
 import { fillPage, type PageContent } from './html.js';
+import { seasonContent, seasonPictureText, seasonsContent } from './season-content.js';
 
 /** The page filled in for its address; null when there is no such state or land. */
 export async function publicPage(c: Context<AppEnv>, template: string, match: PageMatch): Promise<EncodedJson | null> {
@@ -68,11 +73,23 @@ export async function publicPage(c: Context<AppEnv>, template: string, match: Pa
           profile,
           await latestSeason(stores),
           dates && isOffSeason(phase) ? await seasonNotice(deps, phase, dates) : null,
+          profile.seasonAnimals,
         ),
       );
     }
     case '/hunt/$state/harvest':
       return kept('harvest', async () => harvestContent(profile, await stores.harvestStats.seasons()));
+    case '/hunt/$state/seasons':
+      return kept('seasons', async () =>
+        seasonsContent(profile, await latestSeason(stores), profile.seasonAnimals, await listedAreas(stores)),
+      );
+    case '/hunt/$state/seasons/$animal': {
+      const animal = seasonAnimal(profile, match.params.animal ?? '');
+      if (!animal) return null;
+      const dates = await responseCache.keep('season-dates', () => stores.hunts.latestSeasonDates());
+      const ended = dates !== null && seasonPhase(dates, georgiaToday()) === 'ended';
+      return kept(`season:${animal.key}:${ended ? 'ended' : 'current'}`, () => animalContent(deps, animal, ended));
+    }
     case '/hunt/$state/area/$area': {
       const id = parseLandId(match.params.area ?? '');
       // Asked first, so made-up numbers never take room in the cache.
@@ -80,12 +97,25 @@ export async function publicPage(c: Context<AppEnv>, template: string, match: Pa
       return kept(`area:${String(id)}`, async () => {
         const area = await areaFacts(stores, id);
         if (!area) throw new Error(`Land ${String(id)} was deleted while its page was made`);
-        return areaContent(profile, area);
+        return areaContent(profile, area, profile.seasonAnimals);
       });
     }
     default:
       return null;
   }
+}
+
+async function animalContent(deps: AppDeps, animal: SeasonAnimal, ended: boolean): Promise<PageContent> {
+  const { stores, profile } = deps;
+  const season = await latestSeason(stores);
+  // Nothing imported yet: only the list of animals can be shown.
+  if (season === null) return seasonsContent(profile, season, profile.seasonAnimals, []);
+  const [facts, dates] = await Promise.all([
+    seasonPage(stores, profile, animal, season),
+    stores.hunts.latestSeasonDates(),
+  ]);
+  const notice = ended && dates ? await seasonNotice(deps, 'ended', dates) : null;
+  return seasonContent(profile, animal, facts, profile.seasonAnimals, notice);
 }
 
 async function seasonNotice(
@@ -129,6 +159,8 @@ export function mountSiteFiles(app: Hono<AppEnv>, limit: MiddlewareHandler<AppEn
       const paths = [
         searchPath(state),
         harvestPath(state),
+        seasonsPath(state),
+        ...profile.seasonAnimals.map((a) => seasonPath(state, a.key)),
         ...(config.assistants ? [ASSISTANT_GUIDE_PATH] : []),
         ...areas.map(({ id, name }) => areaPath(state, areaParam(id, name))),
       ];
@@ -158,6 +190,16 @@ export function mountSiteFiles(app: Hono<AppEnv>, limit: MiddlewareHandler<AppEn
       if (!area) throw new Error(`Land ${String(id)} was deleted while its picture was made`);
       return areaPictureText(area);
     });
+  });
+  app.get('/og/season/:file', guard, async (c) => {
+    const { profile, stores } = c.var.deps;
+    const file = c.req.param('file');
+    const animal = profile.seasonAnimals.find((a) => file === `${a.key}.png`);
+    const season = await latestSeason(stores);
+    if (!animal || season === null) return c.notFound();
+    return picture(c, `season:${animal.key}`, async () =>
+      seasonPictureText(profile, animal, await seasonPage(stores, profile, animal, season)),
+    );
   });
   // Any other: a 404, not the app's page.
   app.get('/og/*', (c) => c.notFound());

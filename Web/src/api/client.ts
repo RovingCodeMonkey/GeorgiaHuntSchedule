@@ -74,12 +74,19 @@ export type {
   RutPart,
   RutResponse,
   SearchScope,
+  SeasonArea,
+  SeasonAreasResponse,
+  SeasonDays,
   SeasonHarvestDto,
+  SeasonLine,
   SeasonOverviewDto,
   SeasonOverviewResponse,
   SeasonOverviewRowDto,
+  SeasonPage as SeasonPageDto,
+  SeasonPageResponse,
   SpringHarvestDto,
   ZoneMapResponse,
+  ZoneTable,
 } from '@ga-hunts/api/rpc';
 
 /**

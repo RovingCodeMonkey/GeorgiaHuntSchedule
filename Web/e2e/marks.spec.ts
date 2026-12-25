@@ -148,6 +148,8 @@ test('a user marks hunts, shows only Going ones everywhere, keeps the choice and
 test('a cluster card marks every hunt in it, and reads Mixed once one differs', async ({ page }, testInfo) => {
   const project = testInfo.project.name;
   const email = `cluster-marks-${project}@example.org`;
+  // The details open at once: while they slide open, a species' button moves away between the press and the release.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await acceptInviteAndSignIn(page, invite(email, 'user'), email);
   await expect(page).toHaveURL(/\/account/);
 

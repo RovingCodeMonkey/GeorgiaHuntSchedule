@@ -7,6 +7,7 @@ import type { LocationType, SpecificationTag, Weekday } from '../domain/hunt.js'
 import type { LegendEntry } from '../domain/legend.js';
 import type { QuickFilter } from '../domain/quick-filters.js';
 import type { QuotaDeadlines } from '../domain/quota-deadlines.js';
+import type { SeasonAnimal } from '../domain/season-pages.js';
 import type { RegulationsInfo } from '../domain/season-words.js';
 import type { TableSpec } from '../domain/table-spec.js';
 
@@ -79,6 +80,12 @@ export interface BookletProfile {
    */
   readonly quickFilters: readonly QuickFilter[];
 
+  /** The animals with a season page (`/hunt/<webName>/seasons/<key>`), in the order the site lists them. */
+  readonly seasonAnimals: readonly SeasonAnimal[];
+
+  /** A statewide listing that is one of the state's zones; its first group that matched is the zone's short name. */
+  readonly seasonZone: RegExp;
+
   readonly listings: {
     /** Big section titles that set the default location type for following areas. */
     readonly sectionTitles: readonly { readonly pattern: RegExp; readonly type: LocationType }[];
@@ -97,6 +104,12 @@ export interface BookletProfile {
     readonly areaInfoLine: RegExp;
     /** Text meaning "use the statewide season" (no explicit dates). */
     readonly stateSeasonText: RegExp;
+    /** The state-season wording that means only the season's last part ("2nd season" of a split waterfowl season). */
+    readonly lastSplitText: RegExp;
+    /** Prose in a part's box giving the rest of the area its season ("State season … for rest of WMA"). */
+    readonly restOfAreaText: RegExp;
+    /** An animal's own dates are its only ones ("Quail hunting on designated dates only."). */
+    readonly designatedDatesText: RegExp;
     /** Text meaning "dates are not printed here" (e.g. "visit the refuge website"). */
     readonly datesNotPublishedText: RegExp;
     /** Box/line text stating there is no season (not a parsing gap). */

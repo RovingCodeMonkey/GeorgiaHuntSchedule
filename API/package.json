@@ -118,6 +118,7 @@
     "./plan-link": "./src/domain/plan-link.ts",
     "./state": "./src/config/profiles/georgia-web-name.ts",
     "./rut": "./src/domain/rut.ts",
+    "./season-animals": "./src/config/profiles/georgia-seasons.ts",
     "./season-phase": "./src/domain/season-phase.ts",
     "./season-words": "./src/domain/season-words.ts",
     "./trip-events": "./src/domain/trip-events.ts",

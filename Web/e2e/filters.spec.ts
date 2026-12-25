@@ -11,8 +11,12 @@ const ALAPAHA = `/hunt/georgia?view=list&when=any&location_name=${list('Alapaha 
 /** Without an animal: the desktop table counts hunts, the phone's area cards "1 area · 15 hunts". */
 const ANY_COUNT = /^(1 area · )?\d+ hunts in 2026–2027$/;
 
-/** Opens the filters (drawer on phones, always visible on desktop). */
+/**
+ * Opens the filters (drawer on phones, always visible on desktop). With reduced motion, so a section opens at once: while
+ * it slides open, what is in it moves away between the press and the release of a tap.
+ */
 async function openFilters(page: Page): Promise<void> {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   if (isPhone(page)) await page.getByRole('button', { name: 'Filters' }).click();
 }
 
