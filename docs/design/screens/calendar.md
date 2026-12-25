@@ -74,6 +74,12 @@ Going hunt; desktop with My free dates).
   the animals named before the place ("Squirrel, Raccoon · 12 areas").
 - A note counts the matching hunts without published dates, which no day can show.
 - **Empty:** "Nothing open this week" (or "Nothing opens / closes this week"), plus **Next opening: Sat, Sep 12**.
+- **Between seasons** ([what that is](header-and-layout.md#between-seasons)), a week with nothing in it and no filter set shows the year
+  instead: the phase's heading and text, then "Seasons, Aug 2026 to May 2027" with a bar for each quick filter over the months.
+  Past seasons are striped, coming ones solid with a line for today. Each row gives the dates in words and is the same link as on the front
+  page; a screen reader also hears "last season" or "until Jan 31", which only the bar shows (rule 7). **Month** has it under the empty grid.
+  Screenshots: `calendar-season-ended-phone.png`, `calendar-season-before-desktop.png`.
+  - A week or month of last season's hunts, reached from the month rail, has the list's "These are last season's hunts" note above it.
 
 ## All hunts, by month
 

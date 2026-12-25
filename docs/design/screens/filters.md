@@ -10,7 +10,9 @@ paints first and is replaced in place (Back doesn't return to the bare address).
 header title later opens the default search. A link with any filter of its own always opens as written and is never
 replaced. What is saved is what the user changed (filters, Clear all, the side switch, a quick filter), a second
 after the last change; a link only opened is never saved. The hunt year, the page, the calendar's day and a shared
-location are never saved; picked dates that have fully passed come back as the default "Open now".
+location are never saved; picked dates that have fully passed come back as the default "Open now". While no public-land season is open
+([Between seasons](header-and-layout.md#between-seasons)), Open now, This weekend and Open soon are left out of what comes back, and
+**When** without a choice is Any time.
 
 Order: **Animal** and **When** stay open at the top. Under them, one line each: Deer rut (conditional), Distance from
 me, Weapon, Location, Location type, Specialty hunts and Hunt specifics. My marks (signed in), Reset all filters and the

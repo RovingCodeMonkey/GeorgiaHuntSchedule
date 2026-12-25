@@ -54,6 +54,8 @@ Part of the [design brief](../../../DESIGN.md), which holds the product, the des
     `map-card-preview-desktop.png` (Rich Mountain WMA's card under the mouse).
 - Search-point marker and a radius ring.
 - A note counting the hunts whose area has no map position (not linked to a mapped public land), so aren't drawn: "N hunts without a map position are in the list only".
+- Once the latest hunt year is over ([Between seasons](header-and-layout.md#between-seasons)), a label at the top left reads "Last season's
+  areas, 2026–27".
 
 ## County map (Statewide side)
 

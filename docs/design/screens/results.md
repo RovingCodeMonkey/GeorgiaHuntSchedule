@@ -7,6 +7,10 @@ Part of the [design brief](../../../DESIGN.md), which holds the product, the des
   least half of a page of six or more hunts, a dimmed note above the results reads "Small game seasons fill most of
   this page. Pick an animal, or see what opens when in the Calendar." with **Open the Calendar**. The order stays the
   sort's (rule 9): the note only points elsewhere.
+- **Last season's hunts:** once the latest hunt year is over ([Between seasons](header-and-layout.md#between-seasons)), a note above the list
+  reads "**These are last season's hunts.** The 2027–28 dates come with Georgia DNR's new booklet, usually in August." Each card has a
+  **Last season** badge beside its dates; the desktop table has one beside the year in the summary line. Screenshot:
+  `season-last-deer-phone.png`.
 - **Clusters** (a whole animal group picked): hunts of the group at one place, on the same dates, with the same
   weapon and tags, are **one result**. The card's title is "Small game: Squirrel, Raccoon, Opossum · Small Game
   Weapons"; a data line shows only when every species has the same one; **Details** lists each species with its own
