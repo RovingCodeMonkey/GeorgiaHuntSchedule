@@ -104,8 +104,9 @@ describe('committed county notices (seed/county-notices.json)', () => {
       .sort();
     expect(inside).toMatchInlineSnapshot(`
       [
+        "FLAT TUB WMA: Coffee",
         "GRAND BAY WMA: Lanier, Lowndes",
-        "LOLA TRACT VPA: Lowndes",
+        "LOLA TRACT VPA: Lanier, Lowndes",
         "PARADISE PFA: Berrien",
         "SPARKS CUT OFF VPA: Cook",
       ]
