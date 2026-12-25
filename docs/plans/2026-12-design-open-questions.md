@@ -31,4 +31,4 @@ design must keep. Each item needs its own plan, with its own questions answered,
    has to open Filters, scroll to Location and pick from a list. Many hunters arrive with a place in mind. Raised by the
    [site review](../history/2026-12-site-review.md) (Dec 22, 2026).
 8. Answered (Dec 24, 2026): the first page of results shows one card for each area while no animal is picked
-   ([its plan](2026-12-between-seasons/README.md#pr-2-one-card-for-each-area-featarea-cards)).
+   ([its plan](../history/2026-12-between-seasons/README.md#pr-2-one-card-for-each-area-featarea-cards)).

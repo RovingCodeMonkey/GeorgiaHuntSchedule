@@ -4,6 +4,7 @@ import {
   api,
   unwrap,
   unwrapBlob,
+  type AreaSearchResponse,
   type CalendarMonthResponse,
   type CalendarMonthSearchBody,
   type CalendarMonthsResponse,
@@ -120,6 +121,17 @@ export function useHuntSearch(body: ApiSearchBody | null): UseQueryResult<HuntSe
   return useQuery({
     queryKey: ['hunts', viewer.scope, body],
     queryFn: () => unwrap(api.hunts.search.$post({ json: body ?? { season: [] } })),
+    enabled: body !== null && viewer.ready,
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** One page of areas, each with a line per animal instead of its hunts. As `useHuntSearch` otherwise. */
+export function useAreaSearch(body: ApiSearchBody | null): UseQueryResult<AreaSearchResponse> {
+  const viewer = useSearchViewer(body);
+  return useQuery({
+    queryKey: ['hunts', 'areas', viewer.scope, body],
+    queryFn: () => unwrap(api.hunts.areas.search.$post({ json: body ?? { season: [] } })),
     enabled: body !== null && viewer.ready,
     placeholderData: keepPreviousData,
   });

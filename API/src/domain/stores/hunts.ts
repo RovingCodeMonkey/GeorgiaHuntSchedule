@@ -336,6 +336,33 @@ export interface HuntClusterResult {
   readonly hunts: StoredHunt[];
 }
 
+/** What folding hunts into areas, and an area's card, need to know of one hunt (`domain/hunt-areas.ts`). */
+export type HuntAreaFields = Pick<
+  HuntFacts,
+  'id' | 'publicLandId' | 'locationName' | 'animal' | 'weaponType' | 'startDate' | 'endDate'
+>;
+
+/** The matching hunts at one public land, or of one listing without a land. */
+export interface HuntArea<H extends HuntAreaFields = HuntAreaFields> {
+  readonly publicLandId: number | null;
+  /** In the search's order. */
+  readonly hunts: readonly H[];
+}
+
+/** An area with its miles from the search point: null without one, or at no measured land. */
+export interface PlacedArea extends HuntArea {
+  readonly miles: number | null;
+}
+
+export interface HuntAreaResult {
+  /** Areas with a matching hunt, before paging. */
+  readonly total: number;
+  /** Matching hunts before paging. */
+  readonly huntTotal: number;
+  /** One page of areas, in the search's order (an area sorts where its first hunt does). */
+  readonly areas: readonly PlacedArea[];
+}
+
 export interface LandHuntSummary {
   readonly publicLandId: number;
   readonly huntCount: number;
@@ -461,6 +488,8 @@ export interface HuntStore {
    * Without groups every hunt is a cluster of one.
    */
   searchClusters(filter: HuntFilter, page: HuntPage): Promise<HuntClusterResult>;
+  /** The search folded into areas, whatever animals are picked; paging counts areas. */
+  searchAreas(filter: HuntFilter, page: HuntPage): Promise<HuntAreaResult>;
   /** The ids of the matching hunts, in id order. */
   huntIds(filter?: HuntFilter): Promise<number[]>;
   /** The facts of every hunt of a hunt year, in id order; the antler sorts order nothing without `trophy`. */

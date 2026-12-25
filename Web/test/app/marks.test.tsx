@@ -90,6 +90,9 @@ const AREA_LAND: PublicLandDto = {
   access: null,
 };
 
+/** With animals picked, the results are a card per hunt, each with its star and Plan. */
+const DEER_AND_BEAR = `/hunt/georgia?when=any&animal=${encodeURIComponent('["Deer","Bear"]')}`;
+
 /** Search request bodies the page sent, newest last. */
 const searches: Record<string, unknown>[] = [];
 
@@ -155,7 +158,7 @@ function renderAt(url: string) {
 describe('hunt marks', () => {
   it('shows no mark buttons and sends no "marks" when signed out', async () => {
     server.use(meHandler());
-    renderAt('/hunt/georgia?when=any');
+    renderAt(DEER_AND_BEAR);
     expect(await screen.findByText('2 hunts')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /^Plan / })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /^Interested: / })).not.toBeInTheDocument();
@@ -165,7 +168,7 @@ describe('hunt marks', () => {
   it('shortlists a hunt with one tap of its star, and takes it off again', async () => {
     const user = userEvent.setup();
     const state = signedIn();
-    renderAt('/hunt/georgia?when=any');
+    renderAt(DEER_AND_BEAR);
     // Hunt 1 is already Interested; hunt 2 isn't marked.
     const allatoona = await screen.findByRole('button', { name: /^Interested: Allatoona WMA, Deer · Archery/ });
     await waitFor(() => {
@@ -191,7 +194,7 @@ describe('hunt marks', () => {
   it('marks a hunt from its plan sheet, replaces and clears the mark', async () => {
     const user = userEvent.setup();
     const state = signedIn();
-    renderAt('/hunt/georgia?when=any');
+    renderAt(DEER_AND_BEAR);
     await screen.findByRole('button', { name: /^Plan Paulding Forest WMA, Bear · Archery/ });
     // The sheet starts on Going: "Plan" is for going.
     const sheet = await openPlan(user, /^Plan Paulding Forest WMA, Bear · Archery/);
@@ -254,7 +257,7 @@ describe('hunt marks', () => {
     const user = userEvent.setup();
     signedIn();
     server.use(http.put('*/api/me/marks/:huntId', () => HttpResponse.json({ error: {} }, { status: 500 })));
-    renderAt('/hunt/georgia?when=any');
+    renderAt(DEER_AND_BEAR);
     await screen.findByRole('button', { name: /^Plan Paulding Forest WMA/ });
     await plan(user, /^Plan Paulding Forest WMA/, 'Going');
     expect(await screen.findByText('Could not save your mark. Try again.')).toBeInTheDocument();
@@ -266,7 +269,7 @@ describe('hunt marks', () => {
   it('filters searches by the account’s choice, with a chip that goes back to the default', async () => {
     const user = userEvent.setup();
     const state = signedIn({ show_marks: ['going'] }, [huntMark({ hunt_id: 1, status: 'going' })]);
-    renderAt('/hunt/georgia?when=any');
+    renderAt(DEER_AND_BEAR);
     expect(await screen.findByText('1 hunt')).toBeInTheDocument();
     expect(searches.at(-1)).toMatchObject({ marks: ['going'] });
     // The quick filters count what their buttons would open: marked hunts only.
@@ -289,7 +292,7 @@ describe('hunt marks', () => {
   it('saves the "My marks" choice from the account menu, never unticking the last box', async () => {
     const user = userEvent.setup();
     const state = signedIn();
-    renderAt('/hunt/georgia?when=any');
+    renderAt(DEER_AND_BEAR);
     await screen.findByText('2 hunts');
     await user.click(screen.getByRole('button', { name: 'Account menu' }));
     const show = await screen.findByRole('group', { name: 'My marks', hidden: true });
@@ -321,7 +324,7 @@ describe('hunt marks', () => {
       }),
       huntMark({ hunt_id: 3, status: 'interested', location_name: 'Dawson Forest WMA' }),
     ]);
-    renderAt('/hunt/georgia?when=any');
+    renderAt(DEER_AND_BEAR);
     await screen.findByText('2 hunts');
     await user.click(screen.getByRole('button', { name: 'Account menu' }));
     await user.click(await screen.findByRole('menuitem', { name: 'Add my Going hunts to my calendar', hidden: true }));
@@ -366,7 +369,7 @@ describe('hunt marks', () => {
   it('ignores a hunt: it leaves the results, and Undo brings it back', async () => {
     const user = userEvent.setup();
     const state = signedIn();
-    renderAt('/hunt/georgia?when=any');
+    renderAt(DEER_AND_BEAR);
     await screen.findByText('2 hunts');
     await plan(user, /^Plan Paulding Forest WMA/, 'Ignore');
     expect(await screen.findByText('1 hunt')).toBeInTheDocument();
@@ -385,7 +388,7 @@ describe('hunt marks', () => {
       huntMark({ hunt_id: 1, status: 'ignored' }),
       huntMark({ hunt_id: 2, status: 'ignored' }),
     ]);
-    renderAt('/hunt/georgia?when=any');
+    renderAt(DEER_AND_BEAR);
     const empty = (await screen.findByText('No hunts match these filters')).parentElement;
     if (!empty) throw new Error('no empty state');
     await user.click(await within(empty).findByRole('button', { name: 'Show ignored' }));
@@ -414,7 +417,7 @@ describe('hunt marks', () => {
         return HttpResponse.json(huntPage(hunts, { limit: 25 }) satisfies HuntSearchResponse);
       }),
     );
-    renderAt('/hunt/georgia?when=any');
+    renderAt(DEER_AND_BEAR);
     expect(await screen.findByText('Only your interested hunts are shown.')).toBeInTheDocument();
     const empty = screen.getByText('No hunts match these filters').parentElement;
     if (!empty) throw new Error('no empty state');
@@ -469,7 +472,7 @@ describe('hunt marks', () => {
   it('sets the days a mark covers, and goes back to the whole hunt', async () => {
     const user = userEvent.setup();
     const state = signedIn();
-    renderAt('/hunt/georgia?when=any');
+    renderAt(DEER_AND_BEAR);
     // Interested for the whole hunt: the star says so, and the plan button still reads "Plan".
     await screen.findByRole('button', { name: /^Plan Allatoona WMA/ });
     const dialog = await openPlan(user, /^Plan Allatoona WMA/);
@@ -504,7 +507,7 @@ describe('hunt marks', () => {
   it('marks Going days in several batches with the quick picks', async () => {
     const user = userEvent.setup();
     const state = signedIn({}, [huntMark({ hunt_id: 1, status: 'going' })]);
-    renderAt('/hunt/georgia?when=any');
+    renderAt(DEER_AND_BEAR);
     await screen.findByRole('button', { name: /^Going: Allatoona WMA/ });
     const dialog = await openPlan(user, /^Going: Allatoona WMA/);
     // The hunt runs Sep 12 (a Saturday) to Oct 16: the opening weekend, the first five days, every weekend.
@@ -536,7 +539,7 @@ describe('hunt marks', () => {
   it('names a Going hunt the planned days overlap before saving', async () => {
     const user = userEvent.setup();
     signedIn({}, [huntMark({ hunt_id: 1, status: 'going', days: [{ from: '2026-09-19', to: '2026-09-20' }] })]);
-    renderAt('/hunt/georgia?when=any');
+    renderAt(DEER_AND_BEAR);
     await screen.findByRole('button', { name: /^Plan Paulding Forest WMA/ });
     const sheet = await openPlan(user, /^Plan Paulding Forest WMA/);
     // Going for the whole hunt shares Sep 19–20 with Allatoona.
@@ -573,7 +576,7 @@ describe('hunt marks', () => {
         ],
       }),
     );
-    renderAt('/hunt/georgia?when=any');
+    renderAt(DEER_AND_BEAR);
     const bubbles = await screen.findByRole('button', {
       name: '2 friends going: Ann Archer, Bob Bow. 1 friend interested: Cy Crossbow.',
     });
@@ -587,7 +590,7 @@ describe('hunt marks', () => {
 
   it('shows no friends signed out', async () => {
     server.use(meHandler());
-    renderAt('/hunt/georgia?when=any');
+    renderAt(DEER_AND_BEAR);
     expect(await screen.findByText('2 hunts')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /friends? (going|interested)/ })).not.toBeInTheDocument();
   });
@@ -610,7 +613,7 @@ describe('hunt marks', () => {
         }),
       ),
     );
-    renderAt('/hunt/georgia?when=any');
+    renderAt(DEER_AND_BEAR);
     await screen.findByRole('button', { name: /^Plan Allatoona WMA/ });
     const dialog = await openPlan(user, /^Plan Allatoona WMA/);
     await user.click(await within(dialog).findByRole('checkbox', { name: 'Lee Woods' }));
@@ -648,7 +651,7 @@ describe('hunt marks', () => {
       ...invitesHandlers().handlers,
       http.get('*/api/me/friends', () => HttpResponse.json({ friends, incoming: [], outgoing: [] })),
     );
-    renderAt('/hunt/georgia?when=any');
+    renderAt(DEER_AND_BEAR);
     await screen.findByRole('button', { name: /^Going: Allatoona WMA/ });
     const dialog = await openPlan(user, /^Going: Allatoona WMA/);
     await within(dialog).findByRole('checkbox', { name: 'Friend 00' });

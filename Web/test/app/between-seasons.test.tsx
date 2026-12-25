@@ -12,7 +12,7 @@ import { createAppRouter } from '../../src/app/router';
 import { resetSavedSearchVisit } from '../../src/search/useSavedSearch';
 import { accountHandlers, friendMarksHandler, INVITE_CONFIG, meHandler, meUser } from '../msw/auth';
 import { calendarHandler, calendarMonthHandler, calendarMonthsHandler } from '../msw/calendar';
-import { animalGroupsOf, huntDto, huntPage } from '../msw/hunts';
+import { animalGroupsOf, ANY_SEARCH, huntDto, huntPage, searchAnswer } from '../msw/hunts';
 import { QUICK_FILTERS, quickFiltersHandler } from '../msw/quickFilters';
 import { SEASON_2026, seasonOverviewHandler } from '../msw/season';
 
@@ -46,11 +46,11 @@ const DEER: HuntDto = huntDto({ start_date: '2026-09-12', end_date: '2027-01-10'
 const searches: Record<string, unknown>[] = [];
 
 /** One deer hunt from Sep 12 to Jan 10, found by the dates searched. */
-const search = http.post('*/api/hunts/search', async ({ request }) => {
+const search = http.post(ANY_SEARCH, async ({ request }) => {
   const body = (await request.json()) as { start_date?: string; end_date?: string };
   searches.push(body);
   const open = (body.start_date ?? '') <= '2027-01-10' && (body.end_date ?? '9') >= '2026-09-12';
-  return HttpResponse.json(huntPage(open ? [DEER] : [], { limit: 25 }));
+  return HttpResponse.json(searchAnswer(request, huntPage(open ? [DEER] : [], { limit: 25 })));
 });
 
 const server = setupServer(
@@ -219,7 +219,10 @@ describe('the front page', () => {
     await userEvent
       .setup({ advanceTimers: () => undefined })
       .click(await screen.findByRole('link', { name: 'All of last season’s hunts' }));
-    expect(await screen.findByText('1 hunt')).toBeInTheDocument();
+    expect(await screen.findByText('1 area · 1 hunt')).toBeInTheDocument();
+    // Every date is searched, so the line gives the dates; the badge says whose they are.
+    expect(screen.getByText(/Sep 12 – Jan 10/)).toBeInTheDocument();
+    expect(screen.getByText('Last season')).toBeInTheDocument();
   });
 });
 
@@ -235,7 +238,7 @@ describe('what stays as it was', () => {
   it('an older year and Statewide', async () => {
     on('2027-07-15');
     const router = renderAt('/hunt/georgia?season=2025');
-    expect(await screen.findByText('1 hunt')).toBeInTheDocument();
+    expect(await screen.findByText('1 area · 1 hunt')).toBeInTheDocument();
     expect(screen.queryByText('Last season')).not.toBeInTheDocument();
     await act(() =>
       router.navigate({ to: '/hunt/$state', params: { state: 'georgia' }, search: { scope: 'statewide' } }),

@@ -1,16 +1,21 @@
 # Plan: a useful front page between seasons, and one card for each area in season
 
-<!-- plan
-index: A useful front page between seasons, and area cards in season
-status: In progress
-next: PR 1 is built; next is `feat/area-cards` (PR 2), before the first opening in August
-mockups: yes
-build: Opus, medium
-gemini: Orchestrator (Neon)
--->
+Status: **Done** (Dec 25, 2026), in two PRs: #249 (`feat/between-seasons`) and #253 (`feat/area-cards`). Found by the
+[site review](../2026-12-site-review.md). The owner chose the designs on Dec 24, 2026.
 
-Status: **In progress** (Dec 25, 2026): PR 1 is built, PR 2 is to do. Found by the [site review](../../history/2026-12-site-review.md). The owner chose the designs on
-Dec 24, 2026, so PR 2 can be built. It claims no migration.
+> Historical record, kept for the reasons behind the design. The current rules are in
+> [Between seasons](../../design/screens/header-and-layout.md#between-seasons), [Results](../../design/screens/results.md),
+> [Calendar](../../design/screens/calendar.md), [search and ranking](../../architecture/api-search-and-ranking.md) and
+> [web features](../../architecture/web-features.md).
+
+## How PR 2 differed from the plan
+
+- **Altamaha WMA** is two areas on the site, not one: the waterfowl area, which the booklet lists under four names, is one card, and
+  the Buffalo Swamp, Lewis Island and McGowan Lake tracts are another.
+- With every date searched ("Any time"), a line gives its dates ("Sep 12 – Jan 10"), since there is no first day to be open on.
+- An opened card shows 25 hunts at a time: at any time of the year an area has up to 91.
+- The opened rows are a file of their own, loaded when a card is opened. The first-load budget still went from 318 to 319 kB, because
+  every visitor's first page in season is made of these cards.
 
 | PR  | Branch                 | What                                                                | Merge before          | Claude       | Antigravity         |
 | --- | ---------------------- | ------------------------------------------------------------------- | --------------------- | ------------ | ------------------- |
@@ -133,7 +138,7 @@ so does **Statewide**, which isn't empty in July (raccoon and opossum run from J
 
 ### Wording
 
-[Season pages](../2026-12-analytics-and-seo/README.md#part-3-season-pages-featseason-pages) use the same sentences.
+[Season pages](../../plans/2026-12-analytics-and-seo/README.md#part-3-season-pages-featseason-pages) use the same sentences.
 
 | Where               | Text                                                                                                                                      |
 | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
@@ -187,7 +192,7 @@ layout and is not code to keep.
 - e2e: one spec with `page.clock.setFixedTime` in July and one in August, phone and desktop, front page and calendar, with the
   accessibility check.
 - **Docs:** `docs/design/screens/header-and-layout.md`, `results.md`, `calendar.md` and `map.md` with new screenshots,
-  `docs/architecture/web-features.md` and `api-search-and-ranking.md`, and the [help page](../2026-12-help-page.md)'s "When" section.
+  `docs/architecture/web-features.md` and `api-search-and-ranking.md`, and the [help page](../../plans/2026-12-help-page.md)'s "When" section.
 
 ## PR 2: one card for each area (`feat/area-cards`)
 
