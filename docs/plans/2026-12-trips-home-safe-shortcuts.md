@@ -5,8 +5,8 @@ index: Automatic "home safe" via iOS Shortcuts and Samsung Routines
 status: Todo
 next: After Trips stage 2, build as `feat/trip-home-shortcut` (next free migration)
 mockups: no
-build: Opus, medium
-gemini: Orchestrator (Neon)
+build: Opus, high
+gemini: Neon, extra
 -->
 
 Status: **Todo** (Dec 23, 2026). Integrated into Phase 5 (right after Trips Stage 2). One PR, next free migration

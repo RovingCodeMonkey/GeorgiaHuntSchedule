@@ -5,8 +5,8 @@ index: Plan hunts with an AI assistant
 status: In progress
 next: PR 1 merged (#224), PRs 2–3 in PR #226; test throwaway MCP App card in Claude/ChatGPT before building PR 4 (`feat/assistant-linking`)
 mockups: yes
-build: Opus, medium
-gemini: Orchestrator (Neon)
+build: Opus, high
+gemini: Neon, extra
 -->
 
 Status: **In progress** (Dec 24, 2026): PR 1 merged (#224), PRs 2–3 in PR #226; paused before PR 4's live MCP App card

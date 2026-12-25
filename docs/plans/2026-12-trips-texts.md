@@ -5,8 +5,8 @@ index: Trips: late notices by text message
 status: Parked
 next: Only if a season shows late notices being missed; then register a toll-free number and build as `feat/trip-texts` (migration)
 mockups: no
-build: none
-gemini: none
+build: later: Opus, high
+gemini: later: Neon, extra
 -->
 
 Status: **Parked** (Dec 22, 2026). The owner: check-ins and late notices go out as notifications and messages, "with
@@ -72,4 +72,4 @@ somebody else's number, and there is no text that asks for permission.
 
 - Given 1-bar rural Georgia cell reality (where SMS succeeds when HTTPS/WebPush fail and needs no iOS Home Screen
   install for family at home), consider pulling this plan right behind Stage 2 rather than leaving it parked.
-- When unparked, build `feat/trip-texts` with `Opus, high` / `Neon, high` (or `Neon, extra`).
+- When unparked, build `feat/trip-texts` with `Opus, high` / `Neon, extra`.

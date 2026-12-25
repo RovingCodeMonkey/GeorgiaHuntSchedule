@@ -6,15 +6,10 @@ what only Gemini CLI and Antigravity need is in [GEMINI.md](../../GEMINI.md).
 
 ## Model and tier selection
 
-Follow the `gemini:` column (the Antigravity column) in
-[`docs/plans/README.md`](../plans/README.md#a-model-and-effort-for-each-pr):
-
-- **`Helium, high`:** routine edits, docs, config, and small mechanical fixes.
-- **`Orchestrator (Neon)`:** default for standard multi-file features (Neon plans and reviews while Helium executes
-  edits and tests fast, handing back automatically on friction).
-- **`Neon, high`:** complex architecture, cross-cutting refactors, and tricky debugging.
-- **`Neon, extra`:** high-risk migrations, auth/security, parser edge cases, or subtle concurrency/data bugs.
-- **`none`:** manual, ops, or owner-decision items with no build work.
+Follow the `gemini:` column (the Antigravity column) in [`docs/plans/README.md`](../plans/README.md). What each setting is for, how
+to choose when a plan names none, and what to do when the setting proves too weak are in
+[Choosing a model and effort](model-choice.md), shared with Claude Code. "Later" and "No PR" in the table mean there is
+nothing to build now.
 
 Pick the tier at the start of the conversation instead of switching mid-thread.
 
@@ -48,3 +43,4 @@ Pick the tier at the start of the conversation instead of switching mid-thread.
 - **Keep `.agents/rules/*.md` flat and thin** (`trigger: glob` inlining `API/AGENTS.md`, `Web/AGENTS.md`, and
   `.claude/rules/*.md`) so only the rules matching touched paths load.
 - **Use `/learn`** to persist recurring workflow corrections instead of repeating them in prompts.
+  A lesson about the model or effort goes in [the shared guide](model-choice.md#lessons) instead, where Claude Code reads it too.

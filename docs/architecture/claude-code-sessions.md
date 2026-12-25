@@ -13,7 +13,8 @@ needs in [CLAUDE.md](../../CLAUDE.md).
    near 367,000 tokens by default, so it is a safety net and not a routine.
 3. **Coming back after more than an hour,** prefer a new session. The saved context has expired by then (after five minutes
    when paying by usage), so the first message pays full price for the whole conversation.
-4. **Choose the model and effort at the start.** Changing the model midway re-reads the whole conversation at full price.
+4. **Choose the model and effort at the start,** by [the shared guide](model-choice.md).
+   Changing the model midway re-reads the whole conversation at full price.
    Changing effort on current models doesn't.
 5. **If Claude gets the same thing wrong twice,** clear and write a better first message.
 6. **A first message that saves searching:** "Build PR 2 of docs/history/2026-12-trophy-sort/README.md. Read section 6 and the
@@ -44,7 +45,8 @@ Dec 23, 2026: the claude.ai project leads, and the threads that build run **on t
 - **Before a build's next PR starts:** CI is green, and a fresh session has run `/code-review` on this one and its findings are
   dealt with. Otherwise the next PRs build on the mistake.
 - **Stop the stack** when a choice is the owner's to make, or CI still fails after two real attempts.
-- **Each PR gets a new thread,** started with the model and effort in the plan's build order (or its `build` line).
+- **Each PR gets a new thread,** started with the model and effort in the plan's build order (or its `build` line), set explicitly
+  and named in the post that starts it. If the plan names none, [choose first](model-choice.md#choosing-for-a-pr).
 - **Merging:** only the owner, from the bottom up, with "Create a merge commit". Squashing makes the PRs above conflict. GitHub
   deletes the merged branch, and the next PR then points at `main` by itself. A stacked branch syncs with
   `npm run sync -- --onto origin/<branch below>` until then.

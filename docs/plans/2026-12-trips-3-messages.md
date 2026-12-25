@@ -5,8 +5,8 @@ index: Trips, stage 3: the trip's conversation, live both ways over WebSockets, 
 status: Todo
 next: After stage 2, build as four PRs, `feat/trip-messages` first (next free migration); the photo bucket needs the AWS deployment
 mockups: yes
-build: Opus, medium
-gemini: Orchestrator (Neon)
+build: Opus, high
+gemini: Neon, high
 -->
 
 Status: **Todo** (Dec 22, 2026). Read the [shared design](2026-12-trips/README.md) first: it holds the comparison of
@@ -43,7 +43,7 @@ The look comes from the site's own parts (Mantine). No chat library.
 
 ## Branches
 
-1. `feat/trip-messages` (Opus, medium / Orchestrator (Neon)): sections 1 and 2 (migration).
+1. `feat/trip-messages` (Opus, high / Neon, high): sections 1 and 2 (migration).
 2. `feat/trip-live` (Opus, high / Neon, extra): sections 3 to 5 (`ws`, a new package in the API).
 3. `feat/trip-photos` (Opus, high / Neon, extra): section 6 (migration, and a bucket).
 4. `feat/trip-reports` (Opus, medium / Orchestrator (Neon)): section 7 (reporting, moderation UI, and audit log).

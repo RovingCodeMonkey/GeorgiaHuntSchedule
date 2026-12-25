@@ -5,8 +5,8 @@ index: Read an archived source file again after a parser fix
 status: Parked
 next: Only when a parser fix needs an old file that DNR no longer offers
 mockups: no
-build: none
-gemini: none
+build: later: Opus, medium
+gemini: later: Orchestrator (Neon)
 -->
 
 Status: **Parked** (Dec 24, 2026). The optional step 5 of [raw source files in S3](../history/2026-12-source-archive-s3.md), left out
