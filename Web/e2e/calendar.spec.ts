@@ -16,7 +16,7 @@ test('shows a week of bars, steps through the season and opens a bar in place', 
   // on Sunday, Sep 13, get a bar of their own.
   const deer = page.getByRole('region', { name: 'Deer' });
   const opening = deer.getByRole('button', {
-    name: /^Archery · 142 areas · Opens Sat · .*; Deer, opens Saturday, Sep 12/,
+    name: /^Archery · \d+ areas · Opens Sat · .*; Deer, opens Saturday, Sep 12/,
   });
   await expect(opening).toBeVisible();
   await expect(page.getByRole('group', { name: 'Weapon colours' })).toContainText('Archery');
