@@ -50,6 +50,7 @@ const options = (season: number | null): FilterOptions => ({
   trophyAnimals: ['Deer'],
   landChanges: [],
   statsUrl: null,
+  assistantUrl: null,
   quickFilters: QUICK_FILTERS,
   publicLands: [{ id: 1, name: 'Allatoona WMA' }],
   animalGroups: animalGroupsOf(season === 2024 ? ['Deer'] : ['Bear', 'Deer']),

@@ -2,8 +2,10 @@
  * The prompts hunters paste into their own AI assistant. Pure. A location is never written into one: the assistant asks
  * where the hunter is driving from.
  */
+import { huntYearLabel } from '@ga-hunts/api/addresses';
 import dayjs from 'dayjs';
 import type { AnimalGroup } from '../api/client';
+import { daysSummary, type DayRange } from '../marks/days';
 import { HUNT_MARKS, MARK_LABELS, type HuntMark, type MarkView } from '../marks/marks';
 import { rutChipLabel, rutFilterAvailable } from '../rut/rut';
 import { countyLabel, filterValueLabel, landLabel, radiusLabel } from '../search/chipLabels';
@@ -67,22 +69,33 @@ export const PROMPT_KEYS = {
   error: false,
 } as const satisfies Record<keyof SearchState, boolean>;
 
-/** For an assistant that reads the downloaded file: what is in it, and what to do with it. */
-export function searchPrompt(search: SearchState, facts: SearchPromptFacts): string {
-  const { hunts, dates, season } = facts;
+/** What the search sentence starts with, without the trailing punctuation. */
+function searchLead(search: SearchState, facts: SearchPromptFacts): {
+  readonly what: string;
+  readonly open: string;
+  readonly year: string;
+  readonly undated: string;
+  readonly filters: string[];
+} {
+  const { dates, season } = facts;
   const side = scopeOf(search) === 'public' ? 'public land' : 'statewide';
   const animals = [
     ...(search.animal_group ?? []).map((v) => filterValueLabel('animal_group', v, facts.groups)),
     ...(search.animal ?? []),
   ].map((name) => name.toLowerCase());
-  const what = [side, joined(animals, 'and'), hunts === 1 ? 'hunt' : 'hunts'].filter((part) => part !== '').join(' ');
+  const what = [side, joined(animals, 'and'), facts.hunts === 1 ? 'hunt' : 'hunts'].filter((part) => part !== '').join(' ');
   const open = openWords(dates);
   // Two dates say the year already.
   const year = season === null || (dates.start && dates.end) ? '' : ` in the ${seasonLabel(season)} hunt year`;
   const undated = open !== '' && search.include_undated ? ', and hunts without published dates' : '';
-  const filters = otherFilters(search, facts);
+  return { what, open, year, undated, filters: otherFilters(search, facts) };
+}
+
+/** For an assistant that reads the downloaded file: what is in it, and what to do with it. */
+export function searchPrompt(search: SearchState, facts: SearchPromptFacts): string {
+  const { what, open, year, undated, filters } = searchLead(search, facts);
   return [
-    `The attached file from Georgia Hunting Seasons lists ${hunts.toLocaleString('en-US')} ${what}${open}${year}${undated}.`,
+    `The attached file from Georgia Hunting Seasons lists ${facts.hunts.toLocaleString('en-US')} ${what}${open}${year}${undated}.`,
     filters.length > 0 ? `I also filtered by: ${filters.join('; ')}.` : '',
     specialtyWords(search),
     markWords(facts.marks),
@@ -93,6 +106,201 @@ export function searchPrompt(search: SearchState, facts: SearchPromptFacts): str
     .filter((sentence) => sentence !== '')
     .join(' ');
 }
+
+/** For an assistant connected to `/mcp`: the same filters in words, with no file count or location. */
+export function connectedSearchPrompt(search: SearchState, facts: SearchPromptFacts): string {
+  const side = scopeOf(search) === 'public' ? 'public land' : 'statewide';
+  const animals = [
+    ...(search.animal_group ?? []).map((v) => filterValueLabel('animal_group', v, facts.groups)),
+    ...(search.animal ?? []),
+  ].map((name) => name.toLowerCase());
+  const what = [side, joined(animals, 'and'), 'hunts'].filter((part) => part !== '').join(' ');
+  const { open, year, undated, filters } = searchLead(search, facts);
+  return [
+    `Use Georgia Hunting Seasons to look at ${what}${open}${year}${undated}.`,
+    filters.length > 0 ? `I also filtered by: ${filters.join('; ')}.` : '',
+    specialtyWords(search),
+    markWords(facts.marks),
+    'Help me choose between them. Ask me where I am driving from and what matters most, then build a plan and show it to me before you save anything.',
+  ]
+    .filter((sentence) => sentence !== '')
+    .join(' ');
+}
+
+// ----- Guide page prompt builder ----------------------------------------------------------------
+
+export type PlanAnimal = 'deer' | 'turkey';
+export type PlanDays = 'we' | 'any' | 'dates';
+export type PlanMiles = 'any' | '60' | '120';
+export type PlanPriority = 'rut' | 'bonus' | 'success' | 'near';
+export type PlanPresetId = 'rut' | 'home' | 'week' | 'new';
+
+export interface PlanPromptAnswers {
+  readonly animal: PlanAnimal;
+  readonly days: PlanDays;
+  readonly dates: string;
+  readonly miles: PlanMiles;
+  readonly town: string;
+  readonly priorities: readonly PlanPriority[];
+  readonly quota: boolean;
+  readonly rules: boolean;
+}
+
+export interface PlanPreset {
+  readonly id: PlanPresetId;
+  readonly label: string;
+  readonly set: Omit<PlanPromptAnswers, 'dates' | 'town'>;
+}
+
+export const PLAN_PRESETS: readonly PlanPreset[] = [
+  {
+    id: 'rut',
+    label: 'Peak rut and bonus',
+    set: { animal: 'deer', days: 'we', miles: 'any', priorities: ['rut', 'bonus'], quota: true, rules: false },
+  },
+  {
+    id: 'home',
+    label: 'Close to home',
+    set: { animal: 'deer', days: 'we', miles: '60', priorities: ['near', 'success'], quota: false, rules: false },
+  },
+  {
+    id: 'week',
+    label: 'A week off',
+    set: { animal: 'deer', days: 'dates', miles: 'any', priorities: ['rut', 'success'], quota: false, rules: true },
+  },
+  {
+    id: 'new',
+    label: 'New to public land',
+    set: { animal: 'deer', days: 'we', miles: '60', priorities: ['near'], quota: false, rules: true },
+  },
+];
+
+export interface PriorityOption {
+  readonly id: PlanPriority;
+  readonly label: string;
+  readonly promptWord: string;
+  readonly deerOnly: boolean;
+}
+
+export const PRIORITY_OPTIONS: readonly PriorityOption[] = [
+  { id: 'rut', label: 'Peak rut', promptWord: 'time in peak rut', deerOnly: true },
+  { id: 'bonus', label: 'Bonus hunts', promptWord: 'bonus hunts', deerOnly: false },
+  { id: 'success', label: 'Success rate', promptWord: 'success rate', deerOnly: true },
+  { id: 'near', label: 'Short drives', promptWord: 'short drives', deerOnly: false },
+];
+
+export const visiblePriorities = (animal: PlanAnimal): readonly PriorityOption[] =>
+  PRIORITY_OPTIONS.filter((option) => animal === 'deer' || !option.deerOnly);
+
+const PRIORITY_WORDS: Readonly<Record<PlanPriority, string>> = {
+  rut: 'time in peak rut',
+  bonus: 'bonus hunts',
+  success: 'success rate',
+  near: 'short drives',
+};
+
+export const DEFAULT_PLAN_ANSWERS: PlanPromptAnswers = {
+  animal: 'deer',
+  days: 'we',
+  dates: 'November 7 to 15',
+  miles: 'any',
+  town: '',
+  priorities: ['rut', 'bonus'],
+  quota: true,
+  rules: false,
+};
+
+/** Builds the season-planning prompt matching `GuideBuilder.html`. Town is pasted client-side only. */
+export function planPrompt(answers: PlanPromptAnswers, season: number | null): string {
+  const deer = answers.animal === 'deer';
+  const seasonText = season === null ? 'the current season' : `the ${huntYearLabel(season)} season`;
+  const trimmedDates = answers.dates.trim();
+  const trimmedTown = answers.town.trim();
+  const daysLine =
+    answers.days === 'we'
+      ? 'I will mostly hunt weekends.'
+      : answers.days === 'any'
+        ? 'I can hunt any day of the week.'
+        : trimmedDates !== ''
+          ? `I can hunt ${trimmedDates}.`
+          : 'Ask me which dates I can hunt.';
+  const milesLine =
+    answers.miles === 'any'
+      ? 'Anywhere in the state is fine.'
+      : trimmedTown !== ''
+        ? `Stay within ${answers.miles} miles of ${trimmedTown}.`
+        : `Stay within ${answers.miles} miles of where I leave from (ask me my town).`;
+  const wants = answers.priorities.filter((w) => deer || (w !== 'rut' && w !== 'success'));
+  const wantsLine =
+    wants.length > 1
+      ? `What matters most, in order: ${wants.map((w) => PRIORITY_WORDS[w]).join(', then ')}.`
+      : wants.length === 1 && wants[0] !== undefined
+        ? `What matters most is ${PRIORITY_WORDS[wants[0]]}.`
+        : '';
+  return [
+    `Use Georgia Hunting Seasons to build me a ${deer ? 'deer' : 'spring turkey'} hunt plan for ${seasonText}.`,
+    daysLine,
+    milesLine,
+    wantsLine,
+    answers.quota ? 'List quota hunts worth applying for separately, with their deadlines.' : 'Leave out quota hunts.',
+    answers.rules ? 'Explain the sign-in, antler and weapon rules at each area.' : '',
+    'Ask me if anything is unclear, and show me the plan before you save anything.',
+  ]
+    .filter((sentence) => sentence !== '')
+    .join(' ');
+}
+
+/** Second Saturday of November in `season` (e.g. `2026` → `"November 14"`). */
+export function exampleSeasonSaturday(season: number): string {
+  const nov1 = dayjs(`${String(season)}-11-01`);
+  const daysToFirstSaturday = (6 - nov1.day() + 7) % 7;
+  return nov1.add(daysToFirstSaturday + 7, 'day').format('MMMM D');
+}
+
+export interface FollowUpPrompt {
+  readonly title: string;
+  readonly text: string;
+}
+
+export function followUpPrompts(season: number): readonly FollowUpPrompt[] {
+  const saturday = exampleSeasonSaturday(season);
+  return [
+    {
+      title: 'Change it',
+      text: `I can’t hunt ${saturday}. What is the next best choice for that weekend?`,
+    },
+    {
+      title: 'Check it',
+      text: 'For each area, tell me the sign-in, antler and weapon rules, and any notices.',
+    },
+    {
+      title: 'Improve it',
+      text: 'Which quota hunts would make this plan better, and when do applications close?',
+    },
+    {
+      title: 'Save it',
+      text: 'This looks good. Give me the link to review and save it.',
+    },
+  ];
+}
+
+/** Formats unbooked free day ranges for the `Your dates` input (`"Dec 24–25, Dec 29 – Jan 3"`). */
+export function formatFreeDatesForPrompt(ranges: readonly DayRange[]): string {
+  return daysSummary(ranges);
+}
+
+/** Claude's custom-connector install link (`connectorName` and `connectorUrl` pre-filled). */
+export function claudeInstallUrl(assistantUrl: string, name = 'Georgia Hunting Seasons'): string {
+  const params = new URLSearchParams({
+    modal: 'add-custom-connector',
+    connectorName: name,
+    connectorUrl: assistantUrl,
+  });
+  return `https://claude.ai/customize/connectors?${params.toString()}`;
+}
+
+/** Empty Claude chat URL so the prompt and town never enter a link. */
+export const CLAUDE_NEW_CHAT_URL = 'https://claude.ai/new';
 
 /** The filters that the first sentence doesn't say: values of one are alternatives, except where it says "and". */
 function otherFilters(search: SearchState, { groups, landNames, hasDistance }: SearchPromptFacts): string[] {

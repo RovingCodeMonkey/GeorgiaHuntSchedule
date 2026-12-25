@@ -13,8 +13,18 @@ import {
   type MantineColorScheme,
 } from '@mantine/core';
 import { useClipboard } from '@mantine/hooks';
-import { IconCheck, IconDeviceDesktop, IconDotsVertical, IconMoon, IconShare, IconSun } from '@tabler/icons-react';
+import {
+  IconCheck,
+  IconDeviceDesktop,
+  IconDotsVertical,
+  IconMoon,
+  IconShare,
+  IconSparkles,
+  IconSun,
+} from '@tabler/icons-react';
+import { Link } from '@tanstack/react-router';
 import { lazy, Suspense, type JSX } from 'react';
+import { useAllFilterOptions } from '../../api/queries';
 import { ACCENT_IDS, ACCENTS, accentSwatch, PAGE_BACKGROUND } from '../../app/themes';
 import { shareableUrl } from '../../search/share';
 import { useMe } from '../../auth/session';
@@ -51,6 +61,7 @@ export function SettingsMenu({ share: shareKind = 'search' }: { readonly share?:
   const shareWithLocation = useUiStore((s) => s.shareWithLocation);
   const userLocation = useUiStore((s) => s.userLocation);
   const staff = useMe().data?.user?.staff === true;
+  const assistantUrl = useAllFilterOptions().data?.assistantUrl ?? null;
   const name = shareKind ? 'Share and settings' : 'Settings';
 
   const share = (): void => {
@@ -82,6 +93,19 @@ export function SettingsMenu({ share: shareKind = 'search' }: { readonly share?:
               closeMenuOnClick
             >
               {clipboard.copied ? 'Link copied' : SHARE_LABELS[shareKind]}
+            </Menu.Item>
+            <Menu.Divider />
+          </>
+        )}
+        {assistantUrl !== null && (
+          <>
+            <Menu.Item
+              component={Link}
+              to="/ai-assistant"
+              leftSection={<IconSparkles size={16} />}
+              closeMenuOnClick
+            >
+              Plan with an AI assistant
             </Menu.Item>
             <Menu.Divider />
           </>

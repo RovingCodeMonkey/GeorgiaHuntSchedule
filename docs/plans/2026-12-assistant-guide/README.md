@@ -3,13 +3,13 @@
 <!-- plan
 index: Guide and prompts for using an AI assistant
 status: In progress
-next: PR 1 is built; `feat/assistant-guide` follows PR 3 of the AI assistant plan
+next: PR 2 (`feat/assistant-guide`) built; run "Try the prompts for real" against a tunnel before merging, then move to history
 mockups: yes
 build: Opus, medium
 gemini: Orchestrator (Neon)
 -->
 
-Status: **In progress**. PR 1 is built (Dec 24, 2026); PR 2 waits for the planning plan. Two PRs, no migration. Builds on
+Status: **In progress**. PR 1 is built (Dec 24, 2026); PR 2 (`feat/assistant-guide`) is built and awaits "Try the prompts for real" against a tunnel before merge. Two PRs, no migration. Builds on
 [Plan hunts with an AI assistant](../2026-12-ai-hunt-planning/README.md), called "the planning plan" below.
 
 ## Why

@@ -4,7 +4,7 @@ import { SEARCH_LINK } from '../../app/addresses';
 import { AnchorLink } from '../AnchorLink';
 import { AccountMenu } from './AccountMenu';
 import { OfflineBanner } from './OfflineBanner';
-import { SettingsMenu } from './SettingsMenu';
+import { SettingsMenu, type ShareKind } from './SettingsMenu';
 import { HEADER_HEIGHT } from './sizes';
 import { MAIN_CONTENT_ID, SkipLink } from './SkipLink';
 import { TripStripSlot } from './TripStripSlot';
@@ -15,6 +15,7 @@ export function PageShell({
   navbar,
   navbarOpened = false,
   burger,
+  share = false,
 }: {
   readonly children: ReactNode;
   /** Optional side navigation (the admin area). */
@@ -22,6 +23,8 @@ export function PageShell({
   readonly navbarOpened?: boolean;
   /** Phone/tablet toggle for the navbar, shown at the left of the header. */
   readonly burger?: ReactNode;
+  /** What the ⋮ menu's share item shares (default: nothing, for signed-in pages). */
+  readonly share?: ShareKind;
 }): JSX.Element {
   return (
     <AppShell
@@ -47,7 +50,7 @@ export function PageShell({
           </Group>
           <Group gap="xs" wrap="nowrap">
             <AccountMenu />
-            <SettingsMenu share={false} />
+            <SettingsMenu share={share} />
           </Group>
         </Group>
       </AppShell.Header>
