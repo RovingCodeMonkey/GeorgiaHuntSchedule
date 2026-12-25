@@ -11,6 +11,7 @@ import { createQueryClient } from '../../src/app/providers';
 import { createAppRouter } from '../../src/app/router';
 import { useUiStore } from '../../src/state/ui';
 import type { SavedTrip } from '../../src/trips/core/waiting';
+import type { WaitingCheckIn } from '../../src/trips/core/waitingItem';
 import { keepCheckIn, savedTrips, saveTrip, waitingCheckIns } from '../../src/trips/phoneStore';
 import {
   freeDaysHandlers,
@@ -44,6 +45,20 @@ const copy = (trip: TripDto, user: typeof SAM = SAM): SavedTrip => ({
   lands: [],
   at: SAVED,
 });
+
+/** Sam's check-in, still on the phone. */
+const HOME_SAFE: WaitingCheckIn = {
+  client_id: 'tap-00001',
+  user_id: SAM.id,
+  trip_id: 5,
+  at: NOW,
+  said: { draft: { what: 'home' } },
+  shown: { state: 'home', place: null, back_by: null },
+  phone: null,
+  tried: false,
+  by_itself: false,
+  refused: null,
+};
 
 const sam = (over: Partial<MeUser> = {}): MeUser =>
   meUser({ id: SAM.id, role: 'user', staff: false, name: SAM.name, ...over });
@@ -176,13 +191,16 @@ describe('without signal', () => {
 describe('with signal', () => {
   it('the site’s word on who is signed in comes first: signed out, no trip opens from the phone', async () => {
     await onPhone(copy(onTrip()));
+    await keepCheckIn(HOME_SAFE);
+    await keepCheckIn({ ...HOME_SAFE, client_id: 'month-old', at: '2026-11-20T19:00:00Z' });
     server.use(meHandler());
     renderAt('/trips/5');
     expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument();
     expect(screen.queryByText('Seminole and Silver Lake')).not.toBeInTheDocument();
-    // And the copy goes.
+    // And the copy goes. A check-in waits for its user to sign in again, but not for ever.
     await waitFor(async () => {
       expect(await savedTrips()).toEqual([]);
+      expect((await waitingCheckIns()).map((i) => i.client_id)).toEqual(['tap-00001']);
     });
   });
 
@@ -230,18 +248,7 @@ describe('signing out', () => {
 
   it('waits for a check-in that is still on the phone', async () => {
     await onPhone(copy(onTrip()));
-    await keepCheckIn({
-      client_id: 'tap-00001',
-      user_id: SAM.id,
-      trip_id: 5,
-      at: NOW,
-      said: { draft: { what: 'home' } },
-      shown: { state: 'home', place: null, back_by: null },
-      phone: null,
-      tried: false,
-      by_itself: false,
-      refused: null,
-    });
+    await keepCheckIn(HOME_SAFE);
     useTripServer(() => onTrip(), sam({ phone_trips: [{ id: 5, rev: 3 }] }));
     server.use(http.post('*/api/trips/:id/check-ins', () => HttpResponse.error()));
     const user = userEvent.setup();

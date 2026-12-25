@@ -10,6 +10,7 @@ import { meQuery } from '../auth/session';
 import { useUiStore } from '../state/ui';
 import { tripLandIds, type TripDto } from './core/plan';
 import { copyIsOver, savedList, type SavedTrip } from './core/waiting';
+import { waitedTooLong } from './core/waitingItem';
 import { dropCheckIns, dropTrips, savedTrips, saveTrip, waitingCheckIns } from './phoneStore';
 import { sendWaiting, tellCheckInNews } from './sendWaiting';
 import { cachedTrip, PHONE_USER_KEY, TRIP_KEY, tripLogQuery, tripQuery, TRIPS_KEY, type PhoneUser } from './useTrips';
@@ -138,10 +139,15 @@ async function withParts(
   return { user: { id: user.id, name: user.name }, trip, log, lands, at: new Date().toISOString() };
 }
 
-/** Takes copies off the phone: everyone's, or only those whose trip has been over for a week. */
+/**
+ * Takes copies off the phone: everyone's, or only those whose trip has been over for a week. Check-ins still wait for their
+ * user to sign in again, but not for ever: the account may be gone.
+ */
 export async function dropCopies(which: 'all' | 'over'): Promise<void> {
   const now = new Date();
   await dropTrips((await savedTrips()).filter((s) => which === 'all' || copyIsOver(s.trip, now)));
+  const old = (await waitingCheckIns()).filter((i) => waitedTooLong(i, now));
+  if (old.length > 0) await dropCheckIns(old.map((i) => i.client_id));
   await noteOnPhone();
 }
 
