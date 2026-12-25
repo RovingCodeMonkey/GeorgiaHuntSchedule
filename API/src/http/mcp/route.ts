@@ -108,7 +108,7 @@ export function mountMcp(app: Hono<AppEnv>, deps: AppDeps, options: McpMountOpti
     message: 'Too many assistant requests in a short time. Wait a moment and try again.',
   });
 
-  const makeHandler = (caller: McpLinkedCaller | null) =>
+  const makeHandler = (caller: McpLinkedCaller | null): ReturnType<typeof createMcpHandler> =>
     createMcpHandler(
       () =>
         createMcpServer(deps, deps.logger, memory, caller, {
@@ -134,7 +134,7 @@ export function mountMcp(app: Hono<AppEnv>, deps: AppDeps, options: McpMountOpti
 
   // Standalone MCP App plan card (frame-compatible CSP, no external loads).
   const cardHtml = renderPlanCardHtml();
-  app.get('/mcp/plan-card', (c) => {
+  app.get('/mcp/plan-card', () => {
     return new Response(cardHtml, {
       status: 200,
       headers: {
@@ -156,7 +156,7 @@ export function mountMcp(app: Hono<AppEnv>, deps: AppDeps, options: McpMountOpti
   app.use('/mcp', async (c, next) => {
     // Only apply per-address limit to unauthenticated calls; linked calls are limited per user.
     if (!c.req.header('authorization')) {
-      return publicMcpRateLimit(c, next);
+      return publicMcpRateLimit(c as Parameters<typeof publicMcpRateLimit>[0], next);
     }
     await next();
   });

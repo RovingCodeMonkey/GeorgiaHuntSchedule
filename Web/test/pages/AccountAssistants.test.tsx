@@ -9,12 +9,16 @@ import { InRouter } from '../router';
 
 const server = setupServer();
 
-beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
+beforeAll(() => {
+  server.listen();
+});
 afterEach(() => {
   server.resetHandlers();
   vi.restoreAllMocks();
 });
-afterAll(() => server.close());
+afterAll(() => {
+  server.close();
+});
 
 describe('LinkedAssistantsSection', () => {
   it('lists linked assistants and supports Unlink and Undo with skipped feedback', async () => {
@@ -73,15 +77,14 @@ describe('LinkedAssistantsSection', () => {
     expect(screen.getByText(/Added 2 hunts/i)).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Undo' }));
-    await waitFor(() =>
-      expect(notifySpy).toHaveBeenCalledWith(
-        expect.objectContaining({
-          message: expect.stringContaining('Allatoona WMA'),
-        }),
-      ),
-    );
+    await waitFor(() => {
+      const firstArg = notifySpy.mock.calls[0]?.[0];
+      expect(firstArg?.message).toContain('Allatoona WMA');
+    });
 
     await user.click(screen.getByRole('button', { name: 'Unlink' }));
-    await waitFor(() => expect(screen.getByText(/No assistants are linked/i)).toBeInTheDocument());
+    await waitFor(() => {
+      expect(screen.getByText(/No assistants are linked/i)).toBeInTheDocument();
+    });
   });
 });

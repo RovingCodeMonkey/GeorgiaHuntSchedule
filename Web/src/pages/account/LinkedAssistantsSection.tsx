@@ -8,7 +8,7 @@ import { api, unwrap } from '../../api/client';
 import { MARKS_KEY } from '../../marks/useMarks';
 import { ErrorText, Section } from './shared';
 
-export const ASSISTANTS_QUERY_KEY = ['account', 'assistants'] as const;
+const ASSISTANTS_QUERY_KEY = ['account', 'assistants'] as const;
 
 const dateFmt = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
 

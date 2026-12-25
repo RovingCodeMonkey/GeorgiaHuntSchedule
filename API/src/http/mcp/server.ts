@@ -683,7 +683,7 @@ export function createMcpServer(
       async ({ state, season }) =>
         runTool(logger, 'get_my_calendar', async () => {
           assertState(state);
-          if (!caller || !caller.scopes.has('hunts:read')) {
+          if (!caller?.scopes.has('hunts:read')) {
             return fail('Link your account with hunts:read permission to view your calendar.');
           }
           const today = georgiaToday();
@@ -750,7 +750,7 @@ export function createMcpServer(
       async ({ state, season, hunts }) =>
         runTool(logger, 'show_plan_card', async () => {
           const stateCode = assertState(state);
-          if (!caller || !caller.scopes.has('hunts:read')) {
+          if (!caller?.scopes.has('hunts:read')) {
             return fail('Link your account with hunts:read permission to show the plan card.');
           }
           const ids = [...new Set(hunts.map((h) => h.hunt_id))];
@@ -784,7 +784,7 @@ export function createMcpServer(
             }
 
             const existing = markById.get(found.id);
-            let action: 'add' | 'add_days' | 'change' | 'already_marked' = 'add';
+            let action: 'add' | 'add_days' | 'change' | 'already_marked';
             let extraDaysCount = 0;
 
             if (existing) {
@@ -951,7 +951,7 @@ export function createMcpServer(
       async ({ state, season, approval_token, hunts }) =>
         runTool(logger, 'add_hunts', async () => {
           assertState(state);
-          if (!caller || !caller.scopes.has('hunts:write')) {
+          if (!caller?.scopes.has('hunts:write')) {
             return fail('Write permission (hunts:write) is required.');
           }
           if (!isCardWriteAllowedHost(caller.clientId, allowedWriteHosts)) {
@@ -1020,7 +1020,7 @@ export function createMcpServer(
       async ({ state, season, approval_token, hunts }) =>
         runTool(logger, 'change_hunts', async () => {
           assertState(state);
-          if (!caller || !caller.scopes.has('hunts:write')) {
+          if (!caller?.scopes.has('hunts:write')) {
             return fail('Write permission (hunts:write) is required.');
           }
           if (!isCardWriteAllowedHost(caller.clientId, allowedWriteHosts)) {
@@ -1075,7 +1075,7 @@ export function createMcpServer(
       },
       async ({ change_id }) =>
         runTool(logger, 'undo_change', async () => {
-          if (!caller || !caller.scopes.has('hunts:write')) {
+          if (!caller?.scopes.has('hunts:write')) {
             return fail('Write permission (hunts:write) is required.');
           }
           if (!isCardWriteAllowedHost(caller.clientId, allowedWriteHosts)) {

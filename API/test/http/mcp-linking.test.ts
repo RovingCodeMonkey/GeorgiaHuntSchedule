@@ -73,14 +73,16 @@ function makeCapturingLogger(): { logger: Logger; entries: { level: string; msg:
 }
 
 function fakeCimdFetch(docs: Record<string, Record<string, unknown>>) {
-  return async (input: RequestInfo | URL): Promise<Response> => {
+  return (input: string | URL | Request): Promise<Response> => {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
     const doc = docs[url];
-    if (!doc) return new Response('not found', { status: 404 });
-    return new Response(JSON.stringify(doc), {
-      status: 200,
-      headers: { 'content-type': 'application/json' },
-    });
+    if (!doc) return Promise.resolve(new Response('not found', { status: 404 }));
+    return Promise.resolve(
+      new Response(JSON.stringify(doc), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      }),
+    );
   };
 }
 
@@ -178,15 +180,19 @@ describe('MCP OAuth 2.1 linking, free dates, plan card, and undo', () => {
       { scope: 'public', seasonStartYears: [2026], animals: ['Deer'] },
       { limit: 500 },
     );
-    hunts = search.hunts
-      .filter((h) => h.start_date && h.end_date && h.end_date >= today)
-      .map((h) => ({
-        id: h.id,
-        location_name: h.location_name,
-        start_date: h.start_date as string,
-        end_date: h.end_date as string,
-        seasonStartYear: h.seasonStartYear,
-      }));
+    hunts = search.hunts.flatMap((h) =>
+      h.start_date && h.end_date && h.end_date >= today
+        ? [
+            {
+              id: h.id,
+              location_name: h.location_name,
+              start_date: h.start_date,
+              end_date: h.end_date,
+              seasonStartYear: h.seasonStartYear,
+            },
+          ]
+        : [],
+    );
   }, 120_000);
 
   afterAll(async () => {
@@ -243,7 +249,7 @@ describe('MCP OAuth 2.1 linking, free dates, plan card, and undo', () => {
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({
         grant_type: 'authorization_code',
-        code: code as string,
+        code: code ?? '',
         redirect_uri: opts.redirectUri,
         client_id: opts.clientId,
         code_verifier: pkce.verifier,
@@ -580,10 +586,10 @@ describe('MCP OAuth 2.1 linking, free dates, plan card, and undo', () => {
       claudeLink.accessToken,
     );
     const meta = cardRes.json?.result?._meta as { cardApproval?: { add_token?: string } } | undefined;
-    const addToken = meta?.cardApproval?.add_token;
-    expect(addToken).toBeTruthy();
-    expect(JSON.stringify(cardRes.json?.result?.content)).not.toContain(addToken as string);
-    expect(JSON.stringify(cardRes.json?.result?.structuredContent)).not.toContain(addToken as string);
+    const addToken = meta?.cardApproval?.add_token ?? '';
+    expect(addToken).not.toBe('');
+    expect(JSON.stringify(cardRes.json?.result?.content)).not.toContain(addToken);
+    expect(JSON.stringify(cardRes.json?.result?.structuredContent)).not.toContain(addToken);
 
     // Mismatched hunt pair is refused
     const badPair = await mcpCall(

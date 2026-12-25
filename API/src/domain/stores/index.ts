@@ -4,7 +4,6 @@
  * async so a networked database can implement them without API changes.
  */
 import type {
-  AuditActor,
   AuditStore,
   DatabaseHealth,
   DataLoadStore,

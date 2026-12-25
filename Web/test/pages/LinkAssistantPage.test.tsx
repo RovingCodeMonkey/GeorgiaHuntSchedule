@@ -52,7 +52,7 @@ describe('LinkAssistantPage', () => {
         }),
       ),
     );
-    globalThis.fetch = fetchMock as typeof fetch;
+    globalThis.fetch = fetchMock;
 
     const user = userEvent.setup();
     render(
@@ -65,7 +65,9 @@ describe('LinkAssistantPage', () => {
     await user.click(screen.getByRole('radio', { name: /I review each plan on this site/i }));
     await user.click(screen.getByRole('button', { name: /Continue/i }));
 
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledOnce());
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledOnce();
+    });
     const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
     expect(JSON.parse(init.body as string)).toMatchObject({ accept: false });
   });
@@ -79,7 +81,7 @@ describe('LinkAssistantPage', () => {
         }),
       ),
     );
-    globalThis.fetch = fetchMock as typeof fetch;
+    globalThis.fetch = fetchMock;
 
     const user = userEvent.setup();
     render(
@@ -93,7 +95,9 @@ describe('LinkAssistantPage', () => {
     expect(screen.getByText(/Remove hunts or change your free dates/i)).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /Continue/i }));
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledOnce());
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledOnce();
+    });
     const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
     expect(JSON.parse(init.body as string)).toMatchObject({ accept: true });
   });
