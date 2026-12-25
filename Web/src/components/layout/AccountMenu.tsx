@@ -1,4 +1,5 @@
 import { Badge, Box, Button, Indicator, Menu, Text, Tooltip, UnstyledButton, VisuallyHidden } from '@mantine/core';
+import { notifications } from '@mantine/notifications';
 import { IconCalendarPlus, IconLogout, IconMap2, IconSettings, IconShieldLock, IconUsers } from '@tabler/icons-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
@@ -7,6 +8,7 @@ import { refreshMe, useMe } from '../../auth/session';
 import { showMarksLabel } from '../../marks/marks';
 import { useGoingCalendar } from '../../marks/useGoingCalendar';
 import { dropPersonalQueries, useShowMarks } from '../../marks/useMarks';
+import { useUiStore } from '../../state/ui';
 import { ShowMarksControl } from '../marks/ShowMarks';
 import { UserAvatar } from '../UserAvatar';
 
@@ -60,9 +62,19 @@ export function AccountMenu(): JSX.Element | null {
   const waiting = requests + tripInvites;
 
   const signOut = async (): Promise<void> => {
+    const phone = useUiStore.getState().tripsOnPhone ? await import('../../trips/copies') : null;
+    if (phone && !(await phone.readyToSignOut(user.id))) {
+      notifications.show({
+        color: 'yellow',
+        title: 'A check-in is still waiting for signal',
+        message: 'Signing out would lose it. It is on your trip’s page: sign out once it went.',
+      });
+      return;
+    }
     // Loaded on demand: public pages never download the auth client.
     const { authClient } = await import('../../auth/client');
     await authClient.signOut();
+    await phone?.emptyPhone(user.id);
     await refreshMe(queryClient);
     // Drop anything fetched with the old session (admin data, account settings, marks, friends, personal searches).
     dropPersonalQueries(queryClient);

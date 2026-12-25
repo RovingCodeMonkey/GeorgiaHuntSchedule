@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { accentSwatch, DEFAULT_ACCENT } from './src/app/themes';
-import { ON_DEMAND_ADDRESSES, precachePublicPages } from './vite.precache';
+import { sortPrecache } from './vite.precache';
 
 /** The API (npm run dev -w API). Requests to /api are proxied so the browser sees one origin. */
 const API_TARGET = process.env.API_URL ?? 'http://localhost:3000';
@@ -70,7 +70,7 @@ function themeColorMeta(): Plugin {
 export default defineConfig(({ mode }) => {
   const lan = mode === 'lan';
   const proxy = { '/api': { target: API_TARGET, changeOrigin: false } };
-  const publicPages = precachePublicPages();
+  const precache = sortPrecache();
   const buildId = process.env.VITE_BUILD_ID ?? new Date().toISOString();
   return {
     define: { 'import.meta.env.VITE_BUILD_ID': JSON.stringify(buildId) },
@@ -78,42 +78,22 @@ export default defineConfig(({ mode }) => {
       react(),
       themeColorMeta(),
       stopWithLauncher(),
-      publicPages.plugin,
+      precache.plugin,
       VitePWA({
         registerType: 'autoUpdate',
         // A plain script tag in the head would hold back the first paint for a round trip.
         injectRegister: 'script-defer',
         manifest: false,
-        workbox: {
-          // The plugin sets these two only when `injectRegister` is left out. Without them a new version of the site
-          // waits until every tab is closed, and a first visit isn't kept for offline use until the next page load.
-          skipWaiting: true,
-          clientsClaim: true,
-          globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest}'],
-          manifestTransforms: [publicPages.manifestTransform],
+        // Our own worker, for the check-ins that wait for a signal; the plugin builds it and fills in the files.
+        strategies: 'injectManifest',
+        srcDir: 'src/sw',
+        filename: 'sw.ts',
+        injectManifest: {
+          // `mjs`: the map's worker, for the trips' pages only (`sortPrecache`).
+          globPatterns: ['**/*.{js,mjs,css,html,svg,png,ico,webmanifest}'],
+          manifestTransforms: [precache.manifestTransform],
           maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
-          navigateFallback: '/index.html',
-          // Answered by the server, never by the app.
-          navigateFallbackDenylist: [/^\/(?:api|og)\//, /^\/(?:robots\.txt|sitemap\.xml)$/, ON_DEMAND_ADDRESSES],
-          runtimeCaching: [
-            {
-              // Without a connection, the kept copy still opens and says so.
-              urlPattern: new RegExp(`^https?://[^/]+${ON_DEMAND_ADDRESSES.source.slice(1)}`),
-              handler: 'NetworkOnly',
-              options: { precacheFallback: { fallbackURL: '/index.html' } },
-            },
-            {
-              urlPattern: ({ url }) =>
-                url.pathname === '/api/me' ||
-                url.pathname.startsWith('/api/me/') ||
-                url.pathname === '/api/auth-config' ||
-                url.pathname.startsWith('/api/auth/') ||
-                url.pathname === '/api/trips' ||
-                url.pathname.startsWith('/api/trips/') ||
-                url.pathname.startsWith('/api/admin/'),
-              handler: 'NetworkOnly',
-            },
-          ],
+          rollupFormat: 'iife',
         },
       }),
       ...(lan ? [basicSsl()] : []),

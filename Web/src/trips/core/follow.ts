@@ -6,7 +6,7 @@
  */
 import type { FollowDto, TripDto, TripFollowerDto, TripPersonDto, TripStatusDto } from '@ga-hunts/api/rpc';
 import { countyWords, firstName, isBack, placeWords, tripClock, tripMoment } from '@ga-hunts/api/trip-events';
-import { overdueFor, personLine } from './checkIn';
+import { noSignalWords, overdueFor, personLine } from './checkIn';
 import { coordinates, dueBack, lastClue, type Clue } from './late';
 import { listNames, radiusLabel, stopsOf, type Stop } from './plan';
 
@@ -92,12 +92,18 @@ export function followNow(follow: FollowDto, now: Date): FollowNow {
   const { status, home_by: homeBy } = follow;
   const first = firstName(follow.person);
   const time = (iso: string): string => tripClock(iso, now);
+  // An alarm may have ended with it: the page says why nothing was heard before.
+  const waited = status?.received_at ? [noSignalWords(first, status.received_at, now)] : [];
   if (status && isBack(status.state)) {
     const said = status.heard ? `${status.heard.name} said so.` : null;
     return {
       tone: 'home',
       title: status.state === 'home' ? `${first} is home safe` : `${first} didn’t go`,
-      lines: [...(status.since === null ? [] : [`Since ${tripMoment(status.since, now)}.`]), ...(said ? [said] : [])],
+      lines: [
+        ...(status.since === null ? [] : [`Since ${tripMoment(status.since, now)}.`]),
+        ...(said ? [said] : []),
+        ...waited,
+      ],
       last: null,
     };
   }
@@ -109,6 +115,7 @@ export function followNow(follow: FollowDto, now: Date): FollowNow {
     title: status?.state ? line.where : `${first} hasn’t checked in yet`,
     lines: [
       ...(line.when ? [line.when] : []),
+      ...waited,
       ...(homeBy !== null && !goingHome && Date.parse(homeBy) > now.getTime() ? [`Home by ${time(homeBy)}`] : []),
       ...(line.vehicle ? [line.vehicle] : []),
     ],

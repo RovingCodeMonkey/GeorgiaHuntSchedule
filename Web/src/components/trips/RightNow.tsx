@@ -3,7 +3,15 @@ import { firstName, isBack, tripClock } from '@ga-hunts/api/trip-events';
 import { Button, Group, Modal, Paper, Stack, Text } from '@mantine/core';
 import { IconCar, IconShieldCheck } from '@tabler/icons-react';
 import { useState, type JSX } from 'react';
-import { askHome, isPastTime, notHome, personLine, phoneIsOff, statusFor } from '../../trips/core/checkIn';
+import {
+  askHome,
+  isPastTime,
+  noSignalWords,
+  notHome,
+  personLine,
+  phoneIsOff,
+  statusFor,
+} from '../../trips/core/checkIn';
 import { listNames, type TripDto } from '../../trips/core/plan';
 import { useMarkHome } from '../../trips/useCheckIn';
 import { useTouch } from '../../trips/useTouch';
@@ -20,6 +28,7 @@ export function RightNow({
   trip,
   me,
   now,
+  waiting,
   onCheckIn,
   onHome,
   onHeard,
@@ -27,6 +36,8 @@ export function RightNow({
   readonly trip: TripDto;
   readonly me: string;
   readonly now: Date;
+  /** This user's own line is from a check-in still on the phone (`withWaiting`). */
+  readonly waiting: boolean;
   readonly onCheckIn: () => void;
   /** "I’m home safe": the sheet, on that step. */
   readonly onHome: () => void;
@@ -92,6 +103,16 @@ export function RightNow({
                     {line.when && (
                       <Text size="xs" c="dimmed" {...lateFor}>
                         {line.when}
+                      </Text>
+                    )}
+                    {user.id === me && waiting && (
+                      <Text size="xs" fw={600}>
+                        Waiting for signal: only this phone knows
+                      </Text>
+                    )}
+                    {status?.received_at && (
+                      <Text size="xs" c="dimmed">
+                        {noSignalWords(user.id === me ? null : user.name, status.received_at, now)}
                       </Text>
                     )}
                     {line.vehicle && (

@@ -3,6 +3,7 @@ import { firstName } from '@ga-hunts/api/trip-events';
 import { Container, Group, Loader, Paper, Stack, Text, Title } from '@mantine/core';
 import { IconChevronRight, IconMap2, IconPlus } from '@tabler/icons-react';
 import type { JSX } from 'react';
+import { useMe } from '../../auth/session';
 import { ButtonLink } from '../../components/ButtonLink';
 import { AnchorLink } from '../../components/AnchorLink';
 import { CardLink } from '../../components/CardLink';
@@ -15,12 +16,14 @@ import { UserAvatar } from '../../components/UserAvatar';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { todayIso } from '../../search/when';
 import { tripDatesLabel, waitingLabel, whenLabel } from '../../trips/core/plan';
-import { useTrips } from '../../trips/useTrips';
+import { usePhoneUser, useTrips } from '../../trips/useTrips';
 
 /** The user's trips: invites waiting for an answer, on now and coming up, friends' they follow, and past ones; and New trip. */
 export function TripsPage(): JSX.Element {
   useDocumentTitle('Trips');
   const trips = useTrips();
+  const phone = usePhoneUser();
+  const fromPhone = useMe().data === undefined && phone !== null;
   const today = todayIso();
   const data = trips.data;
   const current = data ? [...data.now, ...data.coming] : [];
@@ -44,7 +47,7 @@ export function TripsPage(): JSX.Element {
           </Group>
           {trips.isPending ? (
             <Loader role="status" aria-label="Loading your trips" />
-          ) : trips.error ? (
+          ) : trips.error && !data ? (
             <QueryErrorAlert
               title="Could not load your trips"
               error={trips.error}
@@ -66,6 +69,9 @@ export function TripsPage(): JSX.Element {
             </Section>
           ) : (
             <>
+              {fromPhone && (
+                <Text size="sm">No signal. These are the trips on this phone: those on now, near, or just over.</Text>
+              )}
               {invites.length > 0 && (
                 <Section title="Trip invites">
                   {invites.map((t) => (

@@ -39,8 +39,12 @@ import {
 } from '../../trips/core/checkIn';
 import { followerNames, followersTold } from '../../trips/core/follow';
 import { listNames, type TripDto } from '../../trips/core/plan';
-import { askPhone, useCheckIn, type CheckInDraft } from '../../trips/useCheckIn';
+import { poorSignal, waitingFor } from '../../trips/core/waiting';
+import type { CheckInDraft } from '../../trips/core/waitingItem';
+import { askPhone, useCheckIn } from '../../trips/useCheckIn';
+import { useNoSignal } from '../../trips/useNoSignal';
 import { useTouch } from '../../trips/useTouch';
+import { useWaitingCheckIns } from '../../trips/useWaiting';
 import { ChoiceCard } from './ChoiceCard';
 import { PinIcon } from './pinIcons';
 import { TripSheet } from './TripSheet';
@@ -105,6 +109,10 @@ export default function CheckInSheet({
   const blocked = useLocationBlocked();
   const send = useCheckIn(trip);
   const vehicleLabel = useId();
+  // No signal now, or a word from this trip came late: the time given may pass before the next one gets out.
+  const noSignal = useNoSignal();
+  const queued = waitingFor(useWaitingCheckIns(), trip);
+  const weak = noSignal || poorSignal(trip, queued);
 
   const status = statusFor(trip, trip.me.user.id);
   const choices = placeChoices(trip, what, now);
@@ -162,9 +170,9 @@ export default function CheckInSheet({
       ...(parked ? { vehicle: parked.vehicle ?? { elsewhere: parkedAt.trim() } } : {}),
       ...(note?.trim() ? { note: note.trim() } : {}),
     };
-    const sent = await send(draft, phone);
+    const said = await send(draft, phone);
     setSaving(false);
-    if (sent) onClose();
+    if (said !== 'refused') onClose();
   };
 
   return (
@@ -331,6 +339,16 @@ export default function CheckInSheet({
               ) : null
             }
           />
+        )}
+
+        {backBy && weak && (
+          <Paper p="sm" radius="md" bg="var(--mantine-color-yellow-light)" c="var(--mantine-color-text)">
+            <Text size="sm">
+              <strong>Signal is weak here.</strong> Give a time when you’ll have signal again, not when you’re back at
+              camp. If no check-in gets out by {tripClock(backBy.toISOString(), now)}, we count you as late
+              {alone ? '' : ', and the others are told 3 hours after it'}.
+            </Text>
+          </Paper>
         )}
 
         {what !== 'home' && 'geolocation' in navigator && (

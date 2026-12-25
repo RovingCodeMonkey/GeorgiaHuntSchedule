@@ -1,0 +1,165 @@
+/**
+ * The copies of a user's trips on the phone (`phoneStore.ts`): put on the page when there is no signal, and kept up to date
+ * while there is. Loaded only for someone who has a trip on or near.
+ */
+import type { MeUser } from '@ga-hunts/api/rpc';
+import type { QueryClient } from '@tanstack/react-query';
+import { ApiError } from '../api/client';
+import { areaLandQuery } from '../api/queries';
+import { meQuery } from '../auth/session';
+import { useUiStore } from '../state/ui';
+import { tripLandIds, type TripDto } from './core/plan';
+import { copyIsOver, savedList, type SavedTrip } from './core/waiting';
+import { dropCheckIns, dropTrips, savedTrips, saveTrip, waitingCheckIns } from './phoneStore';
+import { sendWaiting, tellCheckInNews } from './sendWaiting';
+import { cachedTrip, PHONE_USER_KEY, TRIP_KEY, tripLogQuery, tripQuery, TRIPS_KEY, type PhoneUser } from './useTrips';
+
+// ---------------------------------------------------------------------------
+// Opening from the copies
+// ---------------------------------------------------------------------------
+
+/** How long a trip's page waits for the site to say who is signed in, before it opens from the phone. */
+const SESSION_WAIT_MS = 2_500;
+
+/**
+ * Puts the copies where the page looks for trips, unless it has newer ones. `userId`: whose, when the page knows. Resolves to
+ * whose they are, or null when there are none.
+ */
+export async function showCopies(queryClient: QueryClient, userId?: string): Promise<PhoneUser | null> {
+  const now = new Date();
+  const all = (await savedTrips())
+    .filter((s) => !copyIsOver(s.trip, now) && (userId === undefined || s.user.id === userId))
+    .sort((a, b) => b.at.localeCompare(a.at));
+  const user = all[0]?.user;
+  if (!user) return null;
+  const own = all.filter((s) => s.user.id === user.id);
+  const put = (queryKey: readonly unknown[], data: unknown, updatedAt: number): void => {
+    if ((queryClient.getQueryState(queryKey)?.dataUpdatedAt ?? 0) < updatedAt) {
+      queryClient.setQueryData(queryKey, data, { updatedAt });
+    }
+  };
+  for (const { trip, log, lands, at } of own) {
+    const updatedAt = Date.parse(at);
+    put([...TRIP_KEY, trip.id], trip, updatedAt);
+    put(tripLogQuery(trip).queryKey, log, updatedAt);
+    for (const land of lands) {
+      const { queryKey } = areaLandQuery(land.id);
+      if (queryClient.getQueryData(queryKey) === undefined) queryClient.setQueryData(queryKey, land, { updatedAt });
+    }
+  }
+  if (queryClient.getQueryData(TRIPS_KEY) === undefined) {
+    // As old as the oldest: with signal the list is asked for again at once.
+    const updatedAt = Math.min(...own.map((s) => Date.parse(s.at)));
+    queryClient.setQueryData(TRIPS_KEY, savedList(own, now), { updatedAt });
+  }
+  return user;
+}
+
+/**
+ * Opens a trip's page without an answer about who is signed in: a weak signal can keep that waiting for minutes. Resolves to
+ * the user as far as the page knows them (null: only the copies' name), or to null when it has to wait for the site after all.
+ */
+export async function openWithoutSession(queryClient: QueryClient): Promise<{ readonly user: MeUser | null } | null> {
+  const known = queryClient.getQueryData(meQuery.queryKey);
+  // Nobody is signed in, the site said.
+  if (known && !known.user) return null;
+  const openedBefore = queryClient.getQueryData(PHONE_USER_KEY) !== undefined;
+  if (!openedBefore && (await sessionAnswers(queryClient))) return null;
+  const user = await showCopies(queryClient, known?.user?.id);
+  if (known?.user) return { user: known.user };
+  if (!user) return null;
+  queryClient.setQueryData(PHONE_USER_KEY, user);
+  return { user: null };
+}
+
+/** Whether the site says in time who is signed in, or refuses to. */
+async function sessionAnswers(queryClient: QueryClient): Promise<boolean> {
+  // "Offline" is always true when the browser says so; "online" often isn't.
+  if (!navigator.onLine) return false;
+  const asked = queryClient.query(meQuery).then(
+    () => true,
+    (error: unknown) => error instanceof ApiError && error.status > 0 && error.status < 500 && error.status !== 429,
+  );
+  const tooLong = new Promise<boolean>((resolve) => {
+    setTimeout(() => {
+      resolve(false);
+    }, SESSION_WAIT_MS);
+  });
+  return Promise.race([asked, tooLong]);
+}
+
+// ---------------------------------------------------------------------------
+// Keeping them
+// ---------------------------------------------------------------------------
+
+/** A trip that is on or near, and its `rev`, as `/api/me` names them. */
+type Wanted = MeUser['phone_trips'][number];
+
+/**
+ * Makes the phone's copies those of the trips `/api/me` names, as they are now: new and changed ones are fetched with their log
+ * and areas, and the rest go, with anyone else's. One that can't be fetched keeps its older copy.
+ */
+export async function keepCopies(
+  queryClient: QueryClient,
+  user: Pick<MeUser, 'id' | 'name'>,
+  wanted: readonly Wanted[],
+): Promise<void> {
+  const all = await savedTrips();
+  await dropTrips(all.filter((s) => s.user.id !== user.id || !wanted.some((w) => w.id === s.trip.id)));
+  for (const { id, rev } of wanted) {
+    const saved = all.find((s) => s.user.id === user.id && s.trip.id === id);
+    const cached = cachedTrip(queryClient, id);
+    const newest = Math.max(rev, cached?.rev ?? 0);
+    if (saved && saved.trip.rev >= newest) {
+      // Unchanged, the site just said: the page may call it as new as that.
+      if (saved.trip.rev === rev) await saveTrip({ ...saved, at: new Date().toISOString() });
+      continue;
+    }
+    try {
+      const trip =
+        cached?.rev === newest ? cached : await queryClient.query({ ...tripQuery(queryClient, id), staleTime: 0 });
+      await saveTrip(await withParts(queryClient, user, trip));
+    } catch {
+      // No signal, or no longer on it: the next answer of `/api/me` settles it.
+    }
+  }
+  await noteOnPhone();
+}
+
+async function withParts(
+  queryClient: QueryClient,
+  user: Pick<MeUser, 'id' | 'name'>,
+  trip: TripDto,
+): Promise<SavedTrip> {
+  const [log, ...lands] = await Promise.all([
+    queryClient.query(tripLogQuery(trip)),
+    ...tripLandIds(trip).map((id) => queryClient.query(areaLandQuery(id))),
+  ]);
+  return { user: { id: user.id, name: user.name }, trip, log, lands, at: new Date().toISOString() };
+}
+
+/** Takes copies off the phone: everyone's, or only those whose trip has been over for a week. */
+export async function dropCopies(which: 'all' | 'over'): Promise<void> {
+  const now = new Date();
+  await dropTrips((await savedTrips()).filter((s) => which === 'all' || copyIsOver(s.trip, now)));
+  await noteOnPhone();
+}
+
+/** Notes whether anything is left here, so a page without signal knows whether to look. */
+async function noteOnPhone(): Promise<void> {
+  const [trips, waiting] = await Promise.all([savedTrips(), waitingCheckIns()]);
+  useUiStore.getState().setTripsOnPhone(trips.length + waiting.length > 0);
+}
+
+/** Before signing out: sends what waits. False when some didn't go: signing out would lose it. */
+export async function readyToSignOut(userId: string): Promise<boolean> {
+  return (await sendWaiting(userId)) === 0;
+}
+
+/** After signing out: nothing personal stays on the phone. */
+export async function emptyPhone(userId: string): Promise<void> {
+  const mine = (await waitingCheckIns()).filter((i) => i.user_id === userId);
+  await dropCheckIns(mine.map((i) => i.client_id));
+  tellCheckInNews(null);
+  await dropCopies('all');
+}

@@ -1,0 +1,7 @@
+{
+  // The service worker runs without a page: its own types, without `window` or `document`.
+  "extends": "../../tsconfig.json",
+  "compilerOptions": { "lib": ["ES2023", "WebWorker"], "types": ["node"] },
+  "include": ["sw.ts"],
+  "exclude": []
+}

@@ -1,0 +1,178 @@
+/**
+ * Sends the check-ins that wait on the phone (`phoneStore.ts`): from an open page, and from the service worker when the
+ * browser says there is signal again. One sender at a time, whoever it is, the first tapped first, and nothing leaves the
+ * phone's list before the site has answered for it. No React and no `window` here.
+ */
+import type { MeResponse, TripCheckInResponse } from '@ga-hunts/api/rpc';
+import { requestFor, secondTry, waitedTooLong, type PhoneSpot, type WaitingCheckIn } from './core/waitingItem';
+import { changeCheckIn, dropCheckIns, waitingCheckIns } from './phoneStore';
+
+/** The browser calls the service worker with this name when there is signal again (Background Sync). */
+export const SYNC_TAG = 'trip-check-ins';
+
+/** A weak signal can hold a request for ever. */
+const REQUEST_MS = 20_000;
+/** Refusals that say nothing about the check-in: signed out, too many requests. The site being down is the same. */
+const TRY_LATER = new Set([401, 408, 429]);
+
+/** What became of a waiting check-in. */
+export type Outcome =
+  | {
+      readonly kind: 'sent';
+      readonly item: WaitingCheckIn;
+      readonly event_id: number;
+      readonly trip: TripCheckInResponse['trip'];
+    }
+  | { readonly kind: 'refused'; readonly item: WaitingCheckIn; readonly message: string };
+
+// ---------------------------------------------------------------------------
+// News for every open page
+// ---------------------------------------------------------------------------
+
+/** An outcome, or null when the list changed in another way. */
+type News = Outcome | null;
+const listeners = new Set<(news: News) => void>();
+let channel: BroadcastChannel | null = null;
+
+/** The channel to the site's other pages and its service worker; none in a browser without them. */
+function others(): BroadcastChannel | null {
+  if (channel === null && typeof BroadcastChannel !== 'undefined') {
+    channel = new BroadcastChannel('ga-hunts-check-ins');
+    channel.onmessage = (event: MessageEvent<News>) => {
+      noteSent(event.data);
+      for (const listen of listeners) listen(event.data);
+    };
+  }
+  return channel;
+}
+
+/** Hears of every change to the list, from this page and the others. Returns how to stop. */
+export function onCheckInNews(listen: (news: News) => void): () => void {
+  others();
+  listeners.add(listen);
+  return () => {
+    listeners.delete(listen);
+  };
+}
+
+export function tellCheckInNews(news: News): void {
+  others()?.postMessage(news);
+  for (const listen of listeners) listen(news);
+}
+
+// ---------------------------------------------------------------------------
+// Sending
+// ---------------------------------------------------------------------------
+
+/** Asks the site; null when no answer came that it gave itself. */
+async function ask(path: string, init?: RequestInit): Promise<{ status: number; body: unknown } | null> {
+  try {
+    const response = await fetch(path, { ...init, signal: AbortSignal.timeout(REQUEST_MS) });
+    // A page that asks to sign in to a camp's Wi-Fi isn't JSON.
+    return { status: response.status, body: await response.json() };
+  } catch {
+    return null;
+  }
+}
+
+const withBody = (method: 'POST' | 'PUT', body: object): RequestInit => ({
+  method,
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify(body),
+});
+
+const tripPath = (tripId: number, rest: string): string => `/api/trips/${String(tripId)}/${rest}`;
+
+/** Sends one; null when it has to wait on. */
+async function sendOne(item: WaitingCheckIn, again = true): Promise<Outcome | null> {
+  const { path, body } = requestFor(item, new Date());
+  const answer = await ask(tripPath(item.trip_id, path), withBody('POST', body));
+  if (!answer || answer.status >= 500 || TRY_LATER.has(answer.status)) return null;
+  const given = answer.body as Partial<TripCheckInResponse> & { readonly error?: { readonly message?: string } };
+  if (answer.status >= 400) {
+    const next = again ? secondTry(item, answer.status) : null;
+    if (next) return sendOne(next, false);
+    return { kind: 'refused', item, message: given.error?.message ?? 'The site didn’t take it.' };
+  }
+  const { check_in: line, trip = null } = given;
+  return line === undefined ? null : { kind: 'sent', item, event_id: line.id, trip };
+}
+
+let before: Promise<unknown> = Promise.resolve();
+
+/** Runs one at a time in this browser, pages and service worker together. */
+function alone<R>(run: () => Promise<R>): Promise<R> {
+  if (typeof navigator.locks !== 'undefined') return navigator.locks.request('ga-hunts-check-ins', run);
+  // Without locks (an old browser) two pages may send the same one, which its id makes harmless; one page never does.
+  const mine = before.then(run);
+  before = mine.catch(() => undefined);
+  return mine;
+}
+
+/**
+ * Sends what waits, oldest first, and stops at the first that can't go. `userId`: who is signed in, when the page knows; else
+ * the site is asked, and only that user's go. Resolves to how many of theirs still wait.
+ */
+export async function sendWaiting(userId?: string): Promise<number> {
+  return alone(async () => {
+    const now = new Date();
+    const all = await waitingCheckIns();
+    const old = all.filter((i) => waitedTooLong(i, now));
+    if (old.length > 0) await dropCheckIns(old.map((i) => i.client_id));
+    const ready = all.filter((i) => i.refused === null && !old.includes(i));
+    if (ready.length === 0) return 0;
+    // "Offline" is always true when the browser says so; "online" often isn't.
+    if (!navigator.onLine) return ready.length;
+    const user = userId ?? ((await ask('/api/me'))?.body as Partial<MeResponse> | undefined)?.user?.id;
+    const mine = ready.filter((i) => i.user_id === user);
+    // Nobody is signed in, or the site didn't say: all of them wait on.
+    if (user === undefined) return ready.length;
+    let left = mine.length;
+    for (const item of mine) {
+      if (!item.tried) {
+        await changeCheckIn(item.client_id, (i) => ({ ...i, tried: true }));
+        tellCheckInNews(null);
+      }
+      const outcome = await sendOne(item);
+      if (outcome === null) break;
+      await finish(outcome);
+      left -= 1;
+    }
+    return left;
+  });
+}
+
+/** Takes a check-in the site has answered for off the list; a refused one stays, with why, until it was read. */
+async function finish(outcome: Outcome): Promise<void> {
+  const { item } = outcome;
+  if (outcome.kind === 'refused') {
+    await changeCheckIn(item.client_id, (i) => ({ ...i, refused: outcome.message }));
+  } else {
+    noteSent(outcome);
+    // The phone may have found out where it is while the check-in was on its way.
+    const phone = (await waitingCheckIns()).find((i) => i.client_id === item.client_id)?.phone ?? null;
+    await dropCheckIns([item.client_id]);
+    if (phone && !item.phone) await addPhone(item.client_id, phone);
+  }
+  tellCheckInNews(outcome);
+}
+
+/** Those sent from this browser since the page opened, without where the phone was. */
+const wentWithout = new Map<string, { readonly trip_id: number; readonly event_id: number }>();
+
+function noteSent(outcome: News): void {
+  if (outcome?.kind !== 'sent' || outcome.item.phone) return;
+  wentWithout.set(outcome.item.client_id, { trip_id: outcome.item.trip_id, event_id: outcome.event_id });
+}
+
+/** Where the phone was, once it knows: with the check-in while that waits, else after it. */
+export async function addPhone(clientId: string, phone: PhoneSpot): Promise<void> {
+  const gone = wentWithout.get(clientId);
+  if (gone) {
+    wentWithout.delete(clientId);
+    // Nothing depends on it now, and the check-in stands without it: a failure isn't worth a message.
+    void ask(tripPath(gone.trip_id, `check-ins/${String(gone.event_id)}/place`), withBody('PUT', phone));
+    return;
+  }
+  await changeCheckIn(clientId, (i) => ({ ...i, phone }));
+}

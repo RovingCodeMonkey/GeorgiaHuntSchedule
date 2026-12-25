@@ -46,6 +46,8 @@ interface UiState {
   filterSections: readonly FilterSection[];
   /** Whether someone was signed in here at the last answer, so the first search waits for theirs (`useSearchViewer`). */
   wasSignedIn: boolean;
+  /** Whether this phone keeps trips or a waiting check-in (`trips/phoneStore.ts`), so pages know to look there. */
+  tripsOnPhone: boolean;
   /** Staff's "Don't count this device": it sends no visit counts, signed out too (`stats/track.ts`). */
   notCounted: boolean;
   /** Filter values dropped after switching hunt years (shown once). */
@@ -59,6 +61,7 @@ interface UiState {
   setFiltersHidden: (hidden: boolean) => void;
   toggleFilterSection: (section: FilterSection) => void;
   setWasSignedIn: (signedIn: boolean) => void;
+  setTripsOnPhone: (kept: boolean) => void;
   setNotCounted: (notCounted: boolean) => void;
   setRemovedOnSeasonChange: (values: readonly string[]) => void;
 }
@@ -74,6 +77,7 @@ export const useUiStore = create<UiState>()(
       filtersHidden: false,
       filterSections: [],
       wasSignedIn: false,
+      tripsOnPhone: false,
       notCounted: false,
       removedOnSeasonChange: [],
       setUserLocation: (userLocation) => {
@@ -107,6 +111,9 @@ export const useUiStore = create<UiState>()(
       setWasSignedIn: (wasSignedIn) => {
         set({ wasSignedIn });
       },
+      setTripsOnPhone: (tripsOnPhone) => {
+        set({ tripsOnPhone });
+      },
       setNotCounted: (notCounted) => {
         set({ notCounted });
       },
@@ -126,6 +133,7 @@ export const useUiStore = create<UiState>()(
         filtersHidden: s.filtersHidden,
         filterSections: s.filterSections,
         wasSignedIn: s.wasSignedIn,
+        tripsOnPhone: s.tripsOnPhone,
         notCounted: s.notCounted,
       }),
       // Ignore an unknown saved accent or filter section (e.g. one removed in a later version).
