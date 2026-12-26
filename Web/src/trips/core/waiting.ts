@@ -98,12 +98,35 @@ export const waitingFor = (
     .filter((w) => w.trip_id === trip.id && w.user_id === trip.me.user.id)
     .sort((a, b) => a.at.localeCompare(b.at));
 
+/** Waiting check-ins (not messages) for this trip, oldest first. */
+export const waitingCheckInsFor = (
+  waiting: readonly WaitingCheckIn[],
+  trip: Pick<TripDto, 'id'> & { readonly me: { readonly user: { readonly id: string } } },
+): WaitingCheckIn[] => waitingFor(waiting, trip).filter((w) => !('message' in w.said));
+
+/** Waiting chat messages for this trip, oldest first. */
+export const waitingMessagesFor = (
+  waiting: readonly WaitingCheckIn[],
+  trip: Pick<TripDto, 'id'> & { readonly me: { readonly user: { readonly id: string } } },
+): WaitingCheckIn[] => waitingFor(waiting, trip).filter((w) => 'message' in w.said);
+
+/** "1 check-in and 1 message are waiting to send." */
+export function waitingCountsText(checkIns: number, messages: number): string | null {
+  const parts = [
+    ...(checkIns > 0 ? [`${String(checkIns)} ${checkIns === 1 ? 'check-in' : 'check-ins'}`] : []),
+    ...(messages > 0 ? [`${String(messages)} ${messages === 1 ? 'message' : 'messages'}`] : []),
+  ];
+  if (parts.length === 0) return null;
+  const total = checkIns + messages;
+  return `${parts.join(' and ')} ${total === 1 ? 'is' : 'are'} waiting to send.`;
+}
+
 /**
  * The trip with this user where they last said, although that is still on the phone: the sheet then offers the right next
  * step, and a question that was answered is gone. The others are as the site has them.
  */
 export function withWaiting(trip: TripDto, waiting: readonly WaitingCheckIn[]): TripDto {
-  const last = waiting.filter((w) => w.refused === null).at(-1);
+  const last = waiting.filter((w) => w.refused === null && !('message' in w.said)).at(-1);
   const before = statusFor(trip, trip.me.user.id);
   if (!last || (before?.since && before.since > last.at)) return trip;
   const later = 'answer' in last.said && last.said.answer === 'later' && before?.state;

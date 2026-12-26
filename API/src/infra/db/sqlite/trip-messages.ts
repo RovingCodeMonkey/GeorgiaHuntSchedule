@@ -1,0 +1,151 @@
+/**
+ * Trip conversation messages, removal, and per-person read cursor (`seen_rev`).
+ * Personal data, never audited. `sayTx` is reused by both HTTP (`POST /messages`) and PR 2's WebSocket handler.
+ */
+import { and, eq, ne, sql } from 'drizzle-orm';
+import { ConflictError, ForbiddenError, NotFoundError } from '../../../domain/errors.js';
+import type { MessageInput } from '../../../domain/stores.js';
+import { MESSAGE_NOTICE_HOLD_MS, tappedAt } from '../../../domain/trip-events.js';
+import { isMaker, type TripState } from '../../../domain/trips.js';
+import type { SqliteTx } from './lookups.js';
+import { tripEvents, tripMembers, trips } from './schema.js';
+import { enqueue } from './trip-due.js';
+import { NO_PLACE } from './trip-log.js';
+import { goingOrForbidden, missing } from './trip-state.js';
+
+/**
+ * Adds a message to the trip's conversation (idempotent on `by_id` + `client_id`).
+ * Never bumps `planRev` or `infoRev`, and never calls `settleEnd` or `settleDue`.
+ */
+export function sayTx(
+  tx: SqliteTx,
+  state: TripState,
+  userId: string,
+  input: MessageInput,
+): { readonly id: number; readonly rev: number } {
+  goingOrForbidden(state, userId);
+  const existing = tx
+    .select({ id: tripEvents.id, tripId: tripEvents.tripId, rev: tripEvents.rev })
+    .from(tripEvents)
+    .where(and(eq(tripEvents.byId, userId), eq(tripEvents.clientId, input.clientId)))
+    .get();
+  if (existing) {
+    if (existing.tripId !== state.id) throw new ConflictError('This message was sent for another trip');
+    return { id: existing.id, rev: existing.rev };
+  }
+
+  const received = new Date();
+  const now = received.toISOString();
+  const at = tappedAt(input.at, input.sentAt, received);
+  const rev = state.rev + 1;
+
+  const id = tx
+    .insert(tripEvents)
+    .values({
+      tripId: state.id,
+      aboutId: userId,
+      byId: userId,
+      fromFollower: false,
+      followerId: null,
+      kind: 'message',
+      byPhone: false,
+      ...NO_PLACE,
+      note: input.text,
+      backBy: null,
+      at,
+      createdAt: now,
+      clientId: input.clientId,
+      rev,
+    })
+    .returning({ id: tripEvents.id })
+    .get().id;
+
+  tx.update(trips).set({ rev }).where(eq(trips.id, state.id)).run();
+  // Sender has seen their own message immediately.
+  tx.update(tripMembers)
+    .set({ seenRev: sql`max(${tripMembers.seenRev}, ${rev})` })
+    .where(and(eq(tripMembers.tripId, state.id), eq(tripMembers.userId, userId)))
+    .run();
+
+  const deliverAfter = new Date(received.getTime() + MESSAGE_NOTICE_HOLD_MS).toISOString();
+  enqueue(
+    tx,
+    state.members
+      .filter((m) => m.status === 'going' && m.user.id !== userId && !m.muted)
+      .map((m) => ({
+        kind: 'message' as const,
+        tripId: state.id,
+        aboutId: userId,
+        to: { toId: m.user.id, followerId: null },
+        of: String(id),
+        eventId: id,
+        createdAt: now,
+        deliverAfter,
+      })),
+  );
+
+  return { id, rev };
+}
+
+/**
+ * Removes a message in place: clears `note`, sets `removed_at`, and bumps `trips.rev` so open pages update.
+ * Allowed for the message author and the trip maker; idempotent if already removed.
+ */
+export function removeMessageTx(tx: SqliteTx, state: TripState, eventId: number, userId: string): void {
+  const me = goingOrForbidden(state, userId);
+  const row = tx
+    .select({ id: tripEvents.id, byId: tripEvents.byId, removedAt: tripEvents.removedAt })
+    .from(tripEvents)
+    .where(and(eq(tripEvents.tripId, state.id), eq(tripEvents.id, eventId), eq(tripEvents.kind, 'message')))
+    .get();
+  if (!row) throw new NotFoundError('No such message');
+  if (row.byId !== userId && !isMaker(me)) throw new ForbiddenError('Only the author or trip maker removes a message');
+  if (row.removedAt !== null) return;
+
+  const rev = state.rev + 1;
+  const now = new Date().toISOString();
+  tx.update(tripEvents).set({ note: '', removedAt: now, rev }).where(eq(tripEvents.id, row.id)).run();
+  tx.update(trips).set({ rev }).where(eq(trips.id, state.id)).run();
+}
+
+/**
+ * Advances a member's read cursor (`seen_rev`) up to `min(rev, trips.rev)`.
+ * Never modifies `trips.rev` so reading never triggers refetches for others.
+ */
+export function markSeenTx(tx: SqliteTx, tripId: number, userId: string, rev: number): { readonly seenRev: number } {
+  const trip = tx.select({ rev: trips.rev }).from(trips).where(eq(trips.id, tripId)).get();
+  const member = tx
+    .select({ status: tripMembers.status, seenRev: tripMembers.seenRev })
+    .from(tripMembers)
+    .where(and(eq(tripMembers.tripId, tripId), eq(tripMembers.userId, userId)))
+    .get();
+  if (!trip || !member || (member.status !== 'going' && member.status !== 'invited')) missing();
+  if (member.status !== 'going') throw new ForbiddenError('Join the trip first');
+
+  const target = Math.min(Math.max(0, rev), trip.rev);
+  if (target <= member.seenRev) return { seenRev: member.seenRev };
+
+  tx.update(tripMembers)
+    .set({ seenRev: target })
+    .where(and(eq(tripMembers.tripId, tripId), eq(tripMembers.userId, userId)))
+    .run();
+  return { seenRev: target };
+}
+
+/** Counts non-removed messages from other members with `rev > seenRev` (used for outbox/testing). */
+export function countUnreadMessages(tx: SqliteTx, tripId: number, userId: string, seenRev: number): number {
+  const rows = tx
+    .select({ id: tripEvents.id })
+    .from(tripEvents)
+    .where(
+      and(
+        eq(tripEvents.tripId, tripId),
+        eq(tripEvents.kind, 'message'),
+        sql`${tripEvents.removedAt} IS NULL`,
+        sql`${tripEvents.rev} > ${seenRev}`,
+        ne(tripEvents.byId, userId),
+      ),
+    )
+    .all();
+  return rows.length;
+}

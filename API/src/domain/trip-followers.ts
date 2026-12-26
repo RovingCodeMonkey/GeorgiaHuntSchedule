@@ -269,7 +269,9 @@ function linesFor(
   joinedAt: string,
   show: (place: PlaceState) => VisiblePlace,
 ): FollowedLine[] {
-  const theirs = events.filter((e) => e.about.id === follower.userId && e.kind !== 'asked' && e.createdAt >= joinedAt);
+  const theirs = events.filter(
+    (e) => e.about.id === follower.userId && e.kind !== 'asked' && e.kind !== 'message' && e.createdAt >= joinedAt,
+  );
   const byId = new Map(theirs.map((e) => [e.id, e]));
   return logLines(theirs, show).flatMap((line) => {
     const e = byId.get(line.id);

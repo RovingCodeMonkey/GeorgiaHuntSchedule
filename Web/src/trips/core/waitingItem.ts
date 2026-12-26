@@ -20,8 +20,11 @@ export interface WaitingCheckIn {
   readonly trip_id: number;
   /** When it was tapped. */
   readonly at: string;
-  /** `home`: the question was whether they are home. */
-  readonly said: { readonly draft: CheckInDraft } | { readonly answer: DueAnswer; readonly home: boolean };
+  /** `home`: the question was whether they are home. `message`: a trip conversation message. */
+  readonly said:
+    | { readonly draft: CheckInDraft }
+    | { readonly answer: DueAnswer; readonly home: boolean }
+    | { readonly message: string };
   /** What it makes of this user's status, for their own page while it waits. */
   readonly shown: Pick<TripStatusDto, 'state' | 'place' | 'back_by'>;
   readonly phone: PhoneSpot | null;
@@ -35,13 +38,14 @@ export interface WaitingCheckIn {
 
 /** One request: the end of its address under `/api/trips/<id>/`, and its body. */
 export interface WaitingRequest {
-  readonly path: 'check-ins' | 'due';
+  readonly path: 'check-ins' | 'due' | 'messages';
   readonly body: object;
 }
 
 /** The request for a waiting one. `now`: the phone's clock as it goes, by which the server puts a wrong clock right. */
 export function requestFor(item: WaitingCheckIn, now: Date): WaitingRequest {
   const stamp = { client_id: item.client_id, at: item.at, sent_at: now.toISOString() };
+  if ('message' in item.said) return { path: 'messages', body: { ...stamp, text: item.said.message } };
   if ('answer' in item.said) return { path: 'due', body: { ...stamp, answer: item.said.answer } };
   const phone = item.phone && item.said.draft.what !== 'home' ? { phone: item.phone } : {};
   return { path: 'check-ins', body: { ...item.said.draft, ...stamp, ...phone } };
@@ -52,6 +56,7 @@ export function requestFor(item: WaitingCheckIn, now: Date): WaitingRequest {
  * because someone else heard from them (409). That they are OK must get through all the same. Null when nothing is left.
  */
 export function secondTry(item: WaitingCheckIn, status: number): WaitingCheckIn | null {
+  if ('message' in item.said) return null;
   if ('answer' in item.said) {
     if (status !== 409 || item.said.answer !== 'back') return null;
     if (item.said.home) return { ...item, said: { draft: { what: 'home' } } };

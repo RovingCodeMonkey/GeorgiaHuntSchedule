@@ -23,7 +23,7 @@ Friends join it for the days, hunts and place to sleep that suit them, and each 
   - **Name and dates** follow what is ticked ("Lake Seminole WMA and Silver Lake WMA", the first to the last day)
     until the user changes them. A trip is at most 60 days. Nothing ticked: "Tick a hunt, some free days, or a place."
 - **The trip's page** (`/trips/$tripId`): the map (top on phones, left on desktops, as the area page) and three tabs,
-  **Plan**, **Check-ins** and **People**. On phones the tabs come first and only Plan has the map.
+  **Plan**, **Messages** (with a red unread count while messages wait) and **People**. On phones the tabs come first and only Plan has the map.
   - Header: the name, the dates with the year, faces and names, **Add a pin**, and ⋯ (**Add hunts or free days**, or **Add my own hunts** for someone who can't edit the trip,
     **Change name or dates**, **Add to my phone's calendar** (one all-day `.ics` event with the link, no places),
     **Leave this trip** once others are going, and for its maker **Delete trip**).
@@ -85,8 +85,16 @@ Friends join it for the days, hunts and place to sleep that suit them, and each 
   - **Sam is late:** the card at the top turns yellow ("If there's still no answer at 9:30 PM, we'll tell you"), then red once the others are told, and
     **What to do** moves up right under it, with **I've heard from Sam**. **Home:** a green card, and the steps go.
   - **A link that is wrong, over or turned off:** "This link has stopped working". **Stop these emails** (`/t/stop`) asks first.
-- **Check-ins** (the tab): the log by day, newest at the bottom, a line each with a small picture, the sentence, a note in quotes and the time.
-  Stage 3 puts the messages into it.
+- **Messages** (the tab): everyone's conversation with check-ins and overdue notices in the same list, newest at the
+  bottom, opening at the first unread message under a line saying **New** (loads the last 100; **Earlier messages** loads
+  more). Messages in a row by one person within 5 minutes share one name and face; a removed message says **Message
+  removed** in place. A check-in is a line of its own with its icon; a 3-hour overdue notice is a red box with **What to
+  do**, which opens the panel on the Plan tab. While the user is asked "Are you back?" or is overdue, the same box
+  stands above the messages for them (writing a message never answers it or ends an alarm). **Mute this trip** silences
+  message notifications, never overdue notices. The composer sends with Enter on a computer and starts a new line on a
+  phone; offline messages say "Waiting for signal" and join the queue, and refused ones keep their text with **Try
+  again**. Links can be tapped (no previews). "Seen by Dale and Marcus" shows under the user's last message. Followers
+  never see messages.
 - **The strip** (under the header of the search, harvest and signed-in pages while a trip is on): a light green row with the trip's name (a
   link), "Day 2 of 5 · at Food plot stand" and **Check in**. "Starts tomorrow" before (or "Starts Sat 26"); "You said back by 6:30 PM" once that has passed,
   and "Are you back?" with **Answer** while the user is asked;

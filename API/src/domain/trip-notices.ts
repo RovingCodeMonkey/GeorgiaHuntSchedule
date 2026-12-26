@@ -56,6 +56,7 @@ export const NOTICE_KINDS = [
   'following',
   'phone_home',
   'phone_wrong',
+  'message',
 ] as const;
 export type NoticeKind = (typeof NOTICE_KINDS)[number];
 
@@ -64,8 +65,9 @@ const OPTIONAL: ReadonlySet<NoticeKind> = new Set(['check_in', 'not_home', 'foll
 
 /** The rest go both ways: a notification can fail without the site knowing, so the email is its backup. */
 const EMAIL_ONLY: ReadonlySet<NoticeKind> = new Set(['not_home', 'following']);
+const PUSH_ONLY: ReadonlySet<NoticeKind> = new Set(['message']);
 export const noticeChannels = (kind: NoticeKind): readonly NoticeChannel[] =>
-  EMAIL_ONLY.has(kind) ? ['email'] : NOTICE_CHANNELS;
+  EMAIL_ONLY.has(kind) ? ['email'] : PUSH_ONLY.has(kind) ? ['push'] : NOTICE_CHANNELS;
 
 /** A notice that a tap caused waits until the tap can't be taken back any more. */
 export const NOTICE_HOLD_MS = CHECK_IN_UNDO_MS + CHECK_IN_UNDO_GRACE_MS + 1_000;
@@ -112,6 +114,10 @@ export interface NoticeFacts {
   readonly event: TripEventState | null;
   /** This person did get the `told` or `outage` this one ends. */
   readonly wasTold: boolean;
+  /** Whether the recipient muted message notifications for this trip (never silences overdue notices). */
+  readonly muted: boolean;
+  /** How many non-removed messages from others have `rev > member.seenRev` for the recipient. */
+  readonly unreadMessages: number;
 }
 
 /** What a step of the timer sends, and to whom. */
@@ -155,7 +161,9 @@ export function notHome(trip: TripState): TripPerson[] {
 }
 
 /** Whether this way of telling them still works, and they want to hear this by it. */
-function isWanted({ notice, to, follower }: NoticeFacts): boolean {
+function isWanted(facts: NoticeFacts): boolean {
+  const { notice, to, follower } = facts;
+  if (notice.kind === 'message') return notice.channel === 'push' && to.device !== null && !facts.muted;
   const optional = OPTIONAL.has(notice.kind);
   if (notice.channel === 'push') return to.device !== null && (to.wantsCheckIns || !optional);
   if (follower?.emailsStopped === true) return false;
@@ -198,6 +206,17 @@ export function noticeStands(facts: NoticeFacts): boolean {
       return event !== null && status?.latest.id === event.id && !isBack(status.state);
     case 'phone_wrong':
       return event !== null && !isBack(status?.state ?? null);
+    case 'message': {
+      const recipient = goingMember(trip, notice.toId);
+      return (
+        notice.channel === 'push' &&
+        recipient !== null &&
+        !facts.muted &&
+        event?.kind === 'message' &&
+        event.rev > recipient.seenRev &&
+        facts.unreadMessages > 0
+      );
+    }
   }
 }
 

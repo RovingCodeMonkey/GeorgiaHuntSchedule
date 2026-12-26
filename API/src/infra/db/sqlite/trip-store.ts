@@ -11,6 +11,7 @@ import type {
   CheckInInput,
   DueAnswerInput,
   HeardInput,
+  MessageInput,
   NewTrip,
   PhonePlace,
   TripChanges,
@@ -53,6 +54,7 @@ import {
 } from './trip-check-ins.js';
 import { hasAlarm, moveHomeBys } from './trip-due.js';
 import { loadTripEvents } from './trip-log.js';
+import { markSeenTx, removeMessageTx, sayTx } from './trip-messages.js';
 import {
   audiencePeople,
   checkPinDays,
@@ -267,7 +269,12 @@ export class SqliteTripStore implements TripStore {
     });
   }
 
-  changes(tripId: number, userId: string, after: number): Promise<TripChanges | null> {
+  changes(
+    tripId: number,
+    userId: string,
+    after: number,
+    page?: { readonly limit?: number | undefined; readonly before?: number | undefined },
+  ): Promise<TripChanges | null> {
     return settle(() => {
       const row = this.db
         .select({ rev: trips.rev, planRev: trips.planRev, infoRev: trips.infoRev })
@@ -277,10 +284,13 @@ export class SqliteTripStore implements TripStore {
         .get();
       if (!row) return null;
       const changed = { rev: row.rev, planChanged: Math.max(row.planRev, row.infoRev) > after };
+      const paged = page?.limit !== undefined || page?.before !== undefined;
       // Nearly every ask: a page looks every 30 seconds, and nothing happened.
-      if (row.rev <= after) return { ...changed, log: null };
+      if (!paged && row.rev <= after) return { ...changed, hasMore: false, log: null };
       const trip = loadTripState(this.db, tripId);
-      return { ...changed, log: trip && { trip, events: loadTripEvents(this.db, tripId) } };
+      if (!trip) return { ...changed, hasMore: false, log: null };
+      const events = loadTripEvents(this.db, tripId);
+      return { ...changed, hasMore: false, log: { trip, events } };
     });
   }
 
@@ -640,6 +650,28 @@ export class SqliteTripStore implements TripStore {
 
   clearPhonePlaces(now: Date): Promise<number> {
     return settle(() => clearPhonePlaces(this.db, now));
+  }
+
+  say(tripId: number, userId: string, input: MessageInput): Promise<{ readonly id: number; readonly rev: number }> {
+    return settle(() =>
+      this.db.transaction((tx) => {
+        const state = onTrip(tx, tripId, userId);
+        return sayTx(tx, state, userId, input);
+      }),
+    );
+  }
+
+  removeMessage(tripId: number, eventId: number, userId: string): Promise<void> {
+    return settle(() => {
+      this.db.transaction((tx) => {
+        const state = onTrip(tx, tripId, userId);
+        removeMessageTx(tx, state, eventId, userId);
+      });
+    });
+  }
+
+  markSeen(tripId: number, userId: string, rev: number): Promise<{ readonly seenRev: number }> {
+    return settle(() => this.db.transaction((tx) => markSeenTx(tx, tripId, userId, rev)));
   }
 
   leaveAll(userId: string): Promise<void> {

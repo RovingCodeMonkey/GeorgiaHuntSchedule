@@ -26,6 +26,7 @@ export function followAsTrip(follow: FollowDto): TripDto {
     invited_by: null,
     invited_at: null,
     joined_at: null,
+    seen_rev: 0,
   };
   return {
     id: 0,
@@ -54,6 +55,8 @@ export function followAsTrip(follow: FollowDto): TripDto {
     question: null,
     phone_said_home: null,
     followers: [],
+    muted: false,
+    unread: 0,
   };
 }
 

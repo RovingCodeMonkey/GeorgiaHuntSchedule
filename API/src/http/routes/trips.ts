@@ -9,7 +9,10 @@ import {
   CheckInBodySchema,
   DueAnswerBodySchema,
   HeardBodySchema,
+  MAX_MESSAGES_PER_MIN,
+  MessageBodySchema,
   PhonePlaceBodySchema,
+  TripSeenBodySchema,
 } from '../../domain/trip-events.js';
 import {
   nameTellsPlace,
@@ -80,6 +83,7 @@ export interface TripPersonDto {
   readonly invited_by: FriendDto | null;
   readonly invited_at: string | null;
   readonly joined_at: string | null;
+  readonly seen_rev: number;
 }
 
 /** One plan of a trip: a hunt from the site, or a pin. */
@@ -138,6 +142,8 @@ export interface TripDto {
   readonly phone_said_home: { readonly check_in_id: number; readonly at: string } | null;
   /** Those who follow this user from home, and nobody else's. */
   readonly followers: readonly TripFollowerDto[];
+  readonly muted: boolean;
+  readonly unread: number;
 }
 
 /** Someone who follows the signed-in user on a trip (`routes/trip-followers.ts`). */
@@ -168,6 +174,16 @@ export interface TripFollowingDto {
 /** A check-in's answer: the trip as it is now, and the line's id, to take it back or add the phone's place. */
 export interface TripCheckInResponse extends TripResponse {
   readonly check_in: { readonly id: number };
+}
+
+/** A chat message's answer: the trip as it is now, and the message's id and `rev`. */
+export interface TripMessageResponse extends TripResponse {
+  readonly message: { readonly id: number; readonly rev: number };
+}
+
+/** `PUT /api/trips/:id/seen` answer. */
+export interface TripSeenResponse {
+  readonly seen_rev: number;
 }
 
 /** A change's answer: the trip as it is now, or null once the user is no longer on it. */
@@ -211,12 +227,21 @@ export interface TripChangesResponse {
   readonly plan_changed: boolean;
   /** Lines of the log added or changed since, oldest first by when they were tapped. */
   readonly events: readonly TripEventDto[];
-  /** Lines taken back since. */
+  /** Lines taken back since (non-message check-ins). */
   readonly removed: readonly number[];
+  /** Whether earlier lines exist before the returned page when `limit` / `before` are passed. */
+  readonly has_more: boolean;
 }
 
 /** Trip invites send email, so they are fewer than other writes (as hunt invites). */
 export const TRIP_INVITE_LIMIT = { name: 'trip-invite-send', max: 30, windowMs: 60 * 60_000 } as const;
+/** Chat messages share one 30/min limit per person (HTTP now, WebSocket in PR 2). */
+export const TRIP_MESSAGE_LIMIT = { name: 'trip-message-send', max: MAX_MESSAGES_PER_MIN, windowMs: 60_000 } as const;
+
+export const messageLimit = rateLimit({
+  ...TRIP_MESSAGE_LIMIT,
+  message: 'You are sending messages too fast. Wait a moment.',
+});
 
 export const sendLimit = rateLimit({
   ...TRIP_INVITE_LIMIT,
@@ -238,6 +263,7 @@ const personDto = (p: VisiblePerson): TripPersonDto => ({
   invited_by: p.invitedBy && { id: p.invitedBy.id, name: p.invitedBy.name, image: p.invitedBy.image },
   invited_at: p.invitedAt,
   joined_at: p.joinedAt,
+  seen_rev: p.seenRev,
 });
 
 const planDto = (p: VisiblePlan): TripPlanDto => ({
@@ -285,6 +311,8 @@ const tripDto = (t: VisibleTrip, sign: (f: TripFollowerState) => string | null):
     opened_at: f.lastOpenedAt,
     key: f.friend === null ? sign(f) : null,
   })),
+  muted: t.muted,
+  unread: t.unread,
 });
 
 const summaryDto = (s: TripSummary): TripSummaryDto => ({
@@ -475,20 +503,75 @@ export const tripRoutes = new Hono<AppEnv>()
     zValidator('param', TripIdParamSchema, rejectInvalid),
     zValidator('query', TripChangesQuerySchema, rejectInvalid),
     async (c) => {
-      const found = await c.var.deps.stores.trips.changes(
-        c.req.valid('param').tripId,
-        c.var.session.user.id,
-        c.req.valid('query').after,
-      );
+      const { after, limit, before } = c.req.valid('query');
+      const found = await c.var.deps.stores.trips.changes(c.req.valid('param').tripId, c.var.session.user.id, after, {
+        limit,
+        before,
+      });
       if (!found) throw new NotFoundError('No such trip');
       const viewer = { userId: c.var.session.user.id };
-      const log = found.log && visibleLog(found.log.trip, found.log.events, viewer, c.req.valid('query').after);
+      const log = found.log && visibleLog(found.log.trip, found.log.events, viewer, after);
+      let events = log?.events ?? [];
+      let hasMore = false;
+      if (before !== undefined) {
+        const pivot = events.find((e) => e.id === before);
+        events = pivot
+          ? events.filter((e) => e.at < pivot.at || (e.at === pivot.at && e.id < pivot.id))
+          : events.filter((e) => e.id < before);
+      }
+      if (limit !== undefined && events.length > limit) {
+        hasMore = true;
+        events = events.slice(-limit);
+      }
       return c.json<TripChangesResponse>({
         rev: found.rev,
         plan_changed: found.planChanged,
-        events: (log?.events ?? []).map(eventDto),
+        events: events.map(eventDto),
         removed: log?.removed ?? [],
+        has_more: hasMore,
       });
+    },
+  )
+  .post(
+    '/:tripId/messages',
+    messageLimit,
+    zValidator('param', TripIdParamSchema, rejectInvalid),
+    zValidator('json', MessageBodySchema, rejectInvalid),
+    async (c) => {
+      const { tripId } = c.req.valid('param');
+      const body = c.req.valid('json');
+      const message = await c.var.deps.stores.trips.say(tripId, c.var.session.user.id, {
+        clientId: body.client_id,
+        text: body.text,
+        at: body.at,
+        sentAt: body.sent_at ?? null,
+      });
+      return c.json<TripMessageResponse>({ trip: await viewOf(c, tripId), message });
+    },
+  )
+  .delete(
+    '/:tripId/messages/:eventId',
+    writeLimit,
+    zValidator('param', TripEventParamSchema, rejectInvalid),
+    async (c) => {
+      const { tripId, eventId } = c.req.valid('param');
+      await c.var.deps.stores.trips.removeMessage(tripId, eventId, c.var.session.user.id);
+      return c.json<TripResponse>({ trip: await viewOf(c, tripId) });
+    },
+  )
+  .put(
+    '/:tripId/seen',
+    writeLimit,
+    zValidator('param', TripIdParamSchema, rejectInvalid),
+    zValidator('json', TripSeenBodySchema, rejectInvalid),
+    async (c) => {
+      const { tripId } = c.req.valid('param');
+      const { seenRev } = await c.var.deps.stores.trips.markSeen(
+        tripId,
+        c.var.session.user.id,
+        c.req.valid('json').rev,
+      );
+      return c.json<TripSeenResponse>({ seen_rev: seenRev });
     },
   )
   .post(

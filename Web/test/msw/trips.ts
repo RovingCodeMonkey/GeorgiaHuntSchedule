@@ -33,6 +33,7 @@ export function person(user: typeof SAM, over: Partial<TripPersonDto> = {}): Tri
     invited_by: null,
     invited_at: null,
     joined_at: '2026-12-01T10:00:00.000Z',
+    seen_rev: 0,
     ...over,
   };
 }
@@ -165,7 +166,19 @@ export function question(over: Partial<TripQuestionDto> = {}): TripQuestionDto {
 /** A line of the log. */
 export function logLine(id: number, text: string, over: Partial<TripEventDto> = {}): TripEventDto {
   const at = '2026-12-27T19:48:00.000Z';
-  return { id, kind: 'arrived', about: SAM, by: SAM, text, note: '', at, received_at: null, ...over };
+  return {
+    id,
+    kind: 'arrived',
+    about: SAM,
+    by: SAM,
+    text,
+    note: '',
+    at,
+    received_at: null,
+    rev: id,
+    removed: false,
+    ...over,
+  };
 }
 
 /** Sam's trip, Dec 26–30: Seminole Dec 26–28, Silver Lake Dec 29, then an open day. */
@@ -191,6 +204,8 @@ export function samTrip(over: Partial<TripDto> = {}): TripDto {
     question: null,
     phone_said_home: null,
     followers: [],
+    muted: false,
+    unread: 0,
     ...over,
   };
 }
@@ -344,8 +359,25 @@ export function tripHandlers(
         plan_changed: false,
         events: new URL(request.url).searchParams.get('after') === '0' ? (options.log?.() ?? []) : [],
         removed: [],
+        has_more: false,
       }),
     ),
+    http.post('*/api/trips/:id/messages', async ({ request }) => {
+      const body = await request.json();
+      sent.push({ route: 'POST message', body });
+      return (
+        options.answer?.('POST message', body) ??
+        HttpResponse.json({ trip: trip(), message: { id: 41, rev: trip().rev } })
+      );
+    }),
+    http.delete('*/api/trips/:id/messages/:event', ({ params }) =>
+      reply(`DELETE message ${String(params.event)}`, null),
+    ),
+    http.put('*/api/trips/:id/seen', async ({ request }) => {
+      const body = (await request.json()) as { rev: number };
+      sent.push({ route: 'PUT seen', body });
+      return options.answer?.('PUT seen', body) ?? HttpResponse.json({ seen_rev: body.rev });
+    }),
     http.post('*/api/trips/:id/check-ins', async ({ request }) => said('POST check-in', await request.json())),
     http.delete('*/api/trips/:id/check-ins/:event', ({ params }) =>
       reply(`DELETE check-in ${String(params.event)}`, null),

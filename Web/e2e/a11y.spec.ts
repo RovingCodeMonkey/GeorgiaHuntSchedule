@@ -378,9 +378,9 @@ for (const colorScheme of ['light', 'dark'] as const) {
         await expect(page.getByRole('button', { name: 'Undo' })).toBeVisible();
         await expect(page.getByRole('region', { name: 'Right now' })).toContainText('At The boat ramp');
         found['Right now'] = await seriousProblems(page);
-        await page.getByRole('tab', { name: 'Check-ins' }).click();
+        await page.getByRole('tab', { name: 'Messages' }).click();
         await expect(page.getByText('has arrived at The boat ramp')).toBeVisible();
-        found['Check-ins'] = await seriousProblems(page);
+        found.Messages = await seriousProblems(page);
         await page.goto('/trips');
         await expect(page.getByRole('region', { name: 'Your trip now' })).toContainText('at The boat ramp');
         found['Trip strip'] = await seriousProblems(page);

@@ -235,6 +235,8 @@ export const TripMeBodySchema = z
     phone: ContactPhone.optional(),
     vehicle: z.string().trim().max(MAX_VEHICLE).optional(),
     tag: z.string().trim().max(MAX_TAG).optional(),
+    /** Silences message notifications for this trip; never silences overdue notices. */
+    muted: z.boolean().optional(),
   })
   .refine((b) => b.from === undefined || b.to === undefined || b.from <= b.to, {
     error: '"from" must not be after "to"',
@@ -265,7 +267,11 @@ export const TripFollowerParamSchema = TripIdParamSchema.extend({ followerId: z.
 export const TripFollowerEventParamSchema = TripFollowerParamSchema.extend({
   eventId: z.coerce.number().int().positive(),
 });
-export const TripChangesQuerySchema = z.object({ after: z.coerce.number().int().nonnegative() });
+export const TripChangesQuerySchema = z.object({
+  after: z.coerce.number().int().nonnegative(),
+  limit: z.coerce.number().int().min(1).max(500).optional(),
+  before: z.coerce.number().int().positive().optional(),
+});
 
 // ---------------------------------------------------------------------------
 // State, as the store loads it
@@ -302,6 +308,12 @@ export interface TripMemberState {
   /** When they expect to be home from the trip (ISO timestamp), when they said. */
   readonly homeBy: string | null;
   readonly contact: TripContact;
+  /** Newest trip `rev` this member has seen on the Messages tab. */
+  readonly seenRev: number;
+  /** When their last live connection closed (ISO timestamp), or null. */
+  readonly lastOnlineAt: string | null;
+  /** Silences message push notifications for this trip; never overdue notices. */
+  readonly muted: boolean;
 }
 
 export interface TripHuntState {
@@ -384,6 +396,8 @@ export interface TripState {
   /** By user id: where those three hours overdue were last. The store loads it for nobody else. */
   readonly searches: ReadonlyMap<string, TripSearchState>;
   readonly followers: readonly TripFollowerState[];
+  /** Non-removed chat messages (`id`, `rev`, `byId`) for unread counts. */
+  readonly messages: readonly { readonly id: number; readonly rev: number; readonly byId: string | null }[];
 }
 
 export const tripMarkKey = (userId: string, huntId: number): string => `${userId}\u0000${String(huntId)}`;
@@ -597,6 +611,7 @@ export interface VisiblePerson {
   readonly invitedBy: TripPerson | null;
   readonly invitedAt: string | null;
   readonly joinedAt: string | null;
+  readonly seenRev: number;
 }
 
 export interface VisiblePlan {
@@ -704,6 +719,10 @@ export interface VisibleTrip {
   readonly phoneSaidHome: { readonly eventId: number; readonly at: string } | null;
   /** Those who follow this viewer from home. Nobody else on the trip hears of them. */
   readonly followers: readonly TripFollowerState[];
+  /** Whether this viewer has muted message notifications for this trip. */
+  readonly muted: boolean;
+  /** Count of unseen messages from other members (0 for invited viewers). */
+  readonly unread: number;
 }
 
 function visiblePerson(trip: TripState, m: TripMemberState, viewer: TripViewer): VisiblePerson {
@@ -720,6 +739,7 @@ function visiblePerson(trip: TripState, m: TripMemberState, viewer: TripViewer):
     invitedBy: waiting ? (trip.members.find((x) => x.user.id === m.invitedBy)?.user ?? null) : null,
     invitedAt: waiting ? m.invitedAt : null,
     joinedAt: m.joinedAt,
+    seenRev: m.seenRev,
   };
 }
 
@@ -947,6 +967,8 @@ export interface VisibleEvent {
   readonly at: string;
   /** When it got here, if it waited for a signal (`heardLateAt`). */
   readonly receivedAt: string | null;
+  readonly rev: number;
+  readonly removed: boolean;
 }
 
 /**
@@ -968,7 +990,8 @@ export function visibleLog(
   const changed = new Set(events.filter((e) => e.rev > after).map((e) => e.id));
   return {
     events: lines.filter((l) => changed.has(l.id)),
-    removed: events.filter((e) => e.removed && e.rev > after).map((e) => e.id),
+    // Removed messages stay in `events` with `removed: true` so the UI displays "Message removed" in place.
+    removed: events.filter((e) => e.removed && e.kind !== 'message' && e.rev > after).map((e) => e.id),
   };
 }
 
@@ -977,7 +1000,7 @@ export function logLines(events: readonly TripEventState[], show: ShowPlace): Vi
   /** The last place someone said they had arrived at, while they are still there. */
   const at = new Map<string, PlaceState | null>();
   const lines: VisibleEvent[] = [];
-  for (const e of events.filter((x) => !x.removed).sort(byTapped)) {
+  for (const e of events.filter((x) => !x.removed || x.kind === 'message').sort(byTapped)) {
     const before = at.get(e.about.id) ?? null;
     if (e.kind === 'arrived') at.set(e.about.id, e.place);
     else if (e.kind === 'leaving' || isBack(e.kind)) at.set(e.about.id, null);
@@ -990,10 +1013,12 @@ export function logLines(events: readonly TripEventState[], show: ShowPlace): Vi
       byPhone: e.byPhone,
       place: e.place && show(e.place, e.about.id),
       from: e.kind === 'leaving' && before ? show(before, e.about.id) : null,
-      note: e.note,
+      note: e.removed ? '' : e.note,
       backBy: e.backBy,
       at: e.at,
       receivedAt: heardLateAt(e),
+      rev: e.rev,
+      removed: e.removed,
     });
   }
   return lines;
@@ -1042,6 +1067,11 @@ export function visibleTrip(trip: TripState, viewer: TripViewer): VisibleTrip | 
     followers: trip.followers.filter(
       (f) => f.userId === viewer.userId && f.works && !(f.friend && goingMember(trip, f.friend.id)),
     ),
+    muted: own.muted,
+    unread:
+      own.status === 'going'
+        ? trip.messages.filter((m) => m.rev > own.seenRev && m.byId !== viewer.userId).length
+        : 0,
   };
 }
 

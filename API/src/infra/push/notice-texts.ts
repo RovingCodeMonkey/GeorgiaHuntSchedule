@@ -46,14 +46,14 @@ export function noticeTexts(
       ...words,
       title: cut(words.title, MAX_TITLE),
       body: cut(words.body, MAX_BODY),
-      tag: `trip-${String(trip.id)}-${about}`,
-      path: `/trips/${String(trip.id)}`,
+      tag: notice.kind === 'message' ? `trip-${String(trip.id)}-msg` : `trip-${String(trip.id)}-${about}`,
+      path: notice.kind === 'message' ? `/trips/${String(trip.id)}?tab=messages` : `/trips/${String(trip.id)}`,
     };
   };
 }
 
 function memberWords(
-  { notice, trip, event }: NoticeFacts,
+  { notice, trip, event, unreadMessages }: NoticeFacts,
   answerKey: (dueId: number, nonce: string) => string,
   now: Date,
 ): Words | null {
@@ -140,6 +140,15 @@ function memberWords(
       };
     case 'phone_wrong':
       return phoneWrongNotice(first);
+    case 'message': {
+      if (event?.kind !== 'message') return null;
+      return {
+        title: oneLine(trip.name),
+        body: unreadMessages > 1 ? `${String(unreadMessages)} new messages` : `${oneLine(about.name)}: ${oneLine(event.note)}`,
+        urgent: false,
+        keepSeconds: 12 * HOUR,
+      };
+    }
     // Emails only (`noticeChannels`).
     case 'not_home':
     case 'following':

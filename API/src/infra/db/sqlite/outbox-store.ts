@@ -121,6 +121,10 @@ export class SqliteOutboxStore implements OutboxStore {
                 ),
               )
               .get();
+      const member = trip.members.find((m) => m.user.id === row.toId && m.status === 'going');
+      const unreadMessages = member
+        ? trip.messages.filter((m) => m.rev > member.seenRev && m.byId !== row.toId).length
+        : 0;
       return {
         notice: toNotice(row),
         to,
@@ -129,6 +133,8 @@ export class SqliteOutboxStore implements OutboxStore {
         trip,
         event: event && !event.removed ? event : null,
         wasTold: told !== undefined,
+        muted: member?.muted ?? false,
+        unreadMessages,
       };
     });
   }
@@ -244,12 +250,13 @@ export class SqliteOutboxStore implements OutboxStore {
         const events = tx.delete(tripEvents).where(inArray(tripEvents.tripId, over)).run().changes;
         const people = tx
           .update(tripMembers)
-          .set({ homeBy: null, phone: '', vehicle: '', tag: '' })
+          .set({ homeBy: null, phone: '', vehicle: '', tag: '', lastOnlineAt: null })
           .where(
             and(
               inArray(tripMembers.tripId, over),
               or(
                 isNotNull(tripMembers.homeBy),
+                isNotNull(tripMembers.lastOnlineAt),
                 ne(tripMembers.phone, ''),
                 ne(tripMembers.vehicle, ''),
                 ne(tripMembers.tag, ''),

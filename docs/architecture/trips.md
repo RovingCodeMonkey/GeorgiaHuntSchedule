@@ -7,7 +7,7 @@ Reference for what is built. The owner's decisions, who sees what and why, and t
 whole: check-ins, Right now, the log and vehicles (migration `0045_trip_check_ins`), asking someone who misses their time and telling the others
 (migration `0046_trip_overdue`), following from home (migration `0047_trip_followers`), trips and check-ins without signal, and notifications on
 phones (migration `0049_push_notifications`). After it, [home safe from a phone by itself](../history/2026-12-trips-home-safe-shortcuts.md)
-(migration `0050_home_shortcuts`).
+(migration `0050_home_shortcuts`). Stage 3, part 1: trip conversation messages, read receipts, mute, and the **Messages** tab (migration `0051_trip_messages`).
 
 ## Rules (`API/src/domain/trips.ts`, pure)
 
@@ -210,6 +210,14 @@ Migration `0049_push_notifications` adds `devices` (one a session and one an add
 Migration `0050_home_shortcuts` adds `home_shortcuts` (one row a user: the key's hash, `created_at`, `last_used_at`) and `trip_events.by_phone`.
 The log's kind `phone_wrong` is "I'm not home".
 
+Migration `0051_trip_messages` adds `seen_rev` (default 0), `last_online_at` (nullable), and `muted` (default false) on `trip_members`.
+Messages are rows in `trip_events` with `kind = 'message'`, sent through `sayTx` (`infra/db/sqlite/trip-messages.ts`), idempotent on `client_id`,
+up to 2,000 characters and 30 a minute per person. Removing clears `note` and sets `removed_at`, keeping the row as `"Message removed"`.
+`markSeenTx` updates `seen_rev` without bumping `trips.rev`, and mute-only `PUT /:id/me` does the same. Check-in helpers (`settleEnd`,
+`hasBegun`, `phoneTrips`, `tripNow`) and `followedTrip` (`linesFor`) ignore `kind = 'message'`. Message notifications are push-only
+(never emailed), wait 5 seconds (`MESSAGE_NOTICE_HOLD_MS`), replace one tag per trip (`trip-<id>-msg`), and are silenced by `muted`
+(never overdue notices, and never by `wantsCheckIns`).
+
 - **`rev`:** every write adds one to `trips.rev` and stamps what it changed: `plan_rev` for people and plans,
   `info_rev` for the name and dates, `trip_items.rev` for a plan. A change names the `rev` it was made on; a later
   change by someone else is a `StaleChangeError`, which the routes answer 409 `STALE` with the current trip.
@@ -229,7 +237,10 @@ minute) on every change, and 30 invites an hour (`trip-invite-send`, kept in `li
 | `GET /`                             | `{ now, invites, coming, past }` (past: the latest 50): name, dates, areas of plans for everyone, people, `waiting` (invited, no answer), `hunt_ids` (for everyone, and one's own) |
 | `POST /`                            | `{ name, from, to, hunts: [{ hunt_id, days? }], invite?, note? }`: the hunts are marked Going for the maker                                                                        |
 | `GET /:id`                          | `{ trip }` (`TripDto`)                                                                                                                                                             |
-| `GET /:id/changes?after=<rev>`      | `{ rev, plan_changed, events, removed }`: the log's lines written since that `rev` (0: all of them), and those undone                                                              |
+| `GET /:id/changes?after=<rev>`      | `{ rev, plan_changed, events, removed, has_more }`: the log's lines written since that `rev` (0: all), paged with `limit`/`before`                                                 |
+| `POST /:id/messages`                | `{ client_id, text, at, sent_at? }`: adds a conversation message (up to 2,000 chars, 30/min, idempotent on `client_id`)                                                            |
+| `DELETE /:id/messages/:eventId`     | Removes a message in place (author or trip maker), leaving `"Message removed"`                                                                                                     |
+| `PUT /:id/seen`                     | `{ rev }`: advances the user's `seen_rev` without bumping `trips.rev`                                                                                                              |
 | `POST /:id/check-ins`               | `{ client_id, what, where?, at, sent_at?, back_by?, vehicle?, note? }`, answering `{ trip, check_in: { id } }`; the same `client_id` again changes nothing                         |
 | `DELETE /:id/check-ins/:eventId`    | Undo: whoever sent it, for 10 seconds (and 5 more for a slow connection); one's own phone's "home safe" for 24 hours                                                               |
 | `PUT /:id/check-ins/:eventId/place` | `{ lat, lon, accuracy_m?, at? }`: where the phone was                                                                                                                              |
@@ -419,4 +430,5 @@ The one place personal data is kept offline: `trips/phoneStore.ts`, two IndexedD
   both calendars; then two people on a trip that is on, one checking in from the strip and the page, the other's open page
   following; then the same with the browser offline, a trip never opened before on that phone and a check-in that waits; then one who misses their time, asked, overdue, the other told, and the email's link answered signed out (`support/late.ts` takes
   the server's next step at once and makes that link); then one followed from home, by a link signed out and by a friend, until it is turned off. `e2e/a11y.spec.ts` checks New trip, the trip, the placer, the pin sheet, People, Your dates, Invite
-  friends, the invite page, Trips, the check-in sheet, Right now, Check-ins, the strip, someone late, Share and the page behind its link.
+  friends, the invite page, Trips, the check-in sheet, Right now, Messages, the strip, someone late, Share and the page behind its link.
+- Messages: `API/test/http/trip-messages.test.ts`, `Web/test/trips/messages.test.ts`, and `Web/test/app/trip-messages.test.tsx` (`Web/src/components/trips/MessagesTab.tsx`, `Web/src/trips/core/messages.ts`, `Web/src/trips/useMessages.ts`).

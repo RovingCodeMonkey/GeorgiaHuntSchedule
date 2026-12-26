@@ -415,7 +415,7 @@ describe('the trip’s page while it is on', () => {
     expect(second?.body).toEqual(first?.body);
   });
 
-  it('the Check-ins tab has the log by day', async () => {
+  it('the Messages tab has the log by day', async () => {
     useTripServer(() => onTrip({ now: [status(SAM)] }), {
       log: () => [
         logLine(2, 'Dale says Sam is OK.', { kind: 'out', by: DALE, at: '2026-12-27T21:00:00.000Z' }),
@@ -425,13 +425,12 @@ describe('the trip’s page while it is on', () => {
     });
     const user = userEvent.setup();
     renderAt('/trips/5');
-    await user.click(await screen.findByRole('tab', { name: 'Check-ins' }));
-    const day = await screen.findByRole('region', { name: 'Sunday, Dec 27' });
-    const lines = within(day).getAllByRole('listitem');
-    expect(lines.map((l) => l.textContent)).toEqual([
-      'Sam has arrived at Food plot stand.“Wind is good.”2:48 PM',
-      'Dale says Sam is OK.4:00 PM',
-    ]);
+    await user.click(await screen.findByRole('tab', { name: 'Messages' }));
+    const log = await screen.findByRole('log', { name: 'Messages' });
+    expect(within(log).getByText('Sunday, Dec 27')).toBeInTheDocument();
+    expect(within(log).getByText('Sam has arrived at Food plot stand.')).toBeInTheDocument();
+    expect(within(log).getByText('“Wind is good.”')).toBeInTheDocument();
+    expect(within(log).getByText('Dale says Sam is OK.')).toBeInTheDocument();
   });
 
   it('a new pin can be “My vehicle”: where it is, who sees it, and nothing about days', async () => {

@@ -108,7 +108,12 @@ function useSay(
         trip_id: trip.id,
         at,
         said,
-        shown: 'draft' in said ? shownFor(trip, said.draft) : shownForAnswer(trip, said.answer, at),
+        shown:
+          'draft' in said
+            ? shownFor(trip, said.draft)
+            : 'answer' in said
+              ? shownForAnswer(trip, said.answer, at)
+              : { state: null, place: null, back_by: null },
         phone: null,
         tried: false,
         by_itself: false,

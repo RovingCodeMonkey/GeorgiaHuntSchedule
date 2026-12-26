@@ -3,7 +3,7 @@
  * browser says there is signal again. One sender at a time, whoever it is, the first tapped first, and nothing leaves the
  * phone's list before the site has answered for it. No React and no `window` here.
  */
-import type { MeResponse, TripCheckInResponse } from '@ga-hunts/api/rpc';
+import type { MeResponse, TripCheckInResponse, TripMessageResponse } from '@ga-hunts/api/rpc';
 import { requestFor, secondTry, waitedTooLong, type PhoneSpot, type WaitingCheckIn } from './core/waitingItem';
 import { changeCheckIn, dropCheckIns, waitingCheckIns } from './phoneStore';
 
@@ -88,14 +88,16 @@ async function sendOne(item: WaitingCheckIn, again = true): Promise<Outcome | nu
   const { path, body } = requestFor(item, new Date());
   const answer = await ask(tripPath(item.trip_id, path), withBody('POST', body));
   if (!answer || answer.status >= 500 || TRY_LATER.has(answer.status)) return null;
-  const given = answer.body as Partial<TripCheckInResponse> & { readonly error?: { readonly message?: string } };
+  const given = answer.body as Partial<TripCheckInResponse> &
+    Partial<TripMessageResponse> & { readonly error?: { readonly message?: string } };
   if (answer.status >= 400) {
     const next = again ? secondTry(item, answer.status) : null;
     if (next) return sendOne(next, false);
     return { kind: 'refused', item, message: given.error?.message ?? 'The site didn’t take it.' };
   }
-  const { check_in: line, trip = null } = given;
-  return line === undefined ? null : { kind: 'sent', item, event_id: line.id, trip };
+  const eventId = given.check_in?.id ?? given.message?.id;
+  const trip = given.trip ?? null;
+  return eventId === undefined ? null : { kind: 'sent', item, event_id: eventId, trip };
 }
 
 let before: Promise<unknown> = Promise.resolve();

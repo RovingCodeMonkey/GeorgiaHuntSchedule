@@ -22,8 +22,16 @@ export const TRIP_DUE_KINDS = ['asked', 'overdue', 'told'] as const;
  */
 export const TRIP_PHONE_KINDS = ['phone_wrong'] as const;
 
+/** Chat messages in the trip's conversation (trips, stage 3). They never change anyone's status or trip end. */
+export const TRIP_MESSAGE_KINDS = ['message'] as const;
+
 /** The kinds of line in a trip's log. A page skips the words for one it doesn't know. */
-export const TRIP_EVENT_KINDS = [...TRIP_STATES, ...TRIP_DUE_KINDS, ...TRIP_PHONE_KINDS] as const;
+export const TRIP_EVENT_KINDS = [
+  ...TRIP_STATES,
+  ...TRIP_DUE_KINDS,
+  ...TRIP_PHONE_KINDS,
+  ...TRIP_MESSAGE_KINDS,
+] as const;
 export type TripEventKind = (typeof TRIP_EVENT_KINDS)[number];
 
 /** Home safe, or never left. */
@@ -51,6 +59,12 @@ export const MAX_CHECK_IN_NOTE = 300;
 export const MAX_PLACE_WORDS = 80;
 /** Lines about one person on one trip: only a runaway script gets there. "Home safe" is never refused. */
 export const MAX_CHECK_INS = 1_000;
+/** Trip conversation messages (trips, stage 3). */
+export const MAX_MESSAGE_LENGTH = 2_000;
+export const MESSAGE_NOTICE_HOLD_MS = 5_000;
+export const MAX_MESSAGES_PER_MIN = 30;
+export const MESSAGE_GROUP_MS = 5 * 60_000;
+export const DEFAULT_LOG_PAGE = 100;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -144,6 +158,19 @@ export const DUE_ANSWERS = ['back', 'later', 'not_going'] as const;
 export type DueAnswer = (typeof DUE_ANSWERS)[number];
 
 const DueAnswerFields = { client_id: ClientId, answer: z.enum(DUE_ANSWERS), at: Moment, sent_at: Moment.optional() };
+
+/** POST /api/trips/:id/messages: a chat message in the trip's conversation. */
+export const MessageBodySchema = z.object({
+  client_id: ClientId,
+  text: z.string().trim().min(1, { error: 'Write a message first' }).max(MAX_MESSAGE_LENGTH),
+  at: Moment,
+  sent_at: Moment.optional(),
+});
+export type MessageBody = z.infer<typeof MessageBodySchema>;
+
+/** PUT /api/trips/:id/seen: newest `rev` this person has had on screen. Never bumps `trips.rev`. */
+export const TripSeenBodySchema = z.object({ rev: z.number().int().min(0) });
+export type TripSeenBody = z.infer<typeof TripSeenBodySchema>;
 
 /** POST /api/trips/:id/due. `at` and `sent_at` as for a check-in: "1 more hour" is an hour from the tap. */
 export const DueAnswerBodySchema = z.object(DueAnswerFields);

@@ -28,6 +28,7 @@ import {
   tripItemDays,
   tripItemPeople,
   tripItems,
+  tripEvents,
   tripMembers,
   trips,
   user,
@@ -147,6 +148,9 @@ export function loadTripState(db: TripDb, tripId: number): TripState | null {
       joinedAt: m.joinedAt,
       homeBy: m.homeBy,
       contact: { phone: m.phone, vehicle: m.vehicle, tag: m.tag },
+      seenRev: m.seenRev,
+      lastOnlineAt: m.lastOnlineAt,
+      muted: m.muted,
     }));
   const rows = db.select().from(tripItems).where(eq(tripItems.tripId, tripId)).orderBy(asc(tripItems.id)).all();
   const huntMap = huntsById(
@@ -235,6 +239,11 @@ export function loadTripState(db: TripDb, tripId: number): TripState | null {
   const latest = loadLatestEvents(db, tripId);
   const vehicles = loadVehicles(db, tripId);
   const dues = loadDues(db, tripId);
+  const messages = db
+    .select({ id: tripEvents.id, rev: tripEvents.rev, byId: tripEvents.byId })
+    .from(tripEvents)
+    .where(and(eq(tripEvents.tripId, tripId), eq(tripEvents.kind, 'message'), sql`${tripEvents.removedAt} IS NULL`))
+    .all();
   return {
     id: trip.id,
     ownerId: trip.ownerId,
@@ -253,5 +262,6 @@ export function loadTripState(db: TripDb, tripId: number): TripState | null {
     dues,
     searches: loadSearches(db, tripId, { dues, latest, items, vehicles }),
     followers: loadFollowers(db, tripId),
+    messages,
   };
 }

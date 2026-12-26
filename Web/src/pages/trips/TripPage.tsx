@@ -2,6 +2,7 @@ import '@mantine/core/styles/Tabs.layer.css';
 import { easternTime, startsBy, tripClock } from '@ga-hunts/api/trip-events';
 import {
   ActionIcon,
+  Badge,
   Box,
   Button,
   Center,
@@ -40,7 +41,7 @@ import layout from '../../components/layout/layout.module.css';
 import { useBreakpoints } from '../../components/layout/useBreakpoints';
 import { QueryErrorAlert } from '../../components/QueryErrorAlert';
 import CheckInSheet from '../../components/trips/CheckInSheet';
-import { CheckInsTab } from '../../components/trips/CheckInsTab';
+import { MessagesTab } from '../../components/trips/MessagesTab';
 import { Faces } from '../../components/trips/Faces';
 import { FollowedTrip } from '../../components/trips/FollowedTrip';
 import { FollowersSheet } from '../../components/trips/Followers';
@@ -78,7 +79,7 @@ import {
   type TripPlanDto,
 } from '../../trips/core/plan';
 import { sunLabel } from '../../trips/core/sun';
-import { waitingFor, withWaiting } from '../../trips/core/waiting';
+import { waitingCheckInsFor, waitingCountsText, waitingMessagesFor, withWaiting } from '../../trips/core/waiting';
 import type { WaitingCheckIn } from '../../trips/core/waitingItem';
 import { sayNeedsSignal, useNoSignal } from '../../trips/useNoSignal';
 import { useNow } from '../../trips/useNow';
@@ -165,16 +166,19 @@ function TripView({ id }: { readonly id: number }): JSX.Element {
   }
   if (trip.data.me.status === 'invited') return <TripInvitePage trip={trip.data} me={trip.data.me.user.id} />;
   const asOf = tripClock(new Date(trip.dataUpdatedAt).toISOString(), now);
-  const queued = waitingFor(waiting, trip.data);
+  const queued = waitingCheckInsFor(waiting, trip.data);
+  const queuedMessages = waitingMessagesFor(waiting, trip.data);
+  const waitingCount = waitingCountsText(queued.length, queuedMessages.length);
   return (
     <TripLoaded
       // With what this user said last, although it is still on the phone.
       trip={withWaiting(trip.data, queued)}
       given={trip.data}
       queued={queued}
+      queuedMessages={queuedMessages}
       noSignal={
         noSignal
-          ? `No signal. This is your trip as it was at ${asOf}. You can check in; changing the trip needs signal.`
+          ? `No signal. This is your trip as it was at ${asOf}.${waitingCount ? ` ${waitingCount}` : ''} You can check in; changing the trip needs signal.`
           : null
       }
     />
@@ -185,17 +189,19 @@ function TripLoaded({
   trip,
   given,
   queued,
+  queuedMessages,
   noSignal,
 }: {
   readonly trip: TripDto;
   /** The same as the site gave it, without the check-ins still on this phone (`queued`). */
   readonly given: TripDto;
   readonly queued: readonly WaitingCheckIn[];
+  readonly queuedMessages: readonly WaitingCheckIn[];
   /** What the page says while the site can't be reached, else null. */
   readonly noSignal: string | null;
 }): JSX.Element {
   const me = trip.me.user.id;
-  const { add } = route.useSearch();
+  const { add, tab: initialTab } = route.useSearch();
   const navigate = useNavigate();
   const { isDesktop } = useBreakpoints();
   const lands = useAreaLands(useMemo(() => tripLandIds(trip), [trip]));
@@ -206,7 +212,7 @@ function TripLoaded({
   // While the trip is on, the page opens on today.
   const [day, setDay] = useState<string | null>(() => (on ? today : null));
   const { expanded, toggle, dialogProps } = useFullscreenMapDialog();
-  const [tab, setTab] = useState<string | null>('plan');
+  const [tab, setTab] = useState<string | null>(initialTab ?? 'plan');
   const [adding, setAdding] = useState<Adding | null>(null);
   const [opened, setOpened] = useState<TripPlanDto | null>(null);
   const [sheet, setSheet] = useState<Sheet>(null);
@@ -525,10 +531,17 @@ function TripLoaded({
       />
     </>
   );
-  const checkInsBody = (
+  const messagesBody = (
     <Stack gap="md">
       {waitingPanel}
-      <CheckInsTab trip={trip} />
+      <MessagesTab
+        trip={trip}
+        waiting={queuedMessages}
+        noSignal={noSignal !== null}
+        onOpenPlan={() => {
+          setTab('plan');
+        }}
+      />
     </Stack>
   );
   const peopleBody = (
@@ -554,8 +567,15 @@ function TripLoaded({
       <Tabs.Tab value="plan" mih={44}>
         Plan
       </Tabs.Tab>
-      <Tabs.Tab value="check-ins" mih={44}>
-        Check-ins
+      <Tabs.Tab value="messages" mih={44}>
+        <Group gap={6} wrap="nowrap">
+          <span>Messages</span>
+          {trip.unread > 0 && (
+            <Badge size="xs" circle color="red" aria-label={`${String(trip.unread)} unread`}>
+              {trip.unread}
+            </Badge>
+          )}
+        </Group>
       </Tabs.Tab>
       <Tabs.Tab value="people" mih={44}>
         People
@@ -608,14 +628,19 @@ function TripLoaded({
                     <Tabs.Panel value="plan">
                       <Stack gap="md">{planBody}</Stack>
                     </Tabs.Panel>
-                    <Tabs.Panel value="check-ins">{checkInsBody}</Tabs.Panel>
+                    <Tabs.Panel value="messages">{messagesBody}</Tabs.Panel>
                     <Tabs.Panel value="people">{peopleBody}</Tabs.Panel>
                   </Tabs>
                 </Stack>
               </ScrollArea>
             </Box>
           ) : (
-            <Tabs value={tab} onChange={setTab} keepMounted={false} {...(on && { className: classes.overBottomBar })}>
+            <Tabs
+              value={tab}
+              onChange={setTab}
+              keepMounted={false}
+              {...(on && tab !== 'messages' && { className: classes.overBottomBar })}
+            >
               <Tabs.List grow>{tabs}</Tabs.List>
               <Tabs.Panel value="plan">
                 <Box className={expanded ? classes.expandedMap : classes.stackedMap} {...expandedProps}>
@@ -626,13 +651,13 @@ function TripLoaded({
                   {planBody}
                 </Stack>
               </Tabs.Panel>
-              <Tabs.Panel value="check-ins">
-                <Box {...pad}>{checkInsBody}</Box>
+              <Tabs.Panel value="messages">
+                <Box {...pad}>{messagesBody}</Box>
               </Tabs.Panel>
               <Tabs.Panel value="people">
                 <Box {...pad}>{peopleBody}</Box>
               </Tabs.Panel>
-              {on && (
+              {on && tab !== 'messages' && (
                 <Box className={classes.bottomBar}>
                   <Button fullWidth size="md" leftSection={<IconCircleCheck size={20} />} onClick={checkIn}>
                     Check in
