@@ -119,10 +119,16 @@ export function loadSearches(
     // The phone's place first, unless they checked in somewhere without one since.
     const latest = phone !== undefined && (status === null || phone.saidAt >= status.since);
     const named = (latest ? [underPhone, ...ofPlans] : [...ofPlans, underPhone]).find((c) => c.length > 0);
+    const member = db
+      .select({ lastOnlineAt: tripMembers.lastOnlineAt })
+      .from(tripMembers)
+      .where(and(eq(tripMembers.tripId, tripId), eq(tripMembers.userId, userId)))
+      .get();
     searches.set(userId, {
       phone: phone ? { lat: phone.lat, lon: phone.lon, accuracyM: phone.accuracyM, at: phone.at } : null,
       // A phone outside Georgia: its coordinates say where, and a Georgia county would send help to the wrong place.
       counties: latest && !phone.county ? [] : (named ?? []),
+      lastOnlineAt: member?.lastOnlineAt ?? null,
     });
   }
   return searches;

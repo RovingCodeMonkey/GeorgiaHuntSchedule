@@ -54,7 +54,7 @@ import {
 } from './trip-check-ins.js';
 import { hasAlarm, moveHomeBys } from './trip-due.js';
 import { loadTripEvents } from './trip-log.js';
-import { markSeenTx, removeMessageTx, sayTx } from './trip-messages.js';
+import { markSeenTx, removeMessageTx, sayTx, setLastOnlineTx } from './trip-messages.js';
 import {
   audiencePeople,
   checkPinDays,
@@ -672,6 +672,14 @@ export class SqliteTripStore implements TripStore {
 
   markSeen(tripId: number, userId: string, rev: number): Promise<{ readonly seenRev: number }> {
     return settle(() => this.db.transaction((tx) => markSeenTx(tx, tripId, userId, rev)));
+  }
+
+  setLastOnline(tripId: number, userId: string, at: string): Promise<void> {
+    return settle(() => {
+      this.db.transaction((tx) => {
+        setLastOnlineTx(tx, tripId, userId, at);
+      });
+    });
   }
 
   leaveAll(userId: string): Promise<void> {

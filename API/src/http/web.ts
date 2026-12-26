@@ -27,9 +27,10 @@ const AVATAR_HOSTS = ['https://*.googleusercontent.com'];
  * by hash. Styles need 'unsafe-inline': Mantine sets style attributes and injects style tags.
  * MapLibre loads tiles with fetch (connect-src), draws images from data: and blob: URLs, and runs
  * its worker from /assets. Avatars may come from a sign-in provider (`AVATAR_HOSTS`). `statsUrl` is
- * the visit counter's origin, which pages send counts to (connect-src).
+ * the visit counter's origin, which pages send counts to (connect-src). `wsOrigins` allows same-origin
+ * WebSockets on Safari <= 15.3 (which does not treat `'self'` as covering `wss:`).
  */
-export function documentCsp(indexHtml: string, statsUrl: string | null): string {
+export function documentCsp(indexHtml: string, statsUrl: string | null, wsOrigins: readonly string[] = []): string {
   const hashes = inlineScripts(indexHtml).map(
     (code) => `'sha256-${createHash('sha256').update(code, 'utf8').digest('base64')}'`,
   );
@@ -38,7 +39,7 @@ export function documentCsp(indexHtml: string, statsUrl: string | null): string 
     `script-src 'self' ${hashes.join(' ')}`.trim(),
     "style-src 'self' 'unsafe-inline'",
     `img-src 'self' data: blob: ${[...MAP_HOSTS, ...AVATAR_HOSTS].join(' ')}`,
-    `connect-src 'self' ${[...MAP_HOSTS, ...(statsUrl === null ? [] : [statsUrl])].join(' ')}`,
+    `connect-src 'self' ${[...wsOrigins, ...MAP_HOSTS, ...(statsUrl === null ? [] : [statsUrl])].join(' ')}`,
     "font-src 'self' data:",
     "worker-src 'self' blob:",
     "manifest-src 'self'",
@@ -47,6 +48,21 @@ export function documentCsp(indexHtml: string, statsUrl: string | null): string 
     "form-action 'self'",
     "frame-ancestors 'none'",
   ].join('; ');
+}
+
+function wsOriginsFor(config: Pick<AppConfig, 'siteUrl' | 'auth'>): string[] {
+  const urls = [config.siteUrl, config.auth?.appUrl].filter((u): u is string => u !== null && u !== undefined);
+  const out = new Set<string>();
+  for (const raw of urls) {
+    try {
+      const parsed = new URL(raw);
+      const scheme = parsed.protocol === 'https:' ? 'wss:' : parsed.protocol === 'http:' ? 'ws:' : null;
+      if (scheme) out.add(`${scheme}//${parsed.host}`);
+    } catch {
+      // Ignore invalid origin strings.
+    }
+  }
+  return [...out];
 }
 
 /** The contents of every `<script>` that runs and has no `src` attribute (browsers never run structured data). */
@@ -117,7 +133,7 @@ function redirectTo(c: Context<AppEnv>, path: string, status: 301 | 302): Respon
  */
 export function mountWeb(
   app: Hono<AppEnv>,
-  config: Pick<AppConfig, 'webDistPath' | 'statsUrl'>,
+  config: Pick<AppConfig, 'webDistPath' | 'statsUrl' | 'siteUrl' | 'auth'>,
   limit: MiddlewareHandler<AppEnv>,
 ): boolean {
   const root = resolve(config.webDistPath);
@@ -125,7 +141,7 @@ export function mountWeb(
   if (!existsSync(indexFile)) return false;
   // Read once: a rebuilt index.html with a changed inline script needs a restart to match.
   const template = readFileSync(indexFile, 'utf8');
-  const csp = documentCsp(template, config.statsUrl);
+  const csp = documentCsp(template, config.statsUrl, wsOriginsFor(config));
 
   // The build writes a Brotli and a gzip copy beside each text file (scripts/precompress.mjs).
   const files = serveStatic({ root, precompressed: true });

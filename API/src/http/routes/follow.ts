@@ -79,8 +79,10 @@ export const followRoutes = new Hono<AppEnv>()
     const view = await followerOf(c, 'follow', body.key);
     pageOf(view);
     const id = await c.var.deps.stores.followers.heard(view.follower.id, heardInput(body));
+    const after = await followerOf(c, 'follow', body.key);
+    c.var.deps.tripLive?.broadcastNews(after.trip.id, after.trip.rev);
     return c.json<FollowHeardResponse>({
-      follow: pageOf(await followerOf(c, 'follow', body.key)),
+      follow: pageOf(after),
       check_in: { id },
     });
   })
@@ -89,7 +91,9 @@ export const followRoutes = new Hono<AppEnv>()
     const view = await followerOf(c, 'follow', body.key);
     pageOf(view);
     await c.var.deps.stores.followers.undoHeard(view.follower.id, body.check_in_id);
-    return c.json<FollowResponse>({ follow: pageOf(await followerOf(c, 'follow', body.key)) });
+    const after = await followerOf(c, 'follow', body.key);
+    c.var.deps.tripLive?.broadcastNews(after.trip.id, after.trip.rev);
+    return c.json<FollowResponse>({ follow: pageOf(after) });
   })
   .post('/stop', zValidator('json', LinkKeyBodySchema, rejectInvalid), async (c) => {
     await stopEmails(c, c.req.valid('json').key);

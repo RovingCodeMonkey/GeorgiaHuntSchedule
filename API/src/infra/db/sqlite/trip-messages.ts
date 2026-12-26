@@ -132,6 +132,14 @@ export function markSeenTx(tx: SqliteTx, tripId: number, userId: string, rev: nu
   return { seenRev: target };
 }
 
+/** Records when a member's last live connection closed without touching `trips.rev`. */
+export function setLastOnlineTx(tx: SqliteTx, tripId: number, userId: string, at: string): void {
+  tx.update(tripMembers)
+    .set({ lastOnlineAt: at })
+    .where(and(eq(tripMembers.tripId, tripId), eq(tripMembers.userId, userId)))
+    .run();
+}
+
 /** Counts non-removed messages from other members with `rev > seenRev` (used for outbox/testing). */
 export function countUnreadMessages(tx: SqliteTx, tripId: number, userId: string, seenRev: number): number {
   const rows = tx

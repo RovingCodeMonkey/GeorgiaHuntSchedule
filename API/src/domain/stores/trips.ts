@@ -360,4 +360,6 @@ export interface TripStore {
   removeMessage(tripId: number, eventId: number, userId: string): Promise<void>;
   /** Advances this member's `seen_rev` up to `min(rev, trips.rev)` without bumping `trips.rev`. */
   markSeen(tripId: number, userId: string, rev: number): Promise<{ readonly seenRev: number }>;
+  /** Records when a member's last live socket closed without bumping `trips.rev`. */
+  setLastOnline(tripId: number, userId: string, at: string): Promise<void>;
 }

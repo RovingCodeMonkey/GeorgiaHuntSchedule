@@ -8,6 +8,7 @@ whole: check-ins, Right now, the log and vehicles (migration `0045_trip_check_in
 (migration `0046_trip_overdue`), following from home (migration `0047_trip_followers`), trips and check-ins without signal, and notifications on
 phones (migration `0049_push_notifications`). After it, [home safe from a phone by itself](../history/2026-12-trips-home-safe-shortcuts.md)
 (migration `0050_home_shortcuts`). Stage 3, part 1: trip conversation messages, read receipts, mute, and the **Messages** tab (migration `0051_trip_messages`).
+Stage 3, part 2: live WebSocket sync (`/api/trips/:tripId/live`), typing indicators, online presence, `"Last online"` at 3 hours overdue, and live `"Seen by"`.
 
 ## Rules (`API/src/domain/trips.ts`, pure)
 
@@ -218,6 +219,18 @@ up to 2,000 characters and 30 a minute per person. Removing clears `note` and se
 (never emailed), wait 5 seconds (`MESSAGE_NOTICE_HOLD_MS`), replace one tag per trip (`trip-<id>-msg`), and are silenced by `muted`
 (never overdue notices, and never by `wantsCheckIns`).
 
+**Live WebSocket sync (`API/src/domain/trip-live.ts`, `services/trips/live.ts`, `http/middleware/own-pages.ts`, `Web/src/trips/live.ts`, `useTripLive.ts`):**
+`GET /api/trips/:tripId/live` upgrades through `@hono/node-server` with `ws` (`WebSocketServer({ noServer: true, maxPayload: 16 KB })`),
+guarded by `requireSession`, `ownPages` (`Origin` check), and `going` membership (404 non-member, 403 invited, 503 when full).
+Caps: 5 connections per user, 2,000 total, 30 messages/min shared with HTTP (`services/trips/message-limit.ts`), 120 other frames/min,
+256 KB buffered backpressure, 25 s heartbeat (2 missed closes), 5 min session/membership recheck, 10 s offline grace before saving `last_online_at`
+(exposed only in `late.search` at 3 hours overdue and cleared 1 hour after `ended_at` with phone places).
+Only messages travel whole; everything else emits `{ type: 'news', rev }` with 100–500 ms client jitter before fetching `/changes`.
+Shutdown closes all sockets first with code `1012`. `documentCsp` includes same-origin `wss:`/`ws:` for Safari ≤ 15.3.
+Client (`live.ts`, pure TypeScript) reconnects with 1–60 s backoff (0–5 s after `1012`), 40 s silence timeout, 30 s background close,
+5 s `say` fallback to stage 2's offline queue using the same `client_id`, and permanent stop on `4401`/`4404`.
+`MessagesTab` and `PeopleTab` show green dots paired with text (`"Online"`), and typing dots stand still under reduced motion.
+
 - **`rev`:** every write adds one to `trips.rev` and stamps what it changed: `plan_rev` for people and plans,
   `info_rev` for the name and dates, `trip_items.rev` for a plan. A change names the `rev` it was made on; a later
   change by someone else is a `StaleChangeError`, which the routes answer 409 `STALE` with the current trip.
@@ -237,6 +250,7 @@ minute) on every change, and 30 invites an hour (`trip-invite-send`, kept in `li
 | `GET /`                             | `{ now, invites, coming, past }` (past: the latest 50): name, dates, areas of plans for everyone, people, `waiting` (invited, no answer), `hunt_ids` (for everyone, and one's own) |
 | `POST /`                            | `{ name, from, to, hunts: [{ hunt_id, days? }], invite?, note? }`: the hunts are marked Going for the maker                                                                        |
 | `GET /:id`                          | `{ trip }` (`TripDto`)                                                                                                                                                             |
+| `GET /:id/live`                     | WebSocket (`ownPages` + `requireSession`): live `hello`, `message`, `news`, `seen`, `typing`, `online`, `no`, `beat`                                                               |
 | `GET /:id/changes?after=<rev>`      | `{ rev, plan_changed, events, removed, has_more }`: the log's lines written since that `rev` (0: all), paged with `limit`/`before`                                                 |
 | `POST /:id/messages`                | `{ client_id, text, at, sent_at? }`: adds a conversation message (up to 2,000 chars, 30/min, idempotent on `client_id`)                                                            |
 | `DELETE /:id/messages/:eventId`     | Removes a message in place (author or trip maker), leaving `"Message removed"`                                                                                                     |
@@ -432,3 +446,4 @@ The one place personal data is kept offline: `trips/phoneStore.ts`, two IndexedD
   the server's next step at once and makes that link); then one followed from home, by a link signed out and by a friend, until it is turned off. `e2e/a11y.spec.ts` checks New trip, the trip, the placer, the pin sheet, People, Your dates, Invite
   friends, the invite page, Trips, the check-in sheet, Right now, Messages, the strip, someone late, Share and the page behind its link.
 - Messages: `API/test/http/trip-messages.test.ts`, `Web/test/trips/messages.test.ts`, and `Web/test/app/trip-messages.test.tsx` (`Web/src/components/trips/MessagesTab.tsx`, `Web/src/trips/core/messages.ts`, `Web/src/trips/useMessages.ts`).
+- Live sync: `API/test/http/trip-live.test.ts` (real HTTP + `WebSocketServer` on port `0`) and `Web/test/trips/live.test.ts` (fake timers).

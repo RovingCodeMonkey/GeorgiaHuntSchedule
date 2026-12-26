@@ -9,6 +9,7 @@
 import type { Stores } from '../../domain/stores.js';
 import type { Logger } from '../../lib/logger.js';
 import type { OutboxSender } from '../notices/outbox.js';
+import type { TripLiveHub } from './live.js';
 
 export const DUE_EVERY_MS = 30_000;
 /** Without a finished pass for this long, `/health` answers 503. */
@@ -28,9 +29,10 @@ export function startDueTimer(deps: {
   /** Null when sign-in is off: there are no trips to watch then, only old places to delete. */
   readonly sender: OutboxSender | null;
   readonly logger: Logger;
+  readonly tripLive?: Pick<TripLiveHub, 'broadcastNews'> | null;
   readonly now?: () => Date;
 }): DueTimer {
-  const { stores, sender, logger } = deps;
+  const { stores, sender, logger, tripLive = null } = deps;
   const now = deps.now ?? (() => new Date());
   let finishedAt = now().getTime();
   let clearedAt = Number.NEGATIVE_INFINITY;
@@ -42,7 +44,11 @@ export function startDueTimer(deps: {
     for (const id of await stores.tripDue.waiting(now(), ROWS_AT_ONCE)) {
       if (stopped) return;
       try {
-        await stores.tripDue.takeStep(id, now());
+        const took = await stores.tripDue.takeStep(id, now());
+        if (took && tripLive) {
+          const linked = await stores.tripDue.linkedQuestion(id).catch(() => null);
+          if (linked) tripLive.broadcastNews(linked.trip.id, linked.trip.rev);
+        }
       } catch (error) {
         logger.error('a step for someone overdue failed', { due: id, error });
         // When this fails too, nothing can be written, and the pass doesn't count as finished.

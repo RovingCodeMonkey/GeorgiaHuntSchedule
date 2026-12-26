@@ -83,7 +83,8 @@ import { waitingCheckInsFor, waitingCountsText, waitingMessagesFor, withWaiting 
 import type { WaitingCheckIn } from '../../trips/core/waitingItem';
 import { sayNeedsSignal, useNoSignal } from '../../trips/useNoSignal';
 import { useNow } from '../../trips/useNow';
-import { TRIP_KEY, useTrip, useTripChange, useTripLive } from '../../trips/useTrips';
+import { useTripLiveConnection } from '../../trips/useTripLive';
+import { TRIP_KEY, useTrip, useTripChange } from '../../trips/useTrips';
 import { useWaitingCheckIns } from '../../trips/useWaiting';
 import classes from '../AreaPage.module.css';
 import { TripInvitePage } from './TripInvitePage';
@@ -205,7 +206,7 @@ function TripLoaded({
   const navigate = useNavigate();
   const { isDesktop } = useBreakpoints();
   const lands = useAreaLands(useMemo(() => tripLandIds(trip), [trip]));
-  useTripLive(trip);
+  const live = useTripLiveConnection(trip);
   const now = useNow();
   const today = easternTime(now).day;
   const on = onFor(trip, trip.me, now);
@@ -538,6 +539,7 @@ function TripLoaded({
         trip={trip}
         waiting={queuedMessages}
         noSignal={noSignal !== null}
+        live={live}
         onOpenPlan={() => {
           setTab('plan');
         }}
@@ -548,6 +550,7 @@ function TripLoaded({
     <PeopleTab
       trip={trip}
       me={me}
+      onlineIds={live.onlineIds}
       onYourDates={needsSignal(() => {
         setSheet('dates');
       })}

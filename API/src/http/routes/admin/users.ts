@@ -78,7 +78,9 @@ export const adminUserRoutes = new Hono<AppEnv>()
     async (c) => {
       const { id } = c.req.valid('param');
       const reason = c.req.valid('json').reason ?? null;
-      return c.json(await authOrNotFound(c).users.disable(id, reason, actingAdmin(c)));
+      const result = await authOrNotFound(c).users.disable(id, reason, actingAdmin(c));
+      c.var.deps.tripLive?.kickUser(id);
+      return c.json(result);
     },
   )
   .post('/:id/enable', allow({ user: ['ban'] }), zValidator('param', UserIdParamSchema, rejectInvalid), async (c) =>
@@ -99,12 +101,15 @@ export const adminUserRoutes = new Hono<AppEnv>()
     allow({ session: ['revoke'] }),
     zValidator('param', UserIdParamSchema, rejectInvalid),
     async (c) => {
-      await authOrNotFound(c).users.revokeSessions(c.req.valid('param').id, actingAdmin(c));
+      const { id } = c.req.valid('param');
+      await authOrNotFound(c).users.revokeSessions(id, actingAdmin(c));
+      c.var.deps.tripLive?.kickUser(id);
       return c.json({ revoked: true });
     },
   )
   .delete('/:id', allow({ user: ['delete'] }), zValidator('param', UserIdParamSchema, rejectInvalid), async (c) => {
     const { id } = c.req.valid('param');
     await authOrNotFound(c).users.remove(id, actingAdmin(c));
+    c.var.deps.tripLive?.kickUser(id);
     return c.json({ deleted: id });
   });

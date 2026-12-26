@@ -62,7 +62,7 @@ Friends join it for the days, hunts and place to sleep that suit them, and each 
     go" for someone who never checked in. It says when the others will be told. An hour later: "You're overdue. Are you OK?", and the
     others' Right now says "Overdue · due back by 6:30 PM", without a notice of its own.
   - **3 hours overdue** the user's panel is red and says that the others were told. The others get a red one: "Sam is 3 hours overdue", when and
-    where they were last heard from, their vehicle and tag, their phone (**Call Sam**), "Call 911 and say it's for Seminole County, Georgia.
+    where they were last heard from, their vehicle and tag, **Last online** next to the last check-in when known, their phone (**Call Sam**), "Call 911 and say it's for Seminole County, Georgia.
     Don't wait for morning." (coordinates when it's in no Georgia county) and **I've heard from Sam**. The map shows where the phone was as a red dot.
   - **You've heard from Sam** (sheet): **Home safe**, or **OK, still out** with a new time. It says what the others will read, and that Sam is told.
   - **The email's page** (`/t/answer`, no signing in): the question with the same buttons, then "Thanks for answering". An old link: "This link
@@ -93,8 +93,10 @@ Friends join it for the days, hunts and place to sleep that suit them, and each 
   stands above the messages for them (writing a message never answers it or ends an alarm). **Mute this trip** silences
   message notifications, never overdue notices. The composer sends with Enter on a computer and starts a new line on a
   phone; offline messages say "Waiting for signal" and join the queue, and refused ones keep their text with **Try
-  again**. Links can be tapped (no previews). "Seen by Dale and Marcus" shows under the user's last message. Followers
-  never see messages.
+  again**. Links can be tapped (no previews). "Seen by Dale and Marcus" shows under the user's last message and updates
+  live. While others have the trip open, a green dot and **Online: …** show above the messages (and **Online** beside
+  their name on People); typing shows their face and three dots with "Dale is typing" (still under reduced motion).
+  Followers never see messages, typing, or online status.
 - **The strip** (under the header of the search, harvest and signed-in pages while a trip is on): a light green row with the trip's name (a
   link), "Day 2 of 5 · at Food plot stand" and **Check in**. "Starts tomorrow" before (or "Starts Sat 26"); "You said back by 6:30 PM" once that has passed,
   and "Are you back?" with **Answer** while the user is asked;

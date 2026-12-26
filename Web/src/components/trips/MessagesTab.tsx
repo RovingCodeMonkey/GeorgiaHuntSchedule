@@ -29,6 +29,7 @@ import { listNames } from '../../trips/core/plan';
 import { buildTimeline, linkifyParts, seenByLabel } from '../../trips/core/messages';
 import type { WaitingCheckIn } from '../../trips/core/waitingItem';
 import { useMarkSeen, useRemoveMessage, useSendMessage, useToggleMute, useTripMessages } from '../../trips/useMessages';
+import type { TripLiveState } from '../../trips/useTripLive';
 import { useBreakpoints } from '../layout/useBreakpoints';
 import { QueryErrorAlert } from '../QueryErrorAlert';
 import { LineIcon } from './CheckInLines';
@@ -62,11 +63,13 @@ export function MessagesTab({
   trip,
   waiting,
   noSignal,
+  live,
   onOpenPlan,
 }: {
   readonly trip: TripDto;
   readonly waiting: readonly WaitingCheckIn[];
   readonly noSignal: boolean;
+  readonly live?: TripLiveState;
   readonly onOpenPlan: () => void;
 }): JSX.Element {
   const { isDesktop } = useBreakpoints();
@@ -78,11 +81,18 @@ export function MessagesTab({
   const bottomRef = useRef<HTMLDivElement>(null);
   const scrolledRef = useRef(false);
 
-  const messages = useTripMessages(trip);
-  const sender = useSendMessage(trip);
+  const messages = useTripMessages(trip, live?.liveEvents);
+  const sender = useSendMessage(trip, live);
   const removeMessage = useRemoveMessage(trip.id);
-  const markSeen = useMarkSeen(trip);
+  const markSeen = useMarkSeen(trip, live);
   const toggleMute = useToggleMute(trip.id);
+
+  const otherOnline = trip.people.filter(
+    (p) => p.status === 'going' && p.user.id !== me.id && (live?.onlineIds.has(p.user.id) ?? false),
+  );
+  const typingPeople = trip.people.filter(
+    (p) => p.status === 'going' && p.user.id !== me.id && (live?.typingIds.has(p.user.id) ?? false),
+  );
 
   const otherNames = trip.people
     .filter((p) => p.status === 'going' && p.user.id !== me.id)
@@ -152,9 +162,19 @@ export function MessagesTab({
       )}
 
       <Group justify="space-between" gap="xs" wrap="wrap">
-        <Text size="xs" c="dimmed">
-          Only people on the trip see messages.
-        </Text>
+        <Stack gap={2}>
+          <Text size="xs" c="dimmed">
+            Only people on the trip see messages.
+          </Text>
+          {otherOnline.length > 0 && (
+            <div className={classes.onlineRow}>
+              <span className={classes.onlineDot} aria-hidden />
+              <Text size="xs" c="dimmed">
+                Online: {listNames(otherOnline.map((p) => firstName(p.user.name)))}
+              </Text>
+            </div>
+          )}
+        </Stack>
         <Button
           variant="subtle"
           size="compact-sm"
@@ -446,6 +466,24 @@ export function MessagesTab({
         </div>
       )}
 
+      {/* Outside the polite log so screen readers can find who is typing without interrupting messages. */}
+      {typingPeople.length > 0 && (
+        <div className={classes.typingRow} aria-live="off">
+          <div aria-hidden>
+            <Faces people={typingPeople.map((p) => p.user)} size={24} />
+          </div>
+          <span className={classes.typingDots} aria-hidden>
+            <span className={classes.typingDot} />
+            <span className={classes.typingDot} />
+            <span className={classes.typingDot} />
+          </span>
+          <Text size="xs" c="dimmed">
+            {listNames(typingPeople.map((p) => firstName(p.user.name)))} {typingPeople.length === 1 ? 'is' : 'are'}{' '}
+            typing
+          </Text>
+        </div>
+      )}
+
       <div className={classes.composer}>
         <div className={classes.composerRow}>
           <Textarea
@@ -458,7 +496,9 @@ export function MessagesTab({
             placeholder={placeholder}
             value={draft}
             onChange={(event) => {
-              setDraft(event.currentTarget.value);
+              const value = event.currentTarget.value;
+              setDraft(value);
+              if (value.trim() !== '') live?.sendTyping();
             }}
             onKeyDown={onKeyDown}
           />

@@ -127,6 +127,8 @@ export const coordinates = (at: { readonly lat: number; readonly lon: number }):
 /** The last word of someone, never as where they are. */
 export function lastClue(first: string, status: Omit<TripStatusDto, 'user_id'>, now: Date): Clue {
   const phone = status.late?.search?.phone ?? null;
+  const lastOnline = status.late?.search?.last_online_at ?? null;
+  const onlineNote = lastOnline ? `Last online ${tripClock(lastOnline, now)}` : null;
   const heard =
     status.heard && status.state !== 'out'
       ? `${status.heard.name} heard from ${first} at ${tripClock(status.heard.at, now)}`
@@ -135,13 +137,13 @@ export function lastClue(first: string, status: Omit<TripStatusDto, 'user_id'>, 
   const about = (...parts: readonly (string | null)[]): string | null =>
     parts.filter((p) => p !== null).join(' · ') || null;
   if (status.state === null || status.since === null) {
-    return { title: `${first} hasn’t checked in on this trip`, about: about(dot) };
+    return { title: `${first} hasn’t checked in on this trip`, about: about(onlineNote, dot) };
   }
   const since = tripClock(status.since, now);
   if (status.state === 'out') {
     return {
       title: status.heard ? `${status.heard.name} heard from ${first} at ${since}` : `Last heard from at ${since}`,
-      about: about(`${first} never said where`, dot),
+      about: about(`${first} never said where`, onlineNote, dot),
     };
   }
   const { place } = status;
@@ -149,7 +151,7 @@ export function lastClue(first: string, status: Omit<TripStatusDto, 'user_id'>, 
   const area = place && place.kind !== 'private' && place.area && place.area !== place.name ? `in ${place.area}` : null;
   return {
     title: `Last check-in: ${status.state === 'leaving' && place && place.kind !== 'home' ? 'heading to ' : ''}${words}`,
-    about: about(since, area, heard, dot),
+    about: about(since, area, heard, onlineNote, dot),
   };
 }
 

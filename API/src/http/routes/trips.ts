@@ -1,7 +1,8 @@
+import { upgradeWebSocket } from '@hono/node-server';
 import { zValidator } from '@hono/zod-validator';
-import { Hono, type Context, type TypedResponse } from 'hono';
+import { Hono, type Context, type MiddlewareHandler, type TypedResponse } from 'hono';
 import type { z } from 'zod';
-import { NotFoundError, StaleChangeError } from '../../domain/errors.js';
+import { NotFoundError, RateLimitedError, StaleChangeError } from '../../domain/errors.js';
 import { linkKeys } from '../../domain/link-keys.js';
 import type { DayRange } from '../../domain/mark-days.js';
 import type { PhonePlace, TripSpot, TripSummary } from '../../domain/stores.js';
@@ -46,8 +47,10 @@ import {
 import { cachedCountyShapes } from '../../infra/data/zone-map-files.js';
 import { georgiaToday } from '../../lib/georgia-today.js';
 import { placeOf, type PinPlace } from '../../services/trips/place.js';
+import { createMessageRateLimiter } from '../../services/trips/message-limit.js';
 import type { ErrorBody } from '../middleware/error-handler.js';
 import { authOrNotFound, requireSession } from '../middleware/auth.js';
+import { ownPages } from '../middleware/own-pages.js';
 import { rateLimit } from '../middleware/rate-limit.js';
 import { onceADay } from '../once-a-day.js';
 import type { AppEnv } from '../types.js';
@@ -235,13 +238,22 @@ export interface TripChangesResponse {
 
 /** Trip invites send email, so they are fewer than other writes (as hunt invites). */
 export const TRIP_INVITE_LIMIT = { name: 'trip-invite-send', max: 30, windowMs: 60 * 60_000 } as const;
-/** Chat messages share one 30/min limit per person (HTTP now, WebSocket in PR 2). */
+/** Chat messages share one 30/min limit per person across HTTP and WebSocket paths. */
 export const TRIP_MESSAGE_LIMIT = { name: 'trip-message-send', max: MAX_MESSAGES_PER_MIN, windowMs: 60_000 } as const;
 
-export const messageLimit = rateLimit({
-  ...TRIP_MESSAGE_LIMIT,
-  message: 'You are sending messages too fast. Wait a moment.',
-});
+const fallbackMessageLimiter = createMessageRateLimiter();
+
+export const messageLimit: MiddlewareHandler<AppEnv> = async (c, next) => {
+  const userId = c.var.session.user.id;
+  const limiter = c.var.deps.messageLimiter ?? c.var.deps.tripLive?.messageLimiter ?? fallbackMessageLimiter;
+  if (!limiter.allow(userId)) {
+    throw new RateLimitedError(
+      'You are sending messages too fast. Wait a moment.',
+      limiter.retryAfterSeconds(userId),
+    );
+  }
+  await next();
+};
 
 export const sendLimit = rateLimit({
   ...TRIP_INVITE_LIMIT,
@@ -359,7 +371,9 @@ async function change(c: Context<AppEnv>, tripId: number, work: () => Promise<un
     };
     return c.json(body, 409);
   }
-  return c.json<TripResponse>({ trip: await viewOf(c, tripId) }) as unknown as ChangeResponse;
+  const trip = await viewOf(c, tripId);
+  if (trip) c.var.deps.tripLive?.broadcastNews(tripId, trip.rev);
+  return c.json<TripResponse>({ trip }) as unknown as ChangeResponse;
 }
 
 async function placeAt(c: Context<AppEnv>, spot: { lat: number; lon: number }): Promise<PinPlace> {
@@ -499,6 +513,54 @@ export const tripRoutes = new Hono<AppEnv>()
     return c.json<TripResponse>({ trip });
   })
   .get(
+    '/:tripId/live',
+    ownPages,
+    zValidator('param', TripIdParamSchema, rejectInvalid),
+    async (c, next) => {
+      const { tripId } = c.req.valid('param');
+      const userId = c.var.session.user.id;
+      const state = await c.var.deps.stores.trips.get(tripId, userId);
+      if (!state) throw new NotFoundError('No such trip');
+      const member = state.members.find((m) => m.user.id === userId);
+      if (member?.status !== 'going') {
+        return c.json({ error: { code: 'FORBIDDEN', message: 'Join the trip first' } }, 403);
+      }
+      const hub = c.var.deps.tripLive;
+      if (!hub?.canAccept(userId)) {
+        return c.json({ error: { code: 'UNAVAILABLE', message: 'Live connection unavailable' } }, 503);
+      }
+      await next();
+    },
+    upgradeWebSocket((rawContext) => {
+      const c = rawContext as Context<AppEnv>;
+      const tripId = Number(c.req.param('tripId'));
+      const userId = c.var.session.user.id;
+      const hub = c.var.deps.tripLive;
+      const headers = new Headers(c.req.raw.headers);
+      let handlers: ReturnType<NonNullable<typeof hub>['attach']> | null = null;
+      return {
+        onOpen(_evt, ws) {
+          if (!hub || !ws.raw) {
+            ws.close(1012, 'Unavailable');
+            return;
+          }
+          handlers = hub.attach(tripId, userId, headers, ws.raw);
+        },
+        onMessage(evt) {
+          if (typeof evt.data === 'string' || evt.data instanceof ArrayBuffer || evt.data instanceof Uint8Array) {
+            handlers?.onMessage(evt.data);
+          }
+        },
+        onClose() {
+          handlers?.onClose();
+        },
+        onError() {
+          handlers?.onError();
+        },
+      };
+    }),
+  )
+  .get(
     '/:tripId/changes',
     zValidator('param', TripIdParamSchema, rejectInvalid),
     zValidator('query', TripChangesQuerySchema, rejectInvalid),
@@ -546,7 +608,28 @@ export const tripRoutes = new Hono<AppEnv>()
         at: body.at,
         sentAt: body.sent_at ?? null,
       });
-      return c.json<TripMessageResponse>({ trip: await viewOf(c, tripId), message });
+      const trip = await viewOf(c, tripId);
+      const hub = c.var.deps.tripLive;
+      if (hub && trip) {
+        const me = trip.me.user;
+        hub.broadcastMessage(
+          tripId,
+          {
+            id: message.id,
+            kind: 'message',
+            about: me,
+            by: me,
+            text: body.text,
+            note: '',
+            at: body.at,
+            received_at: null,
+            rev: message.rev,
+            removed: false,
+          },
+          message.rev,
+        );
+      }
+      return c.json<TripMessageResponse>({ trip, message });
     },
   )
   .delete(
@@ -556,7 +639,33 @@ export const tripRoutes = new Hono<AppEnv>()
     async (c) => {
       const { tripId, eventId } = c.req.valid('param');
       await c.var.deps.stores.trips.removeMessage(tripId, eventId, c.var.session.user.id);
-      return c.json<TripResponse>({ trip: await viewOf(c, tripId) });
+      const trip = await viewOf(c, tripId);
+      const hub = c.var.deps.tripLive;
+      if (hub && trip) {
+        const found = await c.var.deps.stores.trips.changes(tripId, c.var.session.user.id, 0);
+        const raw = found?.log?.events.find((e) => e.id === eventId);
+        if (raw) {
+          hub.broadcastMessage(
+            tripId,
+            {
+              id: raw.id,
+              kind: 'message',
+              about: raw.about,
+              by: raw.by,
+              text: '',
+              note: '',
+              at: raw.at,
+              received_at: null,
+              rev: raw.rev,
+              removed: true,
+            },
+            trip.rev,
+          );
+        } else {
+          hub.broadcastNews(tripId, trip.rev);
+        }
+      }
+      return c.json<TripResponse>({ trip });
     },
   )
   .put(
@@ -571,6 +680,7 @@ export const tripRoutes = new Hono<AppEnv>()
         c.var.session.user.id,
         c.req.valid('json').rev,
       );
+      c.var.deps.tripLive?.broadcastSeen(tripId, c.var.session.user.id, seenRev);
       return c.json<TripSeenResponse>({ seen_rev: seenRev });
     },
   )
@@ -593,7 +703,9 @@ export const tripRoutes = new Hono<AppEnv>()
         note: body.note ?? '',
         phone: phone ? await phonePlace(c, phone) : null,
       });
-      return c.json<TripCheckInResponse>({ trip: await viewOf(c, tripId), check_in: { id } });
+      const trip = await viewOf(c, tripId);
+      if (trip) c.var.deps.tripLive?.broadcastNews(tripId, trip.rev);
+      return c.json<TripCheckInResponse>({ trip, check_in: { id } });
     },
   )
   .delete(
@@ -603,7 +715,9 @@ export const tripRoutes = new Hono<AppEnv>()
     async (c) => {
       const { tripId, eventId } = c.req.valid('param');
       await c.var.deps.stores.trips.undoCheckIn(tripId, eventId, c.var.session.user.id);
-      return c.json<TripResponse>({ trip: await viewOf(c, tripId) });
+      const trip = await viewOf(c, tripId);
+      if (trip) c.var.deps.tripLive?.broadcastNews(tripId, trip.rev);
+      return c.json<TripResponse>({ trip });
     },
   )
   .put(
@@ -630,7 +744,9 @@ export const tripRoutes = new Hono<AppEnv>()
         c.var.session.user.id,
         dueAnswerInput(c.req.valid('json')),
       );
-      return c.json<TripCheckInResponse>({ trip: await viewOf(c, tripId), check_in: { id } });
+      const trip = await viewOf(c, tripId);
+      if (trip) c.var.deps.tripLive?.broadcastNews(tripId, trip.rev);
+      return c.json<TripCheckInResponse>({ trip, check_in: { id } });
     },
   )
   .post(
@@ -642,7 +758,9 @@ export const tripRoutes = new Hono<AppEnv>()
       const { tripId, userId } = c.req.valid('param');
       const body = c.req.valid('json');
       const id = await c.var.deps.stores.trips.heard(tripId, c.var.session.user.id, userId, heardInput(body));
-      return c.json<TripCheckInResponse>({ trip: await viewOf(c, tripId), check_in: { id } });
+      const trip = await viewOf(c, tripId);
+      if (trip) c.var.deps.tripLive?.broadcastNews(tripId, trip.rev);
+      return c.json<TripCheckInResponse>({ trip, check_in: { id } });
     },
   )
   .put(
@@ -660,7 +778,9 @@ export const tripRoutes = new Hono<AppEnv>()
         seenBy: seen_by ?? 'trip',
         note: note ?? '',
       });
-      return c.json<TripResponse>({ trip: await viewOf(c, tripId) });
+      const trip = await viewOf(c, tripId);
+      if (trip) c.var.deps.tripLive?.broadcastNews(tripId, trip.rev);
+      return c.json<TripResponse>({ trip });
     },
   )
   .patch(
@@ -682,7 +802,9 @@ export const tripRoutes = new Hono<AppEnv>()
     },
   )
   .delete('/:tripId', writeLimit, zValidator('param', TripIdParamSchema, rejectInvalid), async (c) => {
-    await c.var.deps.stores.trips.remove(c.req.valid('param').tripId, c.var.session.user.id);
+    const { tripId } = c.req.valid('param');
+    await c.var.deps.stores.trips.remove(tripId, c.var.session.user.id);
+    c.var.deps.tripLive?.kickTrip(tripId);
     return c.json<TripResponse>({ trip: null });
   })
   .post(
@@ -711,7 +833,9 @@ export const tripRoutes = new Hono<AppEnv>()
           days: body.days ?? null,
         });
       }
-      return c.json<TripResponse>({ trip: await viewOf(c, tripId) });
+      const trip = await viewOf(c, tripId);
+      if (trip) c.var.deps.tripLive?.broadcastNews(tripId, trip.rev);
+      return c.json<TripResponse>({ trip });
     },
   )
   .patch(
@@ -757,7 +881,9 @@ export const tripRoutes = new Hono<AppEnv>()
     async (c) => {
       const { tripId, itemId } = c.req.valid('param');
       await c.var.deps.stores.trips.setItemMe(tripId, itemId, c.var.session.user.id, c.req.valid('json').on);
-      return c.json<TripResponse>({ trip: await viewOf(c, tripId) });
+      const trip = await viewOf(c, tripId);
+      if (trip) c.var.deps.tripLive?.broadcastNews(tripId, trip.rev);
+      return c.json<TripResponse>({ trip });
     },
   )
   .put(
@@ -768,8 +894,16 @@ export const tripRoutes = new Hono<AppEnv>()
     async (c) => {
       const { tripId } = c.req.valid('param');
       const { home_by: homeBy, ...body } = c.req.valid('json');
+      const before = await c.var.deps.stores.trips.get(tripId, c.var.session.user.id);
       await c.var.deps.stores.trips.setMe(tripId, c.var.session.user.id, { ...body, homeBy });
-      return c.json<TripResponse>({ trip: await viewOf(c, tripId) });
+      if (body.status === 'left' || body.status === 'declined') {
+        c.var.deps.tripLive?.kickFromTrip(tripId, c.var.session.user.id);
+      }
+      const trip = await viewOf(c, tripId);
+      if (trip && before && trip.rev > before.rev) {
+        c.var.deps.tripLive?.broadcastNews(tripId, trip.rev);
+      }
+      return c.json<TripResponse>({ trip });
     },
   )
   .post(
@@ -787,7 +921,9 @@ export const tripRoutes = new Hono<AppEnv>()
         body.note ?? '',
       );
       await emailInvites(c, tripId, invited);
-      return c.json<TripResponse>({ trip: await viewOf(c, tripId) });
+      const trip = await viewOf(c, tripId);
+      if (trip) c.var.deps.tripLive?.broadcastNews(tripId, trip.rev);
+      return c.json<TripResponse>({ trip });
     },
   )
   .patch(
@@ -798,7 +934,9 @@ export const tripRoutes = new Hono<AppEnv>()
     async (c) => {
       const { tripId, userId } = c.req.valid('param');
       await c.var.deps.stores.trips.setPerson(tripId, c.var.session.user.id, userId, c.req.valid('json').can_edit);
-      return c.json<TripResponse>({ trip: await viewOf(c, tripId) });
+      const trip = await viewOf(c, tripId);
+      if (trip) c.var.deps.tripLive?.broadcastNews(tripId, trip.rev);
+      return c.json<TripResponse>({ trip });
     },
   )
   .delete(
@@ -808,6 +946,9 @@ export const tripRoutes = new Hono<AppEnv>()
     async (c) => {
       const { tripId, userId } = c.req.valid('param');
       await c.var.deps.stores.trips.removePerson(tripId, c.var.session.user.id, userId);
-      return c.json<TripResponse>({ trip: await viewOf(c, tripId) });
+      c.var.deps.tripLive?.kickFromTrip(tripId, userId);
+      const trip = await viewOf(c, tripId);
+      if (trip) c.var.deps.tripLive?.broadcastNews(tripId, trip.rev);
+      return c.json<TripResponse>({ trip });
     },
   );

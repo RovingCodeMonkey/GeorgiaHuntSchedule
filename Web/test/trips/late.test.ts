@@ -163,6 +163,13 @@ describe('what the others need', () => {
       { id: SAM.id, lat: 30.7612, lon: -84.8701, label: 'Sam’s phone, 2:48 PM' },
     ]);
   });
+
+  it('includes Last online when present at 3 hours overdue', () => {
+    const withOnline = { ...SEARCH, last_online_at: '2026-12-27T20:26:00.000Z' };
+    expect(searchWords(person(SAM), sam({ late: late(withOnline) }), plans, PM_9_40)?.last.about).toContain(
+      'Last online 3:26 PM',
+    );
+  });
 });
 
 describe('hearing from someone', () => {

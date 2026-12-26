@@ -84,6 +84,8 @@ export interface TripLateDto {
     } | null;
     /** The Georgia counties to name to 911; empty: give the last place, or its coordinates. */
     readonly counties: readonly string[];
+    /** When their last live connection closed; null when unknown or cleared. */
+    readonly last_online_at: string | null;
     readonly contact: TripContactDto;
   } | null;
 }
@@ -178,6 +180,7 @@ const lateDto = (l: VisibleLate): TripLateDto => ({
       at: l.search.phone.at,
     },
     counties: l.search.counties,
+    last_online_at: l.search.lastOnlineAt,
     contact: contactDto(l.search.contact),
   },
 });

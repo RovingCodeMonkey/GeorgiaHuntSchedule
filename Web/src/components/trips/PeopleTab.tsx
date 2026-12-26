@@ -52,6 +52,7 @@ function aboutPerson(trip: TripDto, person: TripPersonDto, today: string): strin
 export function PeopleTab({
   trip,
   me,
+  onlineIds,
   onYourDates,
   onInvite,
   onOverdueInfo,
@@ -59,6 +60,7 @@ export function PeopleTab({
 }: {
   readonly trip: TripDto;
   readonly me: string;
+  readonly onlineIds?: ReadonlySet<string>;
   readonly onYourDates: () => void;
   readonly onInvite: () => void;
   readonly onOverdueInfo: () => void;
@@ -91,10 +93,29 @@ export function PeopleTab({
               <Group gap="sm" wrap="nowrap" style={{ minWidth: 0, flex: '1 1 8rem' }}>
                 <UserAvatar name={person.user.name} image={person.user.image} size={36} aria-hidden />
                 <Stack gap={0} style={{ minWidth: 0 }}>
-                  <Text size="sm" fw={600} style={{ overflowWrap: 'anywhere' }}>
-                    {person.user.name}
-                    {self ? ' (you)' : ''}
-                  </Text>
+                  <Group gap={6} wrap="wrap" align="center">
+                    <Text size="sm" fw={600} style={{ overflowWrap: 'anywhere' }}>
+                      {person.user.name}
+                      {self ? ' (you)' : ''}
+                    </Text>
+                    {person.status === 'going' && (onlineIds?.has(person.user.id) ?? false) && (
+                      <Group gap={4} wrap="nowrap">
+                        <span
+                          aria-hidden
+                          style={{
+                            width: 8,
+                            height: 8,
+                            borderRadius: 999,
+                            background: 'var(--mantine-color-green-6)',
+                            flexShrink: 0,
+                          }}
+                        />
+                        <Text size="xs" c="dimmed">
+                          Online
+                        </Text>
+                      </Group>
+                    )}
+                  </Group>
                   <Text size="xs" c="dimmed">
                     {aboutPerson(trip, person, today)}
                   </Text>

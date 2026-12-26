@@ -22,6 +22,8 @@ import { mountWeb } from './http/web.js';
 
 /** Better Auth endpoints that check an authenticator code against the stored (encrypted) key. */
 const MFA_CODE_PATHS = new Set(['/api/auth/two-factor/verify-totp', '/api/auth/two-factor/verify-backup-code']);
+/** Auth paths that revoke a user's sessions: close their open live trip sockets immediately afterwards. */
+const SESSION_REVOKE_PATHS = new Set(['/api/auth/sign-out', '/api/auth/revoke-sessions', '/api/auth/revoke-other-sessions']);
 
 /** Builds the Hono app around injected dependencies (no global state, easy to test). */
 export function createApp(deps: AppDeps): Hono<AppEnv> {
@@ -94,7 +96,10 @@ export function createApp(deps: AppDeps): Hono<AppEnv> {
       trustedProxies: [],
     };
     app.on(['GET', 'POST'], '/api/auth/*', async (c) => {
+      const revokes = SESSION_REVOKE_PATHS.has(c.req.path);
+      const userId = revokes && deps.tripLive ? (await auth.getSession(c.req.raw.headers))?.user.id : undefined;
       const res = await auth.handler(withTrustedClientAddress(c, clientIpHeader, trustedProxies));
+      if (userId && res.ok) deps.tripLive?.kickUser(userId);
       // A code check fails with a 500 only when the stored key can't be decrypted (the secret
       // changed after set-up): say so, so the page can point to the way back in.
       if (res.status === 500 && MFA_CODE_PATHS.has(c.req.path)) {
