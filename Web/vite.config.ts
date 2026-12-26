@@ -69,7 +69,7 @@ function themeColorMeta(): Plugin {
 
 export default defineConfig(({ mode }) => {
   const lan = mode === 'lan';
-  const proxy = { '/api': { target: API_TARGET, changeOrigin: false } };
+  const proxy = { '/api': { target: API_TARGET, changeOrigin: false, ws: true } };
   const precache = sortPrecache();
   const buildId = process.env.VITE_BUILD_ID ?? new Date().toISOString();
   return {

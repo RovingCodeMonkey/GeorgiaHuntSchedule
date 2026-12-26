@@ -296,18 +296,23 @@ test('checks in from the strip and the page, and the other sees it', async ({ pa
   await kayla.getByRole('tab', { name: 'Messages' }).click();
   const kaylaLog = kayla.getByRole('log', { name: 'Messages' });
   await expect(kaylaLog.getByText('has arrived at Food plot stand')).toBeVisible();
-  await kayla.getByRole('textbox', { name: 'Message' }).fill('Meet at Gate 4 at 6?');
+  // Both browsers are open on the trip: Kayla sees Sam online without reloading.
+  await expect(kayla.getByText(/^Online: /)).toBeVisible();
+
+  // Live typing & message delivery: Sam opens Messages and sees Kayla typing, then the message without reloading.
+  await page.getByRole('tab', { name: 'Messages' }).click();
+  const samLog = page.getByRole('log', { name: 'Messages' });
+  const kaylaBox = kayla.getByRole('textbox', { name: 'Message' });
+  await kaylaBox.fill('Meet at Gate 4 at 6?');
+  await expect(page.getByText(/is typing$/)).toBeVisible();
   await kayla.getByRole('button', { name: 'Send' }).click();
   await expect(kaylaLog.getByText('Meet at Gate 4 at 6?')).toBeVisible();
+  await expect(samLog.getByText('Meet at Gate 4 at 6?')).toBeVisible();
+  // Sam reads it live, so Kayla sees "Seen by" without reloading.
+  await expect(kaylaLog.getByText(/^Seen by /)).toBeVisible();
   await kayla.screenshot({ path: `test-results/trip-log-${project}.png` });
 
-  // Sam sees the unread badge, replies, and removes his own message; then switches back to Plan for Home safe.
-  await page.reload();
-  const messagesTab = page.getByRole('tab', { name: /Messages/ });
-  await expect(messagesTab).toContainText('1');
-  await messagesTab.click();
-  const samLog = page.getByRole('log', { name: 'Messages' });
-  await expect(samLog.getByText('Meet at Gate 4 at 6?')).toBeVisible();
+  // Sam replies and removes his own message; then switches back to Plan for Home safe.
   await page.getByRole('textbox', { name: 'Message' }).fill('Sounds good');
   await page.getByRole('button', { name: 'Send' }).click();
   await expect(samLog.getByText('Sounds good')).toBeVisible();

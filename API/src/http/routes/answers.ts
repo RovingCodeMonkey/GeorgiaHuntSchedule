@@ -97,6 +97,7 @@ export const answerRoutes = new Hono<AppEnv>()
     const { stores } = c.var.deps;
     await stores.trips.answerDue(linked.trip.id, linked.userId, { ...dueAnswerInput(body), nonce });
     const trip = await stores.trips.get(linked.trip.id, linked.userId);
+    if (trip) c.var.deps.tripLive?.broadcastNews(trip.id, trip.rev);
     const now = trip && visibleTrip(trip, { userId: linked.userId })?.now.find((s) => s.userId === linked.userId);
     return c.json<AnswerSavedResponse>({ answered: body.answer, back_by: now?.backBy ?? null });
   });

@@ -3,7 +3,7 @@
 <!-- plan
 index: Trips, stage 3: the trip's conversation, live both ways over WebSockets, with photos
 status: In progress
-next: PR 1 (feat/trip-messages) built; next is PR 2 feat/trip-live (ws, WebSocket live sync)
+next: PR 2 (feat/trip-live) built; next is PR 3 feat/trip-photos (migration and S3 photo bucket)
 mockups: yes
 build: Opus, high
 gemini: Neon, extra

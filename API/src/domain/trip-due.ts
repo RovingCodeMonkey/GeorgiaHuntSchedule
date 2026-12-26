@@ -51,6 +51,8 @@ export interface TripSearchState {
   } | null;
   /** The Georgia counties to name to 911, from the last place known; empty when it is in none, or nothing is known. */
   readonly counties: readonly string[];
+  /** When their last live connection closed; cleared with phone places an hour after everyone is home safe. */
+  readonly lastOnlineAt: string | null;
 }
 
 /**

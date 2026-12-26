@@ -25,7 +25,10 @@ import { createShutdown } from './lib/shutdown.js';
 import { startCheckTimer } from './services/data-sources/check-timer.js';
 import { startHeartbeat } from './services/heartbeat.js';
 import { housekeepingTasks, startHousekeeping } from './services/housekeeping.js';
+import { WebSocketServer } from 'ws';
+import { WS_MAX_PAYLOAD } from './domain/trip-live.js';
 import { startDueTimer } from './services/trips/due-timer.js';
+import { createTripLiveHub } from './services/trips/live.js';
 
 async function main(): Promise<void> {
   let config;
@@ -62,7 +65,9 @@ async function main(): Promise<void> {
   if (!auth) logger.info('sign-in is off (BETTER_AUTH_SECRET unset): the admin area and its API are disabled');
   else if (config.auth?.smtpUrl === null) logger.warn('SMTP_URL is not set: sign-in emails are written to the log');
   const huntExporter = new ExportPool({ workers: config.exportWorkers });
-  const dueTimer = startDueTimer({ stores, sender, logger });
+  const wss = new WebSocketServer({ noServer: true, maxPayload: WS_MAX_PAYLOAD });
+  const tripLive = auth ? createTripLiveHub({ stores, auth, logger, wss }) : null;
+  const dueTimer = startDueTimer({ stores, sender, logger, tripLive });
   const app = createApp({
     config,
     logger,
@@ -81,6 +86,8 @@ async function main(): Promise<void> {
     huntExporter,
     sharePictures: canvasSharePictures(),
     dueTimer,
+    tripLive,
+    ...(tripLive ? { messageLimiter: tripLive.messageLimiter } : {}),
   });
   const sourceDeps = dataSourceDeps({
     config,
@@ -99,7 +106,7 @@ async function main(): Promise<void> {
   const heartbeat = config.nodeEnv === 'production' ? startHeartbeat(stores, logger) : null;
   const housekeeping = startHousekeeping(housekeepingTasks(stores, sourceDeps, auth), logger);
 
-  const server = serve({ fetch: app.fetch, port: config.port }, (info) => {
+  const server = serve({ fetch: app.fetch, port: config.port, websocket: { server: wss } }, (info) => {
     logger.info('server listening', { port: info.port, llm: config.llm.provider });
   });
 
@@ -107,6 +114,8 @@ async function main(): Promise<void> {
     // `serve` makes a plain HTTP server unless told otherwise.
     server: server as Server,
     stop: [
+      // Close live WebSockets first with 1012 so deploys don't stall for 8 s waiting on clients.
+      () => tripLive?.closeAll() ?? Promise.resolve(),
       () => checkTimer?.stop(),
       () => housekeeping.stop(),
       () => dueTimer.stop(),

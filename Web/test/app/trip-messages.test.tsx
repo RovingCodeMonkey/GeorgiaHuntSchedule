@@ -10,9 +10,13 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { MantineProvider } from '@mantine/core';
 import { App } from '../../src/app/App';
 import { createQueryClient } from '../../src/app/providers';
 import { createAppRouter } from '../../src/app/router';
+import { MessagesTab } from '../../src/components/trips/MessagesTab';
+import { PeopleTab } from '../../src/components/trips/PeopleTab';
+import type { TripLiveState } from '../../src/trips/useTripLive';
 import {
   freeDaysHandlers,
   friendsHandler,
@@ -244,5 +248,41 @@ describe('Messages tab', () => {
     await user.click(screen.getByRole('button', { name: 'Earlier messages' }));
     expect(await screen.findByText('Old message')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Earlier messages' })).not.toBeInTheDocument();
+  });
+
+  it('shows online text, typing dots outside the polite log, and Online on People tab', async () => {
+    const t = samTrip({ people: [person(SAM, { role: 'maker' }), person(DALE)] });
+    useTripServer(() => t);
+    const live: TripLiveState = {
+      connected: true,
+      onlineIds: new Set([DALE.id]),
+      typingIds: new Set([DALE.id]),
+      sendMessage: () => Promise.resolve('sent'),
+      sendSeen: () => true,
+      sendTyping: vi.fn(),
+      liveEvents: [],
+    };
+    const queryClient = createQueryClient({ retry: false });
+    const { QueryClientProvider } = await import('@tanstack/react-query');
+    render(
+      <QueryClientProvider client={queryClient}>
+        <MantineProvider>
+          <MessagesTab trip={t} waiting={[]} noSignal={false} live={live} onOpenPlan={vi.fn()} />
+          <PeopleTab
+            trip={t}
+            me={SAM.id}
+            onlineIds={live.onlineIds}
+            onYourDates={vi.fn()}
+            onInvite={vi.fn()}
+            onOverdueInfo={vi.fn()}
+            onFollow={vi.fn()}
+          />
+        </MantineProvider>
+      </QueryClientProvider>,
+    );
+    expect(screen.getByText('Online: Dale')).toBeInTheDocument();
+    const typing = screen.getByText('Dale is typing');
+    expect(typing.closest('[aria-live="off"]')).not.toBeNull();
+    expect(screen.getByRole('listitem', { name: 'Dale Hughes' })).toHaveTextContent('Online');
   });
 });

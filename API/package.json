@@ -78,6 +78,7 @@
     "pdfjs-dist": "^6.5.438",
     "polylabel": "^2.1.0",
     "web-push": "^4.0.0",
+    "ws": "^8.19.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -90,6 +91,7 @@
     "@types/nodemailer": "^8.0.2",
     "@types/polylabel": "^2.0.0",
     "@types/web-push": "^3.6.4",
+    "@types/ws": "^8.18.1",
     "drizzle-kit": "^0.31.11",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
@@ -125,6 +127,7 @@
     "./season-phase": "./src/domain/season-phase.ts",
     "./season-words": "./src/domain/season-words.ts",
     "./trip-events": "./src/domain/trip-events.ts",
+    "./trip-live": "./src/domain/trip-live.ts",
     "./trips": "./src/domain/trips.ts",
     "./user-names": "./src/domain/user-names.ts",
     "./vocabulary": "./src/domain/vocabulary.ts"

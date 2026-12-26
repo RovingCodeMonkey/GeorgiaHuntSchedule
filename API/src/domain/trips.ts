@@ -925,7 +925,9 @@ export function whereIs(trip: TripState, m: TripMemberState, show: ShowPlace, ot
       askedAt: due.askedAt,
       overdueAt: due.overdueAt,
       toldAt: due.toldAt,
-      search: search ? { phone: search.phone, counties: search.counties, contact: m.contact } : null,
+      search: search
+        ? { phone: search.phone, counties: search.counties, lastOnlineAt: search.lastOnlineAt, contact: m.contact }
+        : null,
     };
   }
   if (!status && !at && !late) return null;

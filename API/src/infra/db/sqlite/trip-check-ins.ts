@@ -557,11 +557,20 @@ export function forgetPerson(tx: SqliteTx, tripId: number, userId: string): void
   tx.delete(tripVehicles)
     .where(and(eq(tripVehicles.tripId, tripId), eq(tripVehicles.userId, userId)))
     .run();
+  tx.update(tripMembers)
+    .set({ lastOnlineAt: null })
+    .where(and(eq(tripMembers.tripId, tripId), eq(tripMembers.userId, userId)))
+    .run();
 }
 
 /** Deletes the phone places of trips that ended an hour or more before `now`. Returns how many. */
 export function clearPhonePlaces(db: SqliteDb, now: Date): number {
   const before = new Date(now.getTime() - PHONE_PLACES_KEPT_MS).toISOString();
+  const endedTrips = db
+    .select({ id: trips.id })
+    .from(trips)
+    .where(and(isNotNull(trips.endedAt), lt(trips.endedAt, before)));
+  db.update(tripMembers).set({ lastOnlineAt: null }).where(inArray(tripMembers.tripId, endedTrips)).run();
   const over = db
     .select({ id: tripEvents.id })
     .from(tripEvents)

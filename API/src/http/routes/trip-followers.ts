@@ -111,7 +111,12 @@ export const tripFollowerRoutes = new Hono<AppEnv>()
       const { tripId, followerId } = c.req.valid('param');
       await followed(c, tripId, followerId);
       const id = await c.var.deps.stores.followers.heard(followerId, heardInput(c.req.valid('json')));
-      return c.json<FollowHeardResponse>({ follow: await followed(c, tripId, followerId), check_in: { id } });
+      const found = (await following(c, tripId)).find((f) => f.follow.id === followerId);
+      if (found) {
+        c.var.deps.tripLive?.broadcastNews(tripId, found.view.trip.rev);
+        return c.json<FollowHeardResponse>({ follow: found.follow, check_in: { id } });
+      }
+      throw new NotFoundError('No such trip');
     },
   )
   .delete(
@@ -122,7 +127,12 @@ export const tripFollowerRoutes = new Hono<AppEnv>()
       const { tripId, followerId, eventId } = c.req.valid('param');
       await followed(c, tripId, followerId);
       await c.var.deps.stores.followers.undoHeard(followerId, eventId);
-      return c.json<FollowResponse>({ follow: await followed(c, tripId, followerId) });
+      const found = (await following(c, tripId)).find((f) => f.follow.id === followerId);
+      if (found) {
+        c.var.deps.tripLive?.broadcastNews(tripId, found.view.trip.rev);
+        return c.json<FollowResponse>({ follow: found.follow });
+      }
+      throw new NotFoundError('No such trip');
     },
   )
   .delete(

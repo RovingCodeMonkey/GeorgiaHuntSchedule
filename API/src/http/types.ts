@@ -16,6 +16,8 @@ import type { LlmProvider } from '../infra/llm/index.js';
 import type { Logger } from '../lib/logger.js';
 import type { Stores } from '../domain/stores.js';
 import type { DueTimer } from '../services/trips/due-timer.js';
+import type { TripLiveHub } from '../services/trips/live.js';
+import type { MessageRateLimiter } from '../services/trips/message-limit.js';
 import type { CacheState, ResponseCache } from './response-cache.js';
 
 /** Everything route handlers need, injected once at startup (and replaceable in tests). */
@@ -50,6 +52,10 @@ export interface AppDeps {
   readonly pusher?: Pusher | null;
   /** Watches for people overdue on trips; `/health` fails when it stopped. Absent or null: not watched here (tests). */
   readonly dueTimer?: Pick<DueTimer, 'healthy'> | null;
+  /** Live trip WebSocket hub; absent or null in tests that don't mount sockets. */
+  readonly tripLive?: TripLiveHub | null;
+  /** Shared 30/min message rate limiter across HTTP and WebSocket paths. */
+  readonly messageLimiter?: MessageRateLimiter;
 }
 
 export interface AppEnv {

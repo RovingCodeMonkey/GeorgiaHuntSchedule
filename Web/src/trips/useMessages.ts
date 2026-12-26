@@ -5,7 +5,7 @@
 import type { TripDto, TripEventDto } from '@ga-hunts/api/rpc';
 import { DEFAULT_LOG_PAGE } from '@ga-hunts/api/trip-events';
 import { notifications } from '@mantine/notifications';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, unwrap } from '../api/client';
 import { meQuery } from '../auth/session';
@@ -13,6 +13,7 @@ import { newClientId } from './useCheckIn';
 import { applyTrip, TRIP_KEY, tripErrorText, useTripChange } from './useTrips';
 import { sendOrKeep } from './useWaiting';
 import type { WaitingCheckIn } from './core/waitingItem';
+import type { TripLiveState } from './useTripLive';
 
 export interface FailedMessage {
   readonly client_id: string;
@@ -25,7 +26,10 @@ export interface FailedMessage {
  * Loads the newest page of the trip's log (at least 100 items, or `unread + 10`) and lets the user prepend older pages
  * with `loadEarlier()`. Automatically merges updates whenever `trip.rev` advances.
  */
-export function useTripMessages(trip: Pick<TripDto, 'id' | 'rev' | 'unread'>): {
+export function useTripMessages(
+  trip: Pick<TripDto, 'id' | 'rev' | 'unread'>,
+  liveEvents: readonly TripEventDto[] = [],
+): {
   readonly events: readonly TripEventDto[];
   readonly hasMore: boolean;
   readonly loading: boolean;
@@ -49,13 +53,18 @@ export function useTripMessages(trip: Pick<TripDto, 'id' | 'rev' | 'unread'>): {
         }),
       ),
     staleTime: Infinity,
+    placeholderData: keepPreviousData,
   });
 
-  // Merge earlier pages with the newest page, preferring newer `rev` for any overlapping id.
+  // Merge earlier pages, newest server page, and live WebSocket messages, preferring newer `rev` for any overlapping id.
   const latestEvents = latestQuery.data?.events ?? [];
   const mergedMap = new Map<number, TripEventDto>();
   for (const e of earlier) mergedMap.set(e.id, e);
   for (const e of latestEvents) {
+    const existing = mergedMap.get(e.id);
+    if (!existing || e.rev >= existing.rev) mergedMap.set(e.id, e);
+  }
+  for (const e of liveEvents) {
     const existing = mergedMap.get(e.id);
     if (!existing || e.rev >= existing.rev) mergedMap.set(e.id, e);
   }
@@ -104,7 +113,10 @@ export function useTripMessages(trip: Pick<TripDto, 'id' | 'rev' | 'unread'>): {
  * Sends messages through stage 2's offline queue (`sendOrKeep`), so offline messages wait for signal and never double.
  * Keeps refused messages locally with their text so the user can retry without retyping.
  */
-export function useSendMessage(trip: TripDto): {
+export function useSendMessage(
+  trip: TripDto,
+  live?: Pick<TripLiveState, 'connected' | 'sendMessage'>,
+): {
   readonly send: (text: string, retryId?: string) => Promise<boolean>;
   readonly failed: readonly FailedMessage[];
   readonly retry: (item: FailedMessage) => Promise<boolean>;
@@ -119,6 +131,16 @@ export function useSendMessage(trip: TripDto): {
       if (text === '') return false;
       const client_id = retryId ?? newClientId();
       const at = new Date().toISOString();
+      setFailed((prev) => prev.filter((f) => f.client_id !== client_id));
+      if (live?.connected) {
+        const wsOutcome = await live.sendMessage({ client_id, text, at, sent_at: at });
+        if (wsOutcome === 'sent') return true;
+        if (typeof wsOutcome === 'object') {
+          setFailed((prev) => [...prev, { client_id, text, at, message: wsOutcome.refused }]);
+          return false;
+        }
+        // 'fallback': fall through to stage 2's offline queue with the exact same `client_id`.
+      }
       const item: WaitingCheckIn = {
         client_id,
         user_id: trip.me.user.id,
@@ -131,7 +153,6 @@ export function useSendMessage(trip: TripDto): {
         by_itself: false,
         refused: null,
       };
-      setFailed((prev) => prev.filter((f) => f.client_id !== client_id));
       const signedIn = queryClient.getQueryData(meQuery.queryKey)?.user?.id;
       const outcome = await sendOrKeep(item, signedIn);
       if (outcome.kind === 'refused') {
@@ -143,7 +164,7 @@ export function useSendMessage(trip: TripDto): {
       }
       return true;
     },
-    [queryClient, trip.id, trip.me.user.id],
+    [live, queryClient, trip.id, trip.me.user.id],
   );
 
   const retry = useCallback((item: FailedMessage) => send(item.text, item.client_id), [send]);
@@ -175,7 +196,10 @@ export function useRemoveMessage(tripId: number): (eventId: number) => Promise<v
  * Advances `seen_rev` on the server when the user views messages up to `rev`.
  * Deduplicated per ref so each `rev` is sent at most once and never bumps `trips.rev`.
  */
-export function useMarkSeen(trip: Pick<TripDto, 'id' | 'me'>): (rev: number) => void {
+export function useMarkSeen(
+  trip: Pick<TripDto, 'id' | 'me'>,
+  live?: Pick<TripLiveState, 'sendSeen'>,
+): (rev: number) => void {
   const queryClient = useQueryClient();
   const sentRef = useRef(trip.me.seen_rev);
 
@@ -198,6 +222,7 @@ export function useMarkSeen(trip: Pick<TripDto, 'id' | 'me'>): (rev: number) => 
           people: known.people.map((p) => (p.user.id === known.me.user.id ? { ...p, seen_rev: nextSeen } : p)),
         };
       });
+      if (live?.sendSeen(rev)) return;
       void unwrap(
         api.trips[':tripId'].seen.$put({
           param: { tripId: String(trip.id) },
@@ -207,7 +232,7 @@ export function useMarkSeen(trip: Pick<TripDto, 'id' | 'me'>): (rev: number) => 
         // Ignore transient offline failures; next view retries.
       });
     },
-    [queryClient, trip.id],
+    [live, queryClient, trip.id],
   );
 }
 

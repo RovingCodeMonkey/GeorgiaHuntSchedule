@@ -216,7 +216,11 @@ describe('followedTrip', () => {
   });
 
   it('gives where the phone was only once this follower is told', () => {
-    const search = { phone: { lat: 30.9533, lon: -84.8744, accuracyM: 9, at: 'x' }, counties: ['Seminole'] };
+    const search = {
+      phone: { lat: 30.9533, lon: -84.8744, accuracyM: 9, at: 'x' },
+      counties: ['Seminole'],
+      lastOnlineAt: null,
+    };
     const searches = new Map([['user-Sam', search]]);
     const overdue = page(example({ dues: [due(DUE_STEP.overdue)], searches }));
     expect(overdue?.status?.late).toMatchObject({ toldAt: null, search: null });

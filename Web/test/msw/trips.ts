@@ -14,7 +14,7 @@ import type {
   TripStatusDto,
   TripSummaryDto,
 } from '@ga-hunts/api/rpc';
-import { http, HttpResponse } from 'msw';
+import { http, HttpResponse, ws } from 'msw';
 
 export const SAM = { id: 'u1', name: 'Sam Hunter', image: null };
 export const DALE = { id: 'u2', name: 'Dale Hughes', image: null };
@@ -146,6 +146,7 @@ export function late(search: TripLateDto['search'] = null, over: Partial<TripLat
 export const SEARCH: NonNullable<TripLateDto['search']> = {
   phone: { lat: 30.7612, lon: -84.8701, accuracy_m: 12, at: '2026-12-27T19:48:00.000Z' },
   counties: ['Seminole'],
+  last_online_at: null,
   contact: { phone: '+14045550142', vehicle: 'White Ford F-150', tag: 'ABC 1234' },
 };
 
@@ -407,5 +408,9 @@ export function tripHandlers(
     http.get('*/api/trips/:id/following', () =>
       HttpResponse.json({ error: { code: 'NOT_FOUND', message: 'No such trip' } }, { status: 404 }),
     ),
+    // Unit tests exercise HTTP fallback unless a test adds its own live WebSocket handler.
+    ws.link('*/api/trips/:id/live').addEventListener('connection', ({ client }) => {
+      client.close();
+    }),
   ];
 }
