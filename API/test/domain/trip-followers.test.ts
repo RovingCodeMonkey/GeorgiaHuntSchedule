@@ -27,6 +27,9 @@ const person = (id: string, over: Partial<TripMemberState> = {}): TripMemberStat
   joinedAt: '2026-12-02T00:00:00.000Z',
   homeBy: null,
   contact: { phone: `phone-of-${id}`, vehicle: `vehicle-of-${id}`, tag: `tag-of-${id}` },
+  seenRev: 0,
+  lastOnlineAt: null,
+  muted: false,
   ...over,
 });
 
@@ -157,6 +160,7 @@ function example(over: Partial<TripState> = {}): TripState {
     dues: [],
     searches: new Map(),
     followers: [mom],
+    messages: [],
     ...over,
   };
 }

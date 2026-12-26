@@ -15,7 +15,7 @@ import dayjs from 'dayjs';
 import type { JSX } from 'react';
 
 /** A line's picture; a kind this page doesn't know yet has none. */
-function LineIcon({ kind }: { readonly kind: string }): JSX.Element {
+export function LineIcon({ kind }: { readonly kind: string }): JSX.Element {
   const props = { size: 18, 'aria-hidden': true, style: { flexShrink: 0, marginTop: 2 } } as const;
   switch (kind) {
     case 'leaving':

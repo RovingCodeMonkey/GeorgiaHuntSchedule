@@ -178,9 +178,11 @@ export type {
   TripDto,
   TripFollowerDto,
   TripFollowingDto,
+  TripMessageResponse,
   TripPersonDto,
   TripPlanDto,
   TripResponse,
+  TripSeenResponse,
   TripStaleBody,
   TripSummaryDto,
   TripsResponse,
@@ -204,7 +206,9 @@ export type {
   DueAnswer,
   FollowerBody,
   HeardBody,
+  MessageBody,
   TripEventKind,
+  TripSeenBody,
   TripStateKind,
 } from '../domain/trip-events.js';
 export type {

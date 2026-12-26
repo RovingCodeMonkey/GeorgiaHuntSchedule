@@ -293,9 +293,28 @@ test('checks in from the strip and the page, and the other sees it', async ({ pa
   for (const path of [tripPath, `${tripPath}/changes?after=0`]) {
     expect(await (await kayla.request.get(path)).text()).not.toContain('accuracy');
   }
-  await kayla.getByRole('tab', { name: 'Check-ins' }).click();
-  await expect(kayla.getByRole('listitem').filter({ hasText: 'has arrived at Food plot stand' })).toBeVisible();
+  await kayla.getByRole('tab', { name: 'Messages' }).click();
+  const kaylaLog = kayla.getByRole('log', { name: 'Messages' });
+  await expect(kaylaLog.getByText('has arrived at Food plot stand')).toBeVisible();
+  await kayla.getByRole('textbox', { name: 'Message' }).fill('Meet at Gate 4 at 6?');
+  await kayla.getByRole('button', { name: 'Send' }).click();
+  await expect(kaylaLog.getByText('Meet at Gate 4 at 6?')).toBeVisible();
   await kayla.screenshot({ path: `test-results/trip-log-${project}.png` });
+
+  // Sam sees the unread badge, replies, and removes his own message; then switches back to Plan for Home safe.
+  await page.reload();
+  const messagesTab = page.getByRole('tab', { name: /Messages/ });
+  await expect(messagesTab).toContainText('1');
+  await messagesTab.click();
+  const samLog = page.getByRole('log', { name: 'Messages' });
+  await expect(samLog.getByText('Meet at Gate 4 at 6?')).toBeVisible();
+  await page.getByRole('textbox', { name: 'Message' }).fill('Sounds good');
+  await page.getByRole('button', { name: 'Send' }).click();
+  await expect(samLog.getByText('Sounds good')).toBeVisible();
+  await samLog.getByRole('button', { name: 'Message options' }).last().click();
+  await page.getByRole('menuitem', { name: 'Remove message' }).click();
+  await expect(samLog.getByText('Message removed')).toBeVisible();
+  await page.getByRole('tab', { name: 'Plan' }).click();
 
   // Home safe: the strip goes, and the page says so.
   await page.getByRole('button', { name: 'Check in' }).click();
@@ -702,7 +721,7 @@ test('someone at home follows by a link, a friend by their account, until it is 
   await heard.getByRole('button', { name: 'Tell everyone' }).click();
   await expect(mom.getByRole('region', { name: /is home safe$/ })).toBeVisible();
   await page.reload();
-  await page.getByRole('tab', { name: 'Check-ins' }).click();
+  await page.getByRole('tab', { name: 'Messages' }).click();
   await expect(page.getByText(/^Mom says .+ is home safe\.$/)).toBeVisible();
 
   // Sam turns the link off, and it stops at once.

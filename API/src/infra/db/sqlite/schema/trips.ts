@@ -67,6 +67,12 @@ export const tripMembers = sqliteTable(
     phone: text('phone').notNull().default(''),
     vehicle: text('vehicle').notNull().default(''),
     tag: text('tag').notNull().default(''),
+    /** Newest trip `rev` this person has seen on the Messages tab (trips, stage 3). Never bumps `trips.rev`. */
+    seenRev: integer('seen_rev').notNull().default(0),
+    /** When this person's last live connection closed (ISO timestamp; used by stage 3 PR 2). */
+    lastOnlineAt: text('last_online_at'),
+    /** Silences message notifications for this trip; never silences overdue notices. */
+    muted: integer('muted', { mode: 'boolean' }).notNull().default(false),
   },
   (t) => [primaryKey({ columns: [t.tripId, t.userId] }), index('trip_members_user_idx').on(t.userId, t.status)],
 );

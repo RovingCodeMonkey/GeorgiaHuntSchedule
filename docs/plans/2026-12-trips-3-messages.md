@@ -2,14 +2,14 @@
 
 <!-- plan
 index: Trips, stage 3: the trip's conversation, live both ways over WebSockets, with photos
-status: Todo
-next: After stage 2, build as four PRs, `feat/trip-messages` first (next free migration); the photo bucket needs the AWS deployment
+status: In progress
+next: PR 1 (feat/trip-messages) built; next is PR 2 feat/trip-live (ws, WebSocket live sync)
 mockups: yes
 build: Opus, high
-gemini: Neon, high
+gemini: Neon, extra
 -->
 
-Status: **Todo** (Dec 22, 2026). Read the [shared design](2026-12-trips/README.md) first: it holds the comparison of
+Status: **In progress** (Dec 25, 2026). Read the [shared design](2026-12-trips/README.md) first: it holds the comparison of
 ways to do this, with the measurements. Needs [stage 2](../history/2026-12-trips-2-check-ins.md), whose log, `client_id`, outbox
 and notifications this uses.
 

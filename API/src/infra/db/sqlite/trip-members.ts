@@ -304,6 +304,26 @@ export function inviteTx(
 export function joinTx(tx: SqliteTx, state: TripState, me: TripMemberState, change: TripMeChange): void {
   const joining = me.status === 'invited';
   if (!joining && me.status !== 'going') missing();
+  // Toggling mute alone on a trip already joined updates only `muted` and never bumps `trips.rev`.
+  const onlyMute =
+    !joining &&
+    change.muted !== undefined &&
+    change.from === undefined &&
+    change.to === undefined &&
+    change.stay === undefined &&
+    change.hunts === undefined &&
+    change.note === undefined &&
+    change.homeBy === undefined &&
+    change.phone === undefined &&
+    change.vehicle === undefined &&
+    change.tag === undefined;
+  if (onlyMute) {
+    tx.update(tripMembers)
+      .set({ muted: change.muted })
+      .where(and(eq(tripMembers.tripId, state.id), eq(tripMembers.userId, me.user.id)))
+      .run();
+    return;
+  }
   const from = change.from ?? me.from ?? state.from;
   const to = change.to ?? me.to ?? state.to;
   if (!ownDatesFit(state, { from, to })) {
@@ -349,6 +369,7 @@ export function joinTx(tx: SqliteTx, state: TripState, me: TripMemberState, chan
       joinedAt: me.joinedAt ?? at,
       homeBy,
       ...contact,
+      ...(change.muted !== undefined ? { muted: change.muted } : {}),
     })
     .where(and(eq(tripMembers.tripId, state.id), eq(tripMembers.userId, userId)))
     .run();

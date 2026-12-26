@@ -112,6 +112,15 @@ export interface TripMeChange {
   readonly phone?: string | undefined;
   readonly vehicle?: string | undefined;
   readonly tag?: string | undefined;
+  readonly muted?: boolean | undefined;
+}
+
+/** One chat message (`MessageBodySchema`). Times are ISO timestamps. */
+export interface MessageInput {
+  readonly clientId: string;
+  readonly text: string;
+  readonly at: string;
+  readonly sentAt: string | null;
 }
 
 /** One check-in (`CheckInBodySchema`). Times are ISO timestamps. */
@@ -279,6 +288,8 @@ export interface TripFollowerStore {
 export interface TripChanges {
   readonly rev: number;
   readonly planChanged: boolean;
+  /** Whether older rows exist before the returned page when `limit` / `before` are used. */
+  readonly hasMore: boolean;
   /** Null when nothing changed. */
   readonly log: { readonly trip: TripState; readonly events: readonly TripEventState[] } | null;
 }
@@ -295,7 +306,12 @@ export interface TripStore {
   /** Everything of a trip, for `visibleTrip`; null unless the user is going or invited. */
   get(tripId: number, userId: string): Promise<TripState | null>;
   /** What changed after `after`; null unless the user is going or invited. */
-  changes(tripId: number, userId: string, after: number): Promise<TripChanges | null>;
+  changes(
+    tripId: number,
+    userId: string,
+    after: number,
+    page?: { readonly limit?: number | undefined; readonly before?: number | undefined },
+  ): Promise<TripChanges | null>;
   /** Name and dates (editors). */
   update(
     tripId: number,
@@ -338,4 +354,10 @@ export interface TripStore {
   setVehicle(tripId: number, userId: string, input: TripVehicleInput): Promise<void>;
   /** Deletes the phone places of trips that ended an hour or more ago; returns how many. */
   clearPhonePlaces(now: Date): Promise<number>;
+  /** Adds a message to the trip's conversation (idempotent on `clientId`). */
+  say(tripId: number, userId: string, input: MessageInput): Promise<{ readonly id: number; readonly rev: number }>;
+  /** Marks a message removed (author or trip maker); row stays without text. */
+  removeMessage(tripId: number, eventId: number, userId: string): Promise<void>;
+  /** Advances this member's `seen_rev` up to `min(rev, trips.rev)` without bumping `trips.rev`. */
+  markSeen(tripId: number, userId: string, rev: number): Promise<{ readonly seenRev: number }>;
 }

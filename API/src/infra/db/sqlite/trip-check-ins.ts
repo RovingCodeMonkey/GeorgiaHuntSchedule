@@ -3,7 +3,7 @@
  * are `domain/trip-events.ts`'s. A phone's place is only ever written and deleted here: `trip-due-state.ts` reads it.
  */
 import { randomUUID } from 'node:crypto';
-import { and, count, desc, eq, inArray, isNotNull, isNull, lt, sql, type SQL } from 'drizzle-orm';
+import { and, count, desc, eq, inArray, isNotNull, isNull, lt, ne, sql, type SQL } from 'drizzle-orm';
 import { ConflictError, NotFoundError, ValidationError } from '../../../domain/errors.js';
 import { phoneHomeMove, type PhoneHomeMove } from '../../../domain/home-shortcut.js';
 import type {
@@ -151,7 +151,12 @@ export function settleEnd(tx: SqliteTx, tripId: number, now: string): void {
   const home = everyoneHome({ latest: loadLatestEvents(tx, tripId) }, going);
   if (home && ended.at === null) tx.update(trips).set({ endedAt: now }).where(eq(trips.id, tripId)).run();
   if (home || ended.at === null) return;
-  const log = tx.select({ id: tripEvents.id }).from(tripEvents).where(eq(tripEvents.tripId, tripId)).limit(1).get();
+  const log = tx
+    .select({ id: tripEvents.id })
+    .from(tripEvents)
+    .where(and(eq(tripEvents.tripId, tripId), ne(tripEvents.kind, 'message')))
+    .limit(1)
+    .get();
   if (log) tx.update(trips).set({ endedAt: null }).where(eq(trips.id, tripId)).run();
 }
 
@@ -596,7 +601,7 @@ const MAX_PHONE_TRIPS = 10;
 export function phoneTrips(db: SqliteDb, userId: string, today: string): PhoneTrip[] {
   const from = sql<string>`coalesce(${tripMembers.fromDate}, ${trips.fromDate})`;
   const to = sql<string>`coalesce(${tripMembers.toDate}, ${trips.toDate})`;
-  const out = sql`(${trips.endedAt} is null and exists (select 1 from trip_events e where e.trip_id = ${trips.id} and e.about_id = ${userId} and e.removed_at is null))`;
+  const out = sql`(${trips.endedAt} is null and exists (select 1 from trip_events e where e.trip_id = ${trips.id} and e.about_id = ${userId} and e.removed_at is null and e.kind <> 'message'))`;
   return db
     .select({ id: trips.id, rev: trips.rev })
     .from(tripMembers)
@@ -624,7 +629,7 @@ export function tripNow(
 ): TripNow | null {
   const from = sql<string>`coalesce(${tripMembers.fromDate}, ${trips.fromDate})`;
   const to = sql<string>`coalesce(${tripMembers.toDate}, ${trips.toDate})`;
-  const checkedIn = sql`exists (select 1 from trip_events e where e.trip_id = ${trips.id} and e.about_id = ${userId} and e.removed_at is null)`;
+  const checkedIn = sql`exists (select 1 from trip_events e where e.trip_id = ${trips.id} and e.about_id = ${userId} and e.removed_at is null and e.kind <> 'message')`;
   const rows = db
     .select({ id: trips.id, name: trips.name, from, to, step: tripDue.step })
     .from(tripMembers)

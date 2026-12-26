@@ -1,0 +1,108 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-sm);
+}
+
+.log {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-sm);
+}
+
+.dayHeader {
+  text-align: center;
+  margin-top: var(--mantine-spacing-xs);
+}
+
+.newDivider {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+  color: var(--mantine-color-red-text);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+}
+
+.newDivider::before,
+.newDivider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--mantine-color-red-outline);
+}
+
+.group {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--mantine-spacing-xs);
+}
+
+.groupOwn {
+  justify-content: flex-end;
+}
+
+.bubbles {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  max-width: 82%;
+}
+
+.bubblesOwn {
+  align-items: flex-end;
+}
+
+.bubblesOther {
+  align-items: flex-start;
+}
+
+.bubbleRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  max-width: 100%;
+}
+
+.bubble {
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: var(--mantine-color-default-hover);
+  color: var(--mantine-color-text);
+  border: 1px solid var(--mantine-color-default-border);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.bubbleOwn {
+  background: var(--mantine-primary-color-light);
+  border-color: var(--mantine-primary-color-light-hover);
+}
+
+.bubbleRemoved {
+  font-style: italic;
+  color: var(--mantine-color-dimmed);
+  background: transparent;
+  border-style: dashed;
+}
+
+.bubbleFailed {
+  border-color: var(--mantine-color-red-outline);
+  background: var(--mantine-color-red-light);
+}
+
+.composer {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  background: var(--mantine-color-body);
+  border-top: 1px solid var(--mantine-color-default-border);
+  padding: var(--mantine-spacing-xs) 0 calc(var(--mantine-spacing-xs) + env(safe-area-inset-bottom));
+}
+
+.composerRow {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--mantine-spacing-xs);
+}

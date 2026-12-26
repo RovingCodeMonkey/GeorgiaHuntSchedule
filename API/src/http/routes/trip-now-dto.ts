@@ -123,6 +123,8 @@ export interface TripEventDto {
   readonly at: string;
   /** When it got here, if the phone had no signal at the tap; else null. */
   readonly received_at: string | null;
+  readonly rev: number;
+  readonly removed: boolean;
 }
 
 const placeDto = (p: VisiblePlace): TripPlaceDto => ({ kind: p.kind, item_id: p.itemId, name: p.name, area: p.area });
@@ -192,16 +194,21 @@ export const questionDto = (q: VisibleQuestion): TripQuestionDto => ({
   can_say_not_going: q.canSayNotGoing,
 });
 
-export const eventDto = (e: VisibleEvent): TripEventDto => ({
-  id: e.id,
-  kind: e.kind,
-  about: personDto(e.about),
-  by: e.by && personDto(e.by),
-  text: lineText(e),
-  note: e.note,
-  at: e.at,
-  received_at: e.receivedAt,
-});
+export const eventDto = (e: VisibleEvent): TripEventDto => {
+  const isMessage = e.kind === 'message';
+  return {
+    id: e.id,
+    kind: e.kind,
+    about: personDto(e.about),
+    by: e.by && personDto(e.by),
+    text: isMessage ? (e.removed ? '' : e.note) : lineText(e),
+    note: isMessage ? '' : e.note,
+    at: e.at,
+    received_at: e.receivedAt,
+    rev: e.rev,
+    removed: e.removed,
+  };
+};
 
 /** A line in words. The day of a time is told from the day the line was sent, so an old line reads as it did. */
 export const lineText = (line: TripLine & { readonly at: string }): string =>

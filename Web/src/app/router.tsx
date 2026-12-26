@@ -291,7 +291,10 @@ const newTripRoute = createRoute({
 const tripRoute = createRoute({
   getParentRoute: () => signedInRoute,
   path: '/trips/$tripId',
-  validateSearch: z.object({ add: z.enum(['pin', 'stay']).optional().catch(undefined) }),
+  validateSearch: z.object({
+    add: z.enum(['pin', 'stay']).optional().catch(undefined),
+    tab: z.enum(['plan', 'messages', 'people']).optional().catch(undefined),
+  }),
   component: lazyRouteComponent(() => import('../pages/trips/TripPage'), 'TripPage'),
 });
 

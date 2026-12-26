@@ -203,8 +203,9 @@ export function tripNoticeEmail(facts: NoticeFacts, links: NoticeLinks, now: Dat
         { label: 'See the trip', url: tripLink },
         NO_TURNING_OFF,
       );
-    // Only ever to a follower.
+    // Only ever to a follower, or push-only.
     case 'following':
+    case 'message':
       return null;
   }
 }
