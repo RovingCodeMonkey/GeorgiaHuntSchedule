@@ -1,10 +1,18 @@
+import { join } from 'node:path';
 import { upgradeWebSocket } from '@hono/node-server';
 import { zValidator } from '@hono/zod-validator';
 import { Hono, type Context, type MiddlewareHandler, type TypedResponse } from 'hono';
-import type { z } from 'zod';
-import { NotFoundError, RateLimitedError, StaleChangeError } from '../../domain/errors.js';
+import { z } from 'zod';
+import { NotFoundError, RateLimitedError, StaleChangeError, ValidationError } from '../../domain/errors.js';
 import { linkKeys } from '../../domain/link-keys.js';
 import type { DayRange } from '../../domain/mark-days.js';
+import {
+  MAX_PHOTO_BYTES,
+  MAX_PHOTO_UPLOADS_PER_HOUR,
+  MAX_THUMB_BYTES,
+  PHOTO_CACHE_SECONDS,
+  thumbKey,
+} from '../../domain/photos.js';
 import type { PhonePlace, TripSpot, TripSummary } from '../../domain/stores.js';
 import {
   CheckInBodySchema,
@@ -45,6 +53,7 @@ import {
   type VisibleTrip,
 } from '../../domain/trips.js';
 import { cachedCountyShapes } from '../../infra/data/zone-map-files.js';
+import { createPhotoStore, sanitizeUploadToTempFile } from '../../infra/photos/index.js';
 import { georgiaToday } from '../../lib/georgia-today.js';
 import { placeOf, type PinPlace } from '../../services/trips/place.js';
 import { createMessageRateLimiter } from '../../services/trips/message-limit.js';
@@ -68,6 +77,7 @@ import {
   type TripContactDto,
   type TripEventDto,
   type TripHuntDto,
+  type TripPhotoDto,
   type TripQuestionDto,
   type TripStatusDto,
 } from './trip-now-dto.js';
@@ -147,6 +157,7 @@ export interface TripDto {
   readonly followers: readonly TripFollowerDto[];
   readonly muted: boolean;
   readonly unread: number;
+  readonly photo_count: number;
 }
 
 /** Someone who follows the signed-in user on a trip (`routes/trip-followers.ts`). */
@@ -179,9 +190,28 @@ export interface TripCheckInResponse extends TripResponse {
   readonly check_in: { readonly id: number };
 }
 
-/** A chat message's answer: the trip as it is now, and the message's id and `rev`. */
+/** A chat message's answer: the trip as it is now, and the message's id, `rev`, and pending photo slots. */
 export interface TripMessageResponse extends TripResponse {
-  readonly message: { readonly id: number; readonly rev: number };
+  readonly message: { readonly id: number; readonly rev: number; readonly photos: readonly TripPhotoDto[] };
+}
+
+export interface TripPhotoUploadResponse {
+  readonly photo: TripPhotoDto;
+}
+
+export interface TripPhotoListItemDto {
+  readonly id: number;
+  readonly event_id: number;
+  readonly at: string;
+  readonly by_name: string;
+  readonly alt: string;
+  readonly width: number;
+  readonly height: number;
+  readonly bytes: number;
+}
+
+export interface TripPhotosResponse {
+  readonly photos: readonly TripPhotoListItemDto[];
 }
 
 /** `PUT /api/trips/:id/seen` answer. */
@@ -240,6 +270,33 @@ export interface TripChangesResponse {
 export const TRIP_INVITE_LIMIT = { name: 'trip-invite-send', max: 30, windowMs: 60 * 60_000 } as const;
 /** Chat messages share one 30/min limit per person across HTTP and WebSocket paths. */
 export const TRIP_MESSAGE_LIMIT = { name: 'trip-message-send', max: MAX_MESSAGES_PER_MIN, windowMs: 60_000 } as const;
+/** Photo uploads are capped at 60 full uploads per hour per person. */
+export const TRIP_PHOTO_UPLOAD_LIMIT = {
+  name: 'trip-photo-upload',
+  max: MAX_PHOTO_UPLOADS_PER_HOUR,
+  windowMs: 60 * 60_000,
+} as const;
+
+const TripPhotoParamSchema = TripIdParamSchema.extend({ photoId: z.coerce.number().int().positive() });
+const TripPhotoQuerySchema = z.object({
+  size: z.enum(['full', 'thumb']).default('full'),
+  download: z.enum(['1']).optional(),
+});
+
+const photoFullLimit = rateLimit({
+  ...TRIP_PHOTO_UPLOAD_LIMIT,
+  message: 'You have uploaded many photos lately. Try again later.',
+});
+const photoThumbLimit = rateLimit({
+  name: 'trip-photo-thumb-upload',
+  max: MAX_PHOTO_UPLOADS_PER_HOUR * 2,
+  windowMs: 60 * 60_000,
+  message: 'You have uploaded many photos lately. Try again later.',
+});
+const photoUploadLimit: MiddlewareHandler<AppEnv> = async (c, next) => {
+  const isThumb = c.req.query('size') === 'thumb';
+  return (isThumb ? photoThumbLimit : photoFullLimit)(c, next);
+};
 
 const fallbackMessageLimiter = createMessageRateLimiter();
 
@@ -247,10 +304,7 @@ export const messageLimit: MiddlewareHandler<AppEnv> = async (c, next) => {
   const userId = c.var.session.user.id;
   const limiter = c.var.deps.messageLimiter ?? c.var.deps.tripLive?.messageLimiter ?? fallbackMessageLimiter;
   if (!limiter.allow(userId)) {
-    throw new RateLimitedError(
-      'You are sending messages too fast. Wait a moment.',
-      limiter.retryAfterSeconds(userId),
-    );
+    throw new RateLimitedError('You are sending messages too fast. Wait a moment.', limiter.retryAfterSeconds(userId));
   }
   await next();
 };
@@ -325,6 +379,7 @@ const tripDto = (t: VisibleTrip, sign: (f: TripFollowerState) => string | null):
   })),
   muted: t.muted,
   unread: t.unread,
+  photo_count: t.photoCount,
 });
 
 const summaryDto = (s: TripSummary): TripSummaryDto => ({
@@ -467,8 +522,8 @@ async function emailInvites(c: Context<AppEnv>, tripId: number, invited: readonl
 export const tripRoutes = new Hono<AppEnv>()
   .use(requireSession)
   .use(async (c, next) => {
-    c.header('Cache-Control', 'no-store');
     await next();
+    if (!c.res.headers.has('Cache-Control')) c.header('Cache-Control', 'no-store');
   })
   .get('/', async (c) => {
     const { trips, followers } = c.var.deps.stores;
@@ -605,9 +660,17 @@ export const tripRoutes = new Hono<AppEnv>()
       const message = await c.var.deps.stores.trips.say(tripId, c.var.session.user.id, {
         clientId: body.client_id,
         text: body.text,
+        photos: (body.photos ?? []).map((p) => ({ width: p.width, height: p.height, alt: p.alt ?? '' })),
         at: body.at,
         sentAt: body.sent_at ?? null,
       });
+      const photos: TripPhotoDto[] = message.photos.map((p) => ({
+        id: p.id,
+        width: p.width,
+        height: p.height,
+        alt: p.alt,
+        ready: p.ready,
+      }));
       const trip = await viewOf(c, tripId);
       const hub = c.var.deps.tripLive;
       if (hub && trip) {
@@ -625,11 +688,122 @@ export const tripRoutes = new Hono<AppEnv>()
             received_at: null,
             rev: message.rev,
             removed: false,
+            photos,
           },
           message.rev,
         );
       }
-      return c.json<TripMessageResponse>({ trip, message });
+      return c.json<TripMessageResponse>({ trip, message: { id: message.id, rev: message.rev, photos } });
+    },
+  )
+  .get('/:tripId/photos', zValidator('param', TripIdParamSchema, rejectInvalid), async (c) => {
+    const { tripId } = c.req.valid('param');
+    const items = await c.var.deps.stores.trips.listUploadedPhotos(tripId, c.var.session.user.id);
+    if (!items) throw new NotFoundError('No such trip');
+    return c.json<TripPhotosResponse>({
+      photos: items.map((p) => ({
+        id: p.id,
+        event_id: p.eventId,
+        at: p.at,
+        by_name: p.byName,
+        alt: p.alt,
+        width: p.width,
+        height: p.height,
+        bytes: p.bytes,
+      })),
+    });
+  })
+  .put(
+    '/:tripId/photos/:photoId',
+    photoUploadLimit,
+    zValidator('param', TripPhotoParamSchema, rejectInvalid),
+    zValidator('query', TripPhotoQuerySchema, rejectInvalid),
+    async (c) => {
+      const { tripId, photoId } = c.req.valid('param');
+      const { size } = c.req.valid('query');
+      const userId = c.var.session.user.id;
+      const contentType = (c.req.header('content-type') ?? '').toLowerCase();
+      if (!contentType.startsWith('image/jpeg')) {
+        throw new ValidationError('Only JPEG photos can be uploaded');
+      }
+      const slot = await c.var.deps.stores.trips.preparePhotoUpload(tripId, photoId, userId);
+      const photoStore = c.var.deps.photoStore ?? createPhotoStore(c.var.deps.config);
+      const maxBytes = size === 'thumb' ? MAX_THUMB_BYTES : MAX_PHOTO_BYTES;
+      const tempDir = join(c.var.deps.config.tripPhotosDir, '.tmp');
+      const sanitized = await sanitizeUploadToTempFile(c.req.raw.body, maxBytes, tempDir);
+      const objectKey = size === 'thumb' ? thumbKey(slot.storageKey) : slot.storageKey;
+      try {
+        await photoStore.putFromFile(objectKey, sanitized.filePath, sanitized.bytes, sanitized.sha256);
+      } finally {
+        await sanitized.cleanup();
+      }
+      const completed = await c.var.deps.stores.trips.completePhotoUpload(
+        tripId,
+        photoId,
+        userId,
+        size,
+        sanitized.bytes,
+      );
+      if (!completed) {
+        await photoStore.deleteObject(objectKey).catch(() => undefined);
+        throw new NotFoundError('No such photo');
+      }
+      if (size === 'full') {
+        const hub = c.var.deps.tripLive;
+        if (hub) {
+          const e = completed.event;
+          hub.broadcastMessage(
+            tripId,
+            {
+              id: e.id,
+              kind: 'message',
+              about: e.about,
+              by: e.by,
+              text: e.note,
+              note: '',
+              at: e.at,
+              received_at: null,
+              rev: e.rev,
+              removed: e.removed,
+              photos: (e.photos ?? []).map((p) => ({
+                id: p.id,
+                width: p.width,
+                height: p.height,
+                alt: p.alt,
+                ready: p.ready,
+              })),
+            },
+            completed.rev,
+          );
+        }
+      }
+      const p = completed.photo;
+      return c.json<TripPhotoUploadResponse>({
+        photo: { id: p.id, width: p.width, height: p.height, alt: p.alt, ready: p.ready },
+      });
+    },
+  )
+  .get(
+    '/:tripId/photos/:photoId',
+    zValidator('param', TripPhotoParamSchema, rejectInvalid),
+    zValidator('query', TripPhotoQuerySchema, rejectInvalid),
+    async (c) => {
+      const { tripId, photoId } = c.req.valid('param');
+      const { size, download } = c.req.valid('query');
+      const found = await c.var.deps.stores.trips.getPhotoForRead(tripId, photoId, c.var.session.user.id);
+      if (!found) throw new NotFoundError('No such photo');
+      const photoStore = c.var.deps.photoStore ?? createPhotoStore(c.var.deps.config);
+      const objectKey = size === 'thumb' && found.hasThumb ? thumbKey(found.storageKey) : found.storageKey;
+      const stored = await photoStore.getStream(objectKey);
+      if (!stored) throw new NotFoundError('No such photo');
+      const headers = new Headers({
+        'Content-Type': 'image/jpeg',
+        'X-Content-Type-Options': 'nosniff',
+        'Cache-Control': `private, max-age=${String(PHOTO_CACHE_SECONDS)}`,
+        'Content-Disposition': `${download === '1' ? 'attachment' : 'inline'}; filename="trip-photo-${String(photoId)}.jpg"`,
+      });
+      if (stored.size > 0) headers.set('Content-Length', String(stored.size));
+      return new Response(stored.stream, { status: 200, headers });
     },
   )
   .delete(
@@ -639,6 +813,7 @@ export const tripRoutes = new Hono<AppEnv>()
     async (c) => {
       const { tripId, eventId } = c.req.valid('param');
       await c.var.deps.stores.trips.removeMessage(tripId, eventId, c.var.session.user.id);
+      void c.var.deps.photoDeleter?.flush();
       const trip = await viewOf(c, tripId);
       const hub = c.var.deps.tripLive;
       if (hub && trip) {
@@ -804,6 +979,7 @@ export const tripRoutes = new Hono<AppEnv>()
   .delete('/:tripId', writeLimit, zValidator('param', TripIdParamSchema, rejectInvalid), async (c) => {
     const { tripId } = c.req.valid('param');
     await c.var.deps.stores.trips.remove(tripId, c.var.session.user.id);
+    void c.var.deps.photoDeleter?.flush();
     c.var.deps.tripLive?.kickTrip(tripId);
     return c.json<TripResponse>({ trip: null });
   })

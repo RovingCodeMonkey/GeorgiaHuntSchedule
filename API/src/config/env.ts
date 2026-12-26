@@ -12,6 +12,7 @@ import {
   DEFAULT_LOCATIONS_CSV,
   DEFAULT_SEED_DIR,
   DEFAULT_SOURCE_ARCHIVE_DIR,
+  DEFAULT_TRIP_PHOTOS_DIR,
   DEFAULT_WEB_DIST,
 } from './defaults.js';
 import { DEFAULT_CHECK_MAX_REQUESTS } from '../domain/data-checks.js';
@@ -87,6 +88,15 @@ const EnvSchema = z.object({
     .optional(),
   SOURCES_ACCESS_KEY_ID: z.string().min(1).optional(),
   SOURCES_SECRET_ACCESS_KEY: z.string().min(1).optional(),
+  /** Trip photos folder for development, tests, and e2e (`TRIP_PHOTOS_BUCKET` overrides in production). */
+  TRIP_PHOTOS_DIR: z.string().min(1).default(DEFAULT_TRIP_PHOTOS_DIR),
+  /** Private encrypted unversioned S3 bucket for trip photos and its scoped key. All three or none. */
+  TRIP_PHOTOS_BUCKET: z
+    .string()
+    .regex(/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/, 'Expected a bucket name')
+    .optional(),
+  TRIP_PHOTOS_ACCESS_KEY_ID: z.string().min(1).optional(),
+  TRIP_PHOTOS_SECRET_ACCESS_KEY: z.string().min(1).optional(),
   /** "sqlite:<path>" (or "sqlite::memory:"). Other dialects would add schemes here. */
   DATABASE_URL: z.string().startsWith('sqlite:', 'Expected sqlite:<path>').default(DEFAULT_DATABASE_URL),
   /** "true" in production: refuse to start on a missing database file (a failed restore) rather than create one. */
@@ -271,6 +281,13 @@ export interface AppConfig {
     readonly accessKeyId: string;
     readonly secretAccessKey: string;
   } | null;
+  readonly tripPhotosDir: string;
+  /** null: trip photos go into `tripPhotosDir`. */
+  readonly tripPhotosBucket: {
+    readonly bucket: string;
+    readonly accessKeyId: string;
+    readonly secretAccessKey: string;
+  } | null;
   readonly databaseUrl: string;
   /** Refuse a missing database file instead of creating an empty one (`REQUIRE_EXISTING_DB`). */
   readonly requireExistingDb: boolean;
@@ -347,6 +364,8 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): AppConfig {
     seedDir: env.SEED_DIR,
     sourceArchiveDir: env.SOURCE_ARCHIVE_DIR,
     sourceBucket: sourceBucket(env),
+    tripPhotosDir: env.TRIP_PHOTOS_DIR,
+    tripPhotosBucket: tripPhotosBucket(env),
     databaseUrl: env.DATABASE_URL,
     requireExistingDb: env.REQUIRE_EXISTING_DB === 'true',
     backup: { dir: env.BACKUP_DIR ?? null, keep: env.BACKUP_KEEP },
@@ -379,6 +398,17 @@ function sourceBucket(env: Env): AppConfig['sourceBucket'] {
   if (!bucket || !id || !secret) {
     throw new ConfigError(
       'Set all of SOURCE_ARCHIVE_BUCKET, SOURCES_ACCESS_KEY_ID and SOURCES_SECRET_ACCESS_KEY, or none',
+    );
+  }
+  return { bucket, accessKeyId: id, secretAccessKey: secret };
+}
+
+function tripPhotosBucket(env: Env): AppConfig['tripPhotosBucket'] {
+  const { TRIP_PHOTOS_BUCKET: bucket, TRIP_PHOTOS_ACCESS_KEY_ID: id, TRIP_PHOTOS_SECRET_ACCESS_KEY: secret } = env;
+  if (!bucket && !id && !secret) return null;
+  if (!bucket || !id || !secret) {
+    throw new ConfigError(
+      'Set all of TRIP_PHOTOS_BUCKET, TRIP_PHOTOS_ACCESS_KEY_ID and TRIP_PHOTOS_SECRET_ACCESS_KEY, or none',
     );
   }
   return { bucket, accessKeyId: id, secretAccessKey: secret };

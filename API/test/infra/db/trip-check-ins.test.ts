@@ -122,6 +122,7 @@ describe('check-ins (SqliteTripStore)', () => {
     expect(await stores.trips.changes(trip, ann, before + 1)).toEqual({
       rev: before + 1,
       planChanged: false,
+      hasMore: false,
       log: null,
     });
     // Someone invited sees no check-ins until they join.

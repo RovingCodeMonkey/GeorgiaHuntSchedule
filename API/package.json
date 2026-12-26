@@ -119,6 +119,7 @@
     "./land-changes": "./src/domain/land-changes.ts",
     "./marks": "./src/domain/marks.ts",
     "./permissions": "./src/domain/permissions.ts",
+    "./photos": "./src/domain/photos.ts",
     "./plan-link": "./src/domain/plan-link.ts",
     "./site-pages": "./src/domain/site-pages.ts",
     "./state": "./src/config/profiles/georgia-web-name.ts",

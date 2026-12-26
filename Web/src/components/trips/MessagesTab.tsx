@@ -1,6 +1,8 @@
 import { firstName, MAX_MESSAGE_LENGTH, tripClock } from '@ga-hunts/api/trip-events';
+import { MAX_PHOTO_ALT, MAX_PHOTOS_PER_MESSAGE } from '@ga-hunts/api/photos';
 import {
   ActionIcon,
+  Alert,
   Anchor,
   Button,
   Center,
@@ -11,6 +13,7 @@ import {
   Stack,
   Text,
   Textarea,
+  TextInput,
 } from '@mantine/core';
 import {
   IconAlertTriangle,
@@ -18,23 +21,37 @@ import {
   IconBellOff,
   IconClock,
   IconDotsVertical,
+  IconDownload,
+  IconPhotoPlus,
   IconSend,
   IconTrash,
+  IconX,
 } from '@tabler/icons-react';
 import dayjs from 'dayjs';
-import { useEffect, useMemo, useRef, useState, type JSX, type KeyboardEvent } from 'react';
-import type { TripEventDto } from '@ga-hunts/api/rpc';
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type JSX, type KeyboardEvent } from 'react';
+import type { TripEventDto, TripPhotoDto } from '@ga-hunts/api/rpc';
 import type { TripDto } from '../../trips/core/plan';
 import { listNames } from '../../trips/core/plan';
 import { buildTimeline, linkifyParts, seenByLabel } from '../../trips/core/messages';
+import { removePendingPhotoUpload, retryPhotoUpload, usePendingPhotoUploads } from '../../trips/photoUploads';
+import { shrinkPhoto } from '../../trips/shrink';
 import type { WaitingCheckIn } from '../../trips/core/waitingItem';
-import { useMarkSeen, useRemoveMessage, useSendMessage, useToggleMute, useTripMessages } from '../../trips/useMessages';
+import {
+  useMarkSeen,
+  useRemoveMessage,
+  useSendMessage,
+  useToggleMute,
+  useTripMessages,
+  type StagedPhoto,
+} from '../../trips/useMessages';
 import type { TripLiveState } from '../../trips/useTripLive';
 import { useBreakpoints } from '../layout/useBreakpoints';
 import { QueryErrorAlert } from '../QueryErrorAlert';
 import { LineIcon } from './CheckInLines';
 import { Faces } from './Faces';
 import { QuestionPanel } from './LatePanels';
+import { PhotoLightbox } from './PhotoLightbox';
+import { SavePhotosModal } from './SavePhotosModal';
 import lateClasses from './LatePanels.module.css';
 import classes from './MessagesTab.module.css';
 
@@ -77,11 +94,25 @@ export function MessagesTab({
   const maker = trip.me.role === 'maker';
   const [initialSeenRev] = useState(trip.me.seen_rev);
   const [draft, setDraft] = useState('');
+  const [staged, setStaged] = useState<readonly StagedPhoto[]>([]);
+  const [photoError, setPhotoError] = useState<string | null>(null);
+  const [shrinking, setShrinking] = useState(false);
+  const [lightbox, setLightbox] = useState<{
+    readonly photo: TripPhotoDto;
+    readonly authorName: string;
+    readonly at: string;
+  } | null>(null);
+  const [saveOpen, setSaveOpen] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return new URLSearchParams(window.location.search).get('save') === 'photos';
+  });
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const newDividerRef = useRef<HTMLDivElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const scrolledRef = useRef(false);
 
   const messages = useTripMessages(trip, live?.liveEvents);
+  const pendingUploads = usePendingPhotoUploads(trip.id, me.id);
   const sender = useSendMessage(trip, live);
   const removeMessage = useRemoveMessage(trip.id);
   const markSeen = useMarkSeen(trip, live);
@@ -133,12 +164,60 @@ export function MessagesTab({
     target?.scrollIntoView({ block: 'end' });
   }, [messages.loading, timeline.length]);
 
+  const clearStaged = (list: readonly StagedPhoto[]): void => {
+    for (const item of list) URL.revokeObjectURL(item.previewUrl);
+  };
+
+  const handleFiles = async (event: ChangeEvent<HTMLInputElement>): Promise<void> => {
+    const files = [...(event.currentTarget.files ?? [])];
+    event.currentTarget.value = '';
+    if (files.length === 0) return;
+    setPhotoError(null);
+    if (staged.length + files.length > MAX_PHOTOS_PER_MESSAGE) {
+      setPhotoError(`You can add up to ${String(MAX_PHOTOS_PER_MESSAGE)} photos in one message.`);
+      return;
+    }
+    setShrinking(true);
+    try {
+      const added: StagedPhoto[] = [];
+      for (const file of files) {
+        const shrunk = await shrinkPhoto(file);
+        added.push({
+          ...shrunk,
+          localId: `${String(Date.now())}-${Math.random().toString(36).slice(2)}`,
+          previewUrl: URL.createObjectURL(shrunk.thumb),
+          alt: '',
+        });
+      }
+      setStaged((prev) => [...prev, ...added]);
+    } catch (err) {
+      setPhotoError(err instanceof Error ? err.message : 'Could not open that photo.');
+    } finally {
+      setShrinking(false);
+    }
+  };
+
+  const removeStaged = (localId: string): void => {
+    setStaged((prev) => {
+      const target = prev.find((p) => p.localId === localId);
+      if (target) URL.revokeObjectURL(target.previewUrl);
+      return prev.filter((p) => p.localId !== localId);
+    });
+  };
+
   const submit = async (): Promise<void> => {
     const text = draft.trim();
-    if (text === '') return;
+    if (text === '' && staged.length === 0) return;
+    const photosToSend = staged;
     setDraft('');
-    const ok = await sender.send(text);
-    if (!ok) return;
+    setStaged([]);
+    setPhotoError(null);
+    const ok = await sender.send(text, photosToSend);
+    if (!ok) {
+      if (photosToSend.length > 0) setStaged(photosToSend);
+      return;
+    }
+    clearStaged(photosToSend);
     bottomRef.current?.scrollIntoView({ block: 'end' });
   };
 
@@ -243,13 +322,7 @@ export function MessagesTab({
               const { event } = entry;
               if (event.kind === 'told') {
                 return (
-                  <Paper
-                    key={`ev-${String(event.id)}`}
-                    withBorder
-                    radius="md"
-                    p="sm"
-                    className={lateClasses.told}
-                  >
+                  <Paper key={`ev-${String(event.id)}`} withBorder radius="md" p="sm" className={lateClasses.told}>
                     <Group align="flex-start" gap="xs" wrap="nowrap">
                       <IconAlertTriangle size={18} aria-hidden style={{ flexShrink: 0, marginTop: 2 }} />
                       <Stack gap={6} style={{ flex: 1, minWidth: 0 }}>
@@ -293,7 +366,13 @@ export function MessagesTab({
                       </Text>
                     )}
                   </Stack>
-                  <Text component="time" dateTime={event.at} size="xs" c="dimmed" style={{ flexShrink: 0, marginTop: 2 }}>
+                  <Text
+                    component="time"
+                    dateTime={event.at}
+                    size="xs"
+                    c="dimmed"
+                    style={{ flexShrink: 0, marginTop: 2 }}
+                  >
                     {tripClock(event.at, new Date(event.at))}
                   </Text>
                 </Group>
@@ -302,13 +381,13 @@ export function MessagesTab({
 
             // Message group
             return (
-              <div
-                key={entry.key}
-                className={`${classes.group} ${entry.own ? classes.groupOwn : ''}`}
-              >
+              <div key={entry.key} className={`${classes.group} ${entry.own ? classes.groupOwn : ''}`}>
                 {!entry.own && (
                   <div aria-hidden style={{ flexShrink: 0, marginTop: 2 }}>
-                    <Faces people={[{ id: entry.authorId, name: entry.authorName, image: entry.authorImage }]} size={28} />
+                    <Faces
+                      people={[{ id: entry.authorId, name: entry.authorName, image: entry.authorImage }]}
+                      size={28}
+                    />
                   </div>
                 )}
                 <div className={`${classes.bubbles} ${entry.own ? classes.bubblesOwn : classes.bubblesOther}`}>
@@ -344,12 +423,7 @@ export function MessagesTab({
                           {entry.own && canRemove && !noSignal && (
                             <Menu position="bottom-end" withinPortal>
                               <Menu.Target>
-                                <ActionIcon
-                                  variant="subtle"
-                                  color="gray"
-                                  size={28}
-                                  aria-label="Message options"
-                                >
+                                <ActionIcon variant="subtle" color="gray" size={28} aria-label="Message options">
                                   <IconDotsVertical size={14} />
                                 </ActionIcon>
                               </Menu.Target>
@@ -374,7 +448,73 @@ export function MessagesTab({
                             {event.removed ? (
                               <Text size="sm">Message removed</Text>
                             ) : (
-                              <MessageText text={event.text} />
+                              <>
+                                {event.photos.length > 0 && (
+                                  <div className={classes.photoGrid}>
+                                    {event.photos.map((photo) => {
+                                      const pending = pendingUploads.get(photo.id);
+                                      if (!photo.ready) {
+                                        return (
+                                          <div
+                                            key={photo.id}
+                                            className={classes.photoPending}
+                                            style={{ aspectRatio: `${String(photo.width)} / ${String(photo.height)}` }}
+                                          >
+                                            <Text size="xs">{pending?.error ?? 'Photo on its way'}</Text>
+                                            {pending?.error && (
+                                              <Group gap={6}>
+                                                <Button
+                                                  variant="default"
+                                                  size="compact-xs"
+                                                  onClick={() => {
+                                                    void retryPhotoUpload(trip.id, photo.id, me.id);
+                                                  }}
+                                                >
+                                                  Try again
+                                                </Button>
+                                                <Button
+                                                  variant="subtle"
+                                                  color="gray"
+                                                  size="compact-xs"
+                                                  onClick={() => {
+                                                    void removePendingPhotoUpload(trip.id, photo.id);
+                                                  }}
+                                                >
+                                                  Remove
+                                                </Button>
+                                              </Group>
+                                            )}
+                                          </div>
+                                        );
+                                      }
+                                      const altText =
+                                        photo.alt ||
+                                        `Photo from ${entry.authorName} at ${tripClock(event.at, new Date(event.at))}`;
+                                      return (
+                                        <button
+                                          key={photo.id}
+                                          type="button"
+                                          className={classes.photoButton}
+                                          aria-label={`Open ${entry.authorName}’s photo`}
+                                          onClick={() => {
+                                            setLightbox({ photo, authorName: entry.authorName, at: event.at });
+                                          }}
+                                        >
+                                          <img
+                                            src={`/api/trips/${String(trip.id)}/photos/${String(photo.id)}?size=thumb`}
+                                            width={photo.width}
+                                            height={photo.height}
+                                            loading="lazy"
+                                            alt={altText}
+                                            className={classes.photoThumb}
+                                          />
+                                        </button>
+                                      );
+                                    })}
+                                  </div>
+                                )}
+                                {event.text && <MessageText text={event.text} />}
+                              </>
                             )}
                             <Group gap={6} mt={2} justify={entry.own ? 'flex-end' : 'flex-start'}>
                               <Text component="time" dateTime={event.at} size="xs" c="dimmed">
@@ -390,12 +530,7 @@ export function MessagesTab({
                           {!entry.own && canRemove && !noSignal && (
                             <Menu position="bottom-start" withinPortal>
                               <Menu.Target>
-                                <ActionIcon
-                                  variant="subtle"
-                                  color="gray"
-                                  size={28}
-                                  aria-label="Message options"
-                                >
+                                <ActionIcon variant="subtle" color="gray" size={28} aria-label="Message options">
                                   <IconDotsVertical size={14} />
                                 </ActionIcon>
                               </Menu.Target>
@@ -462,6 +597,25 @@ export function MessagesTab({
             </div>
           ))}
 
+          {trip.ended_at !== null && trip.photo_count > 0 && (
+            <Paper withBorder radius="md" p="sm" className={classes.saveBanner}>
+              <Text size="sm" c="dimmed">
+                Messages and photos are deleted 90 days after everyone is home.
+              </Text>
+              <Button
+                variant="default"
+                size="compact-sm"
+                mih={36}
+                leftSection={<IconDownload size={16} aria-hidden />}
+                onClick={() => {
+                  setSaveOpen(true);
+                }}
+              >
+                Save photos
+              </Button>
+            </Paper>
+          )}
+
           <div ref={bottomRef} />
         </div>
       )}
@@ -485,7 +639,82 @@ export function MessagesTab({
       )}
 
       <div className={classes.composer}>
+        {photoError && (
+          <Alert
+            color="red"
+            variant="light"
+            mb="xs"
+            withCloseButton
+            onClose={() => {
+              setPhotoError(null);
+            }}
+          >
+            {photoError}
+          </Alert>
+        )}
+        {staged.length > 0 && (
+          <div className={classes.stagedStrip}>
+            {staged.map((item) => (
+              <div key={item.localId} className={classes.stagedItem}>
+                <div className={classes.stagedThumbWrap}>
+                  <img src={item.previewUrl} alt="" className={classes.stagedThumb} />
+                  <ActionIcon
+                    size={22}
+                    radius="xl"
+                    variant="filled"
+                    color="dark"
+                    aria-label="Take this photo off"
+                    className={classes.stagedRemove}
+                    onClick={() => {
+                      removeStaged(item.localId);
+                    }}
+                  >
+                    <IconX size={12} />
+                  </ActionIcon>
+                </div>
+                <TextInput
+                  style={{ flex: 1 }}
+                  size="xs"
+                  maxLength={MAX_PHOTO_ALT}
+                  aria-label="Add a description"
+                  placeholder="Add a description"
+                  value={item.alt}
+                  onChange={(e) => {
+                    const alt = e.currentTarget.value;
+                    setStaged((prev) => prev.map((p) => (p.localId === item.localId ? { ...p, alt } : p)));
+                  }}
+                />
+              </div>
+            ))}
+            <Text size="xs" c="dimmed">
+              Shrunk before it’s sent, and the location your phone hides in it is taken out.
+            </Text>
+          </div>
+        )}
         <div className={classes.composerRow}>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            multiple
+            hidden
+            onChange={(e) => {
+              void handleFiles(e);
+            }}
+          />
+          <ActionIcon
+            size={44}
+            variant="subtle"
+            color="gray"
+            aria-label="Add photos"
+            loading={shrinking}
+            disabled={noSignal}
+            onClick={() => {
+              fileInputRef.current?.click();
+            }}
+          >
+            <IconPhotoPlus size={20} />
+          </ActionIcon>
           <Textarea
             style={{ flex: 1 }}
             autosize
@@ -506,7 +735,7 @@ export function MessagesTab({
             size={44}
             variant="filled"
             aria-label="Send"
-            disabled={draft.trim() === ''}
+            disabled={(draft.trim() === '' && staged.length === 0) || shrinking}
             onClick={() => {
               void submit();
             }}
@@ -520,6 +749,24 @@ export function MessagesTab({
           </Text>
         )}
       </div>
+
+      <PhotoLightbox
+        tripId={trip.id}
+        photo={lightbox?.photo ?? null}
+        authorName={lightbox?.authorName ?? ''}
+        at={lightbox?.at ?? ''}
+        onClose={() => {
+          setLightbox(null);
+        }}
+      />
+      <SavePhotosModal
+        tripId={trip.id}
+        tripName={trip.name}
+        opened={saveOpen}
+        onClose={() => {
+          setSaveOpen(false);
+        }}
+      />
     </div>
   );
 }

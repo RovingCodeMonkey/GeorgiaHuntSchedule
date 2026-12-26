@@ -9,6 +9,7 @@
 import type { Stores } from '../../domain/stores.js';
 import type { Logger } from '../../lib/logger.js';
 import type { OutboxSender } from '../notices/outbox.js';
+import type { PhotoDeleter } from '../photos/deleter.js';
 import type { TripLiveHub } from './live.js';
 
 export const DUE_EVERY_MS = 30_000;
@@ -28,11 +29,12 @@ export function startDueTimer(deps: {
   readonly stores: Pick<Stores, 'trips' | 'tripDue'>;
   /** Null when sign-in is off: there are no trips to watch then, only old places to delete. */
   readonly sender: OutboxSender | null;
+  readonly photoDeleter?: PhotoDeleter | null;
   readonly logger: Logger;
   readonly tripLive?: Pick<TripLiveHub, 'broadcastNews'> | null;
   readonly now?: () => Date;
 }): DueTimer {
-  const { stores, sender, logger, tripLive = null } = deps;
+  const { stores, sender, photoDeleter = null, logger, tripLive = null } = deps;
   const now = deps.now ?? (() => new Date());
   let finishedAt = now().getTime();
   let clearedAt = Number.NEGATIVE_INFINITY;
@@ -78,8 +80,9 @@ export function startDueTimer(deps: {
     } catch (error) {
       logger.error('looking for people overdue failed', { error });
     }
-    // Not waited for: a slow mail server never holds up the next pass.
+    // Not waited for: a slow mail server or S3 delete never holds up the next pass.
     void sender?.flush();
+    void photoDeleter?.flush();
     await clearPlaces();
   };
 
@@ -100,6 +103,7 @@ export function startDueTimer(deps: {
       clearInterval(timer);
       await running;
       await sender?.stop();
+      await photoDeleter?.stop();
     },
   };
 }

@@ -5,6 +5,7 @@
  * own table, read only for someone three hours overdue (`trip-due.ts`). Plan: docs/history/2026-12-trips-2-check-ins.md.
  */
 import { z } from 'zod';
+import { MAX_PHOTOS_PER_MESSAGE, TripPhotoSlotSchema, type TripPhotoState } from './photos.js';
 
 /** What someone says themselves. */
 export const CHECK_INS = ['leaving', 'arrived', 'home'] as const;
@@ -159,13 +160,18 @@ export type DueAnswer = (typeof DUE_ANSWERS)[number];
 
 const DueAnswerFields = { client_id: ClientId, answer: z.enum(DUE_ANSWERS), at: Moment, sent_at: Moment.optional() };
 
-/** POST /api/trips/:id/messages: a chat message in the trip's conversation. */
-export const MessageBodySchema = z.object({
-  client_id: ClientId,
-  text: z.string().trim().min(1, { error: 'Write a message first' }).max(MAX_MESSAGE_LENGTH),
-  at: Moment,
-  sent_at: Moment.optional(),
-});
+/** POST /api/trips/:id/messages: a chat message (and optional photo slots) in the trip's conversation. */
+export const MessageBodySchema = z
+  .object({
+    client_id: ClientId,
+    text: z.string().trim().max(MAX_MESSAGE_LENGTH).default(''),
+    photos: z.array(TripPhotoSlotSchema).max(MAX_PHOTOS_PER_MESSAGE).optional(),
+    at: Moment,
+    sent_at: Moment.optional(),
+  })
+  .refine((b) => b.text.length > 0 || (b.photos !== undefined && b.photos.length > 0), {
+    error: 'Write a message or add a photo',
+  });
 export type MessageBody = z.infer<typeof MessageBodySchema>;
 
 /** PUT /api/trips/:id/seen: newest `rev` this person has had on screen. Never bumps `trips.rev`. */
@@ -224,6 +230,8 @@ export interface TripEventState {
   readonly rev: number;
   /** Taken back: the row stays without its content. */
   readonly removed: boolean;
+  /** Attached photos (messages only; empty for removed messages and other kinds). */
+  readonly photos?: readonly TripPhotoState[];
 }
 
 export interface TripVehicleState {

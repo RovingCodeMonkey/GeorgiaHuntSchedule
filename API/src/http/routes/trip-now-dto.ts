@@ -111,6 +111,14 @@ export interface TripQuestionDto {
   readonly can_say_not_going: boolean;
 }
 
+export interface TripPhotoDto {
+  readonly id: number;
+  readonly width: number;
+  readonly height: number;
+  readonly alt: string;
+  readonly ready: boolean;
+}
+
 /** One line of the trip's log. */
 export interface TripEventDto {
   readonly id: number;
@@ -127,6 +135,7 @@ export interface TripEventDto {
   readonly received_at: string | null;
   readonly rev: number;
   readonly removed: boolean;
+  readonly photos: readonly TripPhotoDto[];
 }
 
 const placeDto = (p: VisiblePlace): TripPlaceDto => ({ kind: p.kind, item_id: p.itemId, name: p.name, area: p.area });
@@ -210,6 +219,16 @@ export const eventDto = (e: VisibleEvent): TripEventDto => {
     received_at: e.receivedAt,
     rev: e.rev,
     removed: e.removed,
+    photos:
+      e.removed || !isMessage
+        ? []
+        : e.photos.map((p) => ({
+            id: p.id,
+            width: p.width,
+            height: p.height,
+            alt: p.alt,
+            ready: p.ready,
+          })),
   };
 };
 

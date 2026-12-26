@@ -626,6 +626,7 @@ describe('someone on a trip is overdue', () => {
       events: 0,
       people: 0,
       followers: 0,
+      photos: 0,
     });
     const cleared = await ctx.stores.outbox.clearOldTrips(new Date(ended + 91 * DAY));
     expect(cleared.events).toBeGreaterThan(3);

@@ -1,5 +1,6 @@
-import { and, asc, eq, inArray, isNotNull, isNull, lte, ne, or, sql } from 'drizzle-orm';
-import type { LinkedQuestion, OutboxStore, TripDueStore } from '../../../domain/stores.js';
+import { and, asc, eq, gte, inArray, isNotNull, isNull, lte, ne, or, sql } from 'drizzle-orm';
+import type { LinkedQuestion, OutboxStore, PendingPhotoDelete, TripDueStore } from '../../../domain/stores.js';
+import { SAVE_PHOTOS_NOTICE_DAYS } from '../../../domain/photos.js';
 import { isBack, TRIP_LOG_KEPT_DAYS } from '../../../domain/trip-events.js';
 import {
   notHome,
@@ -19,6 +20,7 @@ import { usable } from './friend-store.js';
 import { settle } from './lookups.js';
 import {
   outbox,
+  photoDeletes,
   tripDue,
   tripEvents,
   tripFollowers,
@@ -31,6 +33,7 @@ import {
 import { loadItemCounties } from './trip-due-state.js';
 import { dueNow, enqueue, putOff, takeStep } from './trip-due.js';
 import { loadTripEvents } from './trip-log.js';
+import { enqueueTripPhotosTx } from './trip-photos.js';
 import { loadTripState } from './trip-state.js';
 
 type OutboxRow = typeof outbox.$inferSelect;
@@ -135,6 +138,7 @@ export class SqliteOutboxStore implements OutboxStore {
         wasTold: told !== undefined,
         muted: member?.muted ?? false,
         unreadMessages,
+        photoCount: trip.photoCount ?? 0,
       };
     });
   }
@@ -225,7 +229,14 @@ export class SqliteOutboxStore implements OutboxStore {
     });
   }
 
-  clearOldTrips(now: Date): Promise<{ readonly events: number; readonly people: number; readonly followers: number }> {
+  clearOldTrips(
+    now: Date,
+  ): Promise<{
+    readonly events: number;
+    readonly people: number;
+    readonly followers: number;
+    readonly photos: number;
+  }> {
     return settle(() => {
       const followed = this.db
         .selectDistinct({ id: tripFollowers.tripId })
@@ -236,24 +247,31 @@ export class SqliteOutboxStore implements OutboxStore {
           return trip && followersOver(trip, now) ? [id] : [];
         });
       const before = new Date(now.getTime() - TRIP_LOG_KEPT_DAYS * 24 * 60 * 60_000).toISOString();
-      const over = this.db
+      const overRows = this.db
         .select({ id: trips.id })
         .from(trips)
-        .where(and(isNotNull(trips.endedAt), lte(trips.endedAt, before)));
+        .where(and(isNotNull(trips.endedAt), lte(trips.endedAt, before)))
+        .all();
+      const overIds = overRows.map((r) => r.id);
       return this.db.transaction((tx) => {
         // Their notices go with them, and what they said stays without a name.
-        const followers = tx.delete(tripFollowers).where(inArray(tripFollowers.tripId, followed)).run().changes;
-        tx.delete(outbox).where(inArray(outbox.tripId, over)).run();
-        tx.delete(tripDue).where(inArray(tripDue.tripId, over)).run();
-        tx.delete(tripVehicles).where(inArray(tripVehicles.tripId, over)).run();
-        // Phone places go with their lines; they went an hour after the trip ended anyway.
-        const events = tx.delete(tripEvents).where(inArray(tripEvents.tripId, over)).run().changes;
+        const followers =
+          followed.length === 0
+            ? 0
+            : tx.delete(tripFollowers).where(inArray(tripFollowers.tripId, followed)).run().changes;
+        if (overIds.length === 0) return { events: 0, people: 0, followers, photos: 0 };
+        const photos = enqueueTripPhotosTx(tx, overIds);
+        tx.delete(outbox).where(inArray(outbox.tripId, overIds)).run();
+        tx.delete(tripDue).where(inArray(tripDue.tripId, overIds)).run();
+        tx.delete(tripVehicles).where(inArray(tripVehicles.tripId, overIds)).run();
+        // Phone places and trip_photos go with their lines (photos queued above & by trigger).
+        const events = tx.delete(tripEvents).where(inArray(tripEvents.tripId, overIds)).run().changes;
         const people = tx
           .update(tripMembers)
           .set({ homeBy: null, phone: '', vehicle: '', tag: '', lastOnlineAt: null })
           .where(
             and(
-              inArray(tripMembers.tripId, over),
+              inArray(tripMembers.tripId, overIds),
               or(
                 isNotNull(tripMembers.homeBy),
                 isNotNull(tripMembers.lastOnlineAt),
@@ -264,8 +282,77 @@ export class SqliteOutboxStore implements OutboxStore {
             ),
           )
           .run().changes;
-        return { events, people, followers };
+        return { events, people, followers, photos };
       });
+    });
+  }
+
+  remindSavePhotos(now: Date): Promise<number> {
+    return settle(() => {
+      const warnFrom = new Date(now.getTime() - TRIP_LOG_KEPT_DAYS * 24 * 60 * 60_000).toISOString();
+      const warnTo = new Date(
+        now.getTime() - (TRIP_LOG_KEPT_DAYS - SAVE_PHOTOS_NOTICE_DAYS) * 24 * 60 * 60_000,
+      ).toISOString();
+      const candidates = this.db
+        .select({ id: trips.id })
+        .from(trips)
+        .where(and(isNotNull(trips.endedAt), gte(trips.endedAt, warnFrom), lte(trips.endedAt, warnTo)))
+        .all();
+      let written = 0;
+      for (const { id } of candidates) {
+        this.db.transaction((tx) => {
+          const trip = loadTripState(tx, id);
+          if (!trip || (trip.photoCount ?? 0) === 0) return;
+          const createdAt = now.toISOString();
+          written += enqueue(
+            tx,
+            trip.members
+              .filter((m) => m.status === 'going')
+              .map((m) => ({
+                kind: 'save_photos' as const,
+                tripId: id,
+                aboutId: null,
+                to: { toId: m.user.id, followerId: null },
+                of: `${String(id)}:save-photos`,
+                createdAt,
+                deliverAfter: createdAt,
+              })),
+          );
+        });
+      }
+      return written;
+    });
+  }
+
+  pendingPhotoDeletes(now: Date, limit: number): Promise<readonly PendingPhotoDelete[]> {
+    return settle(() =>
+      this.db
+        .select({
+          id: photoDeletes.id,
+          storageKey: photoDeletes.storageKey,
+          attempts: photoDeletes.attempts,
+        })
+        .from(photoDeletes)
+        .where(lte(photoDeletes.deliverAfter, now.toISOString()))
+        .orderBy(asc(photoDeletes.deliverAfter), asc(photoDeletes.id))
+        .limit(limit)
+        .all(),
+    );
+  }
+
+  completePhotoDelete(id: number): Promise<void> {
+    return settle(() => {
+      this.db.delete(photoDeletes).where(eq(photoDeletes.id, id)).run();
+    });
+  }
+
+  retryPhotoDelete(id: number, nextAt: string): Promise<void> {
+    return settle(() => {
+      this.db
+        .update(photoDeletes)
+        .set({ attempts: sql`${photoDeletes.attempts} + 1`, deliverAfter: nextAt })
+        .where(eq(photoDeletes.id, id))
+        .run();
     });
   }
 }

@@ -103,7 +103,8 @@ export function useTripLiveConnection(trip: Pick<TripDto, 'id' | 'rev' | 'me'>):
           };
         });
       },
-      onMessage: (event: LiveEventDto, rev: number) => {
+      onMessage: (rawEvent: LiveEventDto, rev: number) => {
+        const event: TripEventDto = { ...rawEvent, photos: rawEvent.photos ?? [] };
         setLiveEvents((prev) => {
           const idx = prev.findIndex((e) => e.id === event.id);
           if (idx >= 0) {
@@ -148,9 +149,7 @@ export function useTripLiveConnection(trip: Pick<TripDto, 'id' | 'rev' | 'me'>):
               userId === current.me.user.id
                 ? { ...current.me, seen_rev: Math.max(current.me.seen_rev, rev) }
                 : current.me,
-            people: current.people.map((p) =>
-              p.user.id === userId && rev > p.seen_rev ? { ...p, seen_rev: rev } : p,
-            ),
+            people: current.people.map((p) => (p.user.id === userId && rev > p.seen_rev ? { ...p, seen_rev: rev } : p)),
           };
         });
       },

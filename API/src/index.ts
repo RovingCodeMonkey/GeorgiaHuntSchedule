@@ -29,6 +29,8 @@ import { WebSocketServer } from 'ws';
 import { WS_MAX_PAYLOAD } from './domain/trip-live.js';
 import { startDueTimer } from './services/trips/due-timer.js';
 import { createTripLiveHub } from './services/trips/live.js';
+import { createPhotoStore } from './infra/photos/index.js';
+import { createPhotoDeleter } from './services/photos/deleter.js';
 
 async function main(): Promise<void> {
   let config;
@@ -56,8 +58,13 @@ async function main(): Promise<void> {
   const wmaInfoSource = createWmaInfoSource(config, logger, arcgis);
   const landOutlineSource = createLandOutlineSource(config, logger, arcgis);
   const sourceArchive = createSourceArchive(config);
+  const photoStore = createPhotoStore(config);
+  const photoDeleter = createPhotoDeleter({ outbox: stores.outbox, photoStore, logger });
   if (config.nodeEnv === 'production' && config.sourceBucket === null) {
     logger.warn('SOURCE_ARCHIVE_BUCKET is not set: raw source files stay on this server, and a rebuild loses them');
+  }
+  if (config.nodeEnv === 'production' && config.tripPhotosBucket === null) {
+    logger.warn('TRIP_PHOTOS_BUCKET is not set: trip photos stay on this server, and a rebuild loses them');
   }
   const sourceProbes = config.dataChecks.enabled
     ? new HttpSourceProbes({ arcgis, webRpm: config.dataChecks.webRpm, logger })
@@ -67,7 +74,7 @@ async function main(): Promise<void> {
   const huntExporter = new ExportPool({ workers: config.exportWorkers });
   const wss = new WebSocketServer({ noServer: true, maxPayload: WS_MAX_PAYLOAD });
   const tripLive = auth ? createTripLiveHub({ stores, auth, logger, wss }) : null;
-  const dueTimer = startDueTimer({ stores, sender, logger, tripLive });
+  const dueTimer = startDueTimer({ stores, sender, photoDeleter, logger, tripLive });
   const app = createApp({
     config,
     logger,
@@ -87,6 +94,8 @@ async function main(): Promise<void> {
     sharePictures: canvasSharePictures(),
     dueTimer,
     tripLive,
+    photoStore,
+    photoDeleter,
     ...(tripLive ? { messageLimiter: tripLive.messageLimiter } : {}),
   });
   const sourceDeps = dataSourceDeps({
@@ -104,7 +113,10 @@ async function main(): Promise<void> {
   const checkTimer = sourceProbes && startCheckTimer(sourceDeps, { maxRequests: config.dataChecks.maxRequests });
 
   const heartbeat = config.nodeEnv === 'production' ? startHeartbeat(stores, logger) : null;
-  const housekeeping = startHousekeeping(housekeepingTasks(stores, sourceDeps, auth), logger);
+  const housekeeping = startHousekeeping(
+    housekeepingTasks(stores, sourceDeps, auth, { photoStore, photoDeleter }),
+    logger,
+  );
 
   const server = serve({ fetch: app.fetch, port: config.port, websocket: { server: wss } }, (info) => {
     logger.info('server listening', { port: info.port, llm: config.llm.provider });
@@ -119,6 +131,7 @@ async function main(): Promise<void> {
       () => checkTimer?.stop(),
       () => housekeeping.stop(),
       () => dueTimer.stop(),
+      () => photoDeleter.stop(),
       () => heartbeat?.stop(),
       // Downloads still being built would hold up their requests.
       () => huntExporter.close(),

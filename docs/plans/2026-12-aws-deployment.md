@@ -100,6 +100,8 @@ The proposal from the chat was mostly right. These are the places where the repo
     snapshots/    pre-migration copies, 90-day lifecycle           │
   S3 bucket ga-hunts-sources (versioned, SSE, no public)            │
     raw DNR files the admin data-sources plan archives             │
+  S3 bucket ga-hunts-trip-photos (unversioned, SSE, no public)     │
+    private trip photos (deleted means deleted)                    │
                                                        GitHub Actions: check → image → deploy
 ```
 
@@ -232,6 +234,9 @@ Parameter Store would need yet another access key on Lightsail, so it buys nothi
 - Litestream: `LITESTREAM_ACCESS_KEY_ID`, `LITESTREAM_SECRET_ACCESS_KEY`, bucket name.
 - App S3 ([source archive plan](../history/2026-12-source-archive-s3.md)): `SOURCE_ARCHIVE_BUCKET`,
   `SOURCES_ACCESS_KEY_ID`, `SOURCES_SECRET_ACCESS_KEY`.
+- Trip photos S3 (`ga-hunts-trip-photos`, private, encrypted, unversioned): `TRIP_PHOTOS_BUCKET`,
+  `TRIP_PHOTOS_ACCESS_KEY_ID`, `TRIP_PHOTOS_SECRET_ACCESS_KEY` (read, write, list, and delete on this bucket only;
+  `TRIP_PHOTOS_DIR` is used in development and tests).
 - Deploy: SSH private key, `SITE_HOST`. **The host key can't be a stored secret:** a rebuilt server has a new one. Both workflows ask AWS
   for it (`aws lightsail get-instance-access-details --instance-name ga-hunts --query accessDetails.hostKeys`; the deploy role may) and write
   `known_hosts` from that. The full answer also holds a

@@ -10,12 +10,14 @@ import type { LandOutlineSource } from '../domain/land-outlines.js';
 import type { WmaInfoSource } from '../domain/wma-info.js';
 import type { HarvestSource } from '../domain/harvest.js';
 import type { HuntExporter } from '../domain/hunt-export.js';
+import type { PhotoStore } from '../domain/photos.js';
 import type { Pusher } from '../domain/push.js';
 import type { SharePictures } from '../domain/share-picture.js';
 import type { LlmProvider } from '../infra/llm/index.js';
 import type { Logger } from '../lib/logger.js';
 import type { Stores } from '../domain/stores.js';
 import type { DueTimer } from '../services/trips/due-timer.js';
+import type { PhotoDeleter } from '../services/photos/deleter.js';
 import type { TripLiveHub } from '../services/trips/live.js';
 import type { MessageRateLimiter } from '../services/trips/message-limit.js';
 import type { CacheState, ResponseCache } from './response-cache.js';
@@ -56,6 +58,10 @@ export interface AppDeps {
   readonly tripLive?: TripLiveHub | null;
   /** Shared 30/min message rate limiter across HTTP and WebSocket paths. */
   readonly messageLimiter?: MessageRateLimiter;
+  /** Trip photo storage (S3 in production, local folder otherwise). */
+  readonly photoStore?: PhotoStore | null;
+  /** Background drainer for `photo_deletes`. */
+  readonly photoDeleter?: PhotoDeleter | null;
 }
 
 export interface AppEnv {

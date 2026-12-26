@@ -69,6 +69,20 @@ class Records<T> {
 const checkIns = new Records<WaitingCheckIn>('ga-hunts-check-ins');
 const trips = new Records<SavedTrip>('ga-hunts-trips');
 
+/** Pending shrunk photo blobs waiting to upload sequentially after the message was sent. */
+export interface PendingPhotoUpload {
+  readonly key: string;
+  readonly userId: string;
+  readonly tripId: number;
+  readonly photoId: number;
+  readonly thumb: Blob;
+  readonly full: Blob;
+  readonly attempts: number;
+  readonly error: string | null;
+}
+
+const photoUploads = new Records<PendingPhotoUpload>('ga-hunts-photo-uploads');
+
 // ---------------------------------------------------------------------------
 // Check-ins that wait
 // ---------------------------------------------------------------------------
@@ -97,3 +111,19 @@ export async function savedTrips(): Promise<SavedTrip[]> {
 export const saveTrip = (saved: SavedTrip): Promise<void> => trips.put(keyOf(saved.user.id, saved.trip.id), saved);
 export const dropTrips = (which: readonly SavedTrip[]): Promise<void> =>
   which.length === 0 ? Promise.resolve() : trips.remove(which.map((s) => keyOf(s.user.id, s.trip.id)));
+
+// ---------------------------------------------------------------------------
+// Pending photo uploads
+// ---------------------------------------------------------------------------
+
+export const photoUploadKey = (tripId: number, photoId: number): string => `${String(tripId)}/${String(photoId)}`;
+
+export async function pendingPhotoUploads(): Promise<PendingPhotoUpload[]> {
+  return (await photoUploads.all()).map(([, item]) => item);
+}
+
+export const keepPhotoUpload = (item: PendingPhotoUpload): Promise<void> => photoUploads.put(item.key, item);
+export const changePhotoUpload = (key: string, to: (item: PendingPhotoUpload) => PendingPhotoUpload): Promise<void> =>
+  photoUploads.change(key, to);
+export const dropPhotoUploads = (keys: readonly string[]): Promise<void> =>
+  keys.length === 0 ? Promise.resolve() : photoUploads.remove(keys);

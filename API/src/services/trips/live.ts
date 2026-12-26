@@ -303,6 +303,7 @@ export function createTripLiveHub(options: TripLiveHubOptions): TripLiveHub {
       const saved = await stores.trips.say(conn.tripId, conn.userId, {
         clientId: frame.client_id,
         text: frame.text,
+        photos: (frame.photos ?? []).map((p) => ({ width: p.width, height: p.height, alt: p.alt ?? '' })),
         at: frame.at,
         sentAt: frame.sent_at ?? null,
       });
@@ -324,6 +325,13 @@ export function createTripLiveHub(options: TripLiveHubOptions): TripLiveHub {
         received_at: null,
         rev: saved.rev,
         removed: false,
+        photos: saved.photos.map((p) => ({
+          id: p.id,
+          width: p.width,
+          height: p.height,
+          alt: p.alt,
+          ready: p.ready,
+        })),
       };
       broadcast(conn.tripId, { type: 'message', event, rev: saved.rev });
     } catch (error) {

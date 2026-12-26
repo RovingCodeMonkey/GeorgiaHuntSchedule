@@ -57,6 +57,7 @@ export function followAsTrip(follow: FollowDto): TripDto {
     followers: [],
     muted: false,
     unread: 0,
+    photo_count: 0,
   };
 }
 

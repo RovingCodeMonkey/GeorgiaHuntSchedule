@@ -4,6 +4,7 @@
  */
 import { and, eq, ne, sql } from 'drizzle-orm';
 import { ConflictError, ForbiddenError, NotFoundError } from '../../../domain/errors.js';
+import type { TripPhotoState } from '../../../domain/photos.js';
 import type { MessageInput } from '../../../domain/stores.js';
 import { MESSAGE_NOTICE_HOLD_MS, tappedAt } from '../../../domain/trip-events.js';
 import { isMaker, type TripState } from '../../../domain/trips.js';
@@ -11,10 +12,11 @@ import type { SqliteTx } from './lookups.js';
 import { tripEvents, tripMembers, trips } from './schema.js';
 import { enqueue } from './trip-due.js';
 import { NO_PLACE } from './trip-log.js';
+import { enqueueEventPhotosTx, insertPhotoSlotsTx, loadEventPhotos } from './trip-photos.js';
 import { goingOrForbidden, missing } from './trip-state.js';
 
 /**
- * Adds a message to the trip's conversation (idempotent on `by_id` + `client_id`).
+ * Adds a message (and optional pending photo slots) to the trip's conversation (idempotent on `by_id` + `client_id`).
  * Never bumps `planRev` or `infoRev`, and never calls `settleEnd` or `settleDue`.
  */
 export function sayTx(
@@ -22,7 +24,7 @@ export function sayTx(
   state: TripState,
   userId: string,
   input: MessageInput,
-): { readonly id: number; readonly rev: number } {
+): { readonly id: number; readonly rev: number; readonly photos: readonly TripPhotoState[] } {
   goingOrForbidden(state, userId);
   const existing = tx
     .select({ id: tripEvents.id, tripId: tripEvents.tripId, rev: tripEvents.rev })
@@ -31,7 +33,8 @@ export function sayTx(
     .get();
   if (existing) {
     if (existing.tripId !== state.id) throw new ConflictError('This message was sent for another trip');
-    return { id: existing.id, rev: existing.rev };
+    const photos = loadEventPhotos(tx, [existing.id]).get(existing.id) ?? [];
+    return { id: existing.id, rev: existing.rev, photos };
   }
 
   const received = new Date();
@@ -60,6 +63,8 @@ export function sayTx(
     .returning({ id: tripEvents.id })
     .get().id;
 
+  const photos = insertPhotoSlotsTx(tx, state.id, id, userId, input.photos ?? [], now);
+
   tx.update(trips).set({ rev }).where(eq(trips.id, state.id)).run();
   // Sender has seen their own message immediately.
   tx.update(tripMembers)
@@ -84,7 +89,7 @@ export function sayTx(
       })),
   );
 
-  return { id, rev };
+  return { id, rev, photos };
 }
 
 /**
@@ -104,6 +109,7 @@ export function removeMessageTx(tx: SqliteTx, state: TripState, eventId: number,
 
   const rev = state.rev + 1;
   const now = new Date().toISOString();
+  enqueueEventPhotosTx(tx, row.id);
   tx.update(tripEvents).set({ note: '', removedAt: now, rev }).where(eq(tripEvents.id, row.id)).run();
   tx.update(trips).set({ rev }).where(eq(trips.id, state.id)).run();
 }

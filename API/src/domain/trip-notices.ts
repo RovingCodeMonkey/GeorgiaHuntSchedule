@@ -57,14 +57,15 @@ export const NOTICE_KINDS = [
   'phone_home',
   'phone_wrong',
   'message',
+  'save_photos',
 ] as const;
 export type NoticeKind = (typeof NOTICE_KINDS)[number];
 
 /** These can be turned off on the account page. The rest are about someone's safety, or the user's own question. */
-const OPTIONAL: ReadonlySet<NoticeKind> = new Set(['check_in', 'not_home', 'following']);
+const OPTIONAL: ReadonlySet<NoticeKind> = new Set(['check_in', 'not_home', 'following', 'save_photos']);
 
 /** The rest go both ways: a notification can fail without the site knowing, so the email is its backup. */
-const EMAIL_ONLY: ReadonlySet<NoticeKind> = new Set(['not_home', 'following']);
+const EMAIL_ONLY: ReadonlySet<NoticeKind> = new Set(['not_home', 'following', 'save_photos']);
 const PUSH_ONLY: ReadonlySet<NoticeKind> = new Set(['message']);
 export const noticeChannels = (kind: NoticeKind): readonly NoticeChannel[] =>
   EMAIL_ONLY.has(kind) ? ['email'] : PUSH_ONLY.has(kind) ? ['push'] : NOTICE_CHANNELS;
@@ -118,6 +119,8 @@ export interface NoticeFacts {
   readonly muted: boolean;
   /** How many non-removed messages from others have `rev > member.seenRev` for the recipient. */
   readonly unreadMessages: number;
+  /** Number of uploaded photos still on the trip (for `save_photos` email). */
+  readonly photoCount?: number;
 }
 
 /** What a step of the timer sends, and to whom. */
@@ -178,6 +181,7 @@ export function noticeStands(facts: NoticeFacts): boolean {
   if (!isWanted(facts)) return false;
   if (notice.kind === 'following') return follower !== null;
   if (notice.kind === 'not_home') return trip.endedAt === null && notHome(trip).length > 0;
+  if (notice.kind === 'save_photos') return trip.endedAt !== null && (facts.photoCount ?? trip.photoCount ?? 0) > 0;
   if (notice.aboutId === null) return false;
   const due = dueIn(trip, notice.aboutId);
   // Whoever was told hears that it is over, also when the person then left the trip or is being asked about a new time.

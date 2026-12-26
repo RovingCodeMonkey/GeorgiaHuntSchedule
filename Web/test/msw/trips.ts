@@ -178,6 +178,7 @@ export function logLine(id: number, text: string, over: Partial<TripEventDto> = 
     received_at: null,
     rev: id,
     removed: false,
+    photos: [],
     ...over,
   };
 }
@@ -207,6 +208,7 @@ export function samTrip(over: Partial<TripDto> = {}): TripDto {
     followers: [],
     muted: false,
     unread: 0,
+    photo_count: 0,
     ...over,
   };
 }
@@ -368,9 +370,15 @@ export function tripHandlers(
       sent.push({ route: 'POST message', body });
       return (
         options.answer?.('POST message', body) ??
-        HttpResponse.json({ trip: trip(), message: { id: 41, rev: trip().rev } })
+        HttpResponse.json({ trip: trip(), message: { id: 41, rev: trip().rev, photos: [] } })
       );
     }),
+    http.get('*/api/trips/:id/photos', () => HttpResponse.json({ photos: [] })),
+    http.put('*/api/trips/:id/photos/:photoId', ({ params }) =>
+      HttpResponse.json({
+        photo: { id: Number(params.photoId), width: 800, height: 600, alt: '', ready: true },
+      }),
+    ),
     http.delete('*/api/trips/:id/messages/:event', ({ params }) =>
       reply(`DELETE message ${String(params.event)}`, null),
     ),

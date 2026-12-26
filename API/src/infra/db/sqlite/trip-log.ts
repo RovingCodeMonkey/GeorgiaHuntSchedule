@@ -10,6 +10,7 @@ import {
 import type { SqliteDb } from './client.js';
 import type { SqliteTx } from './lookups.js';
 import { tripEvents, tripFollowers, tripMembers, tripVehicles, user } from './schema.js';
+import { loadEventPhotos } from './trip-photos.js';
 
 export type TripDb = SqliteDb | SqliteTx;
 
@@ -68,7 +69,7 @@ export const sinceJoining = and(
 /** Lines of a trip's log: all of them, or those with these ids. */
 export function loadTripEvents(db: TripDb, tripId: number, ids?: readonly number[]): TripEventState[] {
   if (ids?.length === 0) return [];
-  return db
+  const rows = db
     .select({
       e: tripEvents,
       about: { id: about.id, name: about.name, image: about.image },
@@ -82,27 +83,30 @@ export function loadTripEvents(db: TripDb, tripId: number, ids?: readonly number
     .leftJoin(tripFollowers, eq(tripFollowers.id, tripEvents.followerId))
     .leftJoin(friend, eq(friend.id, tripFollowers.friendId))
     .where(and(eq(tripEvents.tripId, tripId), ids ? inArray(tripEvents.id, [...ids]) : undefined))
-    .all()
-    .map((r) => ({
-      id: r.e.id,
-      about: r.about,
-      by: r.by,
-      follower: r.e.fromFollower
-        ? {
-            id: r.e.followerId,
-            name: r.followerLabel === null ? null : followerName(r.followerLabel, r.friendName),
-          }
-        : null,
-      kind: r.e.kind,
-      byPhone: r.e.byPhone,
-      place: toPlace(r.e),
-      note: r.e.note,
-      backBy: r.e.backBy,
-      at: r.e.at,
-      createdAt: r.e.createdAt,
-      rev: r.e.rev,
-      removed: r.e.removedAt !== null,
-    }));
+    .all();
+  const messageIds = rows.filter((r) => r.e.kind === 'message' && r.e.removedAt === null).map((r) => r.e.id);
+  const photoMap = loadEventPhotos(db, messageIds);
+  return rows.map((r) => ({
+    id: r.e.id,
+    about: r.about,
+    by: r.by,
+    follower: r.e.fromFollower
+      ? {
+          id: r.e.followerId,
+          name: r.followerLabel === null ? null : followerName(r.followerLabel, r.friendName),
+        }
+      : null,
+    kind: r.e.kind,
+    byPhone: r.e.byPhone,
+    place: toPlace(r.e),
+    note: r.e.note,
+    backBy: r.e.backBy,
+    at: r.e.at,
+    createdAt: r.e.createdAt,
+    rev: r.e.rev,
+    removed: r.e.removedAt !== null,
+    photos: r.e.kind === 'message' && r.e.removedAt === null ? (photoMap.get(r.e.id) ?? []) : [],
+  }));
 }
 
 /**

@@ -3,6 +3,7 @@ import { except } from 'hono/combine';
 import { csrf } from 'hono/csrf';
 import { requestId } from 'hono/request-id';
 import { secureHeaders } from 'hono/secure-headers';
+import { MAX_PHOTO_BYTES, PHOTO_UPLOAD_TIMEOUT_MS } from './domain/photos.js';
 import { apiRoutes } from './http/api.js';
 import { withTrustedClientAddress } from './http/client-address.js';
 import {
@@ -23,7 +24,11 @@ import { mountWeb } from './http/web.js';
 /** Better Auth endpoints that check an authenticator code against the stored (encrypted) key. */
 const MFA_CODE_PATHS = new Set(['/api/auth/two-factor/verify-totp', '/api/auth/two-factor/verify-backup-code']);
 /** Auth paths that revoke a user's sessions: close their open live trip sockets immediately afterwards. */
-const SESSION_REVOKE_PATHS = new Set(['/api/auth/sign-out', '/api/auth/revoke-sessions', '/api/auth/revoke-other-sessions']);
+const SESSION_REVOKE_PATHS = new Set([
+  '/api/auth/sign-out',
+  '/api/auth/revoke-sessions',
+  '/api/auth/revoke-other-sessions',
+]);
 
 /** Builds the Hono app around injected dependencies (no global state, easy to test). */
 export function createApp(deps: AppDeps): Hono<AppEnv> {
@@ -66,7 +71,9 @@ export function createApp(deps: AppDeps): Hono<AppEnv> {
   // Staff routes take booklet PDFs and area shapes, and a booklet with LLM gap filling (or a
   // throttled harvest import) can take minutes: fail cleanly rather than hang.
   app.use('/api/admin/*', bodyAndTimeout(deps.config.maxUploadBytes, deps.config.requestTimeoutMs));
-  app.use('/api/*', except('/api/admin/*', publicBodyAndTimeout()));
+  // Trip photos carry up to 1.5 MiB streamed JPEGs (separate from the default 64 KB JSON limit).
+  app.use('/api/trips/:tripId/photos/:photoId', bodyAndTimeout(MAX_PHOTO_BYTES, PHOTO_UPLOAD_TIMEOUT_MS));
+  app.use('/api/*', except(['/api/admin/*', '/api/trips/:tripId/photos/:photoId'], publicBodyAndTimeout()));
 
   // Public limits per client address (Better Auth limits its own endpoints; staff have theirs).
   const { requestsPerMinute, exportsPerMinute } = deps.config.publicLimits;
@@ -100,6 +107,12 @@ export function createApp(deps: AppDeps): Hono<AppEnv> {
       const userId = revokes && deps.tripLive ? (await auth.getSession(c.req.raw.headers))?.user.id : undefined;
       const res = await auth.handler(withTrustedClientAddress(c, clientIpHeader, trustedProxies));
       if (userId && res.ok) deps.tripLive?.kickUser(userId);
+      // Clear cached private trip photos on sign-out so shared devices never retain them.
+      if (c.req.path === '/api/auth/sign-out' && res.ok) {
+        const headers = new Headers(res.headers);
+        headers.set('Clear-Site-Data', '"cache"');
+        return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
+      }
       // A code check fails with a 500 only when the stored key can't be decrypted (the secret
       // changed after set-up): say so, so the page can point to the way back in.
       if (res.status === 500 && MFA_CODE_PATHS.has(c.req.path)) {

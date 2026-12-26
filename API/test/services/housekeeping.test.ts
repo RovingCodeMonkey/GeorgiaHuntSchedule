@@ -44,14 +44,16 @@ describe('a housekeeping run', () => {
     const pruneExpired = vi.fn(() =>
       Promise.resolve({ accessTokens: 1, refreshTokens: 1, clientAssertions: 0, approvalTokens: 2, changes: 0 }),
     );
-    const clearOldTrips = vi.fn(() => Promise.resolve({ events: 4, people: 1, followers: 2 }));
+    const clearOldTrips = vi.fn(() => Promise.resolve({ events: 4, people: 1, followers: 2, photos: 1 }));
+    const remindSavePhotos = vi.fn(() => Promise.resolve(1));
     const remindNotHome = vi.fn(() => Promise.resolve(2));
-    const outbox = { clearOldTrips, remindNotHome } as unknown as Stores['outbox'];
+    const outbox = { clearOldTrips, remindSavePhotos, remindNotHome } as unknown as Stores['outbox'];
     const assistants = { pruneExpired } as unknown as Stores['assistants'];
     const deleteOldSignIns = vi.fn(() => Promise.resolve(7));
     const audit = { deleteOldSignIns } as unknown as Stores['audit'];
+    const trips = {} as unknown as Stores['trips'];
     const signal = new AbortController().signal;
-    await runHousekeeping(housekeepingTasks({ clearExpiredSignIns, outbox, assistants, audit }), logger, {
+    await runHousekeeping(housekeepingTasks({ clearExpiredSignIns, outbox, assistants, audit, trips }), logger, {
       now: MIDNIGHT,
       signal,
     });
@@ -60,6 +62,7 @@ describe('a housekeeping run', () => {
     expect(deleteOldSignIns).toHaveBeenCalledExactlyOnceWith(new Date('2025-12-05T05:00:00.000Z'));
     expect(pruneExpired).toHaveBeenCalledExactlyOnceWith(MIDNIGHT);
     expect(clearOldTrips).toHaveBeenCalledExactlyOnceWith(MIDNIGHT);
+    expect(remindSavePhotos).toHaveBeenCalledExactlyOnceWith(MIDNIGHT);
     expect(remindNotHome).toHaveBeenCalledExactlyOnceWith(georgiaToday(MIDNIGHT));
   });
 });

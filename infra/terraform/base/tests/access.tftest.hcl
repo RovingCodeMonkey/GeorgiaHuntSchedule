@@ -17,7 +17,7 @@ run "access" {
 
   # Not the email records: a made-up SES gives an empty list where the real one says "known after apply".
   plan_options {
-    target = [aws_iam_role_policy.github, aws_iam_user_policy.server]
+    target = [aws_iam_role_policy.github, aws_iam_user_policy.server, aws_s3_bucket_versioning.this]
   }
 
   assert {
@@ -45,13 +45,23 @@ run "access" {
   }
 
   assert {
-    condition     = !strcontains(aws_iam_user_policy.server["app"].policy, "Delete") && !strcontains(aws_iam_user_policy.server["app"].policy, "ga-hunts-db")
-    error_message = "The app's key can delete archived files, or open the database copies."
+    condition     = !strcontains(aws_iam_user_policy.server["app"].policy, "Delete") && !strcontains(aws_iam_user_policy.server["app"].policy, "ga-hunts-db") && !strcontains(aws_iam_user_policy.server["app"].policy, "ga-hunts-trip-photos")
+    error_message = "The app's key can delete archived files, or open the database copies or trip photos."
   }
 
   assert {
-    condition     = !strcontains(aws_iam_user_policy.server["litestream"].policy, "DeleteObjectVersion") && !strcontains(aws_iam_user_policy.server["litestream"].policy, "ga-hunts-sources")
-    error_message = "Litestream's key can destroy old versions, or open the other bucket."
+    condition     = !strcontains(aws_iam_user_policy.server["litestream"].policy, "DeleteObjectVersion") && !strcontains(aws_iam_user_policy.server["litestream"].policy, "ga-hunts-sources") && !strcontains(aws_iam_user_policy.server["litestream"].policy, "ga-hunts-trip-photos")
+    error_message = "Litestream's key can destroy old versions, or open another bucket."
+  }
+
+  assert {
+    condition     = strcontains(aws_iam_user_policy.server["trip_photos"].policy, "s3:DeleteObject") && !strcontains(aws_iam_user_policy.server["trip_photos"].policy, "ga-hunts-db") && !strcontains(aws_iam_user_policy.server["trip_photos"].policy, "ga-hunts-sources") && !strcontains(aws_iam_user_policy.server["trip_photos"].policy, "tfstate")
+    error_message = "The trip_photos key is not strictly scoped to ga-hunts-trip-photos."
+  }
+
+  assert {
+    condition     = !contains(keys(aws_s3_bucket_versioning.this), "trip_photos")
+    error_message = "The trip_photos bucket must stay unversioned so deleted means deleted."
   }
 }
 

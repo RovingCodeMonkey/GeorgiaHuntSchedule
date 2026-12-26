@@ -96,7 +96,14 @@ Friends join it for the days, hunts and place to sleep that suit them, and each 
   again**. Links can be tapped (no previews). "Seen by Dale and Marcus" shows under the user's last message and updates
   live. While others have the trip open, a green dot and **Online: …** show above the messages (and **Online** beside
   their name on People); typing shows their face and three dots with "Dale is typing" (still under reduced motion).
-  Followers never see messages, typing, or online status.
+  Followers never see messages, typing, online status, or photos.
+- **Photos in Messages:** tap the photo button beside the box to pick up to 10 pictures (200 per trip). The phone shrinks
+  each to up to 1600 px and a 320 px thumbnail and redraws it to drop hidden metadata/location; unsupported formats (such
+  as HEIC on some Android browsers) show a sentence explaining how to switch to JPEG. An optional **Add a description**
+  field sets alt text. Others see a **Photo on its way** placeholder in the right aspect ratio until the picture arrives,
+  then the small thumbnail (cached offline). Tapping opens the full photo with **Save**. Once a trip has ended and still
+  has photos, a banner offers **Save photos** (also linked by email 7 days before the 90-day deletion) to download a
+  client-side ZIP in batches of 50 photos.
 - **The strip** (under the header of the search, harvest and signed-in pages while a trip is on): a light green row with the trip's name (a
   link), "Day 2 of 5 · at Food plot stand" and **Check in**. "Starts tomorrow" before (or "Starts Sat 26"); "You said back by 6:30 PM" once that has passed,
   and "Are you back?" with **Answer** while the user is asked;

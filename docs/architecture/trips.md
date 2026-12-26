@@ -9,6 +9,7 @@ whole: check-ins, Right now, the log and vehicles (migration `0045_trip_check_in
 phones (migration `0049_push_notifications`). After it, [home safe from a phone by itself](../history/2026-12-trips-home-safe-shortcuts.md)
 (migration `0050_home_shortcuts`). Stage 3, part 1: trip conversation messages, read receipts, mute, and the **Messages** tab (migration `0051_trip_messages`).
 Stage 3, part 2: live WebSocket sync (`/api/trips/:tripId/live`), typing indicators, online presence, `"Last online"` at 3 hours overdue, and live `"Seen by"`.
+Stage 3, part 3: trip photos (migration `0052_trip_photos`), streaming JPEG sanitization preserving orientation, private unversioned S3 bucket (`ga-hunts-trip-photos`), durable deletion queue + weekly orphan sweep, 7-day save-photos email, `Clear-Site-Data: "cache"` on sign-out, and chunked client-side ZIP download.
 
 ## Rules (`API/src/domain/trips.ts`, pure)
 
@@ -400,6 +401,12 @@ The one place personal data is kept offline: `trips/phoneStore.ts`, two IndexedD
 - **The map** draws its borders and pins without a picture of the ground: `useBasemapFallback({ drawAnyway: true })` takes the topo style, which is part of the
   site, when the street style doesn't come.
 
+## Photos (`API/src/domain/photos.ts`, `API/src/infra/photos/`, `Web/src/trips/shrink.ts`, `photoZip.ts`)
+
+- **Two-step send:** `POST /api/trips/:tripId/messages` accepts optional `photos: [{ width, height, alt? }]` (up to 10/message, 200/trip), creating pending `trip_photos` rows with random `photos/<32-hex>` keys (never exposed to clients). Each photo then uploads via `PUT /api/trips/:tripId/photos/:photoId` (`?size=thumb`, then full) with a dedicated 1.5 MiB body limit and 60/hour per-user rate limit.
+- **Streaming & sanitization:** uploads stream through `createJpegSanitizer` directly to a temp file (computing SHA-256 and byte length on the fly), stripping APP1–APP15 and COM metadata while rebuilding a minimal 36-byte APP1 block only for EXIF Orientation `2..8`, checking SOI/SOF/SOS/EOI, and rejecting polyglot trailing data or oversized streams. Downloads stream directly from `PhotoStore.getStream` with `X-Content-Type-Options: nosniff` and `Cache-Control: private, max-age=86400`; `POST /api/auth/sign-out` emits `Clear-Site-Data: "cache"` and `emptyPhone` clears cached thumbnails from the service worker (`ga-hunts-trip-photos`).
+- **Storage & retention:** production uses private, encrypted, **unversioned** S3 bucket `ga-hunts-trip-photos` via `aws4fetch` with its own IAM user (`TRIP_PHOTOS_BUCKET`, `TRIP_PHOTOS_ACCESS_KEY_ID`, `TRIP_PHOTOS_SECRET_ACCESS_KEY`); development/tests use `TRIP_PHOTOS_DIR`. Deletions (message, trip, account, or 90 days after `ended_at`) remove DB rows first and record keys in `photo_deletes` (no FK to `trips`, plus an `AFTER DELETE` trigger) for retry with backoff; a weekly Sunday housekeeping sweep deletes unreferenced objects older than 1 hour. Seven days before the 90-day cutoff, `remindSavePhotos` sends one email per going member linking to `?tab=messages&save=photos`, which builds uncompressed ZIP downloads in chunks of 50 photos on the client.
+
 ## Tests
 
 - `API/test/domain/trips.test.ts`: `visibleTrip` for each viewer (stranger, declined, left, invited, member), hidden
@@ -447,3 +454,4 @@ The one place personal data is kept offline: `trips/phoneStore.ts`, two IndexedD
   friends, the invite page, Trips, the check-in sheet, Right now, Messages, the strip, someone late, Share and the page behind its link.
 - Messages: `API/test/http/trip-messages.test.ts`, `Web/test/trips/messages.test.ts`, and `Web/test/app/trip-messages.test.tsx` (`Web/src/components/trips/MessagesTab.tsx`, `Web/src/trips/core/messages.ts`, `Web/src/trips/useMessages.ts`).
 - Live sync: `API/test/http/trip-live.test.ts` (real HTTP + `WebSocketServer` on port `0`) and `Web/test/trips/live.test.ts` (fake timers).
+- Photos: `API/test/domain/photos.test.ts` (streaming JPEG EXIF-GPS stripping preserving orientation), `API/test/http/trip-photos.test.ts` (two-step send > 64 KB, headers, `Clear-Site-Data: "cache"`, limits, isolation, deletion retries, weekly orphan sweep, day-83 email), `Web/test/trips/shrink.test.ts`, `Web/test/trips/photoZip.test.ts`, and `Web/test/trips/trip-photos.test.tsx`.

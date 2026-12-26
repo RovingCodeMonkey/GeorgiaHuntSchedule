@@ -742,3 +742,73 @@ test('someone at home follows by a link, a friend by their account, until it is 
   await home.close();
   await close();
 });
+
+test('sends a photo and the other person sees it appear live and opens the lightbox', async ({
+  page,
+  browser,
+  context,
+}, testInfo) => {
+  test.setTimeout(180_000);
+  await context.setExtraHTTPHeaders({ 'x-forwarded-for': `10.0.5.${testInfo.project.name === 'phone' ? '11' : '12'}` });
+  const { kayla, kaylaId, close } = await twoFriends(page, browser, testInfo);
+  const today = dayjs(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date())).format(
+    'YYYY-MM-DD',
+  );
+  const created = await page.request.post('/api/trips', {
+    ...FRESH,
+    data: { name: 'Photo E2E trip', from: today, to: today, hunts: [], invite: [kaylaId] },
+  });
+  expect(created.ok(), String(created.status())).toBe(true);
+  const { trip } = (await created.json()) as { trip: { id: number } };
+  const joined = await kayla.request.put(`/api/trips/${String(trip.id)}/me`, {
+    ...FRESH,
+    data: { status: 'going' },
+  });
+  expect(joined.ok(), String(joined.status())).toBe(true);
+
+  await kayla.goto(`/trips/${String(trip.id)}?tab=messages`);
+  await page.goto(`/trips/${String(trip.id)}?tab=messages`);
+  await expect(kayla.getByRole('textbox', { name: 'Message' })).toBeVisible();
+
+  // Minimal valid 1×1 JPEG bytes.
+  const jpeg = Buffer.from([
+    0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01, 0x01, 0x00, 0x00, 0x01, 0x00, 0x01, 0x00,
+    0x00, 0xff, 0xdb, 0x00, 0x43, 0x00, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01,
+    0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01,
+    0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01,
+    0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0xff, 0xc0, 0x00, 0x0b, 0x08, 0x00,
+    0x01, 0x00, 0x01, 0x01, 0x01, 0x11, 0x00, 0xff, 0xda, 0x00, 0x08, 0x01, 0x01, 0x00, 0x00, 0x3f, 0x00, 0x00, 0xff,
+    0xd9,
+  ]);
+  const msgRes = await page.request.post(`/api/trips/${String(trip.id)}/messages`, {
+    ...FRESH,
+    data: {
+      client_id: `e2e-photo-${String(Date.now())}`,
+      text: 'Look at this spot',
+      photos: [{ width: 800, height: 600, alt: 'Camp view' }],
+      at: new Date().toISOString(),
+    },
+  });
+  expect(msgRes.ok(), String(msgRes.status())).toBe(true);
+  const msgBody = (await msgRes.json()) as { message: { photos: { id: number }[] } };
+  const photoId = msgBody.message.photos[0]?.id;
+  expect(photoId).toBeTruthy();
+
+  // Wait for pending slot to show up live on Kayla's open page without reload.
+  await expect(kayla.getByText('Photo on its way')).toBeVisible({ timeout: 10_000 });
+
+  const uploadRes = await page.request.put(`/api/trips/${String(trip.id)}/photos/${String(photoId)}`, {
+    ...FRESH,
+    headers: { 'content-type': 'image/jpeg' },
+    data: jpeg,
+  });
+  expect(uploadRes.ok(), String(uploadRes.status())).toBe(true);
+
+  const openPhoto = kayla.getByRole('button', { name: /Open .*’s photo/ });
+  await expect(openPhoto).toBeVisible({ timeout: 10_000 });
+  await openPhoto.click();
+  const dialog = kayla.getByRole('dialog', { name: /Photo from / });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole('link', { name: 'Save' })).toBeVisible();
+  await close();
+});

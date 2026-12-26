@@ -44,6 +44,7 @@ import {
 } from './schema.js';
 import { forgetPerson, settleEnd } from './trip-check-ins.js';
 import { hasAlarm, settleDue } from './trip-due.js';
+import { enqueueTripPhotosTx } from './trip-photos.js';
 import { bumpTripRev, itemOf, missing, nowIso } from './trip-state.js';
 
 /**
@@ -431,6 +432,7 @@ function keepContact(tx: SqliteTx, userId: string, tripContact: TripContact): vo
 export function leaveTx(tx: SqliteTx, state: TripState, userId: string): void {
   const plan = handOver(state, userId);
   if (plan.deleteTrip) {
+    enqueueTripPhotosTx(tx, [state.id]);
     tx.delete(trips).where(eq(trips.id, state.id)).run();
     return;
   }

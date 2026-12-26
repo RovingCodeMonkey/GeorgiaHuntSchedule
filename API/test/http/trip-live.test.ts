@@ -263,7 +263,7 @@ describe('trip live WebSocket (/api/trips/:tripId/live)', () => {
     });
     expect(dupRes.status).toBe(200);
     const dupBody = (await dupRes.json()) as TripMessageResponse;
-    expect(dupBody.message).toEqual({ id: msgId, rev: msgRev });
+    expect(dupBody.message).toEqual({ id: msgId, rev: msgRev, photos: [] });
 
     // Seen broadcasts live without bumping trips.rev.
     sSam.send({ type: 'seen', rev: msgRev });
