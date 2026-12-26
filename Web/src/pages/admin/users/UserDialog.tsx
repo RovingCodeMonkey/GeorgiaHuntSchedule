@@ -67,7 +67,8 @@ export function UserDialog({
       body = (
         <>
           <Text size="sm">
-            {user.name} is signed out everywhere and can’t sign in until the account is enabled again.
+            {user.name} is signed out everywhere, taken off their trips, and can’t sign in until the account is enabled
+            again.
           </Text>
           <TextInput
             label="Reason (optional)"

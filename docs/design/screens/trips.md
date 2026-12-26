@@ -167,6 +167,9 @@ Friends join it for the days, hunts and place to sleep that suit them, and each 
   site. **Join the trip** marks the ticked hunts Going and turns the page into the trip; **Decline** goes to Trips.
 - **While someone is out** (checked in and not home safe) they can't leave the trip, be removed from it or have it deleted; each says why, and
   Leave offers **I'm home safe**.
+- **Reporting a message:** every other member's non-removed message has a ⋯ menu with **Report** (and **Remove message**
+  for the trip maker). Report opens a dialog asking for a reason and notes that staff see only that message, its photo,
+  and the reason — nothing else from the trip.
 - **Leaving** asks first: one's own pins go, one's hunts stay Going on one's calendar, and when the maker leaves it says who has the
   trip next.
 - **Elsewhere:** My season on the [calendar](calendar.md#my-hunts-calmine) lists the trips, a hunt's plan sheet can put it

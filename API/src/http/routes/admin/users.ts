@@ -79,7 +79,16 @@ export const adminUserRoutes = new Hono<AppEnv>()
       const { id } = c.req.valid('param');
       const reason = c.req.valid('json').reason ?? null;
       const result = await authOrNotFound(c).users.disable(id, reason, actingAdmin(c));
+      const affected = await c.var.deps.stores.trips.suspendUser(id);
       c.var.deps.tripLive?.kickUser(id);
+      for (const { tripId, deleted, rev } of affected) {
+        if (deleted) {
+          c.var.deps.tripLive?.kickTrip(tripId);
+          void c.var.deps.photoDeleter?.flush();
+        } else if (rev !== null) {
+          c.var.deps.tripLive?.broadcastNews(tripId, rev);
+        }
+      }
       return c.json(result);
     },
   )

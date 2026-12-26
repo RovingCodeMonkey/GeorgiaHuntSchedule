@@ -314,3 +314,18 @@ export function useToggleMute(tripId: number): (muted: boolean) => Promise<void>
     [change, tripId],
   );
 }
+
+/** Reports another member's message to the site's staff. */
+export function useReportMessage(tripId: number): (eventId: number, reason: string) => Promise<void> {
+  return useCallback(
+    async (eventId: number, reason: string) => {
+      await unwrap(
+        api.trips[':tripId'].messages[':eventId'].report.$post({
+          param: { tripId: String(tripId), eventId: String(eventId) },
+          json: { reason },
+        }),
+      );
+    },
+    [tripId],
+  );
+}

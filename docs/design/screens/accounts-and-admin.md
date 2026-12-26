@@ -202,8 +202,13 @@ setting (`SIGNUP_MODE`) can close registration, or have an admin approve each ne
       Nothing reaches the public site before Apply. Screenshot: `admin-data-load-desktop.png`.
   - **Users** (`/admin/users`): every account with role, status (Active, Invited, Awaiting approval, Disabled),
     sign-in methods and a note when MFA is missing. Invite (email, name, role) opens a dialog. Row menu: Approve,
-    Send a new invitation, Change role…, Signed-in devices… (with Sign out everywhere), Disable… (optional reason) or
+    Send a new invitation, Change role…, Signed-in devices… (with Sign out everywhere), Disable… (optional reason;
+    also removes the user from their trips, overriding the out-on-a-trip check, and cancels overdue timers) or
     Enable, Delete…. Your own row has no menu, only a link to your account page.
+  - **Reported messages** (`/admin/reports`): shows only reported trip messages, their attached photo(s), the reporter,
+    author, and reason — never the trip's name, dates, plans, check-ins, other messages, or members. Filter by status
+    (Open, All, Removed, Dismissed). Actions: **Dismiss** and **Remove** (clears text and deletes attached photos).
+    Opening or acting on a report is written to the change history (`report.view`, `report.remove`, `report.dismiss`).
   - **Change history** (`/admin/audit`): every staff change, filterable by kind, with before/after details.
 
 ## Where things live

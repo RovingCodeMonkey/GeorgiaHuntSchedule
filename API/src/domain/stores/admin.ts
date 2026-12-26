@@ -70,6 +70,7 @@ export const AUDIT_ENTITIES = [
   'data_load',
   'place_alias',
   'harvest',
+  'report',
   ...LOOKUP_KINDS,
 ] as const;
 export type AuditEntity = (typeof AUDIT_ENTITIES)[number];

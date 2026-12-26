@@ -6,6 +6,7 @@ import {
   IconCalendarEvent,
   IconDatabase,
   IconFileUpload,
+  IconFlag,
   IconHistory,
   IconLayoutDashboard,
   IconList,
@@ -16,7 +17,7 @@ import {
 import type { Permissions } from '@ga-hunts/api/permissions';
 import { Link, Outlet, useRouterState } from '@tanstack/react-router';
 import type { JSX } from 'react';
-import { useDataSources, useLandChanges } from '../../admin/api';
+import { useDataSources, useLandChanges, useReportCount } from '../../admin/api';
 import { sourcesToReview } from '../../admin/data';
 import { can, useMe } from '../../auth/session';
 import { PageShell } from '../../components/layout/PageShell';
@@ -55,6 +56,12 @@ const ADMIN_NAV: readonly NavItem[] = [
   },
   { to: '/admin/data', label: 'Data sources', icon: <IconDatabase size={18} />, permission: { data: ['read'] } },
   { to: '/admin/users', label: 'Users', icon: <IconUsers size={18} />, permission: { user: ['list'] } },
+  {
+    to: '/admin/reports',
+    label: 'Reported messages',
+    icon: <IconFlag size={18} />,
+    permission: { report: ['read'] },
+  },
   { to: '/admin/audit', label: 'Change history', icon: <IconHistory size={18} />, permission: { audit: ['read'] } },
 ];
 
@@ -70,8 +77,15 @@ export function AdminLayout(): JSX.Element {
   // The latest booklet's New and Expanded flags nobody has kept or removed yet.
   const flags = useLandChanges(can(me.data?.user, { publicLand: ['read'] }));
   const toReview = flags.data?.unreviewed ?? 0;
+  const openReports = useReportCount(can(me.data?.user, { report: ['read'] })).data?.open ?? 0;
   const countOf = (to: string): number =>
-    to === '/admin/data' ? waiting : to === '/admin/public-lands/changes' ? toReview : 0;
+    to === '/admin/data'
+      ? waiting
+      : to === '/admin/public-lands/changes'
+        ? toReview
+        : to === '/admin/reports'
+          ? openReports
+          : 0;
   const activeOf = (to: string): boolean => {
     if (to === '/admin') return pathname === '/admin' || pathname === '/admin/';
     // The lands list doesn't light up on the flags page under it.

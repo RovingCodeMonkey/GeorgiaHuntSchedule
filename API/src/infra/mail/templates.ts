@@ -138,6 +138,23 @@ export function tripInviteEmail(to: string, url: string, invite: TripInviteNotic
   );
 }
 
+/** Owner/staff alert for a reported trip message. Never includes trip name, location, coordinates, or message text. */
+export function messageReportedEmail(
+  to: string,
+  url: string,
+  report: { readonly reportId: number; readonly hasPhotos: boolean },
+): MailMessage {
+  return message(
+    to,
+    `A trip message was reported on ${APP_NAME}`,
+    [
+      `Someone reported a message${report.hasPhotos ? ' with a photo' : ''} on a trip (report #${String(report.reportId)}).`,
+      'Review only that message in the admin area and decide whether to remove or dismiss it.',
+    ],
+    { label: 'Review reported message', url },
+  );
+}
+
 /** "Oct 3, 2026" for an ISO date (read as a calendar day, not a moment). */
 function dayLabel(iso: string): string {
   return new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', {
