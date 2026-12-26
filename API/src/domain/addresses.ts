@@ -112,6 +112,7 @@ export const PAGE_ROUTES = {
   '/admin/data/$key/edit': 'private',
   '/admin/data/loads/$loadId': 'private',
   '/admin/users': 'private',
+  '/admin/reports': 'private',
   '/admin/audit': 'private',
 } as const satisfies Record<string, 'public' | 'old' | 'private'>;
 

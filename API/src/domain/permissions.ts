@@ -21,6 +21,8 @@ export const STATEMENTS = {
    */
   data: ['read', 'stage', 'apply'],
   audit: ['read'],
+  /** Reported trip messages: staff see only the reported message and its photo, never the rest of the trip. */
+  report: ['read', 'resolve'],
   /** Gates the whole admin area (UI and `/api/admin/*`); holders must also enrol MFA. */
   adminArea: ['access'],
   /** Better Auth's admin plugin checks these names for its user-management endpoints. */
@@ -57,6 +59,7 @@ const ALL: Permissions = {
   import: STATEMENTS.import,
   data: STATEMENTS.data,
   audit: STATEMENTS.audit,
+  report: STATEMENTS.report,
   adminArea: STATEMENTS.adminArea,
   user: ['create', 'list', 'set-role', 'ban', 'delete', 'set-password', 'set-email', 'get', 'update'],
   session: STATEMENTS.session,

@@ -8,7 +8,7 @@
 import { ABOUT_PATH, PRIVACY_PATH, TERMS_PATH, huntYearLabel } from './addresses.js';
 
 /** When these words last changed in meaning: shown on the Privacy and Terms pages. */
-export const SITE_TEXT_DATE = 'December 25, 2026';
+export const SITE_TEXT_DATE = 'December 26, 2026';
 
 /** What the words depend on. */
 export interface SiteFacts {
@@ -185,7 +185,9 @@ function privacyPage(facts: SiteFacts): SitePage {
           'An email about someone overdue holds their name, last place, vehicle, phone number and county. It never holds the exact spot or the plate. You can’t turn these off while you are on a trip.',
           'If you turn on notifications, your browser gives us an address for that device at the company that makes it: Google, Apple, Mozilla or Microsoft. We keep it until you turn them off or sign out there. Each message passes through that company encrypted, so it can’t read it, but the names and places in it can show on a locked screen. You can turn off the ones about check-ins; those about someone overdue stop only when you turn off all of them.',
           'Your phone or computer keeps a copy of your trips that are on or near, and any check-in still waiting for a signal, with where the phone was. The copy goes when you sign out, or a week after the trip. Anyone who can use the unlocked device can read it.',
-          'The people who help run the site have no page that shows trips. The site’s owner can still read the database they are in.',
+          'Messages and photos: only people on the trip can see them (followers never do). Photos are shrunk on your device and stripped of hidden metadata, including location, before they are stored privately. Cached photo thumbnails are cleared from your device when you sign out. Messages and photos are deleted with the message, the trip, your account, or 90 days after everyone is home safe; we send one reminder email a week before then to save photos.',
+          'Online status: others on the trip see when you have the trip open on your screen. The time you were last online is saved only when your connection closes, shown to nobody unless you are 3 hours overdue, and deleted with phone places an hour after everyone is home safe.',
+          'The people who help run the site have no page that shows trips, except that when someone reports a message, staff can read that message, its photo and the reason it was reported. Opening or acting on a report is written to the change history. The site’s owner can still read the database trips are in.',
           'Check-ins, vehicles, phone numbers and times are deleted 90 days after everyone is home safe. If someone never says they are home, they stay. The trip and its plans stay until it is deleted.',
         ],
       },
@@ -320,7 +322,20 @@ function termsPage(facts: SiteFacts): SitePage {
       {
         heading: 'What you add',
         text: [
-          'Your marks, trips and notes stay yours. You let us store them, and show them to the people you share them with.',
+          'Your marks, trips, messages, photos and notes stay yours. You let us store them, and show them to the people you share them with.',
+          'Do not post in messages or photos:',
+        ],
+        list: [
+          'anything illegal, including child sexual abuse material;',
+          'harassment, threats, or hate aimed at another person;',
+          'other people’s private information or images without their consent;',
+          'spam, malware, or links meant to trick people.',
+        ],
+      },
+      {
+        heading: 'Reported messages',
+        text: [
+          'Any member of a trip may report a message. Staff review only the reported message, its photo and the reason given, and may remove it or suspend the sender’s account. Suspending an account takes that person off their trips.',
         ],
       },
       {

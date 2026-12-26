@@ -18,6 +18,7 @@ const ENTITIES = [
   { value: 'weapon', label: 'Weapons' },
   { value: 'county', label: 'Counties' },
   { value: 'zone', label: 'Zones' },
+  { value: 'report', label: 'Reported messages' },
   { value: 'user', label: 'Users and sign-ins' },
 ];
 

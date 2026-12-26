@@ -10,6 +10,11 @@ import type {
   AdminLandChangesResponse,
   AdminHuntSearchResponse,
   AdminOverview,
+  AdminReportCountResponse,
+  AdminReportDto,
+  AdminReportPersonDto,
+  AdminReportPhotoDto,
+  AdminReportsResponse,
   AuditPage,
   CheckReport,
   DataLoad,
@@ -49,6 +54,11 @@ export type {
   AdminLandChangeDto,
   AdminLandChangesResponse,
   AdminOverview,
+  AdminReportCountResponse,
+  AdminReportDto,
+  AdminReportPersonDto,
+  AdminReportPhotoDto,
+  AdminReportsResponse,
   AuditPage,
   CheckReport,
   DataLoad,
@@ -234,6 +244,21 @@ export function useAudit(query: AuditQuery, enabled = true): UseQueryResult<Audi
 
 export function useUsers(): UseQueryResult<UserListResponse> {
   return useQuery({ queryKey: ['admin', 'users'], queryFn: () => unwrap(api.admin.users.$get()) });
+}
+
+export function useReportCount(enabled = true): UseQueryResult<AdminReportCountResponse> {
+  return useQuery({
+    queryKey: ['admin', 'reports', 'count'],
+    queryFn: () => unwrap(api.admin.reports.count.$get()),
+    enabled,
+  });
+}
+
+export function useReports(status: 'open' | 'removed' | 'dismissed' | 'all'): UseQueryResult<AdminReportsResponse> {
+  return useQuery({
+    queryKey: ['admin', 'reports', 'list', status],
+    queryFn: () => unwrap(api.admin.reports.$get({ query: { status } })),
+  });
 }
 
 export function useUserSessions(userId: string | null): UseQueryResult<readonly ManagedSession[]> {
@@ -440,6 +465,9 @@ export const adminWrites = {
   enableUser: (userId: string) => unwrap(api.admin.users[':id'].enable.$post({ param: { id: userId } })),
   signOutUser: (userId: string) => unwrap(api.admin.users[':id'].sessions.$delete({ param: { id: userId } })),
   deleteUser: (userId: string) => unwrap(api.admin.users[':id'].$delete({ param: { id: userId } })),
+  removeReportedMessage: (reportId: number) =>
+    unwrap(api.admin.reports[':id'].remove.$post({ param: id(reportId) })),
+  dismissReport: (reportId: number) => unwrap(api.admin.reports[':id'].dismiss.$post({ param: id(reportId) })),
   deleteShapes: (landId: number, version: number, source: string) =>
     unwrap(
       api.admin['public-lands'][':id'].geometries.$delete({

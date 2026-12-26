@@ -104,6 +104,7 @@ export const PRIVATE_TABLES = [
   'trip_item_people',
   'trip_items',
   'trip_members',
+  'trip_message_reports',
   'trip_phone_places',
   'trip_photos',
   'trip_vehicles',
