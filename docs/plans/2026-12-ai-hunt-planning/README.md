@@ -3,16 +3,17 @@
 <!-- plan
 index: Plan hunts with an AI assistant
 status: In progress
-next: PRs 1–3 merged (#224, #226); PR 4 (`feat/assistant-linking`) built — run the live tunnel test in Claude and ChatGPT to confirm the MCP App plan card and card-only visibility before merging/enabling write hosts
+next: All four PRs merged (#224, #226, #242); run the live tunnel test (docs/architecture/local-development.md) in Claude and ChatGPT before turning ASSISTANTS=on in production or enabling write hosts
 mockups: yes
-build: Opus, high
-gemini: Neon, extra
+build: later: Opus, high
+gemini: later: Neon, extra
 -->
 
-Status: **In progress** (Dec 25, 2026): PRs 1–3 merged (#224, #226); PR 4 (`feat/assistant-linking`) built and tested
-locally. Before turning on `ASSISTANTS=on` in production or announcing, run the manual live-tunnel verification in Claude
-and ChatGPT (`APP_URL=https://<tunnel-host>`, `ASSISTANTS=on`, verify `/mcp` linking, free-dates planning, the plan card
-rendering, and that `add_hunts`/`change_hunts`/`undo_change` stay hidden from the AI).
+Status: **In progress** (Dec 25, 2026): PRs 1–4 merged (#224, #226, #242) and tested locally. Before turning on
+`ASSISTANTS=on` in production or announcing, run the manual live-tunnel verification in Claude and ChatGPT
+([Testing AI assistants through a tunnel](../../architecture/local-development.md#testing-ai-assistants-through-a-tunnel))
+to verify `/mcp` linking, free-dates planning, the plan card rendering, and that `add_hunts`/`change_hunts`/`undo_change`
+stay hidden from the AI.
 
 Updated later that day, as the owner asked, to plan around the free and booked days on the Calendar's
 [Availability tab](../../history/2026-12-calendar-availability/README.md). Screens 4 and 6 changed for that, and 7 and 8 are new;

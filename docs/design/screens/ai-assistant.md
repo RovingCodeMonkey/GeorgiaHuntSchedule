@@ -19,8 +19,10 @@ Public, lazy-loaded guide for connecting an AI assistant to `/mcp` and building 
     URL).
 - **3. Then make it yours:** four follow-up prompts with individual **Copy** buttons; the example date is computed from
   the current hunt year (second Saturday of November).
-- **4. Check it and save:** explains the review page and that nothing is saved until **Save**.
-- **If something goes wrong:** three `<details>` rows for troubleshooting and what the assistant sees.
+- **4. Check it and save:** explains the review page, that nothing is saved until **Save**, and that linked accounts can
+  press **Approve in the chat** instead.
+- **If something goes wrong:** three `<details>` rows for troubleshooting and what the assistant sees (including that it
+  sees **My hunts** only when linked, with a link to `/privacy`).
 - Screenshots: `assistant-guide-phone.png`, `assistant-guide-desktop.png`.
 
 | Part                    | Where it lives                                        |
