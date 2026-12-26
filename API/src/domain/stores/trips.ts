@@ -2,6 +2,7 @@
  * Storage ports for trips (personal data: not audited; domain/trips.ts decides who sees and changes what).
  */
 import type { DayRange } from '../mark-days.js';
+import type { TripPhotoState } from '../photos.js';
 import type { CheckInWhat, DueAnswer, TripEventState } from '../trip-events.js';
 import type { FollowedMore } from '../trip-followers.js';
 import type { NoticeFacts } from '../trip-notices.js';
@@ -119,8 +120,26 @@ export interface TripMeChange {
 export interface MessageInput {
   readonly clientId: string;
   readonly text: string;
+  readonly photos?: readonly { readonly width: number; readonly height: number; readonly alt: string }[];
   readonly at: string;
   readonly sentAt: string | null;
+}
+
+export interface UploadedPhotoItem {
+  readonly id: number;
+  readonly eventId: number;
+  readonly at: string;
+  readonly byName: string;
+  readonly alt: string;
+  readonly width: number;
+  readonly height: number;
+  readonly bytes: number;
+}
+
+export interface PendingPhotoDelete {
+  readonly id: number;
+  readonly storageKey: string;
+  readonly attempts: number;
 }
 
 /** One check-in (`CheckInBodySchema`). Times are ISO timestamps. */
@@ -236,7 +255,15 @@ export interface OutboxStore {
    * Deletes the logs, vehicles and contact details of trips that ended 90 days or more ago, and the followers of those that
    * are over for them (`followersOver`).
    */
-  clearOldTrips(now: Date): Promise<{ readonly events: number; readonly people: number; readonly followers: number }>;
+  clearOldTrips(
+    now: Date,
+  ): Promise<{ readonly events: number; readonly people: number; readonly followers: number; readonly photos: number }>;
+  /** Enqueues one `save_photos` email per going member for trips 7 days before the 90-day cutoff that still have photos. */
+  remindSavePhotos(now: Date): Promise<number>;
+  /** Pending storage deletions from removed messages/trips/accounts/old trips. */
+  pendingPhotoDeletes(now: Date, limit: number): Promise<readonly PendingPhotoDelete[]>;
+  completePhotoDelete(id: number): Promise<void>;
+  retryPhotoDelete(id: number, nextAt: string): Promise<void>;
 }
 
 /** A follower with all their page needs, for `followedTrip`. */
@@ -354,12 +381,45 @@ export interface TripStore {
   setVehicle(tripId: number, userId: string, input: TripVehicleInput): Promise<void>;
   /** Deletes the phone places of trips that ended an hour or more ago; returns how many. */
   clearPhonePlaces(now: Date): Promise<number>;
-  /** Adds a message to the trip's conversation (idempotent on `clientId`). */
-  say(tripId: number, userId: string, input: MessageInput): Promise<{ readonly id: number; readonly rev: number }>;
+  /** Adds a message (and optional pending photo slots) to the trip's conversation (idempotent on `clientId`). */
+  say(
+    tripId: number,
+    userId: string,
+    input: MessageInput,
+  ): Promise<{ readonly id: number; readonly rev: number; readonly photos: readonly TripPhotoState[] }>;
   /** Marks a message removed (author or trip maker); row stays without text. */
   removeMessage(tripId: number, eventId: number, userId: string): Promise<void>;
   /** Advances this member's `seen_rev` up to `min(rev, trips.rev)` without bumping `trips.rev`. */
   markSeen(tripId: number, userId: string, rev: number): Promise<{ readonly seenRev: number }>;
   /** Records when a member's last live socket closed without bumping `trips.rev`. */
   setLastOnline(tripId: number, userId: string, at: string): Promise<void>;
+  /** Checks upload permission for a pending photo slot and returns its random storage key. */
+  preparePhotoUpload(
+    tripId: number,
+    photoId: number,
+    userId: string,
+  ): Promise<{ readonly storageKey: string; readonly uploadedAt: string | null; readonly thumbBytes: number | null }>;
+  /** Records a completed full or thumbnail upload; returns null if the photo/message was removed during upload. */
+  completePhotoUpload(
+    tripId: number,
+    photoId: number,
+    userId: string,
+    kind: 'full' | 'thumb',
+    bytes: number,
+  ): Promise<{ readonly photo: TripPhotoState; readonly event: TripEventState; readonly rev: number } | null>;
+  /** Checks read permission for an uploaded photo on the trip; null for non-member, invited, or missing. */
+  getPhotoForRead(
+    tripId: number,
+    photoId: number,
+    userId: string,
+  ): Promise<{
+    readonly storageKey: string;
+    readonly hasThumb: boolean;
+    readonly bytes: number | null;
+    readonly thumbBytes: number | null;
+  } | null>;
+  /** Lists all uploaded photos on a trip for client-side ZIP download; null for non-member. */
+  listUploadedPhotos(tripId: number, userId: string): Promise<readonly UploadedPhotoItem[] | null>;
+  /** Union of `trip_photos.storage_key` and `photo_deletes.storage_key` for weekly orphan sweep. */
+  knownPhotoKeys(): Promise<ReadonlySet<string>>;
 }

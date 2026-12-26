@@ -20,6 +20,16 @@ locals {
       { Effect = "Allow", Action = ["s3:GetObject", "s3:PutObject"], Resource = "${local.arns.sources}/*" },
     ]
 
+    # Trip photos: private, encrypted, unversioned. This key may read, write, list and delete only this bucket.
+    trip_photos = [
+      { Effect = "Allow", Action = "s3:ListBucket", Resource = local.arns.trip_photos },
+      {
+        Effect   = "Allow"
+        Action   = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"]
+        Resource = "${local.arns.trip_photos}/*"
+      },
+    ]
+
     # The app's email, over SMTP. Limited by sender and not by identity: until SES lifts its sandbox it also asks for
     # permission on the address written to.
     mail = [

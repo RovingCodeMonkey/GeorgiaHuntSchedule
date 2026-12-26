@@ -142,9 +142,14 @@ function memberWords(
       return phoneWrongNotice(first);
     case 'message': {
       if (event?.kind !== 'message') return null;
+      const photoCount = event.photos?.length ?? 0;
+      const preview =
+        event.note.trim().length > 0
+          ? `${oneLine(about.name)}: ${oneLine(event.note)}`
+          : `${oneLine(about.name)} sent ${photoCount === 1 ? 'a photo' : `${String(photoCount)} photos`}`;
       return {
         title: oneLine(trip.name),
-        body: unreadMessages > 1 ? `${String(unreadMessages)} new messages` : `${oneLine(about.name)}: ${oneLine(event.note)}`,
+        body: unreadMessages > 1 ? `${String(unreadMessages)} new messages` : preview,
         urgent: false,
         keepSeconds: 12 * HOUR,
       };
@@ -152,6 +157,7 @@ function memberWords(
     // Emails only (`noticeChannels`).
     case 'not_home':
     case 'following':
+    case 'save_photos':
       return null;
   }
 }

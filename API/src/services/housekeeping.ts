@@ -4,10 +4,13 @@
  */
 import { nextTimeInWindow } from '../domain/data-checks.js';
 import type { Stores } from '../domain/stores.js';
+import type { PhotoStore } from '../domain/photos.js';
 import { georgiaToday } from '../lib/georgia-today.js';
 import type { Logger } from '../lib/logger.js';
 import { saveAllSeeds } from './data-sources/seed-archive.js';
 import type { DataSourceDeps } from './data-sources/types.js';
+import type { PhotoDeleter } from './photos/deleter.js';
+import { sweepOrphanPhotos } from './photos/sweep.js';
 
 export interface HousekeepingTask {
   /** Names it in the log. */
@@ -41,9 +44,10 @@ function monthsBefore(now: Date, months: number): Date {
  * is null with sign-in off.
  */
 export function housekeepingTasks(
-  stores: Pick<Stores, 'clearExpiredSignIns' | 'outbox' | 'assistants' | 'audit'>,
+  stores: Pick<Stores, 'clearExpiredSignIns' | 'outbox' | 'assistants' | 'audit' | 'trips'>,
   sourceDeps: DataSourceDeps | null = null,
   accounts: UnverifiedAccounts | null = null,
+  photos: { readonly photoStore: PhotoStore; readonly photoDeleter: PhotoDeleter } | null = null,
 ): HousekeepingTask[] {
   return [
     {
@@ -75,10 +79,30 @@ export function housekeepingTasks(
       run: async ({ now }) => ({ ...(await stores.outbox.clearOldTrips(now)) }),
     },
     {
-      // Written now, sent at 9 AM (`reminderAt`).
+      name: 'save-photos-reminders',
+      run: async ({ now }) => ({ reminders: await stores.outbox.remindSavePhotos(now) }),
+    },
+    // Written now, sent at 9 AM (`reminderAt`).
+    {
       name: 'not-home-reminders',
       run: async ({ now }) => ({ reminders: await stores.outbox.remindNotHome(georgiaToday(now)) }),
     },
+    ...(photos
+      ? [
+          {
+            name: 'photo-deletes',
+            run: async () => {
+              await photos.photoDeleter.flush();
+              return { flushed: 1 };
+            },
+          },
+          {
+            name: 'photo-orphan-sweep',
+            run: ({ now, signal }: { now: Date; signal: AbortSignal }) =>
+              sweepOrphanPhotos({ trips: stores.trips, photoStore: photos.photoStore, now, signal }),
+          },
+        ]
+      : []),
     // Last: a slow S3 holds up nothing else.
     ...(sourceDeps
       ? [{ name: 'seed-files', run: ({ signal }: { signal: AbortSignal }) => saveAllSeeds(sourceDeps, signal) }]

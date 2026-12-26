@@ -9,6 +9,7 @@
 import { z } from 'zod';
 import { DayRangesSchema, fitDays, huntDays, intersectDays, normalizeDays, type DayRange } from './mark-days.js';
 import { normalizePhone } from './friends.js';
+import type { TripPhotoState } from './photos.js';
 import {
   DUE_STEP,
   HOME_PLACE,
@@ -398,6 +399,8 @@ export interface TripState {
   readonly followers: readonly TripFollowerState[];
   /** Non-removed chat messages (`id`, `rev`, `byId`) for unread counts. */
   readonly messages: readonly { readonly id: number; readonly rev: number; readonly byId: string | null }[];
+  /** Number of uploaded photos still on the trip. */
+  readonly photoCount?: number;
 }
 
 export const tripMarkKey = (userId: string, huntId: number): string => `${userId}\u0000${String(huntId)}`;
@@ -723,6 +726,8 @@ export interface VisibleTrip {
   readonly muted: boolean;
   /** Count of unseen messages from other members (0 for invited viewers). */
   readonly unread: number;
+  /** Number of uploaded photos on the trip (0 for invited viewers). */
+  readonly photoCount: number;
 }
 
 function visiblePerson(trip: TripState, m: TripMemberState, viewer: TripViewer): VisiblePerson {
@@ -971,6 +976,7 @@ export interface VisibleEvent {
   readonly receivedAt: string | null;
   readonly rev: number;
   readonly removed: boolean;
+  readonly photos: readonly TripPhotoState[];
 }
 
 /**
@@ -1021,6 +1027,7 @@ export function logLines(events: readonly TripEventState[], show: ShowPlace): Vi
       receivedAt: heardLateAt(e),
       rev: e.rev,
       removed: e.removed,
+      photos: e.removed || e.kind !== 'message' ? [] : (e.photos ?? []),
     });
   }
   return lines;
@@ -1071,9 +1078,8 @@ export function visibleTrip(trip: TripState, viewer: TripViewer): VisibleTrip | 
     ),
     muted: own.muted,
     unread:
-      own.status === 'going'
-        ? trip.messages.filter((m) => m.rev > own.seenRev && m.byId !== viewer.userId).length
-        : 0,
+      own.status === 'going' ? trip.messages.filter((m) => m.rev > own.seenRev && m.byId !== viewer.userId).length : 0,
+    photoCount: own.status === 'going' ? (trip.photoCount ?? 0) : 0,
   };
 }
 

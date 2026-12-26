@@ -22,3 +22,6 @@ data/backups/
 
 # Raw source files behind data loads (admin Data sources); production keeps them in S3
 data/source-archive/
+
+# Trip photos for development, tests, and e2e; production keeps them in S3
+data/trip-photos/

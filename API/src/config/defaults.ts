@@ -20,6 +20,9 @@ export const DEFAULT_SEED_DIR = 'seed';
 /** Raw files behind data loads (domain/data-sources.ts `SourceArchive`), git-ignored. */
 export const DEFAULT_SOURCE_ARCHIVE_DIR = 'data/source-archive';
 
+/** Trip photos folder for development, tests, and e2e (git-ignored). */
+export const DEFAULT_TRIP_PHOTOS_DIR = 'data/trip-photos';
+
 /** Local SQLite file (WAL mode adds -wal / -shm files beside it). */
 export const DEFAULT_DATABASE_URL = 'sqlite:data/hunts.db';
 

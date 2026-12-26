@@ -10,10 +10,18 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, unwrap } from '../api/client';
 import { meQuery } from '../auth/session';
 import { newClientId } from './useCheckIn';
+import { queuePhotoUpload, setPhotoUploadCompletedHandler } from './photoUploads';
+import type { ShrunkPhoto } from './shrink';
 import { applyTrip, TRIP_KEY, tripErrorText, useTripChange } from './useTrips';
 import { sendOrKeep } from './useWaiting';
 import type { WaitingCheckIn } from './core/waitingItem';
 import type { TripLiveState } from './useTripLive';
+
+export interface StagedPhoto extends ShrunkPhoto {
+  readonly localId: string;
+  readonly previewUrl: string;
+  readonly alt: string;
+}
 
 export interface FailedMessage {
   readonly client_id: string;
@@ -111,13 +119,14 @@ export function useTripMessages(
 
 /**
  * Sends messages through stage 2's offline queue (`sendOrKeep`), so offline messages wait for signal and never double.
- * Keeps refused messages locally with their text so the user can retry without retyping.
+ * Messages with photos go over HTTP first (creating pending photo slots), then enqueue the shrunk JPEG blobs for
+ * sequential background upload. Keeps refused messages locally with their text so the user can retry without retyping.
  */
 export function useSendMessage(
   trip: TripDto,
   live?: Pick<TripLiveState, 'connected' | 'sendMessage'>,
 ): {
-  readonly send: (text: string, retryId?: string) => Promise<boolean>;
+  readonly send: (text: string, photos?: readonly StagedPhoto[], retryId?: string) => Promise<boolean>;
   readonly failed: readonly FailedMessage[];
   readonly retry: (item: FailedMessage) => Promise<boolean>;
   readonly dismiss: (clientId: string) => void;
@@ -125,13 +134,65 @@ export function useSendMessage(
   const queryClient = useQueryClient();
   const [failed, setFailed] = useState<readonly FailedMessage[]>([]);
 
+  useEffect(() => {
+    setPhotoUploadCompletedHandler((completedTripId) => {
+      if (completedTripId === trip.id) {
+        void queryClient.invalidateQueries({ queryKey: [...TRIP_KEY, trip.id] });
+      }
+    });
+    return () => {
+      setPhotoUploadCompletedHandler(null);
+    };
+  }, [queryClient, trip.id]);
+
   const send = useCallback(
-    async (raw: string, retryId?: string): Promise<boolean> => {
+    async (raw: string, photos: readonly StagedPhoto[] = [], retryId?: string): Promise<boolean> => {
       const text = raw.trim();
-      if (text === '') return false;
+      if (text === '' && photos.length === 0) return false;
       const client_id = retryId ?? newClientId();
       const at = new Date().toISOString();
       setFailed((prev) => prev.filter((f) => f.client_id !== client_id));
+
+      if (photos.length > 0) {
+        try {
+          const res = await unwrap(
+            api.trips[':tripId'].messages.$post({
+              param: { tripId: String(trip.id) },
+              json: {
+                client_id,
+                text,
+                photos: photos.map((p) => ({
+                  width: p.width,
+                  height: p.height,
+                  ...(p.alt.trim() ? { alt: p.alt.trim() } : {}),
+                })),
+                at,
+                sent_at: at,
+              },
+            }),
+          );
+          if (res.trip) applyTrip(queryClient, trip.id, res.trip);
+          void queryClient.invalidateQueries({ queryKey: [...TRIP_KEY, trip.id, 'messages'] });
+          for (let i = 0; i < photos.length; i++) {
+            const staged = photos[i];
+            const slot = res.message.photos[i];
+            if (staged && slot) {
+              await queuePhotoUpload({
+                userId: trip.me.user.id,
+                tripId: trip.id,
+                photoId: slot.id,
+                thumb: staged.thumb,
+                full: staged.full,
+              });
+            }
+          }
+          return true;
+        } catch (error) {
+          setFailed((prev) => [...prev, { client_id, text, at, message: tripErrorText(error) }]);
+          return false;
+        }
+      }
+
       if (live?.connected) {
         const wsOutcome = await live.sendMessage({ client_id, text, at, sent_at: at });
         if (wsOutcome === 'sent') return true;
@@ -167,7 +228,7 @@ export function useSendMessage(
     [live, queryClient, trip.id, trip.me.user.id],
   );
 
-  const retry = useCallback((item: FailedMessage) => send(item.text, item.client_id), [send]);
+  const retry = useCallback((item: FailedMessage) => send(item.text, [], item.client_id), [send]);
   const dismiss = useCallback((clientId: string) => {
     setFailed((prev) => prev.filter((f) => f.client_id !== clientId));
   }, []);

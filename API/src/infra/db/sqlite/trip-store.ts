@@ -22,7 +22,10 @@ import type {
   TripStore,
   TripSummary,
   TripVehicleInput,
+  UploadedPhotoItem,
 } from '../../../domain/stores.js';
+import type { TripEventState } from '../../../domain/trip-events.js';
+import type { TripPhotoState } from '../../../domain/photos.js';
 import {
   canAddItem,
   canChangeItem,
@@ -41,7 +44,18 @@ import {
 } from '../../../domain/trips.js';
 import type { SqliteDb } from './client.js';
 import { settle, type SqliteTx } from './lookups.js';
-import { hunts, publicLands, tripItemPeople, tripItems, tripMembers, trips, user } from './schema.js';
+import {
+  hunts,
+  photoDeletes,
+  publicLands,
+  tripEvents,
+  tripItemPeople,
+  tripItems,
+  tripMembers,
+  tripPhotos,
+  trips,
+  user,
+} from './schema.js';
 import {
   answerDueTx,
   checkInTx,
@@ -55,6 +69,13 @@ import {
 import { hasAlarm, moveHomeBys } from './trip-due.js';
 import { loadTripEvents } from './trip-log.js';
 import { markSeenTx, removeMessageTx, sayTx, setLastOnlineTx } from './trip-messages.js';
+import {
+  deleteUserPhotosTx,
+  enqueueTripPhotosTx,
+  getPhotoForReadTx,
+  listUploadedPhotosDb,
+  preparePhotoUploadTx,
+} from './trip-photos.js';
 import {
   audiencePeople,
   checkPinDays,
@@ -329,6 +350,7 @@ export class SqliteTripStore implements TripStore {
         if (state.endedAt === null && (hasBegun(tx, tripId) || hasAlarm(tx, tripId))) {
           throw new ConflictError('Everyone has to be home safe before you delete a trip');
         }
+        enqueueTripPhotosTx(tx, [tripId]);
         tx.delete(trips).where(eq(trips.id, tripId)).run();
       });
     });
@@ -652,7 +674,11 @@ export class SqliteTripStore implements TripStore {
     return settle(() => clearPhonePlaces(this.db, now));
   }
 
-  say(tripId: number, userId: string, input: MessageInput): Promise<{ readonly id: number; readonly rev: number }> {
+  say(
+    tripId: number,
+    userId: string,
+    input: MessageInput,
+  ): Promise<{ readonly id: number; readonly rev: number; readonly photos: readonly TripPhotoState[] }> {
     return settle(() =>
       this.db.transaction((tx) => {
         const state = onTrip(tx, tripId, userId);
@@ -682,6 +708,128 @@ export class SqliteTripStore implements TripStore {
     });
   }
 
+  preparePhotoUpload(
+    tripId: number,
+    photoId: number,
+    userId: string,
+  ): Promise<{ readonly storageKey: string; readonly uploadedAt: string | null; readonly thumbBytes: number | null }> {
+    return settle(() => this.db.transaction((tx) => preparePhotoUploadTx(tx, tripId, photoId, userId)));
+  }
+
+  completePhotoUpload(
+    tripId: number,
+    photoId: number,
+    userId: string,
+    kind: 'full' | 'thumb',
+    bytes: number,
+  ): Promise<{ readonly photo: TripPhotoState; readonly event: TripEventState; readonly rev: number } | null> {
+    return settle(() =>
+      this.db.transaction((tx) => {
+        const state = onTrip(tx, tripId, userId);
+        const me = state.members.find((m) => m.user.id === userId);
+        if (me?.status !== 'going') return null;
+        const row = tx
+          .select({
+            id: tripPhotos.id,
+            eventId: tripPhotos.eventId,
+            byId: tripPhotos.byId,
+            width: tripPhotos.width,
+            height: tripPhotos.height,
+            alt: tripPhotos.alt,
+            bytes: tripPhotos.bytes,
+            uploadedAt: tripPhotos.uploadedAt,
+            removedAt: tripEvents.removedAt,
+          })
+          .from(tripPhotos)
+          .innerJoin(tripEvents, eq(tripEvents.id, tripPhotos.eventId))
+          .where(and(eq(tripPhotos.tripId, tripId), eq(tripPhotos.id, photoId)))
+          .get();
+        if (row?.byId !== userId || row.removedAt !== null) return null;
+
+        let rev = state.rev;
+        let nextBytes = row.bytes;
+        let ready = row.uploadedAt !== null;
+        if (kind === 'thumb') {
+          tx.update(tripPhotos).set({ thumbBytes: bytes }).where(eq(tripPhotos.id, photoId)).run();
+        } else if (row.uploadedAt === null) {
+          const now = new Date().toISOString();
+          rev = state.rev + 1;
+          nextBytes = bytes;
+          ready = true;
+          tx.update(tripPhotos).set({ bytes, uploadedAt: now }).where(eq(tripPhotos.id, photoId)).run();
+          tx.update(tripEvents).set({ rev }).where(eq(tripEvents.id, row.eventId)).run();
+          tx.update(trips).set({ rev }).where(eq(trips.id, tripId)).run();
+        } else {
+          // Idempotent re-upload: update byte count without bumping trip rev again.
+          nextBytes = bytes;
+          tx.update(tripPhotos).set({ bytes }).where(eq(tripPhotos.id, photoId)).run();
+        }
+
+        const event = loadTripEvents(tx, tripId, [row.eventId])[0];
+        if (!event) return null;
+        return {
+          photo: {
+            id: row.id,
+            width: row.width,
+            height: row.height,
+            alt: row.alt,
+            ready,
+            bytes: nextBytes,
+          },
+          event,
+          rev,
+        };
+      }),
+    );
+  }
+
+  getPhotoForRead(
+    tripId: number,
+    photoId: number,
+    userId: string,
+  ): Promise<{
+    readonly storageKey: string;
+    readonly hasThumb: boolean;
+    readonly bytes: number | null;
+    readonly thumbBytes: number | null;
+  } | null> {
+    return settle(() =>
+      this.db.transaction((tx) => {
+        try {
+          return getPhotoForReadTx(tx, tripId, photoId, userId);
+        } catch (err) {
+          if (err instanceof NotFoundError) return null;
+          throw err;
+        }
+      }),
+    );
+  }
+
+  listUploadedPhotos(tripId: number, userId: string): Promise<readonly UploadedPhotoItem[] | null> {
+    return settle(() =>
+      this.db.transaction((tx) => {
+        try {
+          const state = onTrip(tx, tripId, userId);
+          const me = state.members.find((m) => m.user.id === userId);
+          if (me?.status !== 'going') return null;
+          return listUploadedPhotosDb(tx, tripId);
+        } catch (err) {
+          if (err instanceof NotFoundError) return null;
+          throw err;
+        }
+      }),
+    );
+  }
+
+  knownPhotoKeys(): Promise<ReadonlySet<string>> {
+    return settle(() => {
+      const keys = new Set<string>();
+      for (const r of this.db.select({ k: tripPhotos.storageKey }).from(tripPhotos).all()) keys.add(r.k);
+      for (const r of this.db.select({ k: photoDeletes.storageKey }).from(photoDeletes).all()) keys.add(r.k);
+      return keys;
+    });
+  }
+
   leaveAll(userId: string): Promise<void> {
     return settle(() => {
       this.db.transaction((tx) => {
@@ -692,6 +840,7 @@ export class SqliteTripStore implements TripStore {
           .all()
           .map((r) => r.id);
         for (const id of ids) {
+          deleteUserPhotosTx(tx, id, userId);
           const state = loadTripState(tx, id);
           if (!state) continue;
           if (goingMember(state, userId)) leaveTx(tx, state, userId);

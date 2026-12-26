@@ -1,8 +1,9 @@
 locals {
   buckets = {
-    tfstate = "${var.bucket_prefix}-tfstate" # base.tfstate and box.tfstate
-    db      = "${var.bucket_prefix}-db"      # litestream/ (the running copy) and snapshots/ (before each migration)
-    sources = "${var.bucket_prefix}-sources" # raw/ (DNR's files) and seeds/
+    tfstate     = "${var.bucket_prefix}-tfstate"     # base.tfstate and box.tfstate
+    db          = "${var.bucket_prefix}-db"          # litestream/ (the running copy) and snapshots/ (before each migration)
+    sources     = "${var.bucket_prefix}-sources"     # raw/ (DNR's files) and seeds/
+    trip_photos = "${var.bucket_prefix}-trip-photos" # private, encrypted, unversioned trip photos
   }
 
   # Written out rather than read from the resources, so the tests can check the policies that use them.
@@ -18,8 +19,9 @@ resource "aws_s3_bucket" "this" {
   }
 }
 
+# Trip photos are NOT versioned, so deleted means deleted.
 resource "aws_s3_bucket_versioning" "this" {
-  for_each = aws_s3_bucket.this
+  for_each = { for name, bucket in aws_s3_bucket.this : name => bucket if name != "trip_photos" }
   bucket   = each.value.bucket
 
   versioning_configuration {
@@ -87,6 +89,21 @@ resource "aws_s3_bucket_lifecycle_configuration" "db" {
 resource "aws_s3_bucket_lifecycle_configuration" "sources" {
   bucket     = aws_s3_bucket.this["sources"].bucket
   depends_on = [aws_s3_bucket_versioning.this]
+
+  rule {
+    id     = "unfinished-uploads"
+    status = "Enabled"
+    filter {}
+
+    abort_incomplete_multipart_upload {
+      days_after_initiation = 7
+    }
+  }
+}
+
+# Trip photos are deleted by the app and weekly sweep; only clear unfinished multipart uploads here.
+resource "aws_s3_bucket_lifecycle_configuration" "trip_photos" {
+  bucket = aws_s3_bucket.this["trip_photos"].bucket
 
   rule {
     id     = "unfinished-uploads"

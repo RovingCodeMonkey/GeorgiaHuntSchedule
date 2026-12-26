@@ -6,7 +6,8 @@
  * overdue state) sends `{ type: 'news', rev }` so `visibleTrip` remains the single place deciding who sees what.
  */
 import { z } from 'zod';
-import { MessageBodySchema } from './trip-events.js';
+import { MAX_PHOTOS_PER_MESSAGE, TripPhotoSlotSchema } from './photos.js';
+import { MAX_MESSAGE_LENGTH, MessageBodySchema } from './trip-events.js';
 
 export const WS_MAX_PAYLOAD = 16 * 1024;
 export const WS_BEAT_MS = 25_000;
@@ -38,6 +39,14 @@ export interface LivePersonDto {
   readonly image: string | null;
 }
 
+export interface LivePhotoDto {
+  readonly id: number;
+  readonly width: number;
+  readonly height: number;
+  readonly alt: string;
+  readonly ready: boolean;
+}
+
 /** Shape matches `TripEventDto` for messages (`kind === 'message'`). */
 export interface LiveEventDto {
   readonly id: number;
@@ -50,17 +59,23 @@ export interface LiveEventDto {
   readonly received_at: string | null;
   readonly rev: number;
   readonly removed: boolean;
+  readonly photos?: readonly LivePhotoDto[];
 }
 
 /** Frames accepted from a client over the WebSocket. */
 export const ClientLiveFrameSchema = z.discriminatedUnion('type', [
-  z.object({
-    type: z.literal('say'),
-    client_id: MessageBodySchema.shape.client_id,
-    text: MessageBodySchema.shape.text,
-    at: MessageBodySchema.shape.at,
-    sent_at: MessageBodySchema.shape.sent_at,
-  }),
+  z
+    .object({
+      type: z.literal('say'),
+      client_id: MessageBodySchema.shape.client_id,
+      text: z.string().trim().max(MAX_MESSAGE_LENGTH).default(''),
+      photos: z.array(TripPhotoSlotSchema).max(MAX_PHOTOS_PER_MESSAGE).optional(),
+      at: MessageBodySchema.shape.at,
+      sent_at: MessageBodySchema.shape.sent_at,
+    })
+    .refine((b) => b.text.length > 0 || (b.photos !== undefined && b.photos.length > 0), {
+      error: 'Write a message or add a photo',
+    }),
   z.object({
     type: z.literal('seen'),
     rev: z.number().int().nonnegative(),
@@ -96,6 +111,14 @@ const LivePersonSchema = z.object({
   image: z.string().nullable(),
 });
 
+const LivePhotoSchema = z.object({
+  id: z.number().int(),
+  width: z.number().int(),
+  height: z.number().int(),
+  alt: z.string(),
+  ready: z.boolean(),
+});
+
 const LiveEventSchema = z.object({
   id: z.number().int(),
   kind: z.string(),
@@ -107,6 +130,7 @@ const LiveEventSchema = z.object({
   received_at: z.string().nullable(),
   rev: z.number().int(),
   removed: z.boolean(),
+  photos: z.array(LivePhotoSchema).default([]),
 });
 
 const ServerLiveFrameSchema = z.discriminatedUnion('type', [

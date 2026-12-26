@@ -36,6 +36,7 @@ import {
 } from './schema.js';
 import { loadDues, loadSearches } from './trip-due-state.js';
 import { followerName, loadLatestEvents, loadVehicles, type TripDb } from './trip-log.js';
+import { countUploadedPhotos } from './trip-photos.js';
 
 export const nowIso = (): string => new Date().toISOString();
 
@@ -263,5 +264,6 @@ export function loadTripState(db: TripDb, tripId: number): TripState | null {
     searches: loadSearches(db, tripId, { dues, latest, items, vehicles }),
     followers: loadFollowers(db, tripId),
     messages,
+    photoCount: countUploadedPhotos(db, tripId),
   };
 }

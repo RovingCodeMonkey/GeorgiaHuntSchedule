@@ -27,6 +27,10 @@ interface SyncEvent extends ExtendableEvent {
 
 /** The trips' pages, there only on a phone that has a trip. */
 const TRIP_CACHE = 'ga-hunts-trip-pages';
+/** Small trip photo thumbnails (`?size=thumb`), cleared on sign-out. Full 1600 px photos are never auto-cached here. */
+const TRIP_PHOTO_CACHE = 'ga-hunts-trip-photos';
+const MAX_CACHED_THUMBS = 200;
+const TRIP_PHOTO_PATH = /^\/api\/trips\/\d+\/photos\/\d+$/;
 
 /** The build puts the list here, each file with its `revision`. */
 const files = self.__WB_MANIFEST as readonly PrecacheEntry[];
@@ -77,8 +81,34 @@ self.addEventListener('message', (event) => {
   const { type } = (event.data ?? {}) as { readonly type?: unknown };
   // Without signal the rest is fetched when the page next asks.
   if (type === 'keep-trip-pages') event.waitUntil(keepTripPages().catch(() => undefined));
-  if (type === 'drop-trip-pages') event.waitUntil(caches.delete(TRIP_CACHE));
+  if (type === 'drop-trip-pages') {
+    event.waitUntil(Promise.all([caches.delete(TRIP_CACHE), caches.delete(TRIP_PHOTO_CACHE)]));
+  }
+  if (type === 'drop-trip-photos') event.waitUntil(caches.delete(TRIP_PHOTO_CACHE));
 });
+
+registerRoute(
+  ({ url, sameOrigin, request }) =>
+    sameOrigin &&
+    request.method === 'GET' &&
+    TRIP_PHOTO_PATH.test(url.pathname) &&
+    url.searchParams.get('size') === 'thumb',
+  async ({ request }) => {
+    const cache = await caches.open(TRIP_PHOTO_CACHE);
+    const cached = await cache.match(request);
+    if (cached) return cached;
+    const response = await fetch(request);
+    if (response.ok) {
+      await cache.put(request, response.clone());
+      const keys = await cache.keys();
+      if (keys.length > MAX_CACHED_THUMBS) {
+        const dropCount = keys.length - MAX_CACHED_THUMBS;
+        await Promise.all(keys.slice(0, dropCount).map((k) => cache.delete(k)));
+      }
+    }
+    return response;
+  },
+);
 
 registerRoute(
   ({ url, sameOrigin }) => sameOrigin && tripPaths.has(url.pathname),

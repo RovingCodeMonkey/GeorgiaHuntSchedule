@@ -50,6 +50,8 @@ Copy `API/.env.example` to `API/.env` to change settings. Every value has a defa
   [Testing AI assistants through a tunnel](docs/architecture/local-development.md#testing-ai-assistants-through-a-tunnel).
 - `CONTACT_EMAIL` is where visitors write to. The About, Privacy and Terms pages show it, and "Report a problem" writes to it. Without
   it the site names no address and has no such link.
+- `TRIP_PHOTOS_DIR` (local folder, default `data/trip-photos`) or `TRIP_PHOTOS_BUCKET`, `TRIP_PHOTOS_ACCESS_KEY_ID`, and
+  `TRIP_PHOTOS_SECRET_ACCESS_KEY` (private, encrypted, unversioned S3 bucket `ga-hunts-trip-photos`) store trip photos.
 
 ### Sign-in and the admin area
 

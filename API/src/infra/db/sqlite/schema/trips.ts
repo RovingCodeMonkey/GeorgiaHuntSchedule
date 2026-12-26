@@ -283,6 +283,54 @@ export const tripEvents = sqliteTable(
 );
 
 /**
+ * Photos attached to trip messages (trips, stage 3). `storage_key` is a random object key (`photos/<32-hex>`) and
+ * never leaves the API. `uploaded_at` is null while the slot says "Photo on its way".
+ */
+export const tripPhotos = sqliteTable(
+  'trip_photos',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    tripId: integer('trip_id')
+      .notNull()
+      .references(() => trips.id, { onDelete: 'cascade' }),
+    eventId: integer('event_id')
+      .notNull()
+      .references(() => tripEvents.id, { onDelete: 'cascade' }),
+    byId: text('by_id').references(() => user.id, { onDelete: 'set null' }),
+    position: integer('position').notNull(),
+    storageKey: text('storage_key').notNull().unique(),
+    width: integer('width').notNull(),
+    height: integer('height').notNull(),
+    alt: text('alt').notNull().default(''),
+    bytes: integer('bytes'),
+    thumbBytes: integer('thumb_bytes'),
+    uploadedAt: text('uploaded_at'),
+    createdAt: text('created_at').notNull(),
+  },
+  (t) => [
+    index('trip_photos_event_idx').on(t.eventId, t.position),
+    index('trip_photos_trip_idx').on(t.tripId, t.uploadedAt),
+    index('trip_photos_by_idx').on(t.byId),
+  ],
+);
+
+/**
+ * Pending storage deletions for removed photos. Deliberately has NO foreign key to `trips`, so deleting a trip,
+ * message, account, or 90-day-old trip never cascades away the work to delete its files from S3 or disk.
+ */
+export const photoDeletes = sqliteTable(
+  'photo_deletes',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    storageKey: text('storage_key').notNull().unique(),
+    createdAt: text('created_at').notNull(),
+    deliverAfter: text('deliver_after').notNull(),
+    attempts: integer('attempts').notNull().default(0),
+  },
+  (t) => [index('photo_deletes_deliver_idx').on(t.deliverAfter)],
+);
+
+/**
  * Where a phone was at a check-in, saved for a search. A table of its own, so no query for the log can pick it up by
  * mistake: only `loadSearches` (`trip-due.ts`) reads it, for someone 3 hours overdue. Deleted an hour after everyone is
  * home safe (`services/trips/due-timer.ts`).

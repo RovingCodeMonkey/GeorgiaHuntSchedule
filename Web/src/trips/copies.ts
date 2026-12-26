@@ -11,7 +11,15 @@ import { useUiStore } from '../state/ui';
 import { tripLandIds, type TripDto } from './core/plan';
 import { copyIsOver, savedList, type SavedTrip } from './core/waiting';
 import { waitedTooLong } from './core/waitingItem';
-import { dropCheckIns, dropTrips, savedTrips, saveTrip, waitingCheckIns } from './phoneStore';
+import {
+  dropCheckIns,
+  dropPhotoUploads,
+  dropTrips,
+  pendingPhotoUploads,
+  savedTrips,
+  saveTrip,
+  waitingCheckIns,
+} from './phoneStore';
 import { sendWaiting, tellCheckInNews } from './sendWaiting';
 import { cachedTrip, PHONE_USER_KEY, TRIP_KEY, tripLogQuery, tripQuery, TRIPS_KEY, type PhoneUser } from './useTrips';
 
@@ -166,6 +174,15 @@ export async function readyToSignOut(userId: string): Promise<boolean> {
 export async function emptyPhone(userId: string): Promise<void> {
   const mine = (await waitingCheckIns()).filter((i) => i.user_id === userId);
   await dropCheckIns(mine.map((i) => i.client_id));
+  const myUploads = (await pendingPhotoUploads()).filter((i) => i.userId === userId);
+  await dropPhotoUploads(myUploads.map((i) => i.key));
   tellCheckInNews(null);
   await dropCopies('all');
+  if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
+    void navigator.serviceWorker.ready
+      .then((reg) => {
+        reg.active?.postMessage({ type: 'drop-trip-photos' });
+      })
+      .catch(() => undefined);
+  }
 }

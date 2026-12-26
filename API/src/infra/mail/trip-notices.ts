@@ -7,7 +7,15 @@
 import { linkKeys } from '../../domain/link-keys.js';
 import type { MailMessage } from '../../domain/mail.js';
 import { TELL_MS } from '../../domain/trip-due.js';
-import { firstName, nameList, sayerName, tripClock, tripMoment, tripSentence } from '../../domain/trip-events.js';
+import {
+  TRIP_LOG_KEPT_DAYS,
+  firstName,
+  nameList,
+  sayerName,
+  tripClock,
+  tripMoment,
+  tripSentence,
+} from '../../domain/trip-events.js';
 import { followersTold, isAlone } from '../../domain/trip-followers.js';
 import type { NoticeFacts } from '../../domain/trip-notices.js';
 import { notHome } from '../../domain/trip-notices.js';
@@ -89,6 +97,22 @@ export function tripNoticeEmail(facts: NoticeFacts, links: NoticeLinks, now: Dat
         'What was said on a trip, and where phones were, is kept until everyone is home.',
       ],
       { label: 'Open the trip', url: tripLink },
+      TURN_OFF,
+    );
+  }
+
+  if (notice.kind === 'save_photos') {
+    if (trip.endedAt === null || (facts.photoCount ?? trip.photoCount ?? 0) === 0) return null;
+    const deleteOn = new Date(Date.parse(trip.endedAt) + TRIP_LOG_KEPT_DAYS * 24 * 60 * 60_000)
+      .toISOString()
+      .slice(0, 10);
+    return email(
+      `Save your photos from ${oneLine(trip.name)}`,
+      [
+        `Messages and photos from “${oneLine(trip.name)}” will be deleted on ${dayWords(deleteOn)} (90 days after everyone got home).`,
+        'Open the trip to download them as a ZIP file before they are removed.',
+      ],
+      { label: 'Save photos', url: `${tripLink}?tab=messages&save=photos` },
       TURN_OFF,
     );
   }
