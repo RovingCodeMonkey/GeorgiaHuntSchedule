@@ -54,11 +54,12 @@ import {
 } from '../../map/layers';
 import { typeBadgeProps } from '../../map/typeBadge';
 import {
+  EDGE_LABELS_SOURCE,
+  edgeLabelFeatures,
   emphasisOf,
   LABEL_LAYER_IDS,
   labelFeatures,
   LABELS_SOURCE,
-  namedOutlines,
   OUTLINE_EDGE_LABEL_LAYER,
   visibleLabels,
 } from '../../map/labels';
@@ -231,7 +232,11 @@ export default function HuntMap({
   const previewRing = previewedLand !== null && (!outlined.includes(previewedLand.id) || !pastDots);
   // One name per land in the results: inside its outline, else beside its dot.
   const labels = useMemo(() => labelFeatures(outlines?.features ?? [], features), [outlines, features]);
-  const outlineSource = useMemo(() => (outlines ? namedOutlines(outlines.features, byId) : null), [outlines, byId]);
+  const outlineData = useMemo(
+    () => (outlines ? { type: 'FeatureCollection' as const, features: [...outlines.features] } : null),
+    [outlines],
+  );
+  const edgeLabels = useMemo(() => edgeLabelFeatures(outlines?.features ?? [], byId), [outlines, byId]);
   const ring = useMemo(
     () => (searchPoint && radiusMiles !== undefined ? radiusRing(searchPoint, radiusMiles) : null),
     [searchPoint, radiusMiles],
@@ -417,7 +422,7 @@ export default function HuntMap({
         onSourceData={(event) => {
           if (!READOUT) return;
           // New results finished loading into the clustering worker: count again once drawn.
-          const counted = [LOCATIONS_SOURCE, OUTLINES_SOURCE, LABELS_SOURCE];
+          const counted = [LOCATIONS_SOURCE, OUTLINES_SOURCE, LABELS_SOURCE, EDGE_LABELS_SOURCE];
           if (counted.includes(event.sourceId) && event.isSourceLoaded) {
             mapRef.current?.getMap().once('idle', countRendered);
           }
@@ -440,11 +445,11 @@ export default function HuntMap({
         )}
 
         {/* Outlines first, so the dots and clusters draw on top of them. */}
-        {outlineSource && (
+        {outlineData && (
           <Source
             id={OUTLINES_SOURCE}
             type="geojson"
-            data={outlineSource}
+            data={outlineData}
             attribution={outlines?.sources.length ? `Boundaries: ${outlines.sources.join(', ')}` : undefined}
           >
             {shapeLayers.map((layer) => (
@@ -469,8 +474,8 @@ export default function HuntMap({
         <LandNames
           ref={landNames}
           labels={labels}
+          edgeLabels={edgeLabels}
           lands={byId}
-          outlined={outlined}
           readout={selection === null && !picking}
           marked={marked}
           scheme={scheme}

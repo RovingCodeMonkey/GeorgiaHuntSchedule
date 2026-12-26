@@ -4,11 +4,13 @@ import { Layer, Source, useMap, type LayerProps } from 'react-map-gl/maplibre';
 import type { HuntLocationFeature } from '../../api/client';
 import type { ColorScheme } from '../../map/basemaps';
 import {
+  EDGE_LABELS_SOURCE,
   edgeLabelLayer,
   emphasisOf,
   LABEL_LAYER_IDS,
   labelLayers,
   LABELS_SOURCE,
+  type edgeLabelFeatures,
   type labelFeatures,
 } from '../../map/labels';
 import { CLUSTER_LAYER, EDGED_STATE, OUTLINES_SOURCE } from '../../map/layers';
@@ -32,8 +34,8 @@ export interface LandNamesHandle {
 export function LandNames({
   ref,
   labels,
+  edgeLabels,
   lands,
-  outlined,
   readout,
   marked,
   scheme,
@@ -41,10 +43,10 @@ export function LandNames({
 }: {
   readonly ref: Ref<LandNamesHandle>;
   readonly labels: ReturnType<typeof labelFeatures>;
+  /** Straight outline runs for the results' edge labels, close in. */
+  readonly edgeLabels: ReturnType<typeof edgeLabelFeatures>;
   /** The results by land id, for the hovered land's name and type. */
   readonly lands: ReadonlyMap<number, HuntLocationFeature>;
-  /** The results whose outline is drawn: their edges carry their names, close in. */
-  readonly outlined: readonly number[];
   /** Whether the corner may name the hovered land (not while a popup is open or a location is being picked). */
   readonly readout: boolean;
   readonly marked: number | null;
@@ -70,7 +72,7 @@ export function LandNames({
 
   const emphasised = useMemo(() => emphasisOf(labels, land), [labels, land]);
   const layers = useMemo(() => labelLayers({ emphasised, scheme, basemap }), [emphasised, scheme, basemap]);
-  const edges = useMemo(() => edgeLabelLayer(outlined, scheme, basemap), [outlined, scheme, basemap]);
+  const edges = useMemo(() => edgeLabelLayer(scheme, basemap), [scheme, basemap]);
   // Names after the points in the tree, so the clusters exist to slide them under: they never take clicks (a click on
   // a name reaches the shape below) and stay under the dots and clusters.
   return (
@@ -80,7 +82,9 @@ export function LandNames({
           <Layer key={layer.id} {...layer} beforeId={CLUSTER_LAYER} />
         ))}
       </Source>
-      <EdgeNames layer={edges} />
+      <Source id={EDGE_LABELS_SOURCE} type="geojson" data={edgeLabels}>
+        <EdgeNames layer={edges} />
+      </Source>
       {/* Only for the eye: the list, the filters and the popup name every area too. */}
       {named && (
         <Paper className={classes.hovered} shadow="sm" px="xs" py={4} withBorder aria-hidden data-hovered-land>

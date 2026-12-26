@@ -7,6 +7,8 @@ import {
   BARE_LABEL_LAYER,
   bucketLayerId,
   EDGE_LABEL_FADE,
+  EDGE_LABELS_SOURCE,
+  edgeLabelFeatures,
   edgeLabelLayer,
   EMPHASIS_BARE_LABEL_LAYER,
   EMPHASIS_LABEL_LAYER,
@@ -20,11 +22,11 @@ import {
   labelLayers,
   labelName,
   labelOpacity,
-  namedOutlines,
   OUTLINE_EDGE_LABEL_LAYER,
+  straightRuns,
   visibleLabels,
 } from '../../src/map/labels';
-import { LOCATION_TYPE_COLORS, OUTLINES_SOURCE } from '../../src/map/layers';
+import { LOCATION_TYPE_COLORS } from '../../src/map/layers';
 
 const point = (id: number, name = `Land ${String(id)}`, type = 'WMA'): HuntLocationFeature => ({
   type: 'Feature',
@@ -191,19 +193,73 @@ describe('labelFeatures', () => {
   });
 });
 
+describe('straightRuns', () => {
+  it('splits a square into four whole sides', () => {
+    const square: [number, number][] = [
+      [-84, 33],
+      [-83.99, 33],
+      [-83.99, 33.01],
+      [-84, 33.01],
+      [-84, 33],
+    ];
+    const runs = straightRuns(square);
+    expect(runs).toHaveLength(4);
+    expect(runs.every((run) => run.length === 2)).toBe(true);
+  });
+
+  it('keeps a side whole when the ring starts in the middle of it', () => {
+    const ring: [number, number][] = [
+      [-83.995, 33],
+      [-83.99, 33],
+      [-83.99, 33.01],
+      [-84, 33.01],
+      [-84, 33],
+      [-83.995, 33],
+    ];
+    const runs = straightRuns(ring);
+    expect(runs).toHaveLength(4);
+    // The south side merges [-84, 33] -> [-83.995, 33] -> [-83.99, 33] into one run.
+    expect(runs.some((run) => run.length === 3 && run[0]?.[0] === -84 && run[2]?.[0] === -83.99)).toBe(true);
+  });
+
+  it('splits a curving shoreline so no run bends past the angle limit, and handles smooth rings', () => {
+    const arc: [number, number][] = [];
+    const steps = 24;
+    for (let i = 0; i <= steps; i++) {
+      const a = (i / steps) * Math.PI * 2;
+      arc.push([-84 + Math.cos(a) * 0.02, 33 + Math.sin(a) * 0.02]);
+    }
+    const runs = straightRuns(arc);
+    expect(runs.length).toBeGreaterThanOrEqual(8);
+    expect(runs.every((run) => run.length >= 2)).toBe(true);
+  });
+
+  it('drops tiny jagged segments below minLengthMeters', () => {
+    const tiny: [number, number][] = [
+      [-84, 33],
+      [-83.9999, 33],
+      [-83.9999, 33.0001],
+      [-84, 33.0001],
+      [-84, 33],
+    ];
+    expect(straightRuns(tiny)).toEqual([]);
+    expect(straightRuns([[-84, 33], [-83.99, 33]])).toEqual([]);
+  });
+});
+
 describe('names along the edges', () => {
-  const layer = edgeLabelLayer([1, 2], 'light', 'streets') as ZoomedLayer & {
+  const layer = edgeLabelLayer('light', 'streets') as ZoomedLayer & {
     readonly source: string;
-    readonly filter: unknown;
+    readonly filter?: unknown;
     readonly layout: Record<string, unknown>;
     readonly paint: Record<string, unknown>;
   };
 
-  it('follow the outlines of the lands in the results', () => {
-    expect(layer.source).toBe(OUTLINES_SOURCE);
-    expect(layer.layout['symbol-placement']).toBe('line');
+  it('centres labels along straight-run line features without needing a filter', () => {
+    expect(layer.source).toBe(EDGE_LABELS_SOURCE);
+    expect(layer.layout['symbol-placement']).toBe('line-center');
     expect(layer.layout['text-field']).toEqual(['get', 'name']);
-    expect(layer.filter).toEqual(['in', ['get', 'public_land_id'], ['literal', [1, 2]]]);
+    expect(layer.filter).toBeUndefined();
   });
 
   it('fade in as the biggest pieces lose the name inside them, and stay', () => {
@@ -220,19 +276,52 @@ describe('names along the edges', () => {
     for (const scheme of ['light', 'dark'] as const) {
       for (const basemap of ['streets', 'topo', 'satellite'] as const) {
         const inside = labelLayers({ emphasised: null, scheme, basemap })[0] as unknown as typeof layer;
-        const edge = edgeLabelLayer([1], scheme, basemap) as unknown as typeof layer;
+        const edge = edgeLabelLayer(scheme, basemap) as unknown as typeof layer;
         expect(edge.paint['text-color']).toEqual(inside.paint['text-color']);
         expect(edge.paint['text-halo-color']).toEqual(inside.paint['text-halo-color']);
       }
     }
   });
 
-  it('come from the results, for the lands in them', () => {
-    const lands = [outline(1), outline(9)];
-    const named = namedOutlines(lands, new Map([[1, point(1, 'Lake Seminole WMA (Outside of WMAS)')]]));
-    expect(named.features[0]?.properties).toMatchObject({ public_land_id: 1, name: 'Lake Seminole WMA' });
-    expect(named.features[1]).toBe(lands[1]);
-    expect(lands[0]?.properties).not.toHaveProperty('name');
+  it('builds line features only for lands in the results, including multi-polygon outlines', () => {
+    const square = [
+      [
+        [-84, 33],
+        [-83.99, 33],
+        [-83.99, 33.01],
+        [-84, 33.01],
+        [-84, 33],
+      ],
+    ];
+    const landOne: LandMapFeature = {
+      type: 'Feature',
+      id: 1,
+      geometry: { type: 'MultiPolygon', coordinates: [square] },
+      properties: { public_land_id: 1, location_type: 'WMA', labels: [] },
+    };
+    const landTwo: LandMapFeature = {
+      type: 'Feature',
+      id: 2,
+      geometry: { type: 'MultiPolygon', coordinates: [square] },
+      properties: { public_land_id: 2, location_type: 'Federal Land', labels: [] },
+    };
+    const omitted: LandMapFeature = {
+      type: 'Feature',
+      id: 9,
+      geometry: { type: 'MultiPolygon', coordinates: [square] },
+      properties: { public_land_id: 9, location_type: 'WMA', labels: [] },
+    };
+    const fc = edgeLabelFeatures(
+      [landOne, landTwo, omitted],
+      new Map([
+        [1, point(1, 'Lake Seminole WMA (Outside of WMAS)', 'WMA')],
+        [2, point(2, 'Savannah NWR', 'Federal Land')],
+      ]),
+    );
+    expect(fc.features).toHaveLength(8);
+    expect(fc.features.slice(0, 4).every((f) => f.properties.name === 'Lake Seminole WMA')).toBe(true);
+    expect(fc.features.slice(4).every((f) => f.properties.location_type === 'Federal Land')).toBe(true);
+    expect(fc.features.some((f) => f.properties.public_land_id === 9)).toBe(false);
   });
 });
 

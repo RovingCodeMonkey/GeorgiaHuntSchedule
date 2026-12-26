@@ -123,8 +123,8 @@ test('names an area along its edge once the name inside has faded', async ({ pag
       side = [(lon + next[0]) / 2, (lat + next[1]) / 2];
     }
   }
-  // At 13 the map lays the names out anew; at 12.5 its fixed tries along this outline all fall on bends.
-  const goal = Math.max(fadeBucket(fitZoom), 13);
+  // With straight-run edge labels (`symbol-placement: 'line-center'`), Blanton Creek's north side is named at 12.5.
+  const goal = Math.max(fadeBucket(fitZoom), 12.5);
   for (let i = 0; i < 20 && Number(await map.getAttribute('data-map-zoom')) < goal; i++) {
     const { x, y } = await onCanvas(map, canvas, side);
     const box = await canvas.boundingBox();
