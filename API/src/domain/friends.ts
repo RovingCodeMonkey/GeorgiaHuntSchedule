@@ -89,5 +89,7 @@ export const FriendProfileBodySchema = z.object({
   findable_by_name: z.boolean(),
   share_marks: z.boolean(),
   email_notices: z.boolean(),
+  allow_nearby_asks: z.boolean().optional(),
+  receive_nearby_asks: z.boolean().optional(),
 });
 export type FriendProfileInput = z.output<typeof FriendProfileBodySchema>;

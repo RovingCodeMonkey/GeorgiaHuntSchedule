@@ -212,6 +212,13 @@ const stopEmailsRoute = createRoute({
   component: lazyRouteComponent(() => import('../pages/trips/StopEmailsPage'), 'StopEmailsPage'),
 });
 
+/** Stop an active nearby ask from the overdue person's owner email link (signed key in hash). */
+const stopAskRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/t/stop-ask',
+  component: lazyRouteComponent(() => import('../pages/trips/StopAskPage'), 'StopAskPage'),
+});
+
 // ----- Signed-in pages -------------------------------------------------------------------------
 
 /**
@@ -244,6 +251,13 @@ const signedInRoute = createRoute({
     return { user: me.user };
   },
   component: Outlet,
+});
+
+/** "Have you seen Sam?" page for an opted-in nearby hunter (signed in, lazy). */
+const seenRoute = createRoute({
+  getParentRoute: () => signedInRoute,
+  path: '/trips/seen/$askId',
+  component: lazyRouteComponent(() => import('../pages/trips/SeenPage'), 'SeenPage'),
 });
 
 const accountRoute = createRoute({
@@ -498,12 +512,14 @@ const routeTree = rootRoute.addChildren([
   answerRoute,
   planRoute,
   stopEmailsRoute,
+  stopAskRoute,
   signedInRoute.addChildren([
     accountRoute,
     linkAssistantRoute,
     tripsRoute,
     newTripRoute,
     tripRoute,
+    seenRoute,
     friendsRoute,
     adminRoute.addChildren([
       adminHomeRoute,

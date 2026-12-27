@@ -58,6 +58,9 @@ export const NOTICE_KINDS = [
   'phone_wrong',
   'message',
   'save_photos',
+  'nearby_ask',
+  'nearby_clear',
+  'sighting',
 ] as const;
 export type NoticeKind = (typeof NOTICE_KINDS)[number];
 
@@ -121,6 +124,19 @@ export interface NoticeFacts {
   readonly unreadMessages: number;
   /** Number of uploaded photos still on the trip (for `save_photos` email). */
   readonly photoCount?: number;
+  /** Details for `nearby_ask` and `nearby_clear` notices (never contains last name, phone, full tag, trip name, or exact coords). */
+  readonly nearby?: NearbyNoticeInfo | null;
+}
+
+export interface NearbyNoticeInfo {
+  readonly askId: number;
+  readonly firstName: string;
+  readonly areaLabel: string;
+  readonly overdueSince: string;
+  readonly vehicleLine: string;
+  readonly requesterLabel: string;
+  readonly recipientCount: number;
+  readonly status: 'open' | 'cleared' | 'stopped';
 }
 
 /** What a step of the timer sends, and to whom. */
@@ -167,6 +183,10 @@ export function notHome(trip: TripState): TripPerson[] {
 function isWanted(facts: NoticeFacts): boolean {
   const { notice, to, follower } = facts;
   if (notice.kind === 'message') return notice.channel === 'push' && to.device !== null && !facts.muted;
+  if (notice.kind === 'nearby_ask' || notice.kind === 'nearby_clear') {
+    if (notice.channel === 'push') return to.device !== null;
+    return !to.hasPhone;
+  }
   const optional = OPTIONAL.has(notice.kind);
   if (notice.channel === 'push') return to.device !== null && (to.wantsCheckIns || !optional);
   if (follower?.emailsStopped === true) return false;
@@ -176,13 +196,21 @@ function isWanted(facts: NoticeFacts): boolean {
 /** Whether a notice is still true, and still for this person. */
 export function noticeStands(facts: NoticeFacts): boolean {
   const { notice, trip, event, follower } = facts;
-  if (!facts.to.usable || !goingMember(trip, notice.toId)) return false;
+  if (!facts.to.usable) return false;
+  if (notice.kind === 'nearby_ask') {
+    return isWanted(facts) && facts.nearby?.status === 'open';
+  }
+  if (notice.kind === 'nearby_clear') {
+    return isWanted(facts) && facts.nearby !== undefined && facts.nearby !== null && facts.nearby.status !== 'open';
+  }
+  if (!goingMember(trip, notice.toId)) return false;
   if (notice.followerId !== null && (!follower || !stillFollows(trip, follower))) return false;
   if (!isWanted(facts)) return false;
   if (notice.kind === 'following') return follower !== null;
   if (notice.kind === 'not_home') return trip.endedAt === null && notHome(trip).length > 0;
   if (notice.kind === 'save_photos') return trip.endedAt !== null && (facts.photoCount ?? trip.photoCount ?? 0) > 0;
   if (notice.aboutId === null) return false;
+  if (notice.kind === 'sighting') return event?.kind === 'sighting' && !event.removed;
   const due = dueIn(trip, notice.aboutId);
   // Whoever was told hears that it is over, also when the person then left the trip or is being asked about a new time.
   // Not once the others are told of that one too: "is OK" after it would be wrong.

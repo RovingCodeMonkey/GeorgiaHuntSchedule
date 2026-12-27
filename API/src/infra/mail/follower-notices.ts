@@ -88,6 +88,15 @@ export function followerNoticeEmail(facts: NoticeFacts, links: NoticeLinks, now:
     }
     case 'phone_wrong':
       return email(`${full} isn’t home yet`, phoneWrongLines(first));
+    case 'sighting': {
+      const [line] = followed.lines;
+      if (!line) return null;
+      return email(`Possible sighting of ${first}`, [
+        tripSentence(line, (iso) => tripClock(iso, now)) ?? `Someone nearby reported a sighting of ${first}.`,
+        ...(event?.note ? [`Note: ${oneLine(event.note)}`] : []),
+        'This does not end the overdue alarm. Call 911 if you believe something is wrong.',
+      ]);
+    }
     default:
       return null;
   }

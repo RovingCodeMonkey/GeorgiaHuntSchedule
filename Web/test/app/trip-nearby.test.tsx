@@ -1,0 +1,274 @@
+/**
+ * Stage 4 ("Have you seen Sam?") UI tests:
+ * - Account friend settings include explicit opt-in switches (`allow_nearby_asks`, `receive_nearby_asks`)
+ * - MissingPanel shows "Ask other groups" when eligible and opens AskSheet with recipient count and privacy note
+ * - SeenPage displays minimal info, submits sighting, and supports Report modal
+ * - StopAskPage reads `#<key>` from hash and posts to `/api/nearby/stop`
+ */
+import type { NearbyAskViewDto } from '@ga-hunts/api/rpc';
+import { notifications } from '@mantine/notifications';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
+import { setupServer } from 'msw/node';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { App } from '../../src/app/App';
+import { createQueryClient } from '../../src/app/providers';
+import { createAppRouter } from '../../src/app/router';
+import {
+  freeDaysHandlers,
+  friendsHandler,
+  INVITE_CONFIG,
+  invitesHandlers,
+  marksHandlers,
+  meHandler,
+  meUser,
+} from '../msw/auth';
+import { DALE, person, SAM, samTrip, tripHandlers, type Sent } from '../msw/trips';
+
+vi.mock('../../src/components/trips/TripMap', () => ({ default: () => <div>Trip map</div> }));
+
+const sent: Sent[] = [];
+const server = setupServer(meHandler());
+
+beforeAll(() => {
+  server.listen({ onUnhandledFrame: 'error' });
+});
+afterEach(() => {
+  act(() => {
+    notifications.clean();
+  });
+  server.resetHandlers();
+  sent.length = 0;
+  window.history.replaceState(null, '', '/');
+});
+afterAll(() => {
+  server.close();
+});
+
+function renderAt(url: string): void {
+  render(<App router={createAppRouter(url)} queryClient={createQueryClient({ retry: false })} />);
+}
+
+describe('nearby asks UI', () => {
+  it('shows explicit opt-in switches (default off) on Account -> Friends', async () => {
+    let savedBody: Record<string, unknown> | null = null;
+    server.use(
+      meHandler({ config: INVITE_CONFIG, user: meUser({ id: SAM.id, role: 'user', staff: false, name: SAM.name }) }),
+      http.get('*/api/me/profile', () =>
+        HttpResponse.json({
+          phone: null,
+          findable_by_name: false,
+          share_marks: true,
+          email_notices: true,
+          allow_nearby_asks: false,
+          receive_nearby_asks: false,
+        }),
+      ),
+      http.put('*/api/me/profile', async ({ request }) => {
+        savedBody = (await request.json()) as Record<string, unknown>;
+        return HttpResponse.json(savedBody);
+      }),
+      http.get('*/api/auth/list-accounts', () => HttpResponse.json([])),
+      http.get('*/api/auth/list-sessions', () => HttpResponse.json([])),
+      http.get('*/api/hunts/filters', () =>
+        HttpResponse.json({ seasons: [2026], animals: [], weapons: [], locations: [], counties: [], specs: [] }),
+      ),
+      http.get('*/api/me/notifications', () =>
+        HttpResponse.json({ key: null, on: false, check_ins: true, devices: 0 }),
+      ),
+      http.get('*/api/me/home-shortcut', () => HttpResponse.json({ shortcut: null })),
+      http.get('*/api/me/assistants', () => HttpResponse.json({ assistants: [] })),
+      ...marksHandlers().handlers,
+      ...freeDaysHandlers().handlers,
+      ...invitesHandlers().handlers,
+      friendsHandler(),
+    );
+
+    const user = userEvent.setup();
+    renderAt('/account');
+
+    const allow = await screen.findByLabelText(/Let others ask nearby groups if I’m overdue/i);
+    const receive = screen.getByLabelText(/Let nearby groups ask me if someone is overdue/i);
+    expect(allow).not.toBeChecked();
+    expect(receive).not.toBeChecked();
+
+    await user.click(allow);
+    await user.click(receive);
+    await user.click(screen.getByRole('button', { name: 'Save friend settings' }));
+
+    await waitFor(() => {
+      expect(savedBody).toMatchObject({ allow_nearby_asks: true, receive_nearby_asks: true });
+    });
+  });
+
+  it('opens AskSheet from MissingPanel and sends a nearby request', async () => {
+    let posted = false;
+    const t = samTrip({
+      me: person(DALE, { role: 'member' }),
+      people: [person(SAM, { role: 'maker' }), person(DALE, { role: 'member' })],
+      now: [
+        {
+          user_id: SAM.id,
+          state: 'leaving',
+          place: { kind: 'words', item_id: null, name: 'Trailhead', area: null },
+          since: new Date(Date.now() - 6 * 3600_000).toISOString(),
+          back_by: new Date(Date.now() - 4 * 3600_000).toISOString(),
+          heard: null,
+          received_at: null,
+          by_phone: false,
+          vehicle: null,
+          late: {
+            what: 'back',
+            at: new Date(Date.now() - 4 * 3600_000).toISOString(),
+            place: null,
+            asked_at: new Date(Date.now() - 4 * 3600_000).toISOString(),
+            overdue_at: new Date(Date.now() - 3 * 3600_000).toISOString(),
+            told_at: new Date(Date.now() - 3600_000).toISOString(),
+            search: {
+              phone: { lat: 33.5, lon: -83.5, accuracy_m: 15, at: new Date(Date.now() - 6 * 3600_000).toISOString() },
+              counties: ['Greene'],
+              last_online_at: null,
+              contact: { phone: '+14045550199', vehicle: 'White F-150', tag: 'GA-1234' },
+              nearby_ask: null,
+              sightings: [],
+              can_ask_nearby: true,
+            },
+          },
+        },
+      ],
+    });
+    server.use(
+      meHandler({ config: INVITE_CONFIG, user: meUser({ id: DALE.id, role: 'user', staff: false, name: DALE.name }) }),
+      ...tripHandlers(() => t, sent),
+      http.get('*/api/trips/:id/people/:userId/ask', () =>
+        HttpResponse.json({
+          eligible: true,
+          reason: null,
+          code: null,
+          first_name: 'Sam',
+          area_label: 'Greene County',
+          overdue_since: new Date(Date.now() - 4 * 3600_000).toISOString(),
+          vehicle_line: 'White F-150, tag ending 234',
+          other_groups: 2,
+          hunters: 1,
+          recipient_count: 3,
+          existing_ask_id: null,
+        }),
+      ),
+      http.post('*/api/trips/:id/people/:userId/ask', () => {
+        posted = true;
+        return HttpResponse.json({ ask_id: 9, recipient_count: 3, other_groups: 2, hunters: 1 });
+      }),
+      http.get('*/api/public-lands/:id', () => HttpResponse.json(null)),
+      ...marksHandlers().handlers,
+      ...freeDaysHandlers().handlers,
+      ...invitesHandlers().handlers,
+      friendsHandler(),
+    );
+
+    const user = userEvent.setup();
+    renderAt('/trips/5');
+
+    await user.click(await screen.findByRole('button', { name: 'Ask other groups' }));
+    const dialog = await screen.findByRole('dialog', { name: /Ask other groups near Greene County/i });
+    expect(dialog).toHaveTextContent('2 other groups and 1 hunter');
+    expect(dialog).toHaveTextContent('White F-150, tag ending 234');
+    await user.click(within(dialog).getByRole('button', { name: 'Send request' }));
+
+    await waitFor(() => {
+      expect(posted).toBe(true);
+    });
+  });
+
+  it('renders SeenPage, submits a sighting answer, and submits a report', async () => {
+    const baseAsk: NearbyAskViewDto = {
+      id: 7,
+      status: 'open',
+      first_name: 'Sam',
+      area_label: 'Greene County',
+      overdue_since: '2026-12-27T14:00:00.000Z',
+      vehicle_line: 'White F-150, tag ending 234',
+      requested_by_kind: 'member',
+      requested_at: '2026-12-27T17:00:00.000Z',
+      closed_at: null,
+      my_answer: null,
+      reported: false,
+    };
+    let answered: { saw: string; place_words?: string } | null = null;
+    let reportedReason: string | null = null;
+    server.use(
+      meHandler({ config: INVITE_CONFIG, user: meUser({ id: 'will', role: 'user', staff: false, name: 'Will' }) }),
+      http.get('*/api/nearby/7', () => HttpResponse.json({ ask: baseAsk })),
+      http.post('*/api/nearby/7', async ({ request }) => {
+        answered = (await request.json()) as { saw: string; place_words?: string };
+        return HttpResponse.json({
+          saved: true,
+          ask: {
+            ...baseAsk,
+            my_answer: {
+              saw: answered.saw as 'person' | 'vehicle' | 'neither',
+              at: '2026-12-27T18:00:00.000Z',
+              place_words: answered.place_words ?? '',
+              note: '',
+              answered_at: '2026-12-27T18:00:00.000Z',
+            },
+          },
+        });
+      }),
+      http.post('*/api/nearby/7/report', async ({ request }) => {
+        const body = (await request.json()) as { reason: string };
+        reportedReason = body.reason;
+        return HttpResponse.json({ reported: true });
+      }),
+      ...marksHandlers().handlers,
+      ...freeDaysHandlers().handlers,
+      ...invitesHandlers().handlers,
+      friendsHandler(),
+    );
+
+    const user = userEvent.setup();
+    renderAt('/trips/seen/7');
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Have you seen Sam?' })).toBeInTheDocument();
+    expect(screen.getByText(/Greene County/)).toBeInTheDocument();
+    await user.click(screen.getByLabelText('I saw their vehicle'));
+    await user.type(screen.getByLabelText(/Where\?/i), 'Gate 4');
+    await user.click(screen.getByRole('button', { name: 'Send answer' }));
+
+    await waitFor(() => {
+      expect(answered).toMatchObject({ saw: 'vehicle', place_words: 'Gate 4' });
+    });
+    expect(await screen.findByText(/Saw their vehicle/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Report this request' }));
+    const reportDialog = await screen.findByRole('dialog', { name: 'Report this request' });
+    await user.type(within(reportDialog).getByLabelText(/Why are you reporting/i), 'Spam');
+    await user.click(within(reportDialog).getByRole('button', { name: 'Send report' }));
+
+    await waitFor(() => {
+      expect(reportedReason).toBe('Spam');
+    });
+  });
+
+  it('stops a request on StopAskPage using the signed key in the URL hash', async () => {
+    let sentKey: string | null = null;
+    server.use(
+      meHandler(),
+      http.post('*/api/nearby/stop', async ({ request }) => {
+        const body = (await request.json()) as { key: string };
+        sentKey = body.key;
+        return HttpResponse.json({ stopped: true, already_closed: false });
+      }),
+    );
+
+    const user = userEvent.setup();
+    renderAt('/t/stop-ask#signed-stop-key-123');
+
+    await user.click(await screen.findByRole('button', { name: 'Stop this request' }));
+    await waitFor(() => {
+      expect(sentKey).toBe('signed-stop-key-123');
+    });
+    expect(await screen.findByText(/Stopped\. Everyone who was asked has been sent an update\./)).toBeInTheDocument();
+  });
+});

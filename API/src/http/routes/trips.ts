@@ -70,6 +70,7 @@ import type { FriendDto } from './friends.js';
 import { dueAnswerInput } from './answers.js';
 import { heardInput } from './follow-dto.js';
 import { MARK_WRITE_LIMIT } from './me.js';
+import { previewDto, type NearbyAskCreateResponse, type NearbyAskPreviewDto } from './nearby.js';
 import {
   contactDto,
   eventDto,
@@ -160,6 +161,8 @@ export interface TripDto {
   readonly muted: boolean;
   readonly unread: number;
   readonly photo_count: number;
+  readonly allow_nearby_asks: boolean;
+  readonly nearby_asks_enabled: boolean;
 }
 
 /** Someone who follows the signed-in user on a trip (`routes/trip-followers.ts`). */
@@ -397,6 +400,8 @@ const tripDto = (t: VisibleTrip, sign: (f: TripFollowerState) => string | null):
   muted: t.muted,
   unread: t.unread,
   photo_count: t.photoCount,
+  allow_nearby_asks: t.allowNearbyAsks,
+  nearby_asks_enabled: true,
 });
 
 const summaryDto = (s: TripSummary): TripSummaryDto => ({
@@ -421,7 +426,8 @@ export async function viewOf(c: Context<AppEnv>, tripId: number): Promise<TripDt
   const view = state && visibleTrip(state, { userId });
   if (!view) return null;
   const keys = config.auth && linkKeys(config.auth);
-  return tripDto(view, (f) => keys?.sign('follow', f.id, f.nonce) ?? null);
+  const dto = tripDto(view, (f) => keys?.sign('follow', f.id, f.nonce) ?? null);
+  return { ...dto, nearby_asks_enabled: config.nearbyAsks };
 }
 
 /** A change's answer, typed for the RPC client: the trip, or 409 with the current trip. */
@@ -971,6 +977,42 @@ export const tripRoutes = new Hono<AppEnv>()
       return c.json<TripCheckInResponse>({ trip, check_in: { id } });
     },
   )
+  .get('/:tripId/people/:userId/ask', zValidator('param', TripPersonParamSchema, rejectInvalid), async (c) => {
+    const { tripId, userId } = c.req.valid('param');
+    const preview = await c.var.deps.stores.nearby.preview(
+      tripId,
+      userId,
+      { kind: 'member', userId: c.var.session.user.id },
+      { enabled: c.var.deps.config.nearbyAsks, now: new Date() },
+    );
+    return c.json<NearbyAskPreviewDto>(previewDto(preview));
+  })
+  .post(
+    '/:tripId/people/:userId/ask',
+    sendLimit,
+    writeLimit,
+    zValidator('param', TripPersonParamSchema, rejectInvalid),
+    async (c) => {
+      const { tripId, userId } = c.req.valid('param');
+      const created = await c.var.deps.stores.nearby.create(
+        tripId,
+        userId,
+        { kind: 'member', userId: c.var.session.user.id },
+        { enabled: c.var.deps.config.nearbyAsks, now: new Date() },
+      );
+      if (created.ownerEmail && c.var.deps.auth) {
+        await c.var.deps.auth.sendOwnerNearbyAskNotice(created.ownerEmail);
+      }
+      const trip = await viewOf(c, tripId);
+      if (trip) c.var.deps.tripLive?.broadcastNews(tripId, trip.rev);
+      return c.json<NearbyAskCreateResponse>({
+        ask_id: created.id,
+        recipient_count: created.recipientCount,
+        other_groups: created.otherGroups,
+        hunters: created.hunters,
+      });
+    },
+  )
   .put(
     '/:tripId/me/vehicle',
     writeLimit,
@@ -1102,9 +1144,9 @@ export const tripRoutes = new Hono<AppEnv>()
     zValidator('json', TripMeBodySchema, rejectInvalid),
     async (c) => {
       const { tripId } = c.req.valid('param');
-      const { home_by: homeBy, ...body } = c.req.valid('json');
+      const { home_by: homeBy, allow_nearby_asks: allowNearbyAsks, ...body } = c.req.valid('json');
       const before = await c.var.deps.stores.trips.get(tripId, c.var.session.user.id);
-      await c.var.deps.stores.trips.setMe(tripId, c.var.session.user.id, { ...body, homeBy });
+      await c.var.deps.stores.trips.setMe(tripId, c.var.session.user.id, { ...body, homeBy, allowNearbyAsks });
       if (body.status === 'left' || body.status === 'declined') {
         c.var.deps.tripLive?.kickFromTrip(tripId, c.var.session.user.id);
       }

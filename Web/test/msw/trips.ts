@@ -148,6 +148,9 @@ export const SEARCH: NonNullable<TripLateDto['search']> = {
   counties: ['Seminole'],
   last_online_at: null,
   contact: { phone: '+14045550142', vehicle: 'White Ford F-150', tag: 'ABC 1234' },
+  nearby_ask: null,
+  sightings: [],
+  can_ask_nearby: false,
 };
 
 /** "Are you back?", asked at 6:30 PM on Dec 27. */
@@ -209,6 +212,8 @@ export function samTrip(over: Partial<TripDto> = {}): TripDto {
     muted: false,
     unread: 0,
     photo_count: 0,
+    allow_nearby_asks: false,
+    nearby_asks_enabled: true,
     ...over,
   };
 }
@@ -292,6 +297,7 @@ export function followed(over: Partial<FollowDto> = {}): FollowDto {
     ],
     can_say_heard: false,
     gets_notices: true,
+    nearby_asks_enabled: true,
     ...over,
   };
 }

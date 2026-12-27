@@ -58,7 +58,14 @@ export function accountHandlers(user: MeUser) {
       HttpResponse.json([{ id: 'a1', accountId: user.id, providerId: 'credential', userId: user.id }]),
     ),
     http.get('*/api/me/profile', () =>
-      HttpResponse.json({ phone: null, findable_by_name: false, share_marks: true, email_notices: true }),
+      HttpResponse.json({
+        phone: null,
+        findable_by_name: false,
+        share_marks: true,
+        email_notices: true,
+        allow_nearby_asks: false,
+        receive_nearby_asks: false,
+      }),
     ),
     http.get('*/api/me/home-shortcut', () => HttpResponse.json({ shortcut: null })),
     http.get('*/api/auth/list-sessions', () =>

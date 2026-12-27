@@ -18,8 +18,11 @@ import type { SqliteDb } from './client.js';
 import { devicesOf } from './device-store.js';
 import { usable } from './friend-store.js';
 import { settle } from './lookups.js';
+import { firstName } from '../../../domain/trip-events.js';
 import {
   outbox,
+  nearbyAsks,
+  nearbyRecipients,
   photoDeletes,
   tripDue,
   tripEvents,
@@ -128,6 +131,44 @@ export class SqliteOutboxStore implements OutboxStore {
       const unreadMessages = member
         ? trip.messages.filter((m) => m.rev > member.seenRev && m.byId !== row.toId).length
         : 0;
+      let nearby: NoticeFacts['nearby'] = null;
+      if ((row.kind === 'nearby_ask' || row.kind === 'nearby_clear') && row.nonce !== null) {
+        const ask = this.db
+          .select({
+            ask: nearbyAsks,
+            aboutName: user.name,
+            reqName: sql<string | null>`(select name from user where id = ${nearbyAsks.requestedBy})`,
+          })
+          .from(nearbyAsks)
+          .innerJoin(user, eq(user.id, nearbyAsks.aboutId))
+          .where(eq(nearbyAsks.nonce, row.nonce))
+          .get();
+        if (ask) {
+          const recCount =
+            this.db
+              .select({ c: sql<number>`count(*)` })
+              .from(nearbyRecipients)
+              .where(eq(nearbyRecipients.askId, ask.ask.id))
+              .get()?.c ?? 0;
+          nearby = {
+            askId: ask.ask.id,
+            firstName: firstName(ask.aboutName),
+            areaLabel: ask.ask.areaName,
+            overdueSince: ask.ask.overdueSince,
+            vehicleLine: ask.ask.vehicleSummary,
+            requesterLabel:
+              ask.ask.requestedByKind === 'auto'
+                ? 'The site'
+                : ask.reqName
+                  ? firstName(ask.reqName)
+                  : ask.ask.requestedByKind === 'follower'
+                    ? 'Their family'
+                    : 'Their group',
+            recipientCount: recCount,
+            status: ask.ask.status,
+          };
+        }
+      }
       return {
         notice: toNotice(row),
         to,
@@ -139,6 +180,7 @@ export class SqliteOutboxStore implements OutboxStore {
         muted: member?.muted ?? false,
         unreadMessages,
         photoCount: trip.photoCount ?? 0,
+        nearby,
       };
     });
   }
@@ -229,9 +271,7 @@ export class SqliteOutboxStore implements OutboxStore {
     });
   }
 
-  clearOldTrips(
-    now: Date,
-  ): Promise<{
+  clearOldTrips(now: Date): Promise<{
     readonly events: number;
     readonly people: number;
     readonly followers: number;
@@ -262,6 +302,7 @@ export class SqliteOutboxStore implements OutboxStore {
         if (overIds.length === 0) return { events: 0, people: 0, followers, photos: 0 };
         const photos = enqueueTripPhotosTx(tx, overIds);
         tx.delete(outbox).where(inArray(outbox.tripId, overIds)).run();
+        tx.delete(nearbyAsks).where(inArray(nearbyAsks.tripId, overIds)).run();
         tx.delete(tripDue).where(inArray(tripDue.tripId, overIds)).run();
         tx.delete(tripVehicles).where(inArray(tripVehicles.tripId, overIds)).run();
         // Phone places and trip_photos go with their lines (photos queued above & by trigger).

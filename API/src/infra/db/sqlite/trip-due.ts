@@ -33,6 +33,7 @@ import { devicesOf } from './device-store.js';
 import type { SqliteTx } from './lookups.js';
 import { outbox, tripDue, tripEvents, tripFollowers, tripItems, tripMembers, trips, type DueBefore } from './schema.js';
 import { toDue } from './trip-due-state.js';
+import { closeForPersonTx } from './nearby-store.js';
 import { loadLatestEvents, loadTripEvents, toColumns } from './trip-log.js';
 import { loadTripState } from './trip-state.js';
 
@@ -221,6 +222,9 @@ export function settleDue(
     .run();
   if (!ended || !cause || !('eventId' in cause)) return none;
 
+  // Close any open nearby asks for this person and notify the exact recipients that they are OK.
+  closeForPersonTx(tx, tripId, userId, 'cleared', now);
+
   const told = tx
     .select({ toId: outbox.toId, followerId: outbox.followerId, outcome: outbox.outcome })
     .from(outbox)
@@ -373,6 +377,7 @@ export function moveHomeBys(tx: SqliteTx, state: TripState, dates: DayRange, now
 }
 
 export function forgetDue(tx: SqliteTx, tripId: number, userId: string): void {
+  closeForPersonTx(tx, tripId, userId, 'stopped', new Date());
   tx.delete(tripDue)
     .where(and(eq(tripDue.tripId, tripId), eq(tripDue.userId, userId)))
     .run();
@@ -383,6 +388,7 @@ export function forgetDue(tx: SqliteTx, tripId: number, userId: string): void {
         eq(outbox.tripId, tripId),
         isNotNull(outbox.deliverAfter),
         ne(outbox.kind, 'clear'),
+        ne(outbox.kind, 'nearby_clear'),
         or(eq(outbox.aboutId, userId), eq(outbox.toId, userId)),
       ),
     )

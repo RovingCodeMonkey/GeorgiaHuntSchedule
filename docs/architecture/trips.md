@@ -233,6 +233,17 @@ Client (`live.ts`, pure TypeScript) reconnects with 1–60 s backoff (0–5 s af
 5 s `say` fallback to stage 2's offline queue using the same `client_id`, and permanent stop on `4401`/`4404`.
 `MessagesTab` and `PeopleTab` show green dots paired with text (`"Online"`), and typing dots stand still under reduced motion.
 
+Migration `0054_nearby_asks` adds `allow_nearby_asks` and `receive_nearby_asks` (both default `0`) on `user_settings`,
+plus `nearby_asks`, `nearby_recipients`, and `nearby_answers` (all in `PRIVATE_TABLES`). Pure rules live in
+`API/src/domain/nearby.ts` (`@ga-hunts/api/nearby`) and storage in `API/src/infra/db/sqlite/nearby-store.ts`.
+Dec 23 safeguards: explicit opt-in on both sides, at least 2 confirmed going members (no solo trips), account at least
+7 days old, own check-in phone place in the area, 10-mile radius cap when outside public land (no county-wide fallback),
+1 ask per person per 24 h, max 3 alerts/day per recipient, max 100 recipients per ask, and `NEARBY_ASKS=off` kill
+switch. Groups/followers can ask from 3 h overdue (`DUE_STEP.told`); `due-timer.ts` auto-asks at 24 h (`told_at + 21 h`).
+Every ask emails the overdue person a signed `/t/stop-ask#<key>` link (`stop_ask` purpose). Sightings append
+`kind = 'sighting'` to `trip_events`, notify members and told followers, and never end an overdue alarm. All-clears go
+to the exact `nearby_recipients` list (`nearby_clear`).
+
 - **`rev`:** every write adds one to `trips.rev` and stamps what it changed: `plan_rev` for people and plans,
   `info_rev` for the name and dates, `trip_items.rev` for a plan. A change names the `rev` it was made on; a later
   change by someone else is a `StaleChangeError`, which the routes answer 409 `STALE` with the current trip.

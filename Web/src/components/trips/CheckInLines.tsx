@@ -7,6 +7,7 @@ import {
   IconCircleCheck,
   IconClockExclamation,
   IconDeviceMobile,
+  IconEye,
   IconHome,
   IconMapPinFilled,
   IconShieldCheck,
@@ -36,6 +37,8 @@ export function LineIcon({ kind }: { readonly kind: string }): JSX.Element {
       return <IconDeviceMobile {...props} />;
     case 'told':
       return <IconAlertTriangle {...props} color="var(--mantine-color-red-text)" />;
+    case 'sighting':
+      return <IconEye {...props} color="var(--mantine-color-blue-text)" />;
     default:
       return <span aria-hidden style={{ width: 18, flexShrink: 0 }} />;
   }

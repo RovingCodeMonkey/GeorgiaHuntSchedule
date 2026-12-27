@@ -16,6 +16,8 @@ const schema = z.object({
   findable_by_name: z.boolean(),
   share_marks: z.boolean(),
   email_notices: z.boolean(),
+  allow_nearby_asks: z.boolean(),
+  receive_nearby_asks: z.boolean(),
 });
 type Values = z.infer<typeof schema>;
 
@@ -82,6 +84,18 @@ function FriendSettingsForm({ profile }: { readonly profile: FriendProfile }): J
           description="Emails about someone overdue on a trip with you always come."
           key={form.key('email_notices')}
           {...form.getInputProps('email_notices', { type: 'checkbox' })}
+        />
+        <Switch
+          label="Let others ask nearby groups if I’m overdue"
+          description="Off by default. Requires at least 2 confirmed members on the trip, a saved check-in location from your phone, and only shares your first name, general area, and short vehicle description."
+          key={form.key('allow_nearby_asks')}
+          {...form.getInputProps('allow_nearby_asks', { type: 'checkbox' })}
+        />
+        <Switch
+          label="Let nearby groups ask me if someone is overdue"
+          description="Off by default. At most 3 requests a day when another opted-in group is hunting the same public land or within 10 miles of your pin."
+          key={form.key('receive_nearby_asks')}
+          {...form.getInputProps('receive_nearby_asks', { type: 'checkbox' })}
         />
         <Group>
           <Button type="submit" variant="default" loading={busy}>

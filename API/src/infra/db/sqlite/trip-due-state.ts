@@ -1,9 +1,19 @@
 /** Reads the times being watched on a trip, and where those three hours overdue were last. */
 import { and, desc, eq, inArray, isNotNull, isNull, sql } from 'drizzle-orm';
-import { DUE_STEP, type TripDueState, type TripSearchState } from '../../../domain/trip-due.js';
+import { DUE_STEP, type TripDueState, type TripSearchState, type TripSightingState } from '../../../domain/trip-due.js';
 import { statusOf, type TripEventState, type TripVehicleState } from '../../../domain/trip-events.js';
-import type { TripItemState } from '../../../domain/trips.js';
-import { counties, publicLandCounties, tripDue, tripEvents, tripMembers, tripPhonePlaces } from './schema.js';
+import type { TripItemState, TripMemberState } from '../../../domain/trips.js';
+import { canAskNearbyFor, loadNearbyAskSummary } from './nearby-store.js';
+import {
+  counties,
+  nearbyAnswers,
+  nearbyAsks,
+  publicLandCounties,
+  tripDue,
+  tripEvents,
+  tripMembers,
+  tripPhonePlaces,
+} from './schema.js';
 import { sinceJoining, type TripDb } from './trip-log.js';
 
 type DueRow = typeof tripDue.$inferSelect;
@@ -100,8 +110,10 @@ export function loadSearches(
     readonly latest: readonly TripEventState[];
     readonly items: readonly TripItemState[];
     readonly vehicles: readonly TripVehicleState[];
+    readonly members: readonly TripMemberState[];
   },
 ): Map<string, TripSearchState> {
+  const goingMembersCount = trip.members.filter((m) => m.status === 'going').length;
   const searches = new Map<string, TripSearchState>();
   for (const due of trip.dues) {
     if (due.step !== DUE_STEP.told) continue;
@@ -124,11 +136,49 @@ export function loadSearches(
       .from(tripMembers)
       .where(and(eq(tripMembers.tripId, tripId), eq(tripMembers.userId, userId)))
       .get();
+    const sightings: TripSightingState[] = db
+      .select({
+        id: nearbyAnswers.id,
+        askId: nearbyAnswers.askId,
+        saw: nearbyAnswers.saw,
+        who: nearbyAnswers.responderFirstName,
+        at: nearbyAnswers.at,
+        lat: nearbyAnswers.lat,
+        lon: nearbyAnswers.lon,
+        placeWords: nearbyAnswers.placeWords,
+        note: nearbyAnswers.note,
+      })
+      .from(nearbyAnswers)
+      .innerJoin(nearbyAsks, eq(nearbyAsks.id, nearbyAnswers.askId))
+      .where(
+        and(
+          eq(nearbyAsks.tripId, tripId),
+          eq(nearbyAsks.aboutId, userId),
+          eq(nearbyAsks.dueNonce, due.nonce),
+          sql`${nearbyAnswers.saw} != 'neither'`,
+        ),
+      )
+      .orderBy(desc(nearbyAnswers.at), desc(nearbyAnswers.id))
+      .all()
+      .map((r) => ({
+        id: r.id,
+        askId: r.askId,
+        saw: r.saw === 'person' ? 'person' : 'vehicle',
+        who: r.who,
+        at: r.at,
+        lat: r.lat,
+        lon: r.lon,
+        placeWords: r.placeWords,
+        note: r.note,
+      }));
     searches.set(userId, {
       phone: phone ? { lat: phone.lat, lon: phone.lon, accuracyM: phone.accuracyM, at: phone.at } : null,
       // A phone outside Georgia: its coordinates say where, and a Georgia county would send help to the wrong place.
       counties: latest && !phone.county ? [] : (named ?? []),
       lastOnlineAt: member?.lastOnlineAt ?? null,
+      nearbyAsk: loadNearbyAskSummary(db, tripId, userId, due.nonce, due.toldAt),
+      sightings,
+      canAskNearby: canAskNearbyFor(db, tripId, userId, goingMembersCount, phone !== undefined, new Date(), true),
     });
   }
   return searches;

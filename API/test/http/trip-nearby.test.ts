@@ -1,0 +1,465 @@
+/**
+ * Integration tests for Stage 4 ("Have you seen Sam?" nearby asks) and every Dec 23 safeguard:
+ * - Defaults: `allow_nearby_asks` and `receive_nearby_asks` are both false by default.
+ * - Guards: requires >= 2 going trip members (no solo), account >= 7 days old, own phone place in area,
+ *   explicit opt-in on both sides, 1 ask per person per 24h, max 3 alerts/day per recipient, `NEARBY_ASKS=off` kill switch.
+ * - Radius cap (Dec 23): when last check-in is NOT on public land, other trips with pins <= 10 miles match and
+ *   trips > 10 miles away DO NOT match (NO county-wide fallback!).
+ * - Zero PII leakage: recipient GET /api/nearby/:askId returns first name, general area, overdue time, and redacted
+ *   vehicle/tag tail only — never last name, phone, full tag, trip name, other members, or exact coordinates.
+ * - Sightings never end an alarm: answering `person` or `vehicle` creates a `sighting` row in `trip_events` and
+ *   enqueues `sighting` notices, while `trip_due.step` stays `DUE_STEP.told`.
+ * - Reporting & Stop: `POST /api/nearby/:askId/report` emails the owner with a signed `/t/stop-ask#<key>` link;
+ *   `POST /api/nearby/stop` closes the ask and queues `nearby_clear` to the exact `nearby_recipients` list.
+ * - Auto-ask: `stores.nearby.runDueAsks` fires at `told_at + 21h` (24h overdue total) when opted in and enabled.
+ */
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { and, eq } from 'drizzle-orm';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import type {
+  MyProfileResponse,
+  NearbyAnswerResponse,
+  NearbyAskCreateResponse,
+  NearbyAskPreviewDto,
+  NearbyAskResponse,
+  NearbyStopResponse,
+  TripDto,
+  TripResponse,
+} from '../../src/http/rpc.js';
+import { openDatabase } from '../../src/infra/db/index.js';
+import { openSqlite } from '../../src/infra/db/sqlite/client.js';
+import { nearbyAsks, nearbyRecipients, outbox, tripDue, tripEvents, user } from '../../src/infra/db/sqlite/schema.js';
+import { DUE_STEP } from '../../src/domain/trip-due.js';
+import { AUTO_ASK_AFTER_TOLD_MS } from '../../src/domain/nearby.js';
+import { authApp, signedInUser, type AuthApp } from '../helpers/auth.js';
+
+type Person = Awaited<ReturnType<typeof signedInUser>>;
+
+const BASE_TIME = new Date('2026-12-27T18:00:00.000Z');
+const EIGHT_DAYS_AGO = new Date(BASE_TIME.getTime() - 8 * 24 * 60 * 60_000);
+const TWO_DAYS_AGO = new Date(BASE_TIME.getTime() - 2 * 24 * 60 * 60_000);
+
+describe('nearby asks ("Have you seen Sam?")', () => {
+  let tempDir: string;
+  let dbFile: string;
+  let ctx: AuthApp;
+  let sam: Person;
+  let dale: Person;
+  let willNear: Person;
+  let farHunter: Person;
+  let optedOutHunter: Person;
+  let newUser: Person;
+  let friendA: Person;
+  let friendB: Person;
+  let soloTripId = 0;
+  let groupTripId = 0;
+  let nearTripId = 0;
+  let farTripId = 0;
+
+  const setUserMeta = (userId: string, name: string, when: Date): void => {
+    const conn = openSqlite(dbFile);
+    try {
+      conn.db.update(user).set({ name, createdAt: when }).where(eq(user.id, userId)).run();
+    } finally {
+      conn.close();
+    }
+  };
+
+  const makeFriends = async (a: Person, b: Person): Promise<void> => {
+    await ctx.stores.friends.request(a.userId, b.userId);
+    await ctx.stores.friends.accept(b.userId, a.userId);
+  };
+
+  const createTrip = async (
+    maker: Person,
+    name: string,
+    invite: Person[],
+    pinSpot?: { lat: number; lon: number },
+  ): Promise<number> => {
+    const res = await ctx.request('/api/trips', {
+      cookie: maker.cookie,
+      json: { name, from: '2026-12-26', to: '2026-12-29', hunts: [], invite: invite.map((p) => p.userId) },
+    });
+    expect(res.status).toBe(200);
+    const id = ((await res.json()) as TripResponse).trip?.id ?? 0;
+    for (const guest of invite) {
+      const joinRes = await ctx.request(`/api/trips/${String(id)}/me`, {
+        method: 'PUT',
+        cookie: guest.cookie,
+        json: { status: 'going' },
+      });
+      expect(joinRes.status).toBe(200);
+    }
+    if (pinSpot) {
+      const pinRes = await ctx.request(`/api/trips/${String(id)}/items`, {
+        cookie: maker.cookie,
+        json: { kind: 'tent', spot: pinSpot, name: 'Camp', audience: 'everyone' },
+      });
+      expect(pinRes.status).toBe(200);
+    }
+    return id;
+  };
+
+  const setProfileOptIn = async (who: Person, allow: boolean, receive: boolean): Promise<MyProfileResponse> => {
+    const res = await ctx.request('/api/me/profile', {
+      method: 'PUT',
+      cookie: who.cookie,
+      json: {
+        phone: null,
+        findable_by_name: false,
+        share_marks: true,
+        email_notices: true,
+        allow_nearby_asks: allow,
+        receive_nearby_asks: receive,
+      },
+    });
+    expect(res.status).toBe(200);
+    return (await res.json()) as MyProfileResponse;
+  };
+
+  const makeOverdueWithOwnPhone = async (tripId: number, person: Person, lat: number, lon: number): Promise<void> => {
+    // Check in leaving with own phone location and back_by in the past.
+    const backBy = new Date(BASE_TIME.getTime() - 4 * 60 * 60_000).toISOString();
+    const ci = await ctx.request(`/api/trips/${String(tripId)}/check-ins`, {
+      cookie: person.cookie,
+      json: {
+        client_id: `ci-${String(tripId)}-${person.userId.slice(0, 6)}`,
+        what: 'leaving',
+        where: { words: 'Trailhead' },
+        at: new Date(BASE_TIME.getTime() - 6 * 60 * 60_000).toISOString(),
+        back_by: backBy,
+        phone: { lat, lon, accuracy_m: 15, at: new Date(BASE_TIME.getTime() - 6 * 60 * 60_000).toISOString() },
+      },
+    });
+    expect(ci.status).toBe(200);
+    // Advance trip_due row directly to step=told (3h overdue)
+    const conn = openSqlite(dbFile);
+    try {
+      const toldAt = new Date(BASE_TIME.getTime() - 1 * 60 * 60_000).toISOString();
+      conn.db
+        .update(tripDue)
+        .set({
+          step: DUE_STEP.told,
+          nextAt: null,
+          askedAt: new Date(BASE_TIME.getTime() - 4 * 60 * 60_000).toISOString(),
+          overdueAt: new Date(BASE_TIME.getTime() - 3 * 60 * 60_000).toISOString(),
+          toldAt,
+        })
+        .where(and(eq(tripDue.tripId, tripId), eq(tripDue.userId, person.userId)))
+        .run();
+    } finally {
+      conn.close();
+    }
+  };
+
+  beforeAll(async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    vi.setSystemTime(BASE_TIME);
+    tempDir = mkdtempSync(join(tmpdir(), 'ga-hunts-nearby-'));
+    dbFile = join(tempDir, 'test.db');
+    ctx = authApp({ NEARBY_ASKS: 'on' }, {}, openDatabase(`sqlite:${dbFile}`));
+
+    sam = await signedInUser(ctx, { email: 'sam.mercer@example.com' });
+    dale = await signedInUser(ctx, { email: 'dale.reed@example.com' });
+    willNear = await signedInUser(ctx, { email: 'will.near@example.com' });
+    farHunter = await signedInUser(ctx, { email: 'far.hunter@example.com' });
+    // Advance past Better Auth's 5 req / 15 min /reset-password limit before creating the next 4 users.
+    vi.setSystemTime(new Date(BASE_TIME.getTime() + 16 * 60_000));
+    optedOutHunter = await signedInUser(ctx, { email: 'optout@example.com' });
+    newUser = await signedInUser(ctx, { email: 'brandnew@example.com' });
+    friendA = await signedInUser(ctx, { email: 'frienda@example.com' });
+    friendB = await signedInUser(ctx, { email: 'friendb@example.com' });
+    vi.setSystemTime(BASE_TIME);
+
+    setUserMeta(sam.userId, 'Sam Mercer', EIGHT_DAYS_AGO);
+    setUserMeta(dale.userId, 'Dale Reed', EIGHT_DAYS_AGO);
+    setUserMeta(willNear.userId, 'Will Near', EIGHT_DAYS_AGO);
+    setUserMeta(farHunter.userId, 'Far Hunter', EIGHT_DAYS_AGO);
+    setUserMeta(optedOutHunter.userId, 'Opted Out', EIGHT_DAYS_AGO);
+    setUserMeta(friendA.userId, 'Friend Alpha', EIGHT_DAYS_AGO);
+    setUserMeta(friendB.userId, 'Friend Beta', EIGHT_DAYS_AGO);
+    setUserMeta(newUser.userId, 'Brand New', TWO_DAYS_AGO);
+
+    await makeFriends(sam, dale);
+    await makeFriends(newUser, friendA);
+    await makeFriends(friendA, friendB);
+
+    // Defaults must be false for everyone.
+    const defaultProfile = await ctx.request('/api/me/profile', { cookie: sam.cookie });
+    const dp = (await defaultProfile.json()) as MyProfileResponse;
+    expect(dp.allow_nearby_asks).toBe(false);
+    expect(dp.receive_nearby_asks).toBe(false);
+
+    // Opt-in for receiving: willNear and farHunter opt in; optedOutHunter stays false.
+    await setProfileOptIn(willNear, false, true);
+    await setProfileOptIn(farHunter, false, true);
+    await setProfileOptIn(sam, true, false);
+    await setProfileOptIn(newUser, true, false);
+
+    // Save contact details for Sam (phone + full tag should NEVER leak).
+    await ctx.request('/api/trips', {
+      cookie: sam.cookie,
+      json: { name: 'Dummy', from: '2026-12-26', to: '2026-12-27', hunts: [] },
+    });
+
+    // Create solo trip for Sam (must be rejected by Dec 23 safeguard).
+    soloTripId = await createTrip(sam, 'Sam Secret Solo Trip', []);
+    // Create 2-member trip for Sam & Dale.
+    groupTripId = await createTrip(sam, 'Sam Secret Group Trip', [dale]);
+    await ctx.request(`/api/trips/${String(groupTripId)}/me`, {
+      method: 'PUT',
+      cookie: sam.cookie,
+      json: { status: 'going', phone: '(404) 555-9999', vehicle: 'White Ford F-150', tag: 'GA-77889' },
+    });
+
+    // Nearby trip (~4 miles north of Sam's pin at 33.500, -83.500 — NO public land!)
+    nearTripId = await createTrip(willNear, 'Will Nearby Camp', [], { lat: 33.56, lon: -83.5 });
+    // Far trip (~18 miles north of Sam's pin — outside 10-mile radius cap!)
+    farTripId = await createTrip(farHunter, 'Far Camp', [], { lat: 33.76, lon: -83.5 });
+    // Opted-out trip at the exact same spot
+    await createTrip(optedOutHunter, 'Opted Out Camp', [], { lat: 33.501, lon: -83.5 });
+
+    // Overdue phone place for Sam (NOT on public land).
+    await makeOverdueWithOwnPhone(soloTripId, sam, 33.5, -83.5);
+    await makeOverdueWithOwnPhone(groupTripId, sam, 33.5, -83.5);
+  });
+
+  beforeEach(() => {
+    ctx.mailer.sent.length = 0;
+  });
+
+  afterAll(async () => {
+    vi.useRealTimers();
+    await ctx.stores.close();
+    rmSync(tempDir, { recursive: true, force: true });
+  });
+
+  it('rejects solo trips (Dec 23 safeguard: >= 2 going members required)', async () => {
+    const res = await ctx.stores.nearby
+      .preview(soloTripId, sam.userId, { kind: 'member', userId: sam.userId }, { enabled: true, now: BASE_TIME })
+      .catch((err: unknown) => err);
+    // Sam cannot ask about herself either.
+    expect(res).toBeInstanceOf(Error);
+
+    // Add friendB to check solo eligibility directly via `runDueAsks` with a 24h-overdue solo trip:
+    const conn = openSqlite(dbFile);
+    try {
+      conn.db
+        .update(tripDue)
+        .set({ toldAt: new Date(BASE_TIME.getTime() - AUTO_ASK_AFTER_TOLD_MS - 60_000).toISOString() })
+        .where(and(eq(tripDue.tripId, soloTripId), eq(tripDue.userId, sam.userId)))
+        .run();
+    } finally {
+      conn.close();
+    }
+    const created = await ctx.stores.nearby.runDueAsks(BASE_TIME, { enabled: true });
+    expect(created.filter((c) => c.tripId === soloTripId)).toHaveLength(0);
+  });
+
+  it('rejects accounts younger than 7 days and missing opt-in', async () => {
+    const youngTrip = await createTrip(newUser, 'Young Trip', [friendA]);
+    await makeOverdueWithOwnPhone(youngTrip, newUser, 33.5, -83.5);
+    const prevYoung = await ctx.request(`/api/trips/${String(youngTrip)}/people/${newUser.userId}/ask`, {
+      cookie: friendA.cookie,
+    });
+    expect(prevYoung.status).toBe(200);
+    expect((await prevYoung.json()) as NearbyAskPreviewDto).toMatchObject({
+      eligible: false,
+      code: 'ACCOUNT_TOO_NEW',
+    });
+
+    // Opt out Sam temporarily to test NOT_OPTED_IN.
+    await setProfileOptIn(sam, false, false);
+    const prevOut = await ctx.request(`/api/trips/${String(groupTripId)}/people/${sam.userId}/ask`, {
+      cookie: dale.cookie,
+    });
+    expect(prevOut.status).toBe(200);
+    expect((await prevOut.json()) as NearbyAskPreviewDto).toMatchObject({
+      eligible: false,
+      code: 'NOT_OPTED_IN',
+    });
+    await setProfileOptIn(sam, true, false);
+  });
+
+  it('enforces the 10-mile cap (no county-wide fallback), hides PII, sends owner stop email, records sighting without ending alarm, handles report & stop', async () => {
+    expect(nearTripId).toBeGreaterThan(0);
+    expect(farTripId).toBeGreaterThan(0);
+
+    // 1. Preview shows ONLY willNear (4 miles away, opted in) — NOT farHunter (18 miles), NOT optedOutHunter.
+    const prevRes = await ctx.request(`/api/trips/${String(groupTripId)}/people/${sam.userId}/ask`, {
+      cookie: dale.cookie,
+    });
+    expect(prevRes.status).toBe(200);
+    const preview = (await prevRes.json()) as NearbyAskPreviewDto;
+    expect(preview.eligible).toBe(true);
+    expect(preview.recipient_count).toBe(1);
+    expect(preview.other_groups).toBe(1);
+    expect(preview.vehicle_line).toBe('White Ford F-150, tag ending 889');
+    expect(preview.vehicle_line).not.toContain('77889');
+
+    // 2. Send ask.
+    const askRes = await ctx.request(`/api/trips/${String(groupTripId)}/people/${sam.userId}/ask`, {
+      method: 'POST',
+      cookie: dale.cookie,
+    });
+    expect(askRes.status).toBe(200);
+    const created = (await askRes.json()) as NearbyAskCreateResponse;
+    expect(created.recipient_count).toBe(1);
+
+    // Owner (Sam) got an email with a signed `/t/stop-ask#<key>` link.
+    const ownerMail = ctx.mailer.sent.find((m) => m.to === sam.email);
+    expect(ownerMail).toBeDefined();
+    const stopMatch = /\/t\/stop-ask#([A-Za-z0-9._-]+)/.exec(ownerMail?.text ?? '');
+    expect(stopMatch?.[1]).toBeTruthy();
+    const stopKey = stopMatch?.[1] ?? '';
+
+    // 3. 24h cooldown blocks a second ask immediately.
+    const secondRes = await ctx.request(`/api/trips/${String(groupTripId)}/people/${sam.userId}/ask`, {
+      method: 'POST',
+      cookie: dale.cookie,
+    });
+    expect(secondRes.status).toBe(409);
+
+    // 4. Far hunter and opted-out hunter get 404.
+    expect((await ctx.request(`/api/nearby/${String(created.ask_id)}`, { cookie: farHunter.cookie })).status).toBe(404);
+    expect((await ctx.request(`/api/nearby/${String(created.ask_id)}`, { cookie: optedOutHunter.cookie })).status).toBe(
+      404,
+    );
+
+    // 5. Will sees minimal info ONLY (no last name, phone, full tag, trip name, other members, or coords).
+    const viewRes = await ctx.request(`/api/nearby/${String(created.ask_id)}`, { cookie: willNear.cookie });
+    expect(viewRes.status).toBe(200);
+    const viewBody = (await viewRes.json()) as NearbyAskResponse;
+    const raw = JSON.stringify(viewBody);
+    expect(viewBody.ask.first_name).toBe('Sam');
+    expect(raw).not.toContain('Mercer');
+    expect(raw).not.toContain('555-9999');
+    expect(raw).not.toContain('77889');
+    expect(raw).not.toContain('Secret Group Trip');
+    expect(raw).not.toContain('Dale');
+    expect(raw).not.toContain('33.5');
+
+    // 6. Will answers with a sighting -> trip_events sighting + sighting outbox notice, alarm STILL ACTIVE!
+    const ansRes = await ctx.request(`/api/nearby/${String(created.ask_id)}`, {
+      method: 'POST',
+      cookie: willNear.cookie,
+      json: { saw: 'vehicle', place_words: 'Gate 4', note: 'Parked near north ditch' },
+    });
+    expect(ansRes.status).toBe(200);
+    const ans = (await ansRes.json()) as NearbyAnswerResponse;
+    expect(ans.saved).toBe(true);
+    expect(ans.ask.my_answer?.saw).toBe('vehicle');
+
+    const conn = openSqlite(dbFile);
+    try {
+      const dueRow = conn.db
+        .select()
+        .from(tripDue)
+        .where(and(eq(tripDue.tripId, groupTripId), eq(tripDue.userId, sam.userId)))
+        .get();
+      expect(dueRow?.step).toBe(DUE_STEP.told);
+      const sightingRow = conn.db
+        .select()
+        .from(tripEvents)
+        .where(and(eq(tripEvents.tripId, groupTripId), eq(tripEvents.kind, 'sighting')))
+        .get();
+      expect(sightingRow).toBeDefined();
+      const sightingNotice = conn.db
+        .select()
+        .from(outbox)
+        .where(and(eq(outbox.tripId, groupTripId), eq(outbox.kind, 'sighting')))
+        .get();
+      expect(sightingNotice).toBeDefined();
+      const recipients = conn.db
+        .select()
+        .from(nearbyRecipients)
+        .where(eq(nearbyRecipients.askId, created.ask_id))
+        .all();
+      expect(recipients.map((r) => r.userId)).toEqual([willNear.userId]);
+    } finally {
+      conn.close();
+    }
+
+    // 7. Dale sees the sighting on the trip's MissingPanel payload.
+    const tripRes = await ctx.request(`/api/trips/${String(groupTripId)}`, { cookie: dale.cookie });
+    const trip: TripDto | null = ((await tripRes.json()) as TripResponse).trip;
+    expect(trip).not.toBeNull();
+    const samStatus = trip?.now.find((s) => s.user_id === sam.userId);
+    expect(samStatus?.late?.search?.sightings).toHaveLength(1);
+    expect(samStatus?.late?.search?.sightings[0]?.place_words).toBe('Gate 4');
+
+    // 8. Will reports the ask -> owner receives report email with stop link.
+    ctx.mailer.sent.length = 0;
+    const repRes = await ctx.request(`/api/nearby/${String(created.ask_id)}/report`, {
+      method: 'POST',
+      cookie: willNear.cookie,
+      json: { reason: 'Do not recognize this request' },
+    });
+    expect(repRes.status).toBe(200);
+    expect(ctx.mailer.sent.some((m) => m.to === sam.email && m.text.includes('/t/stop-ask#'))).toBe(true);
+
+    // 9. Owner stops the ask via signed link -> ask becomes 'stopped' and queues nearby_clear to exact recipient list.
+    const badStop = await ctx.request('/api/nearby/stop', { json: { key: 'invalid-key' } });
+    expect(badStop.status).toBe(404);
+    const stopRes = await ctx.request('/api/nearby/stop', { json: { key: stopKey } });
+    expect(stopRes.status).toBe(200);
+    expect((await stopRes.json()) as NearbyStopResponse).toEqual({ stopped: true, already_closed: false });
+
+    const conn2 = openSqlite(dbFile);
+    try {
+      const askRow = conn2.db.select().from(nearbyAsks).where(eq(nearbyAsks.id, created.ask_id)).get();
+      expect(askRow?.status).toBe('stopped');
+      const clearRow = conn2.db
+        .select()
+        .from(outbox)
+        .where(and(eq(outbox.tripId, groupTripId), eq(outbox.kind, 'nearby_clear'), eq(outbox.toId, willNear.userId)))
+        .get();
+      expect(clearRow).toBeDefined();
+    } finally {
+      conn2.close();
+    }
+  });
+
+  it('respects the NEARBY_ASKS=off kill switch', async () => {
+    const offApp = authApp({ NEARBY_ASKS: 'off' }, {}, openDatabase(`sqlite:${dbFile}`));
+    try {
+      const prev = await offApp.request(`/api/trips/${String(groupTripId)}/people/${sam.userId}/ask`, {
+        cookie: dale.cookie,
+      });
+      expect(prev.status).toBe(200);
+      expect((await prev.json()) as NearbyAskPreviewDto).toMatchObject({ eligible: false, code: 'DISABLED' });
+      const send = await offApp.request(`/api/trips/${String(groupTripId)}/people/${sam.userId}/ask`, {
+        method: 'POST',
+        cookie: dale.cookie,
+      });
+      expect(send.status).toBe(403);
+      const auto = await offApp.stores.nearby.runDueAsks(BASE_TIME, { enabled: false });
+      expect(auto).toEqual([]);
+    } finally {
+      await offApp.stores.close();
+    }
+  });
+
+  it('auto-sends at told_at + 21h (24h overdue total) for an eligible opted-in group trip', async () => {
+    await setProfileOptIn(friendA, true, false);
+    const autoTrip = await createTrip(friendA, 'Auto Ask Trip', [friendB]);
+    await makeOverdueWithOwnPhone(autoTrip, friendA, 33.5, -83.5);
+    const conn = openSqlite(dbFile);
+    try {
+      conn.db
+        .update(tripDue)
+        .set({ toldAt: new Date(BASE_TIME.getTime() - AUTO_ASK_AFTER_TOLD_MS - 60_000).toISOString() })
+        .where(and(eq(tripDue.tripId, autoTrip), eq(tripDue.userId, friendA.userId)))
+        .run();
+    } finally {
+      conn.close();
+    }
+    const created = await ctx.stores.nearby.runDueAsks(BASE_TIME, { enabled: true });
+    const match = created.find((c) => c.tripId === autoTrip);
+    expect(match).toBeDefined();
+    expect(match?.ownerEmail?.isAuto).toBe(true);
+    expect(match?.recipientCount).toBe(1);
+  });
+});

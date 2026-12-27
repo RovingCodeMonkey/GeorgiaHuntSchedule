@@ -40,6 +40,8 @@ export interface NoticeLinks {
   answer(dueId: number, nonce: string): string;
   /** A follower's page. */
   follow(followerId: number, nonce: string): string;
+  /** The page for an opted-in nearby hunter to answer a "Have you seen ...?" ask. */
+  seen(askId: number): string;
   /** The page with the button that stops a follower's emails. */
   stopEmails(followerId: number, nonce: string): string;
   /** The same for their mail program, which posts to it by itself. */
@@ -53,6 +55,7 @@ export function noticeLinks(auth: Parameters<typeof linkKeys>[0] & { readonly ap
     trip: (tripId) => `${auth.appUrl}/trips/${String(tripId)}`,
     answer: (dueId, nonce) => `${auth.appUrl}/t/answer#${keys.sign('answer', dueId, nonce)}`,
     follow: (id, nonce) => `${auth.appUrl}/t#${keys.sign('follow', id, nonce)}`,
+    seen: (askId) => `${auth.appUrl}/trips/seen/${String(askId)}`,
     stopEmails: (id, nonce) => `${auth.appUrl}/t/stop#${keys.sign('stop', id, nonce)}`,
     unsubscribe: (id, nonce) => `${auth.appUrl}/api/follow/unsubscribe?key=${keys.sign('stop', id, nonce)}`,
   };
@@ -65,17 +68,51 @@ const NO_TURNING_OFF = 'You get this because you’re on the trip together.';
 /** Null when there is nothing left to say (its person is gone since `noticeStands` looked). */
 export function tripNoticeEmail(facts: NoticeFacts, links: NoticeLinks, now: Date): MailMessage | null {
   const { notice, trip, to } = facts;
-  if (notice.followerId !== null) return followerNoticeEmail(facts, links, now);
-  const viewer = { userId: notice.toId };
-  const view = visibleTrip(trip, viewer);
-  if (!view) return null;
-  const tripLink = links.trip(trip.id);
   const email = (
     subject: string,
     lines: readonly string[],
     link: { label: string; url: string },
     after: string,
   ): MailMessage => ({ ...message(to.email, subject, lines, link, after), headers: HEADERS });
+
+  // Nearby asks never reveal trip name, last name, phone, full tag, other members, or exact coordinates.
+  if (notice.kind === 'nearby_ask' || notice.kind === 'nearby_clear') {
+    const info = facts.nearby;
+    if (!info) return null;
+    const first = oneLine(info.firstName);
+    const area = oneLine(info.areaLabel);
+    if (notice.kind === 'nearby_clear') {
+      return email(
+        info.status === 'stopped' ? `Update: request about ${first} was stopped` : `All clear: ${first} is safe`,
+        [
+          info.status === 'stopped'
+            ? `The request asking nearby hunters about ${first} near ${area} has been stopped.`
+            : `${first} has checked in as safe, or their group has ended the request near ${area}.`,
+          'Thank you for keeping an eye out.',
+        ],
+        { label: 'View update', url: links.seen(info.askId) },
+        'You received this because you opted in to nearby safety requests on your account page.',
+      );
+    }
+    const vehicle = info.vehicleLine ? [`Vehicle: ${oneLine(info.vehicleLine)}`] : [];
+    return email(
+      `Have you seen ${first}? (${area})`,
+      [
+        `${oneLine(info.requesterLabel)} is asking opted-in hunters near ${area} if anyone has seen ${first}, who is overdue since ${tripMoment(info.overdueSince, now)}.`,
+        ...vehicle,
+        'Open the link below to report if you saw them or their vehicle, or to report this request if anything looks wrong.',
+        HELP,
+      ],
+      { label: 'Answer request', url: links.seen(info.askId) },
+      'You received this because you opted in to nearby safety requests on your account page.',
+    );
+  }
+
+  if (notice.followerId !== null) return followerNoticeEmail(facts, links, now);
+  const viewer = { userId: notice.toId };
+  const view = visibleTrip(trip, viewer);
+  if (!view) return null;
+  const tripLink = links.trip(trip.id);
 
   if (notice.kind === 'not_home') {
     const names = notHome(trip).map((p) => (p.id === notice.toId ? 'you' : oneLine(firstName(p.name))));
@@ -227,6 +264,20 @@ export function tripNoticeEmail(facts: NoticeFacts, links: NoticeLinks, now: Dat
         { label: 'See the trip', url: tripLink },
         NO_TURNING_OFF,
       );
+    case 'sighting': {
+      const [line] = facts.event ? visibleLog(trip, [facts.event], viewer, -1).events : [];
+      if (!line) return null;
+      return email(
+        `Possible sighting of ${first}`,
+        [
+          tripSentence(line, (iso) => tripClock(iso, now)) ?? `Someone nearby reported a sighting of ${first}.`,
+          ...(line.note ? [`Note: ${oneLine(line.note)}`] : []),
+          'This does not end the overdue alarm. Call 911 if you believe something is wrong.',
+        ],
+        { label: 'Open the trip', url: tripLink },
+        NO_TURNING_OFF,
+      );
+    }
     // Only ever to a follower, or push-only.
     case 'following':
     case 'message':

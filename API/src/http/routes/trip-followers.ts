@@ -8,6 +8,7 @@ import { requireSession } from '../middleware/auth.js';
 import type { AppEnv } from '../types.js';
 import { rejectInvalid } from '../validation.js';
 import { followDto, heardInput, type FollowDto, type FollowHeardResponse, type FollowResponse } from './follow-dto.js';
+import { previewDto, type NearbyAskCreateResponse, type NearbyAskPreviewDto } from './nearby.js';
 import { sendLimit, viewOf, writeLimit, type TripDto } from './trips.js';
 
 /** The trip with its new follower in it, and which one that is. */
@@ -28,7 +29,7 @@ async function following(c: Context<AppEnv>, tripId: number): Promise<{ view: Fo
   const views = await c.var.deps.stores.followers.asFriend(tripId, c.var.session.user.id);
   const now = new Date();
   return views.flatMap((view) => {
-    const follow = followDto(view, now);
+    const follow = followDto(view, now, c.var.deps.config.nearbyAsks);
     return follow ? [{ view, follow }] : [];
   });
 }
@@ -113,7 +114,7 @@ export const tripFollowerRoutes = new Hono<AppEnv>()
       const id = await c.var.deps.stores.followers.heard(followerId, heardInput(c.req.valid('json')));
       const found = (await following(c, tripId)).find((f) => f.follow.id === followerId);
       if (found) {
-        c.var.deps.tripLive?.broadcastNews(tripId, found.view.trip.rev);
+        c.var.deps.tripLive?.broadcastNews(tripId, found.view.trip.rev + 1);
         return c.json<FollowHeardResponse>({ follow: found.follow, check_in: { id } });
       }
       throw new NotFoundError('No such trip');
@@ -129,10 +130,49 @@ export const tripFollowerRoutes = new Hono<AppEnv>()
       await c.var.deps.stores.followers.undoHeard(followerId, eventId);
       const found = (await following(c, tripId)).find((f) => f.follow.id === followerId);
       if (found) {
-        c.var.deps.tripLive?.broadcastNews(tripId, found.view.trip.rev);
+        c.var.deps.tripLive?.broadcastNews(tripId, found.view.trip.rev + 1);
         return c.json<FollowResponse>({ follow: found.follow });
       }
       throw new NotFoundError('No such trip');
+    },
+  )
+  .get('/:tripId/following/:followerId/ask', zValidator('param', TripFollowerParamSchema, rejectInvalid), async (c) => {
+    const { tripId, followerId } = c.req.valid('param');
+    const found = (await following(c, tripId)).find((f) => f.follow.id === followerId);
+    if (!found) throw new NotFoundError('No such trip');
+    const preview = await c.var.deps.stores.nearby.preview(
+      tripId,
+      found.view.follower.userId,
+      { kind: 'follower', followerId },
+      { enabled: c.var.deps.config.nearbyAsks, now: new Date() },
+    );
+    return c.json<NearbyAskPreviewDto>(previewDto(preview));
+  })
+  .post(
+    '/:tripId/following/:followerId/ask',
+    sendLimit,
+    writeLimit,
+    zValidator('param', TripFollowerParamSchema, rejectInvalid),
+    async (c) => {
+      const { tripId, followerId } = c.req.valid('param');
+      const found = (await following(c, tripId)).find((f) => f.follow.id === followerId);
+      if (!found) throw new NotFoundError('No such trip');
+      const created = await c.var.deps.stores.nearby.create(
+        tripId,
+        found.view.follower.userId,
+        { kind: 'follower', followerId },
+        { enabled: c.var.deps.config.nearbyAsks, now: new Date() },
+      );
+      if (created.ownerEmail && c.var.deps.auth) {
+        await c.var.deps.auth.sendOwnerNearbyAskNotice(created.ownerEmail);
+      }
+      c.var.deps.tripLive?.broadcastNews(tripId, found.view.trip.rev + 1);
+      return c.json<NearbyAskCreateResponse>({
+        ask_id: created.id,
+        recipient_count: created.recipientCount,
+        other_groups: created.otherGroups,
+        hunters: created.hunters,
+      });
     },
   )
   .delete(

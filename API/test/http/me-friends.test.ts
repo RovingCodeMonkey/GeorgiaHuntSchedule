@@ -92,7 +92,14 @@ describe('/api/me friends', () => {
 
   it('keeps the friend settings on the account, normalising the phone', async () => {
     const before = (await (await as('ann', '/api/me/profile')).json()) as MyProfileResponse;
-    expect(before).toEqual({ phone: null, findable_by_name: false, share_marks: true, email_notices: true });
+    expect(before).toEqual({
+      phone: null,
+      findable_by_name: false,
+      share_marks: true,
+      email_notices: true,
+      allow_nearby_asks: false,
+      receive_nearby_asks: false,
+    });
 
     const saved = await setProfile('ann', { phone: '(404) 555-1234', findable_by_name: true });
     expect(saved.status).toBe(200);
@@ -102,6 +109,8 @@ describe('/api/me friends', () => {
       findable_by_name: true,
       share_marks: true,
       email_notices: true,
+      allow_nearby_asks: false,
+      receive_nearby_asks: false,
     });
     expect((await setProfile('ann', { phone: '555-1234' })).status).toBe(400);
   });

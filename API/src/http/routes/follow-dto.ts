@@ -66,6 +66,8 @@ export interface FollowDto {
   readonly can_say_heard: boolean;
   /** Whether this follower gets emails or notifications when something happens. */
   readonly gets_notices: boolean;
+  /** Whether asking other groups nearby is enabled by server config (`NEARBY_ASKS`). */
+  readonly nearby_asks_enabled: boolean;
 }
 
 export interface FollowResponse {
@@ -90,7 +92,11 @@ const planDto = (p: FollowedPlan): FollowPlanDto => ({
 });
 
 /** What a follower sees now; null when they may not look (any more). */
-export function followDto({ trip, follower, more }: FollowerView, now: Date): FollowDto | null {
+export function followDto(
+  { trip, follower, more }: FollowerView,
+  now: Date,
+  nearbyAsksEnabled = true,
+): FollowDto | null {
   const f = followedTrip(trip, follower, more, now);
   return (
     f && {
@@ -116,6 +122,7 @@ export function followDto({ trip, follower, more }: FollowerView, now: Date): Fo
       })),
       can_say_heard: f.canSayHeard,
       gets_notices: f.getsNotices,
+      nearby_asks_enabled: nearbyAsksEnabled,
     }
   );
 }

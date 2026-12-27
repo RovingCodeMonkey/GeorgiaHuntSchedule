@@ -910,3 +910,37 @@ test('a member reports a message with a photo, staff sees only that message and 
   await adminContext.close();
   await close();
 });
+
+test('Stage 4 nearby opt-in settings persist and Seen/StopAsk routes render safely', async ({
+  page,
+  context,
+}, testInfo) => {
+  const phone = testInfo.project.name === 'phone';
+  await context.setExtraHTTPHeaders({ 'x-forwarded-for': `10.0.9.${phone ? '1' : '2'}` });
+  const stamp = `${testInfo.project.name}-${Date.now()}`;
+  const email = `nearby-${stamp}@example.org`;
+  await acceptInviteAndSignIn(page, invite(email, 'user'), email);
+  await expect(page).toHaveURL(/\/account/);
+
+  const allow = page.getByLabel(/Let others ask nearby groups if I’m overdue/i);
+  const receive = page.getByLabel(/Let nearby groups ask me if someone is overdue/i);
+  await expect(allow).not.toBeChecked();
+  await expect(receive).not.toBeChecked();
+
+  await allow.click();
+  await receive.click();
+  await page.getByRole('button', { name: 'Save friend settings' }).click();
+  await expect(page.getByText('Friend settings saved')).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByLabel(/Let others ask nearby groups if I’m overdue/i)).toBeChecked();
+  await expect(page.getByLabel(/Let nearby groups ask me if someone is overdue/i)).toBeChecked();
+
+  // Unknown request shows a clean 404 state without leaking details.
+  await page.goto('/trips/seen/999999');
+  await expect(page.getByText('This request could not be found.')).toBeVisible();
+
+  // Missing key on StopAskPage shows clean error state.
+  await page.goto('/t/stop-ask');
+  await expect(page.getByText('This link is missing its key.')).toBeVisible();
+});

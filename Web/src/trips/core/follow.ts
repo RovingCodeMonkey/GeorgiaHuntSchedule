@@ -58,6 +58,8 @@ export function followAsTrip(follow: FollowDto): TripDto {
     muted: false,
     unread: 0,
     photo_count: 0,
+    allow_nearby_asks: false,
+    nearby_asks_enabled: follow.nearby_asks_enabled,
   };
 }
 

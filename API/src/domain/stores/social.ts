@@ -151,6 +151,8 @@ export interface FriendProfile {
   readonly findableByName: boolean;
   readonly shareMarks: boolean;
   readonly emailNotices: boolean;
+  readonly allowNearbyAsks: boolean;
+  readonly receiveNearbyAsks: boolean;
 }
 
 /**

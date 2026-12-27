@@ -77,6 +77,8 @@ describe('someone on a trip is overdue', () => {
       findableByName: false,
       shareMarks: false,
       emailNotices,
+      allowNearbyAsks: false,
+      receiveNearbyAsks: false,
     });
 
   /** One pass of the timer, and the emails it sends. */

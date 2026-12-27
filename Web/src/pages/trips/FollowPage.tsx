@@ -1,7 +1,9 @@
 import { firstName } from '@ga-hunts/api/trip-events';
 import { AppShell, Center, Group, Loader, Stack, Text } from '@mantine/core';
 import { useLocation } from '@tanstack/react-router';
+import { useQueryClient } from '@tanstack/react-query';
 import type { JSX, ReactNode } from 'react';
+import { api, unwrap } from '../../api/client';
 import { SEARCH_LINK } from '../../app/addresses';
 import { AnchorLink } from '../../components/AnchorLink';
 import layout from '../../components/layout/layout.module.css';
@@ -30,6 +32,7 @@ export function FollowPage(): JSX.Element {
 
 function Followed({ linkKey }: { readonly linkKey: string }): JSX.Element {
   const found = useFollowLink(linkKey);
+  const queryClient = useQueryClient();
   const { isDesktop } = useBreakpoints();
   const person = found.data?.person ?? '';
   const heard = useFollowerHeard(useLinkRequests(linkKey), person);
@@ -64,6 +67,11 @@ function Followed({ linkKey }: { readonly linkKey: string }): JSX.Element {
         asOf={staleSince(found)}
         ends="this link stops working a week after everyone on the trip is home"
         onHeard={heard}
+        onAskPreview={() => unwrap(api.follow['ask-preview'].$post({ json: { key: linkKey } }))}
+        onAskSend={() => unwrap(api.follow.ask.$post({ json: { key: linkKey } }))}
+        onAsked={() => {
+          void queryClient.invalidateQueries({ queryKey: ['follow', linkKey] });
+        }}
         named
       />
     </FollowShell>

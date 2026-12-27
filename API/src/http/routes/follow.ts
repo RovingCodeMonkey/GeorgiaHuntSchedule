@@ -10,6 +10,7 @@ import { byAddress, rateLimit } from '../middleware/rate-limit.js';
 import type { AppEnv } from '../types.js';
 import { rejectInvalid } from '../validation.js';
 import { followDto, heardInput, type FollowDto, type FollowHeardResponse, type FollowResponse } from './follow-dto.js';
+import { previewDto, type NearbyAskCreateResponse, type NearbyAskPreviewDto } from './nearby.js';
 
 /** An open page looks every minute, and a family shares an address. */
 const linkLimit = rateLimit({
@@ -35,8 +36,8 @@ async function followerOf(c: Context<AppEnv>, purpose: LinkPurpose, key: string)
 }
 
 /** What the holder of a link sees now. */
-function pageOf(view: FollowerView): FollowDto {
-  const follow = followDto(view, new Date());
+function pageOf(c: Context<AppEnv>, view: FollowerView): FollowDto {
+  const follow = followDto(view, new Date(), c.var.deps.config.nearbyAsks);
   if (!follow) throw stopped();
   return follow;
 }
@@ -66,7 +67,7 @@ export const followRoutes = new Hono<AppEnv>()
   .use(linkLimit)
   .post('/', zValidator('json', LinkKeyBodySchema, rejectInvalid), async (c) => {
     const view = await followerOf(c, 'follow', c.req.valid('json').key);
-    const follow = pageOf(view);
+    const follow = pageOf(c, view);
     const now = new Date();
     // The person who made the link looks at what it shows: that isn't its reader opening it.
     if (opensAnew(view.follower.lastOpenedAt, now) && (await optionalSessionUser(c)) !== view.follower.userId) {
@@ -77,23 +78,54 @@ export const followRoutes = new Hono<AppEnv>()
   .post('/heard', zValidator('json', LinkHeardBodySchema, rejectInvalid), async (c) => {
     const body = c.req.valid('json');
     const view = await followerOf(c, 'follow', body.key);
-    pageOf(view);
+    pageOf(c, view);
     const id = await c.var.deps.stores.followers.heard(view.follower.id, heardInput(body));
     const after = await followerOf(c, 'follow', body.key);
     c.var.deps.tripLive?.broadcastNews(after.trip.id, after.trip.rev);
     return c.json<FollowHeardResponse>({
-      follow: pageOf(after),
+      follow: pageOf(c, after),
       check_in: { id },
     });
   })
   .post('/undo', zValidator('json', LinkUndoBodySchema, rejectInvalid), async (c) => {
     const body = c.req.valid('json');
     const view = await followerOf(c, 'follow', body.key);
-    pageOf(view);
+    pageOf(c, view);
     await c.var.deps.stores.followers.undoHeard(view.follower.id, body.check_in_id);
     const after = await followerOf(c, 'follow', body.key);
     c.var.deps.tripLive?.broadcastNews(after.trip.id, after.trip.rev);
-    return c.json<FollowResponse>({ follow: pageOf(after) });
+    return c.json<FollowResponse>({ follow: pageOf(c, after) });
+  })
+  .post('/ask-preview', zValidator('json', LinkKeyBodySchema, rejectInvalid), async (c) => {
+    const view = await followerOf(c, 'follow', c.req.valid('json').key);
+    pageOf(c, view);
+    const preview = await c.var.deps.stores.nearby.preview(
+      view.trip.id,
+      view.follower.userId,
+      { kind: 'follower', followerId: view.follower.id },
+      { enabled: c.var.deps.config.nearbyAsks, now: new Date() },
+    );
+    return c.json<NearbyAskPreviewDto>(previewDto(preview));
+  })
+  .post('/ask', zValidator('json', LinkKeyBodySchema, rejectInvalid), async (c) => {
+    const view = await followerOf(c, 'follow', c.req.valid('json').key);
+    pageOf(c, view);
+    const created = await c.var.deps.stores.nearby.create(
+      view.trip.id,
+      view.follower.userId,
+      { kind: 'follower', followerId: view.follower.id },
+      { enabled: c.var.deps.config.nearbyAsks, now: new Date() },
+    );
+    if (created.ownerEmail && c.var.deps.auth) {
+      await c.var.deps.auth.sendOwnerNearbyAskNotice(created.ownerEmail);
+    }
+    c.var.deps.tripLive?.broadcastNews(view.trip.id, view.trip.rev + 1);
+    return c.json<NearbyAskCreateResponse>({
+      ask_id: created.id,
+      recipient_count: created.recipientCount,
+      other_groups: created.otherGroups,
+      hunters: created.hunters,
+    });
   })
   .post('/stop', zValidator('json', LinkKeyBodySchema, rejectInvalid), async (c) => {
     await stopEmails(c, c.req.valid('json').key);

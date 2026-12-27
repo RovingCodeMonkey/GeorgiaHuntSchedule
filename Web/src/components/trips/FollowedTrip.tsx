@@ -88,6 +88,7 @@ function Followed({
 }): JSX.Element {
   const first = firstName(follow.person);
   useDocumentTitle(`${first}’s trip`);
+  const queryClient = useQueryClient();
   const heard = useFollowerHeard(useFriendRequests(tripId, follow.id), follow.person);
   const { touch } = useTouch();
   const [asking, setAsking] = useState(false);
@@ -98,6 +99,23 @@ function Followed({
         asOf={asOf}
         ends="you can see it until a week after everyone on the trip is home"
         onHeard={heard}
+        onAskPreview={() =>
+          unwrap(
+            api.trips[':tripId'].following[':followerId'].ask.$get({
+              param: { tripId: String(tripId), followerId: String(follow.id) },
+            }),
+          )
+        }
+        onAskSend={() =>
+          unwrap(
+            api.trips[':tripId'].following[':followerId'].ask.$post({
+              param: { tripId: String(tripId), followerId: String(follow.id) },
+            }),
+          )
+        }
+        onAsked={() => {
+          void queryClient.invalidateQueries({ queryKey: ['following', tripId] });
+        }}
         above={
           <>
             {above}
