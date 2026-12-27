@@ -1,14 +1,14 @@
 # Plan: Trips, stage 3: messages, live both ways, and photos
 
-Status: **Done** (Dec 26, 2026), as four PRs: `feat/trip-messages` (#263, migration `0051_trip_messages`),
-`feat/trip-live` (#264), `feat/trip-photos` (#265, migration `0052_trip_photos`), and `feat/trip-reports`
-(migration `0053_trip_reports`). Read the [shared design](../plans/2026-12-trips/README.md) first: it holds the comparison of
+Status: **Done** (Dec 26–27, 2026), as four PRs: `feat/trip-messages` (#263, migration `0051_trip_messages`),
+`feat/trip-live` (#264), `feat/trip-photos` (#265, migration `0052_trip_photos`), and `feat/trip-reports` (#266,
+migration `0053_trip_reports`). Read the [shared design](2026-12-trips/README.md) first: it holds the comparison of
 ways to do this, with the measurements. Needs [stage 2](2026-12-trips-2-check-ins.md), whose log, `client_id`, outbox
 and notifications this uses.
 
 > Historical record, kept for the reasoning and how each PR differed from the plan. The current rules are in
-> [the trips screen file](../design/screens/trips.md) and [Trips](../architecture/trips.md). The [shared design](../plans/2026-12-trips/README.md)
-> and the later stage are still plans.
+> [the trips screen file](../design/screens/trips.md) and [Trips](../architecture/trips.md). The
+> [shared design](2026-12-trips/README.md) is also archived there; follow-up hardening lives in [`docs/plans/`](../plans/README.md).
 
 The owner chose this on Dec 22: "Two way and websockets. Users should be able to view messages either on the website or
 eventually via a phone app."
@@ -26,15 +26,15 @@ eventually via a phone app."
 
 ## Designs
 
-In [mockups](../plans/2026-12-trips/mockups/), pages 3 and 4 of the canvas.
+In [mockups](2026-12-trips/mockups/), pages 3 and 4 of the canvas.
 
-| Screen                                              | Phone                                                        | Desktop                                                              |
-| --------------------------------------------------- | ------------------------------------------------------------ | -------------------------------------------------------------------- |
-| Messages and check-ins, with someone online, typing | [OnMessages](../plans/2026-12-trips/mockups/OnMessages.html) | [OnMessagesWide](../plans/2026-12-trips/mockups/OnMessagesWide.html) |
-| Sending a photo                                     | [OnPhoto](../plans/2026-12-trips/mockups/OnPhoto.html)       |                                                                      |
-| With no signal                                      | [OnOffline](../plans/2026-12-trips/mockups/OnOffline.html)   |                                                                      |
-| Someone overdue, in the messages                    | [OnTold](../plans/2026-12-trips/mockups/OnTold.html)         |                                                                      |
-| Saving the photos before they are deleted           | [OnSave](../plans/2026-12-trips/mockups/OnSave.html)         |                                                                      |
+| Screen                                              | Phone                                               | Desktop                                                     |
+| --------------------------------------------------- | --------------------------------------------------- | ----------------------------------------------------------- |
+| Messages and check-ins, with someone online, typing | [OnMessages](2026-12-trips/mockups/OnMessages.html) | [OnMessagesWide](2026-12-trips/mockups/OnMessagesWide.html) |
+| Sending a photo                                     | [OnPhoto](2026-12-trips/mockups/OnPhoto.html)       |                                                             |
+| With no signal                                      | [OnOffline](2026-12-trips/mockups/OnOffline.html)   |                                                             |
+| Someone overdue, in the messages                    | [OnTold](2026-12-trips/mockups/OnTold.html)         |                                                             |
+| Saving the photos before they are deleted           | [OnSave](2026-12-trips/mockups/OnSave.html)         |                                                             |
 
 The look comes from the site's own parts (Mantine). No chat library.
 

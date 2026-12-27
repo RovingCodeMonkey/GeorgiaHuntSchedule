@@ -9,7 +9,7 @@ build: later: Opus, high
 gemini: later: Neon, extra
 -->
 
-Status: **Todo** (Dec 22, 2026), with no date. Read the [shared design](2026-12-trips/README.md) first. Its section
+Status: **Todo** (Dec 22, 2026), with no date. Read the [shared design](../history/2026-12-trips/README.md) first. Its section
 "Ready for a separate app" is what stages 1 to 4 do so that this stays possible.
 
 The owner asked for it as a later step: "Ideally we have a way of knowing roughly where home is and once the user

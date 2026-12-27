@@ -3,18 +3,19 @@
 <!-- plan
 index: Public launch readiness (privacy, terms, contact, email health)
 status: In progress
-next: Built (Dec 25), and the owner approved the three pages. Left for the owner: mail for the contact address as part of going live, applying `base`, and the trophy sort's order
+next: Built (Dec 25). Re-approve Dec 26–27 `site-pages.ts` additions (Trips Stages 3–4, AI assistants), set up contact mail, apply `base`, and check trophy sort order
 mockups: no
 build: none
 gemini: none
 -->
 
-Status: **In progress** (Dec 25, 2026): everything here is built, and what is left is [the owner's](#whats-left-for-the-owner). Found by the [site review](../history/2026-12-site-review.md). The owner decided the
+Status: **In progress** (Dec 27, 2026): everything here is built, and what is left is [the owner's](#whats-left-for-the-owner). Found by the [site review](../history/2026-12-site-review.md). The owner decided the
 site is free and for any Georgia hunter (Dec 22). Claims no migration.
 
 ## What's left, for the owner
 
-- [x] **Read and approve the three pages** (Dec 25, 2026). Their words are in `API/src/domain/site-pages.ts`.
+- [ ] **Re-approve the Dec 26–27 additions in `API/src/domain/site-pages.ts`** (initial version approved Dec 25, 2026;
+      Trips Stages 3–4 messages/photos/moderation/nearby asks and AI assistant text were added afterwards).
 - [ ] **When going live, make the contact address work** ([the steps](../ops/runbook.md#the-contact-address)), before `infra/terraform/base` is applied.
       The owner moved this from before the merge to the first deploy (Dec 25): the site isn't live, and names no address until `CONTACT_EMAIL` is set.
 - [ ] Then apply `infra/terraform/base` ([how](../../infra/terraform/README.md)) and open the link in Amazon's confirmation email, or no alarm arrives.
@@ -55,7 +56,7 @@ email addresses, phone numbers, hunting plans and friendships from strangers. To
      delete an account, and how long traces remain.
    - **Terms:** the official booklet decides; no promise that a date is right; what gets an account closed.
    - **Trips** are being built now (the owner asked Dec 22), and change both pages in their own PRs
-     ([plan](2026-12-trips/README.md)): what a trip stores, who sees it and for how long, and that the site isn't an
+     ([plan](../history/2026-12-trips/README.md)): what a trip stores, who sees it and for how long, and that the site isn't an
      emergency service. Whichever lands second writes that part. Stage 2 is built, so these pages say:
      - someone at home follows one person by a private link or as a friend: they see that person's own plans, check-ins, phone number, vehicle and tag, and
        once the person is 3 hours overdue, where the phone was. Whoever has the link can open it. It stops when the user turns it off, or a week after everyone is home;

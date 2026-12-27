@@ -1,25 +1,21 @@
 # Plan: Trips
 
-<!-- plan
-index: Trips: the shared design (who sees what, the overdue steps, data, messaging)
-status: In progress
-next: Stages 1 and 2 and home safe from the phone are built; next is stage 3, `feat/trip-messages`. Before announcing trips, the owner tries an evening on real phones (its own plan)
-mockups: yes
-build: none
-gemini: none
--->
+Status: **Done** (Dec 27, 2026 — Stages 1–4 and Home Safe merged; remaining work lives in dedicated plans for real-phones
+testing, Stage 5 phone app, SMS, and hardening). The owner asked for trips on Dec 22 and answered the questions below. This
+page holds what every stage shares. Each stage has its own plan:
 
-Status: **In progress** (Dec 22, 2026). The owner asked for trips that day and answered the questions below. This page holds
-what every stage shares. Each stage has its own plan:
+> Historical record, kept for the reasoning and shared design across Stages 1–4. Current rules live in
+> [the trips screen file](../../design/screens/trips.md) and [Trips](../../architecture/trips.md). Follow-up hardening and
+> later stages remain in [`docs/plans/`](../../plans/README.md).
 
-| Stage | Plan                                                                        | What it adds                                                                                                                                                                                              |
-| ----- | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1     | [Trips and pins](../../history/2026-12-trips-1-plan.md) (done)              | The page, dates, hunts, area borders, pins, each person's own part, inviting friends                                                                                                                      |
-| 2     | [Check-ins and overdue](../../history/2026-12-trips-2-check-ins.md) (done)  | Check-ins, home safe, following from home, the overdue steps, emails, notifications, no signal. After it, [home safe from the phone by itself](../../history/2026-12-trips-home-safe-shortcuts.md) (done) |
-| 3     | [Messages and photos](../../history/2026-12-trips-3-messages.md)            | The trip's conversation, live both ways: photos, typing dots, who's online, who has seen it                                                                                                               |
-| 4     | [Asking other groups](../../history/2026-12-trips-4-other-groups.md) (done) | "Have you seen Sam?" to other opted-in groups in the area                                                                                                                                                 |
-| 5     | [The phone app](../2026-12-trips-5-phone-app.md)                            | This site as an app first, a separate app later. It notices that someone left, stopped or got home without anyone tapping                                                                                 |
-| Later | [Text messages](../2026-12-trips-texts.md)                                  | Late notices by text, for phones without data                                                                                                                                                             |
+| Stage | Plan                                                             | What it adds                                                                                                                                                                                   |
+| ----- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1     | [Trips and pins](../2026-12-trips-1-plan.md) (done)              | The page, dates, hunts, area borders, pins, each person's own part, inviting friends                                                                                                           |
+| 2     | [Check-ins and overdue](../2026-12-trips-2-check-ins.md) (done)  | Check-ins, home safe, following from home, the overdue steps, emails, notifications, no signal. After it, [home safe from the phone by itself](../2026-12-trips-home-safe-shortcuts.md) (done) |
+| 3     | [Messages and photos](../2026-12-trips-3-messages.md) (done)     | The trip's conversation, live both ways: photos, typing dots, who's online, who has seen it                                                                                                    |
+| 4     | [Asking other groups](../2026-12-trips-4-other-groups.md) (done) | "Have you seen Sam?" to other opted-in groups in the area                                                                                                                                      |
+| 5     | [The phone app](../../plans/2026-12-trips-5-phone-app.md)        | This site as an app first, a separate app later. It notices that someone left, stopped or got home without anyone tapping                                                                      |
+| Later | [Text messages](../../plans/2026-12-trips-texts.md)              | Late notices by text, for phones without data                                                                                                                                                  |
 
 ## Why
 

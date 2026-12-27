@@ -3,13 +3,13 @@
 <!-- plan
 index: Guide and prompts for using an AI assistant
 status: In progress
-next: PR 1 and PR 2 (#246) merged; run "Try the prompts for real" through a tunnel (docs/architecture/local-development.md), then move to history
+next: PR 1 and PR 2 (#246; polish #261) merged; run "Try the prompts for real" through a tunnel (docs/architecture/local-development.md), then move to history
 mockups: yes
 build: none
 gemini: none
 -->
 
-Status: **In progress** (Dec 25, 2026). PR 1 and PR 2 (#246) are merged; the remaining step is the owner's manual
+Status: **In progress** (Dec 27, 2026). PR 1 and PR 2 (#246, plus polish #261) are merged; the remaining step is the owner's manual
 "Try the prompts for real" check through a tunnel before moving this plan to history. Two PRs, no migration. Builds on
 [Plan hunts with an AI assistant](../2026-12-ai-hunt-planning/README.md), called "the planning plan" below.
 

@@ -3,13 +3,13 @@
 <!-- plan
 index: Plan hunts with an AI assistant
 status: In progress
-next: All four PRs merged (#224, #226, #242); run the live tunnel test (docs/architecture/local-development.md) in Claude and ChatGPT before turning ASSISTANTS=on in production or enabling write hosts
+next: All four PRs merged (#224, #226, #242; polish #261); run the live tunnel test (docs/architecture/local-development.md) in Claude and ChatGPT before turning ASSISTANTS=on in production or enabling write hosts
 mockups: yes
 build: later: Opus, high
 gemini: later: Neon, extra
 -->
 
-Status: **In progress** (Dec 25, 2026): PRs 1–4 merged (#224, #226, #242) and tested locally. Before turning on
+Status: **In progress** (Dec 27, 2026): PRs 1–4 merged (#224, #226, #242, plus docs/copy polish #261) and tested locally. Before turning on
 `ASSISTANTS=on` in production or announcing, run the manual live-tunnel verification in Claude and ChatGPT
 ([Testing AI assistants through a tunnel](../../architecture/local-development.md#testing-ai-assistants-through-a-tunnel))
 to verify `/mcp` linking, free-dates planning, the plan card rendering, and that `add_hunts`/`change_hunts`/`undo_change`
@@ -458,7 +458,7 @@ for" list before deer quota applications close on September 1.
 - Google or Outlook sync.
 - Marking free dates from the chat, or a button on the Availability tab that builds a plan without an assistant. PR 1 would
   make the second small, but it needs its own design.
-- Turning a saved plan into a trip with friends, pins and check-ins. [Trips](../2026-12-trips/README.md) come after the
+- Turning a saved plan into a trip with friends, pins and check-ins. [Trips](../../history/2026-12-trips/README.md) come after the
   launch and add that button to the page. No assistant ever sees a trip.
 - Applying for quota hunts for the hunter. DNR's site does that.
 
