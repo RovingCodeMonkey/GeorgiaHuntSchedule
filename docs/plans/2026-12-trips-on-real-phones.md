@@ -9,11 +9,12 @@ build: none
 gemini: none
 -->
 
-Status: **Todo** (Dec 25, 2026). Left from [stage 2 of trips](../history/2026-12-trips-2-check-ins.md), whose five PRs are built. Nothing to build,
-unless the evening finds something.
+Status: **Todo** (Dec 27, 2026). Covers [stage 2](../history/2026-12-trips-2-check-ins.md),
+[home safe shortcuts](../history/2026-12-trips-home-safe-shortcuts.md), [stage 3](../history/2026-12-trips-3-messages.md),
+and [stage 4](../history/2026-12-trips-4-other-groups.md). Nothing to build, unless the evening finds something.
 
-**Don't announce trips before this is done.** The tests stand in for the push services and for a phone in a pocket. They can't tell what a
-locked phone does.
+**Don't announce trips before this is done (and before the Priority 1 Trips hardening plans merge).** The tests stand in for
+the push services and for a phone in a pocket. They can't tell what a locked phone does.
 
 ## Steps (the owner)
 
@@ -37,6 +38,20 @@ locked phone does.
    - [ ] Checked in on a trip, come home with each phone locked in a pocket: the other reads "home safe, noticed by Sam's phone" within ten minutes.
    - [ ] **I'm not home** on the trip's page takes it back, and the other is told.
    - [ ] The same once the others were told that someone is overdue: it ends the alarm, and they are told.
-6. Look a week later whether the iPhone still has the trip and the permission. iPhones clear what a site keeps when it isn't used.
+6. Stage 3 — Messages, live WebSockets, and photos (added Dec 27):
+   - [ ] Send a message while both phones are open: it appears live with typing dots and "Seen by ...".
+   - [ ] Lock one phone for 10+ minutes, send a message from the other: the push notification arrives, and tapping it opens the
+         existing trip tab directly on **Messages** (no duplicate tab).
+   - [ ] Mute the trip on one phone and confirm message pushes stop while overdue alerts still arrive.
+   - [ ] Upload a real iPhone HEIC photo and an Android Chrome photo: verify client shrink, EXIF/GPS stripped on the served
+         file, thumbnail renders in the feed, and **Save photos** downloads a valid ZIP.
+   - [ ] Airplane mode on Messages: cached history stays visible, and a failed photo+caption message retries with its photo
+         intact after switching tabs and regaining signal.
+7. Stage 4 — Asking other groups (added Dec 27):
+   - [ ] With two opted-in test accounts on different trips in the same area, confirm the ask preview respects eligibility
+         rules, sending an ask delivers the alert, `/trips/seen/$askId` loads cleanly on both phones, and answering adds a
+         sighting to the trip.
+   - [ ] Once cleared or stopped, confirm the ask no longer accepts answers.
+8. Look a week later whether the iPhone still has the trip and the permission. iPhones clear what a site keeps when it isn't used.
 
 Anything that goes wrong gets a plan of its own here.

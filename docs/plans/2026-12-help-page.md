@@ -3,13 +3,13 @@
 <!-- plan
 index: Help and FAQ page
 status: Todo
-next: Once Phase 2 copy settles, fix stale prose below and build as `feat/help-page` (no migration)
+next: Build as `feat/help-page` (no migration; includes PAGE_ROUTES + SSR head/sitemap)
 mockups: no
-build: Sonnet, medium
-gemini: Helium, high
+build: Opus, medium
+gemini: Orchestrator (Neon)
 -->
 
-Status: **Todo** (Dec 21, 2026). Claims no migration.
+Status: **Todo** (Dec 27, 2026 — refreshed after Dec 27 review). Claims no migration.
 
 ## Why
 
@@ -38,7 +38,9 @@ The owner decided (Dec 21, 2026):
 
 ## Branch
 
-`feat/help-page`, in its own worktree from `origin/main`. No migration and no API change.
+`feat/help-page`, in its own worktree from `origin/main`. No migration. **Includes small API changes:** register `/help` in
+`API/src/domain/addresses.ts` (`PAGE_ROUTES`, checked by `Web/test/app/page-routes.test.ts`) and add server-rendered HTML
+head/body and `sitemap.xml` entry in `API/src/http/pages/` (otherwise `/help` returns 404).
 
 ## Changes
 
@@ -46,10 +48,13 @@ The owner decided (Dec 21, 2026):
 
 - **Route.** In `Web/src/app/router.tsx`, add a public `helpRoute` at `/help`, loaded with
   `lazyRouteComponent(() => import('../pages/HelpPage'), 'HelpPage')` so the search page's download doesn't grow. It
-  has no search params: a section is reached by the URL hash, for example `/help#when`.
+  has no search params: a section is reached by the URL hash, for example `/help#when`. Register `/help` in
+  `API/src/domain/addresses.ts` (`PAGE_ROUTES`) and `API/src/http/pages/`.
 - **Page.** `Web/src/pages/HelpPage.tsx`:
   - The header matches the area page's: back, title, and the ⋮ menu with "Share this page".
-  - `useDocumentTitle` (`Web/src/hooks/useDocumentTitle.ts`) sets the tab title to "Help and FAQ".
+  - Call `useCountPage` (`Web/src/stats/useCountPage.ts`, required for every public page) and align `useWholeTitle` with the
+    server-rendered title in `API/src/http/pages/`.
+  - Import `@mantine/core/styles/Accordion.layer.css` directly (`Accordion` is not in `Web/src/app/mantineStyles.ts`).
   - Layout: one `<h1>` "Help and FAQ", a contents list linking to each section, then one `<h2>` per section.
   - Each section ends in a Mantine `Accordion` of questions. Each question has its own id, for example
     `#faq-quota-hunts`. Opening the page at a question's hash opens that question and scrolls to it. With reduced
@@ -67,11 +72,15 @@ The owner decided (Dec 21, 2026):
 
 ### 2. Content
 
-Write in plain, outdoors language, for phones first, and keep to the design rules:
+Write in plain, outdoors language, for phones first, and keep to the current design rules in `DESIGN.md`:
 
 - The booklet stays the authority (rule 5).
-- Don't name Georgia beyond the title (rule 11): say "the state's booklet" and "DNR".
+- Rule 11 was updated Dec 22 (`DESIGN.md:184`): naming Georgia in plain copy is allowed.
 - Harvest wording follows rule 9 and rut wording follows rule 10.
+- Also cover features shipped after Dec 21: **Trophy buck scores & sorts** (`Best buck`, `Buck success`, `~` estimates),
+  **Area cards** and the **between-seasons front page**, **Season pages** (`/hunt/georgia/seasons`), **Plan with an AI
+  assistant** (`/ai-assistant` and "Ask an AI"), and **About / Privacy / Terms & "Report a problem"**. Keep Trips gated
+  until Trips is announced after real-phones testing.
 
 | Section (`id`)                              | Covers                                                                                                                                                                                                                   | Example questions                                                                  |
 | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
@@ -121,9 +130,9 @@ changed since this plan.
 
 ### 4. Where to find it
 
-In `Web/src/components/layout/SettingsMenu.tsx`, add a "Help and FAQ" item (`IconHelp`) above Appearance, on every
-page. It is a typed link made with `createLink`, like `AnchorLink` and `ButtonLink`, and it closes the menu when
-tapped.
+In `Web/src/components/layout/SettingsMenu.tsx`, add a "Help and FAQ" item (`IconHelp`) above Appearance, on every page,
+reusing the existing `Web/src/components/MenuItemLink.tsx` (already used for `Seasons`, `Plan with an AI assistant`, and
+`About, privacy and terms`).
 
 ### 5. Keeping it true
 

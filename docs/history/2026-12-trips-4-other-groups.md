@@ -1,17 +1,13 @@
 # Plan: Trips, stage 4: "Have you seen Sam?" to other groups in the area
 
-<!-- plan
-index: Trips, stage 4: asking other groups in the area about someone overdue
-status: Done
-next: Built in `feat/ask-other-groups` (migration `0054_nearby_asks`), including the Dec 23 review safeguards (explicit opt-in both ways, >= 2 going members, 10-mile radius cap outside public land)
-mockups: yes
-build: Opus, high
-gemini: Neon, extra
--->
+Status: **Done** (Dec 27, 2026, PR #267, `feat/ask-other-groups`, migration `0054_nearby_asks`). Read the
+[shared design](2026-12-trips/README.md) first. Needs [stage 2](2026-12-trips-2-check-ins.md); it is last before the app
+because it is the only part that writes to people who never chose to be part of the trip, and because it needs other people
+using trips to be worth anything.
 
-Status: **Done** (Dec 27, 2026). Read the [shared design](../plans/2026-12-trips/README.md) first. Needs [stage
-2](2026-12-trips-2-check-ins.md); it is last before the app because it is the only part that writes to people who never
-chose to be part of the trip, and because it needs other people using trips to be worth anything.
+> Historical record, kept for the reasoning and how the PR differed from the plan. The current rules are in
+> [the trips screen file](../design/screens/trips.md) and [Trips](../architecture/trips.md). Follow-up hardening lives in
+> [`2026-12-trips-mcp-security-hardening.md`](../plans/2026-12-trips-mcp-security-hardening.md).
 
 ## What the user gets
 
@@ -24,9 +20,9 @@ hours** if nobody has.
 
 ## Designs
 
-In [mockups](../plans/2026-12-trips/mockups/), page 4 of the canvas: [what Dale sends](../plans/2026-12-trips/mockups/AskGroups.html),
-[what another group gets](../plans/2026-12-trips/mockups/AskSeen.html), [the answer on the
-trip](../plans/2026-12-trips/mockups/AskAnswer.html).
+In [mockups](2026-12-trips/mockups/), page 4 of the canvas: [what Dale sends](2026-12-trips/mockups/AskGroups.html),
+[what another group gets](2026-12-trips/mockups/AskSeen.html), [the answer on the
+trip](2026-12-trips/mockups/AskAnswer.html).
 
 ## 1. Who is asked
 

@@ -34,6 +34,24 @@ The request is also the job's only handle:
   10 an hour.
 - Caddy or a phone that drops the connection loses the result, even though the work finishes.
 
+## Prerequisites and design notes (Dec 27 review)
+
+Before building `feat/staff-jobs` (next free migration after `0055` once security hardening merges):
+
+- **RBAC permissions (`API/src/domain/permissions.ts`):** `admin-permissions.test.ts` fails on any `/api/admin/*` route without
+  an explicit `allow(...)` check. Decide whether `GET /api/admin/jobs`, `GET /api/admin/jobs/:id`, and job downloads reuse
+  `import`/`data` permissions (checking per job kind) or add a `job` resource.
+- **`land-outlines` CPU work happens during staging:** `buildLandOutlines` runs inside `fetchedOf` across
+  `POST /api/admin/data/sources/land-outlines/fetch` (`stageFetch`), `check` (`runChecks`), and the daily check timer
+  (`services/data-sources/check-timer.ts`), not during `applyLoad`. (`bear-harvest/upload` also runs pdf.js on the main
+  thread.) Clarify which entry points move to jobs.
+- **Worker heap limit on 2 GB Lightsail:** `deploy/compose.yaml` caps `app` at `mem_limit: 1200m` with
+  `NODE_OPTIONS=--max-old-space-size=1024` (applied per V8 isolate). Pass explicit `resourceLimits` (like
+  `export-pool.ts`'s `maxOldGenerationSizeMb: 384`) so a 60 MB PDF + canvas render cannot OOM-kill the container.
+- **Post-modularization wiring:** add `jobs` to `API/src/infra/db/sqlite/schema/` (barrel `schema.ts`), register it in
+  `PRIVATE_TABLES` (`API/src/infra/db/sqlite/data-version.ts`), and register worker termination in `API/src/index.ts`'s
+  `stop` list.
+
 ## What to change
 
 1. **A `jobs` table (the next free migration when built):**

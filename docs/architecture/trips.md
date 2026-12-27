@@ -1,7 +1,7 @@
 # Trips
 
 Reference for what is built. The owner's decisions, who sees what and why, and the later stages are in the
-[shared design](../plans/2026-12-trips/README.md) and the [stage 1 plan](../history/2026-12-trips-1-plan.md).
+[shared design](../history/2026-12-trips/README.md) and the [stage 1 plan](../history/2026-12-trips-1-plan.md).
 
 **Built so far:** stage 1, whole: the API (migration `0040_trips`), the pages, and inviting friends; and [stage 2](../history/2026-12-trips-2-check-ins.md),
 whole: check-ins, Right now, the log and vehicles (migration `0045_trip_check_ins`), asking someone who misses their time and telling the others

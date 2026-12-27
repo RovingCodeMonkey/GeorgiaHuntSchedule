@@ -5,7 +5,7 @@ the people on a trip (#198, sections 7 and 8). Built before the launch at the ow
 
 > Historical record, kept for the reasoning and how each PR differed from the plan. The current rules are in
 > [the trips screen file](../design/screens/trips.md) and [Trips](../architecture/trips.md). The later stages are still
-> plans, starting from the [shared design](../plans/2026-12-trips/README.md).
+> plans, starting from the [shared design](2026-12-trips/README.md).
 
 ## What the user gets
 
@@ -20,20 +20,20 @@ the people on a trip (#198, sections 7 and 8). Built before the launch at the ow
 
 ## Designs
 
-In [mockups](../plans/2026-12-trips/mockups/). Page 1 of the canvas is starting a trip, page 2 is planning it.
+In [mockups](2026-12-trips/mockups/). Page 1 of the canvas is starting a trip, page 2 is planning it.
 
-| Screen                                     | Phone                                                                                                                                                                                                      | Desktop                                                                |
-| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| Trips                                      | [StartList](../plans/2026-12-trips/mockups/StartList.html), empty: [StartEmpty](../plans/2026-12-trips/mockups/StartEmpty.html)                                                                            | [StartListWide](../plans/2026-12-trips/mockups/StartListWide.html)     |
-| New trip                                   | [StartNew](../plans/2026-12-trips/mockups/StartNew.html), just made: [StartMade](../plans/2026-12-trips/mockups/StartMade.html)                                                                            | [StartNewWide](../plans/2026-12-trips/mockups/StartNewWide.html)       |
-| The plan                                   | [PlanAll](../plans/2026-12-trips/mockups/PlanAll.html), one day: [PlanDay](../plans/2026-12-trips/mockups/PlanDay.html), the map: [PlanMap](../plans/2026-12-trips/mockups/PlanMap.html)                   | [PlanAllWide](../plans/2026-12-trips/mockups/PlanAllWide.html)         |
-| Adding a pin                               | [PlanPlace](../plans/2026-12-trips/mockups/PlanPlace.html), general area: [PlanArea](../plans/2026-12-trips/mockups/PlanArea.html)                                                                         |                                                                        |
-| What the pin is                            | [PlanPin](../plans/2026-12-trips/mockups/PlanPin.html), your own spot: [PlanSpot](../plans/2026-12-trips/mockups/PlanSpot.html), for some of you: [PlanSome](../plans/2026-12-trips/mockups/PlanSome.html) | [PlanPinWide](../plans/2026-12-trips/mockups/PlanPinWide.html)         |
-| Tapping a pin                              | [PlanCard](../plans/2026-12-trips/mockups/PlanCard.html)                                                                                                                                                   |                                                                        |
-| People, and your own dates                 | [PlanPeople](../plans/2026-12-trips/mockups/PlanPeople.html), [PlanDates](../plans/2026-12-trips/mockups/PlanDates.html)                                                                                   | [PlanPeopleWide](../plans/2026-12-trips/mockups/PlanPeopleWide.html)   |
-| Inviting, and what the friend sees         | [PlanInvite](../plans/2026-12-trips/mockups/PlanInvite.html), [PlanAnswer](../plans/2026-12-trips/mockups/PlanAnswer.html)                                                                                 |                                                                        |
-| The same page for a hike                   | [PlanHike](../plans/2026-12-trips/mockups/PlanHike.html)                                                                                                                                                   |                                                                        |
-| In the account menu, and in a hunt's sheet | [StartMenu](../plans/2026-12-trips/mockups/StartMenu.html), [StartHunt](../plans/2026-12-trips/mockups/StartHunt.html)                                                                                     | [StartSeasonWide](../plans/2026-12-trips/mockups/StartSeasonWide.html) |
+| Screen                                     | Phone                                                                                                                                                                           | Desktop                                                       |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Trips                                      | [StartList](2026-12-trips/mockups/StartList.html), empty: [StartEmpty](2026-12-trips/mockups/StartEmpty.html)                                                                   | [StartListWide](2026-12-trips/mockups/StartListWide.html)     |
+| New trip                                   | [StartNew](2026-12-trips/mockups/StartNew.html), just made: [StartMade](2026-12-trips/mockups/StartMade.html)                                                                   | [StartNewWide](2026-12-trips/mockups/StartNewWide.html)       |
+| The plan                                   | [PlanAll](2026-12-trips/mockups/PlanAll.html), one day: [PlanDay](2026-12-trips/mockups/PlanDay.html), the map: [PlanMap](2026-12-trips/mockups/PlanMap.html)                   | [PlanAllWide](2026-12-trips/mockups/PlanAllWide.html)         |
+| Adding a pin                               | [PlanPlace](2026-12-trips/mockups/PlanPlace.html), general area: [PlanArea](2026-12-trips/mockups/PlanArea.html)                                                                |                                                               |
+| What the pin is                            | [PlanPin](2026-12-trips/mockups/PlanPin.html), your own spot: [PlanSpot](2026-12-trips/mockups/PlanSpot.html), for some of you: [PlanSome](2026-12-trips/mockups/PlanSome.html) | [PlanPinWide](2026-12-trips/mockups/PlanPinWide.html)         |
+| Tapping a pin                              | [PlanCard](2026-12-trips/mockups/PlanCard.html)                                                                                                                                 |                                                               |
+| People, and your own dates                 | [PlanPeople](2026-12-trips/mockups/PlanPeople.html), [PlanDates](2026-12-trips/mockups/PlanDates.html)                                                                          | [PlanPeopleWide](2026-12-trips/mockups/PlanPeopleWide.html)   |
+| Inviting, and what the friend sees         | [PlanInvite](2026-12-trips/mockups/PlanInvite.html), [PlanAnswer](2026-12-trips/mockups/PlanAnswer.html)                                                                        |                                                               |
+| The same page for a hike                   | [PlanHike](2026-12-trips/mockups/PlanHike.html)                                                                                                                                 |                                                               |
+| In the account menu, and in a hunt's sheet | [StartMenu](2026-12-trips/mockups/StartMenu.html), [StartHunt](2026-12-trips/mockups/StartHunt.html)                                                                            | [StartSeasonWide](2026-12-trips/mockups/StartSeasonWide.html) |
 
 The pictures show the finished feature. In this stage there is no Messages tab, no Check in button, no "Following you"
 or "If you're overdue", and no "My vehicle" pin.
