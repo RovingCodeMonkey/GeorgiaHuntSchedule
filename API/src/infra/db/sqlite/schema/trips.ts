@@ -479,3 +479,36 @@ export const outbox = sqliteTable(
     index('outbox_event_idx').on(t.eventId),
   ],
 );
+
+/**
+ * Reports of trip messages for staff review (trips, stage 3). Staff queries read only the reported message and its
+ * attached photos, never the trip's name, plans, check-ins, other messages, or members.
+ */
+export const tripMessageReports = sqliteTable(
+  'trip_message_reports',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    tripId: integer('trip_id')
+      .notNull()
+      .references(() => trips.id, { onDelete: 'cascade' }),
+    eventId: integer('event_id')
+      .notNull()
+      .references(() => tripEvents.id, { onDelete: 'cascade' }),
+    reporterId: text('reporter_id').references(() => user.id, { onDelete: 'set null' }),
+    reason: text('reason').notNull(),
+    status: text('status', { enum: ['open', 'removed', 'dismissed'] })
+      .notNull()
+      .default('open'),
+    createdAt: text('created_at').notNull(),
+    resolvedAt: text('resolved_at'),
+    resolvedBy: text('resolved_by').references(() => user.id, { onDelete: 'set null' }),
+  },
+  (t) => [
+    uniqueIndex('trip_message_reports_open_idx')
+      .on(t.eventId, t.reporterId)
+      .where(sql`${t.status} = 'open' AND ${t.reporterId} IS NOT NULL`),
+    index('trip_message_reports_status_idx').on(t.status, t.createdAt),
+    index('trip_message_reports_event_idx').on(t.eventId),
+    index('trip_message_reports_trip_idx').on(t.tripId),
+  ],
+);

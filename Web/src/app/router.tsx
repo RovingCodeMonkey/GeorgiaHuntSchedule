@@ -440,6 +440,12 @@ const adminUsersRoute = createRoute({
   component: lazyRouteComponent(() => import('../pages/admin/UsersPage'), 'UsersPage'),
 });
 
+const adminReportsRoute = createRoute({
+  getParentRoute: () => adminRoute,
+  path: '/reports',
+  component: lazyRouteComponent(() => import('../pages/admin/ReportsPage'), 'ReportsPage'),
+});
+
 const adminAuditRoute = createRoute({
   getParentRoute: () => adminRoute,
   path: '/audit',
@@ -515,6 +521,7 @@ const routeTree = rootRoute.addChildren([
       adminDataFormRoute,
       adminDataLoadRoute,
       adminUsersRoute,
+      adminReportsRoute,
       adminAuditRoute,
     ]),
   ]),

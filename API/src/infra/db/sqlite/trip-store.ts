@@ -14,6 +14,7 @@ import type {
   MessageInput,
   NewTrip,
   PhonePlace,
+  SuspendedTripEffect,
   TripChanges,
   TripItemChange,
   TripItemInput,
@@ -49,6 +50,7 @@ import {
   photoDeletes,
   publicLands,
   tripEvents,
+  tripFollowers,
   tripItemPeople,
   tripItems,
   tripMembers,
@@ -852,6 +854,39 @@ export class SqliteTripStore implements TripStore {
         }
       });
     });
+  }
+
+  suspendUser(userId: string): Promise<readonly SuspendedTripEffect[]> {
+    return settle(() =>
+      this.db.transaction((tx) => {
+        const ids = tx
+          .select({ id: tripMembers.tripId })
+          .from(tripMembers)
+          .where(and(eq(tripMembers.userId, userId), inArray(tripMembers.status, ['invited', 'going'])))
+          .all()
+          .map((r) => r.id);
+        const effects: SuspendedTripEffect[] = [];
+        for (const id of ids) {
+          const state = loadTripState(tx, id);
+          if (!state) continue;
+          if (goingMember(state, userId)) {
+            // Admin suspension overrides Stage 2's "cannot remove someone who is out" check and cancels due timers.
+            leaveTx(tx, state, userId);
+            const after = tx.select({ rev: trips.rev }).from(trips).where(eq(trips.id, id)).get();
+            effects.push({ tripId: id, deleted: !after, rev: after?.rev ?? null });
+          } else {
+            tx.delete(tripMembers)
+              .where(and(eq(tripMembers.tripId, id), eq(tripMembers.userId, userId)))
+              .run();
+            const rev = state.rev + 1;
+            bumpTripRev(tx, id, rev);
+            effects.push({ tripId: id, deleted: false, rev });
+          }
+        }
+        tx.delete(tripFollowers).where(eq(tripFollowers.friendId, userId)).run();
+        return effects;
+      }),
+    );
   }
 }
 

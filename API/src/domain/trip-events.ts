@@ -66,6 +66,9 @@ export const MESSAGE_NOTICE_HOLD_MS = 5_000;
 export const MAX_MESSAGES_PER_MIN = 30;
 export const MESSAGE_GROUP_MS = 5 * 60_000;
 export const DEFAULT_LOG_PAGE = 100;
+/** Reporting a trip message for staff review (trips, stage 3). */
+export const MAX_REPORT_REASON = 500;
+export const MAX_REPORTS_PER_HOUR = 10;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -177,6 +180,12 @@ export type MessageBody = z.infer<typeof MessageBodySchema>;
 /** PUT /api/trips/:id/seen: newest `rev` this person has had on screen. Never bumps `trips.rev`. */
 export const TripSeenBodySchema = z.object({ rev: z.number().int().min(0) });
 export type TripSeenBody = z.infer<typeof TripSeenBodySchema>;
+
+/** POST /api/trips/:id/messages/:eventId/report: reports one message to staff. */
+export const ReportMessageBodySchema = z.object({
+  reason: z.string().trim().min(1, { error: 'Say why you are reporting this message' }).max(MAX_REPORT_REASON),
+});
+export type ReportMessageBody = z.infer<typeof ReportMessageBodySchema>;
 
 /** POST /api/trips/:id/due. `at` and `sent_at` as for a check-in: "1 more hour" is an hour from the tap. */
 export const DueAnswerBodySchema = z.object(DueAnswerFields);

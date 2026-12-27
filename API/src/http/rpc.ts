@@ -135,6 +135,13 @@ export type { SearchScope } from '../domain/vocabulary.js';
 export type { CountyFeature, CountyProperties, MapLayer, MapLayerKind, ZoneMapResponse } from '../domain/zone-map.js';
 export type { ErrorBody } from './middleware/error-handler.js';
 export type { AuthPublicConfig, ManagedSession, ManagedUser, SignInProvider, UserStatus } from '../domain/auth.js';
+export type {
+  AdminReportCountResponse,
+  AdminReportDto,
+  AdminReportPersonDto,
+  AdminReportPhotoDto,
+  AdminReportsResponse,
+} from './routes/admin/reports.js';
 export type { UserListResponse, UserSessionsResponse } from './routes/admin/users.js';
 export type { MeNotices, MeResponse, MeUser, TripNowDto } from './routes/auth.js';
 export type {
@@ -184,6 +191,7 @@ export type {
   TripPhotosResponse,
   TripPhotoUploadResponse,
   TripPlanDto,
+  TripReportResponse,
   TripResponse,
   TripSeenResponse,
   TripStaleBody,
@@ -211,6 +219,7 @@ export type {
   FollowerBody,
   HeardBody,
   MessageBody,
+  ReportMessageBody,
   TripEventKind,
   TripSeenBody,
   TripStateKind,

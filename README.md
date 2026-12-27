@@ -146,6 +146,12 @@ is in the [runbook](docs/ops/runbook.md). Every merge into `main` publishes an i
   server for the test; never aim it at a site people are using.
 - **Content-Security-Policy:** pages are sent with a strict policy that allows the inline dark-mode script in
   `index.html` by its hash. The hash is computed when the server starts, so **restart the server after rebuilding Web**.
+- **Reported messages and illegal content (US law):** US law
+  ([18 U.S.C. § 2258A](https://www.law.cornell.edu/uscode/text/18/2258A)) requires a site that learns of child sexual
+  abuse material on it to report it to NCMEC’s [CyberTipline](https://report.cybertip.org/). It does not require
+  looking for it. Reported trip messages email `CONTACT_EMAIL` (or active admins when unset) and appear under
+  **Reported messages** in the admin area; staff see only the reported message and its photo, and opening or acting on
+  a report is written to the audit log.
 - **Backups:** keep `BACKUP_DIR` on the persistent disk too, and copy it off the machine regularly (next section).
 - **A missing database is an error in production:** set `REQUIRE_EXISTING_DB=true`, so a server whose database
   restore failed refuses to start rather than create an empty database and serve an empty site. Leave it unset for the

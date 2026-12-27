@@ -2,7 +2,7 @@
  * The times being watched, their steps, and the notices each writes (inside `SqliteTripStore`'s transactions, or the
  * timer's). The rules are `domain/trip-due.ts`'s and `domain/trip-notices.ts`'s.
  */
-import { and, asc, eq, inArray, isNotNull, lte } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNotNull, lte, ne, or } from 'drizzle-orm';
 import { newNonce } from '../../../domain/link-keys.js';
 import { dueOf, DUE_STEP, isAlarm, keepsDue, nextStep, retryAt } from '../../../domain/trip-due.js';
 import { isBack, statusOf } from '../../../domain/trip-events.js';
@@ -375,6 +375,17 @@ export function moveHomeBys(tx: SqliteTx, state: TripState, dates: DayRange, now
 export function forgetDue(tx: SqliteTx, tripId: number, userId: string): void {
   tx.delete(tripDue)
     .where(and(eq(tripDue.tripId, tripId), eq(tripDue.userId, userId)))
+    .run();
+  tx.update(outbox)
+    .set({ outcome: 'dropped', deliverAfter: null })
+    .where(
+      and(
+        eq(outbox.tripId, tripId),
+        isNotNull(outbox.deliverAfter),
+        ne(outbox.kind, 'clear'),
+        or(eq(outbox.aboutId, userId), eq(outbox.toId, userId)),
+      ),
+    )
     .run();
 }
 

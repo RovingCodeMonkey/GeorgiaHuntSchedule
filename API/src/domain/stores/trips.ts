@@ -15,6 +15,7 @@ import type {
   TripStay,
   TripState,
 } from '../trips.js';
+import type { AuditActor } from './admin.js';
 import type { FriendUser } from './social.js';
 
 // ---------------------------------------------------------------------------
@@ -367,6 +368,11 @@ export interface TripStore {
   removePerson(tripId: number, userId: string, otherId: string): Promise<void>;
   /** Before an account is deleted: leaves every trip, handing each over (`handOver`). */
   leaveAll(userId: string): Promise<void>;
+  /**
+   * Admin suspension: removes the user from every trip they are going on or invited to, overriding the "cannot remove
+   * someone who is out" check and cancelling/dropping their overdue timers and pending notices.
+   */
+  suspendUser(userId: string): Promise<readonly SuspendedTripEffect[]>;
   /** Checks this user in and returns the line's id; the same `clientId` again changes nothing and returns the same id. */
   checkIn(tripId: number, userId: string, input: CheckInInput): Promise<number>;
   /** This user heard from someone else on the trip. */
@@ -422,4 +428,78 @@ export interface TripStore {
   listUploadedPhotos(tripId: number, userId: string): Promise<readonly UploadedPhotoItem[] | null>;
   /** Union of `trip_photos.storage_key` and `photo_deletes.storage_key` for weekly orphan sweep. */
   knownPhotoKeys(): Promise<ReadonlySet<string>>;
+}
+
+export type ReportStatus = 'open' | 'removed' | 'dismissed';
+
+export interface ReportedMessagePhoto {
+  readonly id: number;
+  readonly width: number;
+  readonly height: number;
+  readonly alt: string;
+  readonly ready: boolean;
+}
+
+export interface ReportedMessagePerson {
+  readonly id: string;
+  readonly name: string;
+  readonly email: string;
+}
+
+/**
+ * Staff view of a reported trip message. Deliberately omits `tripId`, trip name, dates, plans, check-ins, other
+ * messages, member list, coordinates, and photo `storageKey`.
+ */
+export interface ReportedMessage {
+  readonly id: number;
+  readonly status: ReportStatus;
+  readonly reason: string;
+  readonly createdAt: string;
+  readonly resolvedAt: string | null;
+  readonly resolvedByName: string | null;
+  readonly reporter: ReportedMessagePerson | null;
+  readonly author: ReportedMessagePerson | null;
+  readonly message: {
+    readonly at: string;
+    readonly text: string;
+    readonly removed: boolean;
+    readonly photos: readonly ReportedMessagePhoto[];
+  };
+}
+
+export interface RemovedReportedMessage {
+  readonly report: ReportedMessage;
+  readonly tripId: number;
+  readonly eventId: number;
+  readonly rev: number;
+  readonly event: TripEventState;
+}
+
+export interface SuspendedTripEffect {
+  readonly tripId: number;
+  readonly deleted: boolean;
+  readonly rev: number | null;
+}
+
+export interface TripReportStore {
+  create(
+    tripId: number,
+    eventId: number,
+    reporterId: string,
+    reason: string,
+  ): Promise<{ readonly id: number; readonly hasPhotos: boolean }>;
+  list(status?: ReportStatus | 'all'): Promise<readonly ReportedMessage[]>;
+  get(reportId: number): Promise<ReportedMessage | null>;
+  openCount(): Promise<number>;
+  getPhotoForRead(
+    reportId: number,
+    photoId: number,
+  ): Promise<{
+    readonly storageKey: string;
+    readonly hasThumb: boolean;
+    readonly bytes: number | null;
+    readonly thumbBytes: number | null;
+  } | null>;
+  removeMessage(reportId: number, actor: AuditActor): Promise<RemovedReportedMessage>;
+  dismiss(reportId: number, actor: AuditActor): Promise<ReportedMessage>;
 }

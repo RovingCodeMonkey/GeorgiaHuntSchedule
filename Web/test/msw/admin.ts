@@ -163,6 +163,8 @@ export function adminReadHandlers() {
     http.get('*/api/admin/data/sources', () => HttpResponse.json([])),
     // The admin menu counts the latest booklet's land flags nobody has looked at.
     http.get('*/api/admin/land-changes', () => HttpResponse.json({ changes: [], latestSeason: 2026, unreviewed: 0 })),
+    // The admin menu counts open reported messages.
+    http.get('*/api/admin/reports/count', () => HttpResponse.json({ open: 0 })),
     http.get('*/api/admin/imports/:id', () =>
       HttpResponse.json({ ...IMPORTS[0], warnings: ['Kept staff-edited hunt #7 (Allatoona WMA, Deer, Archery)'] }),
     ),

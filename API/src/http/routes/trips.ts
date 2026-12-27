@@ -19,8 +19,10 @@ import {
   DueAnswerBodySchema,
   HeardBodySchema,
   MAX_MESSAGES_PER_MIN,
+  MAX_REPORTS_PER_HOUR,
   MessageBodySchema,
   PhonePlaceBodySchema,
+  ReportMessageBodySchema,
   TripSeenBodySchema,
 } from '../../domain/trip-events.js';
 import {
@@ -219,6 +221,11 @@ export interface TripSeenResponse {
   readonly seen_rev: number;
 }
 
+/** `POST /api/trips/:id/messages/:eventId/report` answer. */
+export interface TripReportResponse {
+  readonly report_id: number;
+}
+
 /** A change's answer: the trip as it is now, or null once the user is no longer on it. */
 export interface TripResponse {
   readonly trip: TripDto | null;
@@ -276,6 +283,16 @@ export const TRIP_PHOTO_UPLOAD_LIMIT = {
   max: MAX_PHOTO_UPLOADS_PER_HOUR,
   windowMs: 60 * 60_000,
 } as const;
+/** Message reports are capped at 10 per hour per person. */
+export const TRIP_REPORT_LIMIT = {
+  name: 'trip-message-report',
+  max: MAX_REPORTS_PER_HOUR,
+  windowMs: 60 * 60_000,
+} as const;
+const reportLimit = rateLimit({
+  ...TRIP_REPORT_LIMIT,
+  message: 'You have sent many reports lately. Try again later.',
+});
 
 const TripPhotoParamSchema = TripIdParamSchema.extend({ photoId: z.coerce.number().int().positive() });
 const TripPhotoQuerySchema = z.object({
@@ -841,6 +858,22 @@ export const tripRoutes = new Hono<AppEnv>()
         }
       }
       return c.json<TripResponse>({ trip });
+    },
+  )
+  .post(
+    '/:tripId/messages/:eventId/report',
+    reportLimit,
+    zValidator('param', TripEventParamSchema, rejectInvalid),
+    zValidator('json', ReportMessageBodySchema, rejectInvalid),
+    async (c) => {
+      const { tripId, eventId } = c.req.valid('param');
+      const { reason } = c.req.valid('json');
+      const created = await c.var.deps.stores.reports.create(tripId, eventId, c.var.session.user.id, reason);
+      await authOrNotFound(c).sendMessageReportNotice(
+        { reportId: created.id, hasPhotos: created.hasPhotos },
+        c.var.deps.config.contactEmail,
+      );
+      return c.json<TripReportResponse>({ report_id: created.id }, 201);
     },
   )
   .put(

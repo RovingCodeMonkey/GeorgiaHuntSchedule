@@ -13,6 +13,7 @@ import { adminImportRoutes, type ImportRunSummary } from './imports.js';
 import { adminLandChangeRoutes } from './land-changes.js';
 import { adminLookupRoutes } from './lookups.js';
 import { adminPublicLandRoutes } from './public-lands.js';
+import { adminReportRoutes } from './reports.js';
 import { adminUserRoutes } from './users.js';
 
 export interface AdminOverview {
@@ -83,4 +84,5 @@ export const adminRoutes = new Hono<AppEnv>()
   .route('/imports', adminImportRoutes)
   .route('/booklets', adminBookletRoutes)
   .route('/data', adminDataRoutes)
-  .route('/users', adminUserRoutes);
+  .route('/users', adminUserRoutes)
+  .route('/reports', adminReportRoutes);

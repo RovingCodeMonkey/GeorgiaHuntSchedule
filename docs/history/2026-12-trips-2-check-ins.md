@@ -358,7 +358,7 @@ The first three points (a camp without signal, weak signal, a store of its own) 
   who gets which. Until then "Are you back?" goes only by email and on the site's pages.
 - **For `feat/trip-offline`** (done in it): the words "Sam's phone had no signal until …", and the warning about a short time at a camp without signal.
 - **For [stage 4](../plans/2026-12-trips-4-other-groups.md):** the step 24 hours after the time. `nextStep` stops once the others are told.
-- **For [stage 3](../plans/2026-12-trips-3-messages.md):** the email a week before the 90 days are over, which offers the photos. There are none before it.
+- **For [stage 3](2026-12-trips-3-messages.md):** the email a week before the 90 days are over, which offers the photos. There are none before it.
 - **[Launch readiness](../plans/2026-12-launch-readiness.md)** has the list of what the privacy and terms pages must say about trips.
 
 ## Left from the first PR (done in the second)

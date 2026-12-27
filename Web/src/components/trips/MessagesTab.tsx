@@ -1,4 +1,4 @@
-import { firstName, MAX_MESSAGE_LENGTH, tripClock } from '@ga-hunts/api/trip-events';
+import { firstName, MAX_MESSAGE_LENGTH, MAX_REPORT_REASON, tripClock } from '@ga-hunts/api/trip-events';
 import { MAX_PHOTO_ALT, MAX_PHOTOS_PER_MESSAGE } from '@ga-hunts/api/photos';
 import {
   ActionIcon,
@@ -9,6 +9,7 @@ import {
   Group,
   Loader,
   Menu,
+  Modal,
   Paper,
   Stack,
   Text,
@@ -22,11 +23,13 @@ import {
   IconClock,
   IconDotsVertical,
   IconDownload,
+  IconFlag,
   IconPhotoPlus,
   IconSend,
   IconTrash,
   IconX,
 } from '@tabler/icons-react';
+import { notifications } from '@mantine/notifications';
 import dayjs from 'dayjs';
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type JSX, type KeyboardEvent } from 'react';
 import type { TripEventDto, TripPhotoDto } from '@ga-hunts/api/rpc';
@@ -39,6 +42,7 @@ import type { WaitingCheckIn } from '../../trips/core/waitingItem';
 import {
   useMarkSeen,
   useRemoveMessage,
+  useReportMessage,
   useSendMessage,
   useToggleMute,
   useTripMessages,
@@ -106,6 +110,10 @@ export function MessagesTab({
     if (typeof window === 'undefined') return false;
     return new URLSearchParams(window.location.search).get('save') === 'photos';
   });
+  const [reportTarget, setReportTarget] = useState<TripEventDto | null>(null);
+  const [reportReason, setReportReason] = useState('');
+  const [reportBusy, setReportBusy] = useState(false);
+  const [reportError, setReportError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const newDividerRef = useRef<HTMLDivElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -115,6 +123,7 @@ export function MessagesTab({
   const pendingUploads = usePendingPhotoUploads(trip.id, me.id);
   const sender = useSendMessage(trip, live);
   const removeMessage = useRemoveMessage(trip.id);
+  const reportMessage = useReportMessage(trip.id);
   const markSeen = useMarkSeen(trip, live);
   const toggleMute = useToggleMute(trip.id);
 
@@ -219,6 +228,23 @@ export function MessagesTab({
     }
     clearStaged(photosToSend);
     bottomRef.current?.scrollIntoView({ block: 'end' });
+  };
+
+  const submitReport = async (): Promise<void> => {
+    const trimmed = reportReason.trim();
+    if (!reportTarget || trimmed === '') return;
+    setReportBusy(true);
+    setReportError(null);
+    try {
+      await reportMessage(reportTarget.id, trimmed);
+      setReportTarget(null);
+      setReportReason('');
+      notifications.show({ message: 'Report sent. Staff will review this message.' });
+    } catch (err) {
+      setReportError(err instanceof Error ? err.message : 'Could not send report.');
+    } finally {
+      setReportBusy(false);
+    }
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>): void => {
@@ -527,7 +553,7 @@ export function MessagesTab({
                               )}
                             </Group>
                           </div>
-                          {!entry.own && canRemove && !noSignal && (
+                          {!entry.own && !event.removed && !noSignal && (
                             <Menu position="bottom-start" withinPortal>
                               <Menu.Target>
                                 <ActionIcon variant="subtle" color="gray" size={28} aria-label="Message options">
@@ -536,14 +562,26 @@ export function MessagesTab({
                               </Menu.Target>
                               <Menu.Dropdown>
                                 <Menu.Item
-                                  color="red"
-                                  leftSection={<IconTrash size={14} />}
+                                  leftSection={<IconFlag size={14} />}
                                   onClick={() => {
-                                    void removeMessage(event.id);
+                                    setReportError(null);
+                                    setReportReason('');
+                                    setReportTarget(event);
                                   }}
                                 >
-                                  Remove message
+                                  Report
                                 </Menu.Item>
+                                {canRemove && (
+                                  <Menu.Item
+                                    color="red"
+                                    leftSection={<IconTrash size={14} />}
+                                    onClick={() => {
+                                      void removeMessage(event.id);
+                                    }}
+                                  >
+                                    Remove message
+                                  </Menu.Item>
+                                )}
                               </Menu.Dropdown>
                             </Menu>
                           )}
@@ -767,6 +805,59 @@ export function MessagesTab({
           setSaveOpen(false);
         }}
       />
+
+      <Modal
+        opened={reportTarget !== null}
+        onClose={() => {
+          if (!reportBusy) setReportTarget(null);
+        }}
+        title="Report message"
+        centered
+      >
+        <Stack gap="sm">
+          <Text size="sm" c="dimmed">
+            The site’s staff will see only this message, its photo, and your reason — nothing else from the trip.
+          </Text>
+          <Textarea
+            label="Reason"
+            placeholder="Say why this shouldn’t be here"
+            maxLength={MAX_REPORT_REASON}
+            minRows={2}
+            autosize
+            value={reportReason}
+            onChange={(event) => {
+              setReportReason(event.currentTarget.value);
+            }}
+            data-autofocus
+          />
+          {reportError && (
+            <Alert color="red" role="alert">
+              <Text size="sm">{reportError}</Text>
+            </Alert>
+          )}
+          <Group justify="flex-end" gap="xs">
+            <Button
+              variant="default"
+              disabled={reportBusy}
+              onClick={() => {
+                setReportTarget(null);
+              }}
+            >
+              Cancel
+            </Button>
+            <Button
+              color="red"
+              loading={reportBusy}
+              disabled={reportReason.trim() === ''}
+              onClick={() => {
+                void submitReport();
+              }}
+            >
+              Send report
+            </Button>
+          </Group>
+        </Stack>
+      </Modal>
     </div>
   );
 }

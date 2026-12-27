@@ -7,7 +7,7 @@ import type { AuthConfig } from '../../config/env.js';
 import type { AuthPublicConfig, Principal, SignedInSession, SignInProvider } from '../../domain/auth.js';
 import { ConflictError, ValidationError } from '../../domain/errors.js';
 import type { Mailer } from '../../domain/mail.js';
-import { DEFAULT_ROLE, isRoleName, type RoleName } from '../../domain/permissions.js';
+import { DEFAULT_ROLE, isRoleName, OWNER_ROLE, parseRoles, type RoleName } from '../../domain/permissions.js';
 import type { AssistantStore, AuditActor, AuditStore, LimitStore, TripStore } from '../../domain/stores.js';
 import { backgroundTasks } from '../../lib/background.js';
 import type { Logger } from '../../lib/logger.js';
@@ -18,6 +18,7 @@ import {
   friendRequestEmail,
   huntInviteEmail,
   inviteEmail,
+  messageReportedEmail,
   tripInviteEmail,
   type HuntInviteNotice,
   type TripInviteNotice,
@@ -89,6 +90,11 @@ export interface AuthService {
   sendHuntInviteNotice(to: string, invite: HuntInviteNotice): Promise<void>;
   /** Emails a trip invite notice (links to the trip). A delivery failure is logged, never thrown. */
   sendTripInviteNotice(to: string, tripId: number, invite: TripInviteNotice): Promise<void>;
+  /** Emails the owner (`contactEmail`, else active admins) about a reported message. Never throws. */
+  sendMessageReportNotice(
+    report: { readonly reportId: number; readonly hasPhotos: boolean },
+    contactEmail: string | null,
+  ): Promise<void>;
   /**
    * The way back in after a lost phone or a changed secret: removes the user's authenticator app
    * (and backup codes), signs out every session and forgets trusted devices, so the next sign-in
@@ -377,6 +383,37 @@ export function createAuthService(deps: AuthServiceDeps): AuthService {
         await deps.mailer.send(tripInviteEmail(to, `${config.appUrl}/trips/${String(tripId)}`, invite));
       } catch (error) {
         deps.logger.warn('trip invite email failed', { error });
+      }
+    },
+    async sendMessageReportNotice(report, contactEmail) {
+      try {
+        let recipients: string[] = [];
+        if (contactEmail) {
+          recipients = [contactEmail];
+        } else {
+          const context = await auth.$context;
+          const admins = await context.adapter.findMany<{ email: string; role: string | null; banned: boolean | null }>({
+            model: 'user',
+            where: [{ field: 'role', operator: 'contains', value: OWNER_ROLE }],
+          });
+          recipients = [
+            ...new Set(
+              admins.filter((u) => u.banned !== true && parseRoles(u.role).includes(OWNER_ROLE)).map((u) => u.email),
+            ),
+          ];
+        }
+        const url = `${config.appUrl}/admin/reports`;
+        await Promise.all(
+          recipients.map(async (to) => {
+            try {
+              await deps.mailer.send(messageReportedEmail(to, url, report));
+            } catch (error) {
+              deps.logger.warn('message report email failed', { error, reportId: report.reportId });
+            }
+          }),
+        );
+      } catch (error) {
+        deps.logger.warn('message report alert failed', { error, reportId: report.reportId });
       }
     },
   };

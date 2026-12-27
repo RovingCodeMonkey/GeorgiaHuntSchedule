@@ -1,7 +1,7 @@
 import { expect, request as playwrightRequest, test, type APIRequestContext, type Page } from '@playwright/test';
 import dayjs from 'dayjs';
 import { ADMIN_E2E_URL } from './support/admin-env';
-import { acceptInviteAndSignIn, invite, twoFriends } from './support/accounts';
+import { acceptInviteAndSignIn, invite, staffSignIn, twoFriends } from './support/accounts';
 import { answerLink, nextStepNow, putAtStep } from './support/late';
 
 /**
@@ -810,5 +810,103 @@ test('sends a photo and the other person sees it appear live and opens the light
   const dialog = kayla.getByRole('dialog', { name: /Photo from / });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole('link', { name: 'Save' })).toBeVisible();
+  await close();
+});
+
+test('a member reports a message with a photo, staff sees only that message and removes it, and audit logs it', async ({
+  page,
+  context,
+  browser,
+}, testInfo) => {
+  test.setTimeout(180_000);
+  const phone = testInfo.project.name === 'phone';
+  await context.setExtraHTTPHeaders({ 'x-forwarded-for': `10.0.5.${phone ? '15' : '16'}` });
+  const { kayla, kaylaId, stamp, close } = await twoFriends(page, browser, testInfo, '10.0.7');
+  const today = dayjs(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date())).format(
+    'YYYY-MM-DD',
+  );
+  const secretTripName = `PrivateTripName-${stamp}`;
+  const created = await page.request.post('/api/trips', {
+    ...FRESH,
+    data: { name: secretTripName, from: today, to: today, hunts: [], invite: [kaylaId] },
+  });
+  expect(created.ok(), String(created.status())).toBe(true);
+  const { trip } = (await created.json()) as { trip: { id: number } };
+  const joined = await kayla.request.put(`/api/trips/${String(trip.id)}/me`, {
+    ...FRESH,
+    data: { status: 'going' },
+  });
+  expect(joined.ok(), String(joined.status())).toBe(true);
+
+  const jpeg = Buffer.from([
+    0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01, 0x01, 0x00, 0x00, 0x01, 0x00, 0x01, 0x00,
+    0x00, 0xff, 0xdb, 0x00, 0x43, 0x00, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01,
+    0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01,
+    0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01,
+    0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0xff, 0xc0, 0x00, 0x0b, 0x08, 0x00,
+    0x01, 0x00, 0x01, 0x01, 0x01, 0x11, 0x00, 0xff, 0xda, 0x00, 0x08, 0x01, 0x01, 0x00, 0x00, 0x3f, 0x00, 0x00, 0xff,
+    0xd9,
+  ]);
+  const badText = `ReportedText-${stamp}`;
+  const msgRes = await page.request.post(`/api/trips/${String(trip.id)}/messages`, {
+    ...FRESH,
+    data: {
+      client_id: `e2e-rep-${stamp}`,
+      text: badText,
+      photos: [{ width: 800, height: 600, alt: 'Reported view' }],
+      at: new Date().toISOString(),
+    },
+  });
+  expect(msgRes.ok(), String(msgRes.status())).toBe(true);
+  const { message } = (await msgRes.json()) as { message: { photos: { id: number }[] } };
+  const photoId = message.photos[0]?.id;
+  expect(photoId).toBeTruthy();
+  const uploadRes = await page.request.put(`/api/trips/${String(trip.id)}/photos/${String(photoId)}`, {
+    ...FRESH,
+    headers: { 'content-type': 'image/jpeg' },
+    data: jpeg,
+  });
+  expect(uploadRes.ok(), String(uploadRes.status())).toBe(true);
+
+  // Kayla reports Sam's message through the UI.
+  await kayla.goto(`/trips/${String(trip.id)}?tab=messages`);
+  const log = kayla.getByRole('log', { name: 'Messages' });
+  await expect(log.getByText(badText)).toBeVisible();
+  await log.getByRole('button', { name: 'Message options' }).click();
+  await kayla.getByRole('menuitem', { name: 'Report' }).click();
+  const reportDialog = kayla.getByRole('dialog', { name: 'Report message' });
+  await reportDialog.getByLabel('Reason').fill('Should not be here');
+  await reportDialog.getByRole('button', { name: 'Send report' }).click();
+  await expect(kayla.getByText('Report sent. Staff will review this message.')).toBeVisible();
+
+  // Admin opens /admin/reports, sees ONLY the reported message and photo (not the trip name), and removes it.
+  const adminContext = await browser.newContext({
+    ...testInfo.project.use,
+    baseURL: ADMIN_E2E_URL,
+    extraHTTPHeaders: { 'x-forwarded-for': `10.0.8.${phone ? '11' : '12'}` },
+  });
+  const adminPage = await adminContext.newPage();
+  await staffSignIn(adminPage, adminContext, `mod-${stamp}@example.org`, '/admin/reports');
+  await expect(adminPage.getByRole('heading', { name: 'Reported messages' })).toBeVisible();
+  await expect(adminPage.getByText(badText)).toBeVisible();
+  await expect(adminPage.getByText(secretTripName)).toHaveCount(0);
+  const reportPhoto = adminPage.getByAltText('Reported view');
+  await expect(reportPhoto).toBeVisible();
+  await adminPage.getByRole('button', { name: 'Remove' }).first().click();
+  const confirm = adminPage.getByRole('dialog', { name: /Remove message from report/ });
+  await confirm.getByRole('button', { name: 'Remove message' }).click();
+  await expect(adminPage.getByText(/Removed message from report/)).toBeVisible();
+
+  // Trip conversation now shows "Message removed" without the text.
+  await kayla.reload();
+  await expect(kayla.getByRole('log', { name: 'Messages' }).getByText('Message removed')).toBeVisible();
+  await expect(kayla.getByRole('log', { name: 'Messages' }).getByText(badText)).toHaveCount(0);
+
+  // Audit log records report.view and report.remove.
+  await adminPage.goto('/admin/audit?entity=report');
+  await expect(adminPage.getByText('report.remove').first()).toBeVisible();
+  await expect(adminPage.getByText('report.view').first()).toBeVisible();
+
+  await adminContext.close();
   await close();
 });
