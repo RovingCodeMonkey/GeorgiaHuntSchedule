@@ -5,6 +5,7 @@
  * own table, read only for someone three hours overdue (`trip-due.ts`). Plan: docs/history/2026-12-trips-2-check-ins.md.
  */
 import { z } from 'zod';
+import { decodeSightingMeta, sightingSentence } from './nearby.js';
 import { MAX_PHOTOS_PER_MESSAGE, TripPhotoSlotSchema, type TripPhotoState } from './photos.js';
 
 /** What someone says themselves. */
@@ -26,12 +27,16 @@ export const TRIP_PHONE_KINDS = ['phone_wrong'] as const;
 /** Chat messages in the trip's conversation (trips, stage 3). They never change anyone's status or trip end. */
 export const TRIP_MESSAGE_KINDS = ['message'] as const;
 
+/** Sightings reported by another group nearby (trips, stage 4). They never end an alarm or change anyone's status. */
+export const TRIP_SIGHTING_KINDS = ['sighting'] as const;
+
 /** The kinds of line in a trip's log. A page skips the words for one it doesn't know. */
 export const TRIP_EVENT_KINDS = [
   ...TRIP_STATES,
   ...TRIP_DUE_KINDS,
   ...TRIP_PHONE_KINDS,
   ...TRIP_MESSAGE_KINDS,
+  ...TRIP_SIGHTING_KINDS,
 ] as const;
 export type TripEventKind = (typeof TRIP_EVENT_KINDS)[number];
 
@@ -560,6 +565,10 @@ export function tripSentence(line: TripLine, time: (iso: string) => string): str
       return `${name} is 3 hours overdue.${line.place ? ` Last heard from at ${placeWords(line.place)}.` : ''}`;
     case 'phone_wrong':
       return `${name} isn’t home yet. ${name}’s phone said so too early.`;
+    case 'sighting': {
+      const { saw, who } = decodeSightingMeta(line.place?.area ?? null);
+      return `${sightingSentence(saw, name, who, line.place?.name ?? '')}.`;
+    }
     default:
       return null;
   }

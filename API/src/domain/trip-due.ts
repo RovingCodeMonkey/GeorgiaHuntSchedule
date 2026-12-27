@@ -41,6 +41,31 @@ export interface TripDueState extends DueTime {
   readonly toldAt: string | null;
 }
 
+/** Summary of the active or latest nearby ask for an overdue member. */
+export interface TripNearbyAskSummary {
+  readonly id: number;
+  readonly status: 'open' | 'cleared' | 'stopped';
+  readonly requestedByKind: 'member' | 'follower' | 'auto';
+  readonly requestedAt: string;
+  readonly recipientCount: number;
+  readonly answeredCount: number;
+  readonly sightingCount: number;
+  readonly autoAskAt: string | null;
+}
+
+/** One sighting reported by another opted-in group or hunter. */
+export interface TripSightingState {
+  readonly id: number;
+  readonly askId: number;
+  readonly saw: 'person' | 'vehicle';
+  readonly who: string;
+  readonly at: string;
+  readonly lat: number | null;
+  readonly lon: number | null;
+  readonly placeWords: string;
+  readonly note: string;
+}
+
 /** Where someone three hours overdue was last, for the others: loaded for nobody else. */
 export interface TripSearchState {
   readonly phone: {
@@ -53,6 +78,9 @@ export interface TripSearchState {
   readonly counties: readonly string[];
   /** When their last live connection closed; cleared with phone places an hour after everyone is home safe. */
   readonly lastOnlineAt: string | null;
+  readonly nearbyAsk?: TripNearbyAskSummary | null;
+  readonly sightings?: readonly TripSightingState[];
+  readonly canAskNearby?: boolean;
 }
 
 /**

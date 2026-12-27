@@ -306,9 +306,9 @@ export function joinTx(tx: SqliteTx, state: TripState, me: TripMemberState, chan
   const joining = me.status === 'invited';
   if (!joining && me.status !== 'going') missing();
   // Toggling mute alone on a trip already joined updates only `muted` and never bumps `trips.rev`.
-  const onlyMute =
+  const onlyQuietPrefs =
     !joining &&
-    change.muted !== undefined &&
+    (change.muted !== undefined || change.allowNearbyAsks !== undefined) &&
     change.from === undefined &&
     change.to === undefined &&
     change.stay === undefined &&
@@ -318,11 +318,22 @@ export function joinTx(tx: SqliteTx, state: TripState, me: TripMemberState, chan
     change.phone === undefined &&
     change.vehicle === undefined &&
     change.tag === undefined;
-  if (onlyMute) {
-    tx.update(tripMembers)
-      .set({ muted: change.muted })
-      .where(and(eq(tripMembers.tripId, state.id), eq(tripMembers.userId, me.user.id)))
-      .run();
+  if (onlyQuietPrefs) {
+    if (change.muted !== undefined) {
+      tx.update(tripMembers)
+        .set({ muted: change.muted })
+        .where(and(eq(tripMembers.tripId, state.id), eq(tripMembers.userId, me.user.id)))
+        .run();
+    }
+    if (change.allowNearbyAsks !== undefined) {
+      tx.insert(userSettings)
+        .values({ userId: me.user.id, allowNearbyAsks: change.allowNearbyAsks })
+        .onConflictDoUpdate({
+          target: userSettings.userId,
+          set: { allowNearbyAsks: change.allowNearbyAsks },
+        })
+        .run();
+    }
     return;
   }
   const from = change.from ?? me.from ?? state.from;
@@ -358,6 +369,15 @@ export function joinTx(tx: SqliteTx, state: TripState, me: TripMemberState, chan
   };
   if (change.phone !== undefined || change.vehicle !== undefined || change.tag !== undefined) {
     keepContact(tx, userId, contact);
+  }
+  if (change.allowNearbyAsks !== undefined) {
+    tx.insert(userSettings)
+      .values({ userId, allowNearbyAsks: change.allowNearbyAsks })
+      .onConflictDoUpdate({
+        target: userSettings.userId,
+        set: { allowNearbyAsks: change.allowNearbyAsks },
+      })
+      .run();
   }
   tx.update(tripMembers)
     .set({

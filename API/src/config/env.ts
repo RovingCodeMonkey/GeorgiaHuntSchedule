@@ -204,6 +204,8 @@ const EnvSchema = z.object({
   SEARCH_CACHE_MB: z.coerce.number().min(0).max(1024).default(32),
   /** "on": mounts the public /mcp endpoint for AI assistants (`http/mcp/`). Off by default. */
   ASSISTANTS: z.enum(['on', 'off']).default('off'),
+  /** "off": disables asking other groups in the area about someone overdue (no release needed). */
+  NEARBY_ASKS: z.enum(['on', 'off']).default('on'),
 });
 
 export type TriageMode = 'heuristic' | 'llm' | 'auto';
@@ -319,6 +321,8 @@ export interface AppConfig {
   readonly searchCacheBytes: number;
   /** True when `ASSISTANTS=on` (mounts `/mcp`). */
   readonly assistants: boolean;
+  /** True when `NEARBY_ASKS` is not set to `off`. */
+  readonly nearbyAsks: boolean;
 }
 
 export interface BackupConfig {
@@ -387,6 +391,7 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): AppConfig {
     exportWorkers: env.EXPORT_WORKERS,
     searchCacheBytes: Math.round(env.SEARCH_CACHE_MB * 1024 * 1024),
     assistants: env.ASSISTANTS === 'on',
+    nearbyAsks: env.NEARBY_ASKS === 'on',
   };
 }
 

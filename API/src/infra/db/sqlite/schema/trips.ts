@@ -512,3 +512,91 @@ export const tripMessageReports = sqliteTable(
     index('trip_message_reports_trip_idx').on(t.tripId),
   ],
 );
+
+// ----- asking other groups nearby (domain/nearby.ts) ----------------------------
+
+/**
+ * A "Have you seen Sam?" ask sent to opted-in nearby groups/hunters (trips, stage 4). Personal data, never audited.
+ */
+export const nearbyAsks = sqliteTable(
+  'nearby_asks',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    tripId: integer('trip_id')
+      .notNull()
+      .references(() => trips.id, { onDelete: 'cascade' }),
+    aboutId: text('about_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    dueNonce: text('due_nonce').notNull(),
+    nonce: text('nonce').notNull(),
+    requestedBy: text('requested_by').references(() => user.id, { onDelete: 'set null' }),
+    requestedByKind: text('requested_by_kind', { enum: ['member', 'follower', 'auto'] }).notNull(),
+    status: text('status', { enum: ['open', 'cleared', 'stopped'] })
+      .notNull()
+      .default('open'),
+    publicLandId: integer('public_land_id').references(() => publicLands.id, { onDelete: 'set null' }),
+    areaName: text('area_name').notNull(),
+    refLat: real('ref_lat').notNull(),
+    refLon: real('ref_lon').notNull(),
+    overdueSince: text('overdue_since').notNull(),
+    lastHeardAt: text('last_heard_at'),
+    vehicleSummary: text('vehicle_summary').notNull().default(''),
+    otherGroupsCount: integer('other_groups_count').notNull().default(0),
+    huntersCount: integer('hunters_count').notNull().default(0),
+    createdAt: text('created_at').notNull(),
+    closedAt: text('closed_at'),
+  },
+  (t) => [
+    index('nearby_asks_trip_about_idx').on(t.tripId, t.aboutId, t.createdAt),
+    index('nearby_asks_about_created_idx').on(t.aboutId, t.createdAt),
+    index('nearby_asks_due_idx').on(t.tripId, t.aboutId, t.dueNonce),
+    uniqueIndex('nearby_asks_nonce_idx').on(t.nonce),
+  ],
+);
+
+/** The exact recipients who received a `nearby_ask` so the all-clear reaches the same list. */
+export const nearbyRecipients = sqliteTable(
+  'nearby_recipients',
+  {
+    askId: integer('ask_id')
+      .notNull()
+      .references(() => nearbyAsks.id, { onDelete: 'cascade' }),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    source: text('source', { enum: ['trip', 'hunt'] }).notNull(),
+    createdAt: text('created_at').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.askId, t.userId] }),
+    index('nearby_recipients_user_created_idx').on(t.userId, t.createdAt),
+  ],
+);
+
+/** Responses from asked nearby hunters ("saw Sam", "saw the vehicle", or "neither"). */
+export const nearbyAnswers = sqliteTable(
+  'nearby_answers',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    askId: integer('ask_id')
+      .notNull()
+      .references(() => nearbyAsks.id, { onDelete: 'cascade' }),
+    userId: text('user_id').references(() => user.id, { onDelete: 'set null' }),
+    responderFirstName: text('responder_first_name').notNull(),
+    saw: text('saw', { enum: ['person', 'vehicle', 'neither'] }).notNull(),
+    at: text('at').notNull(),
+    lat: real('lat'),
+    lon: real('lon'),
+    placeWords: text('place_words').notNull().default(''),
+    note: text('note').notNull().default(''),
+    eventId: integer('event_id').references(() => tripEvents.id, { onDelete: 'set null' }),
+    createdAt: text('created_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('nearby_answers_ask_user_idx')
+      .on(t.askId, t.userId)
+      .where(sql`${t.userId} IS NOT NULL`),
+    index('nearby_answers_ask_idx').on(t.askId, t.createdAt),
+  ],
+);

@@ -17,7 +17,9 @@ import {
   type DueStep,
   type DueTime,
   type TripDueState,
+  type TripNearbyAskSummary,
   type TripSearchState,
+  type TripSightingState,
 } from './trip-due.js';
 import {
   byTapped,
@@ -238,6 +240,8 @@ export const TripMeBodySchema = z
     tag: z.string().trim().max(MAX_TAG).optional(),
     /** Silences message notifications for this trip; never silences overdue notices. */
     muted: z.boolean().optional(),
+    /** Whether other groups nearby may be asked if this person is overdue. Default false. */
+    allow_nearby_asks: z.boolean().optional(),
   })
   .refine((b) => b.from === undefined || b.to === undefined || b.from <= b.to, {
     error: '"from" must not be after "to"',
@@ -315,6 +319,8 @@ export interface TripMemberState {
   readonly lastOnlineAt: string | null;
   /** Silences message push notifications for this trip; never overdue notices. */
   readonly muted: boolean;
+  /** Whether other groups nearby may be asked if this member is overdue (stored on user_settings, default false). */
+  readonly allowNearbyAsks?: boolean;
 }
 
 export interface TripHuntState {
@@ -650,6 +656,9 @@ export interface VisibleVehicle {
 /** What the others need to find someone 3 hours overdue. */
 export interface VisibleSearch extends TripSearchState {
   readonly contact: TripContact;
+  readonly nearbyAsk: TripNearbyAskSummary | null;
+  readonly sightings: readonly TripSightingState[];
+  readonly canAskNearby: boolean;
 }
 
 /** Someone who missed their time by an hour or more. */
@@ -728,6 +737,8 @@ export interface VisibleTrip {
   readonly unread: number;
   /** Number of uploaded photos on the trip (0 for invited viewers). */
   readonly photoCount: number;
+  /** Whether this viewer allows asking other groups nearby if they are overdue (default false). */
+  readonly allowNearbyAsks: boolean;
 }
 
 function visiblePerson(trip: TripState, m: TripMemberState, viewer: TripViewer): VisiblePerson {
@@ -931,7 +942,15 @@ export function whereIs(trip: TripState, m: TripMemberState, show: ShowPlace, ot
       overdueAt: due.overdueAt,
       toldAt: due.toldAt,
       search: search
-        ? { phone: search.phone, counties: search.counties, lastOnlineAt: search.lastOnlineAt, contact: m.contact }
+        ? {
+            phone: search.phone,
+            counties: search.counties,
+            lastOnlineAt: search.lastOnlineAt,
+            contact: m.contact,
+            nearbyAsk: search.nearbyAsk ?? null,
+            sightings: search.sightings ?? [],
+            canAskNearby: search.canAskNearby ?? false,
+          }
         : null,
     };
   }
@@ -1080,6 +1099,7 @@ export function visibleTrip(trip: TripState, viewer: TripViewer): VisibleTrip | 
     unread:
       own.status === 'going' ? trip.messages.filter((m) => m.rev > own.seenRev && m.byId !== viewer.userId).length : 0,
     photoCount: own.status === 'going' ? (trip.photoCount ?? 0) : 0,
+    allowNearbyAsks: own.allowNearbyAsks ?? false,
   };
 }
 

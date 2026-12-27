@@ -20,6 +20,7 @@ import { SqliteLimitStore } from './sqlite/limit-store.js';
 import { SqliteHuntInviteStore } from './sqlite/hunt-invite-store.js';
 import { SqliteOutboxStore, SqliteTripDueStore } from './sqlite/outbox-store.js';
 import { SqliteTripFollowerStore } from './sqlite/trip-follower-store.js';
+import { SqliteNearbyStore } from './sqlite/nearby-store.js';
 import { SqliteTripReportStore } from './sqlite/trip-report-store.js';
 import { SqliteTripStore } from './sqlite/trip-store.js';
 import { SqliteHuntMarkStore } from './sqlite/hunt-mark-store.js';
@@ -112,6 +113,7 @@ export function openDatabase(
       invites: new SqliteHuntInviteStore(connection.db),
       trips: new SqliteTripStore(connection.db),
       reports: new SqliteTripReportStore(connection.db),
+      nearby: new SqliteNearbyStore(connection.db),
       followers: new SqliteTripFollowerStore(connection.db),
       tripDue: new SqliteTripDueStore(connection.db),
       outbox: new SqliteOutboxStore(connection.db),

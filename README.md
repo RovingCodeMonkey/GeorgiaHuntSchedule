@@ -152,6 +152,9 @@ is in the [runbook](docs/ops/runbook.md). Every merge into `main` publishes an i
   looking for it. Reported trip messages email `CONTACT_EMAIL` (or active admins when unset) and appear under
   **Reported messages** in the admin area; staff see only the reported message and its photo, and opening or acting on
   a report is written to the audit log.
+- **Nearby overdue requests kill switch:** `NEARBY_ASKS` defaults to `on` and controls whether opted-in groups/hunters
+  can send or receive "Have you seen ...?" alerts when someone is overdue. Set `NEARBY_ASKS=off` to disable both manual
+  and automatic requests immediately without changing user preferences.
 - **Backups:** keep `BACKUP_DIR` on the persistent disk too, and copy it off the machine regularly (next section).
 - **A missing database is an error in production:** set `REQUIRE_EXISTING_DB=true`, so a server whose database
   restore failed refuses to start rather than create an empty database and serve an empty site. Leave it unset for the

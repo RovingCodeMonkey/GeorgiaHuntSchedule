@@ -81,6 +81,8 @@ export interface MyProfileResponse {
   readonly findable_by_name: boolean;
   readonly share_marks: boolean;
   readonly email_notices: boolean;
+  readonly allow_nearby_asks: boolean;
+  readonly receive_nearby_asks: boolean;
 }
 
 const profileDto = (p: FriendProfile): MyProfileResponse => ({
@@ -88,6 +90,8 @@ const profileDto = (p: FriendProfile): MyProfileResponse => ({
   findable_by_name: p.findableByName,
   share_marks: p.shareMarks,
   email_notices: p.emailNotices,
+  allow_nearby_asks: p.allowNearbyAsks,
+  receive_nearby_asks: p.receiveNearbyAsks,
 });
 
 /** Marking is quick to click; this only stops a runaway script. Per user. */
@@ -179,11 +183,14 @@ export const myDataRoutes = new Hono<AppEnv>()
   .put('/profile', requireSession, limit, zValidator('json', FriendProfileBodySchema, rejectInvalid), async (c) => {
     c.header('Cache-Control', 'no-store');
     const body = c.req.valid('json');
+    const current = await c.var.deps.stores.friends.getProfile(c.var.session.user.id);
     const saved = await c.var.deps.stores.friends.setProfile(c.var.session.user.id, {
       phone: body.phone,
       findableByName: body.findable_by_name,
       shareMarks: body.share_marks,
       emailNotices: body.email_notices,
+      allowNearbyAsks: body.allow_nearby_asks ?? current.allowNearbyAsks,
+      receiveNearbyAsks: body.receive_nearby_asks ?? current.receiveNearbyAsks,
     });
     return c.json(profileDto(saved));
   })

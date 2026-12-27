@@ -63,6 +63,28 @@ export interface TripStatusDto {
   readonly late: TripLateDto | null;
 }
 
+export interface TripNearbyAskDto {
+  readonly id: number;
+  readonly status: 'open' | 'cleared' | 'stopped';
+  readonly requested_by_kind: 'member' | 'follower' | 'auto';
+  readonly requested_at: string;
+  readonly recipient_count: number;
+  readonly answered_count: number;
+  readonly sighting_count: number;
+  readonly auto_ask_at: string | null;
+}
+
+export interface TripSightingDto {
+  readonly id: number;
+  readonly ask_id: number;
+  readonly saw: 'person' | 'vehicle';
+  readonly who: string;
+  readonly at: string;
+  readonly spot: { readonly lat: number; readonly lon: number } | null;
+  readonly place_words: string;
+  readonly note: string;
+}
+
 /** Someone an hour or more past the time they gave. */
 export interface TripLateDto {
   /** Due back at a place, or home from the trip. */
@@ -87,6 +109,9 @@ export interface TripLateDto {
     /** When their last live connection closed; null when unknown or cleared. */
     readonly last_online_at: string | null;
     readonly contact: TripContactDto;
+    readonly nearby_ask: TripNearbyAskDto | null;
+    readonly sightings: readonly TripSightingDto[];
+    readonly can_ask_nearby: boolean;
   } | null;
 }
 
@@ -191,6 +216,27 @@ const lateDto = (l: VisibleLate): TripLateDto => ({
     counties: l.search.counties,
     last_online_at: l.search.lastOnlineAt,
     contact: contactDto(l.search.contact),
+    nearby_ask: l.search.nearbyAsk && {
+      id: l.search.nearbyAsk.id,
+      status: l.search.nearbyAsk.status,
+      requested_by_kind: l.search.nearbyAsk.requestedByKind,
+      requested_at: l.search.nearbyAsk.requestedAt,
+      recipient_count: l.search.nearbyAsk.recipientCount,
+      answered_count: l.search.nearbyAsk.answeredCount,
+      sighting_count: l.search.nearbyAsk.sightingCount,
+      auto_ask_at: l.search.nearbyAsk.autoAskAt,
+    },
+    sightings: l.search.sightings.map((sg) => ({
+      id: sg.id,
+      ask_id: sg.askId,
+      saw: sg.saw,
+      who: sg.who,
+      at: sg.at,
+      spot: sg.lat !== null && sg.lon !== null ? { lat: sg.lat, lon: sg.lon } : null,
+      place_words: sg.placeWords,
+      note: sg.note,
+    })),
+    can_ask_nearby: l.search.canAskNearby,
   },
 });
 

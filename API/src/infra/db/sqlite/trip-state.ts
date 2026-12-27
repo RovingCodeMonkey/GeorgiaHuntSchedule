@@ -32,6 +32,7 @@ import {
   tripMembers,
   trips,
   user,
+  userSettings,
   weaponTypes,
 } from './schema.js';
 import { loadDues, loadSearches } from './trip-due-state.js';
@@ -129,14 +130,21 @@ export function loadTripState(db: TripDb, tripId: number): TripState | null {
   const trip = db.select().from(trips).where(eq(trips.id, tripId)).get();
   if (!trip) return null;
   const members: TripMemberState[] = db
-    .select({ m: tripMembers, id: user.id, name: user.name, image: user.image })
+    .select({
+      m: tripMembers,
+      id: user.id,
+      name: user.name,
+      image: user.image,
+      allowNearbyAsks: userSettings.allowNearbyAsks,
+    })
     .from(tripMembers)
     .innerJoin(user, eq(user.id, tripMembers.userId))
+    .leftJoin(userSettings, eq(userSettings.userId, tripMembers.userId))
     .where(eq(tripMembers.tripId, tripId))
     // Insertion order: who was asked first (the maker), then the others as they were invited.
     .orderBy(sql`${tripMembers}.rowid`)
     .all()
-    .map(({ m, id, name, image }) => ({
+    .map(({ m, id, name, image, allowNearbyAsks }) => ({
       user: { id, name, image },
       role: m.role,
       status: m.status,
@@ -152,6 +160,7 @@ export function loadTripState(db: TripDb, tripId: number): TripState | null {
       seenRev: m.seenRev,
       lastOnlineAt: m.lastOnlineAt,
       muted: m.muted,
+      allowNearbyAsks: allowNearbyAsks ?? false,
     }));
   const rows = db.select().from(tripItems).where(eq(tripItems.tripId, tripId)).orderBy(asc(tripItems.id)).all();
   const huntMap = huntsById(
@@ -261,7 +270,7 @@ export function loadTripState(db: TripDb, tripId: number): TripState | null {
     latest,
     vehicles,
     dues,
-    searches: loadSearches(db, tripId, { dues, latest, items, vehicles }),
+    searches: loadSearches(db, tripId, { dues, latest, items, vehicles, members }),
     followers: loadFollowers(db, tripId),
     messages,
     photoCount: countUploadedPhotos(db, tripId),

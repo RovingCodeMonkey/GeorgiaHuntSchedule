@@ -1,6 +1,6 @@
 import { phoneWords, tripMoment } from '@ga-hunts/api/trip-events';
 import { MAX_TAG, MAX_VEHICLE } from '@ga-hunts/api/trips';
-import { Button, CloseButton, Group, SimpleGrid, Stack, Text, TextInput } from '@mantine/core';
+import { Button, CloseButton, Group, SimpleGrid, Stack, Switch, Text, TextInput } from '@mantine/core';
 import { useState, type JSX } from 'react';
 import { api, unwrap } from '../../api/client';
 import { usualHomeBy } from '../../trips/core/checkIn';
@@ -38,6 +38,12 @@ export function OverdueInfo({
     },
     { label: 'Your phone', value: phone ? phoneWords(phone) : 'Not set' },
     { label: 'Vehicle', value: looks || 'Not set' },
+    {
+      label: 'Ask nearby groups',
+      value: trip.allow_nearby_asks
+        ? 'On (only with 2+ members going, 3h+ overdue)'
+        : 'Off (turn on to let your group or the site ask opted-in hunters nearby)',
+    },
   ];
   return (
     <Section
@@ -91,6 +97,7 @@ export function OverdueInfoSheet({
   const [phone, setPhone] = useState(() => phoneWords(trip.contact.phone));
   const [vehicle, setVehicle] = useState(trip.contact.vehicle);
   const [tag, setTag] = useState(trip.contact.tag);
+  const [allowNearbyAsks, setAllowNearbyAsks] = useState(trip.allow_nearby_asks);
   const [saving, setSaving] = useState(false);
   const at = fromMomentField(homeBy);
 
@@ -108,6 +115,7 @@ export function OverdueInfoSheet({
               phone: phone.trim(),
               vehicle: vehicle.trim(),
               tag: tag.trim(),
+              allow_nearby_asks: allowNearbyAsks,
             },
           }),
         ),
@@ -190,6 +198,14 @@ export function OverdueInfoSheet({
             }}
           />
         </SimpleGrid>
+        <Switch
+          label="Let my group ask opted-in hunters nearby if I’m 3 hours overdue"
+          description="Off by default. Requires at least 2 confirmed members on the trip and a saved check-in location from your own phone. Only shares your first name, general area, and short vehicle description (never last name, phone, full tag, trip name, or coordinates)."
+          checked={allowNearbyAsks}
+          onChange={(e) => {
+            setAllowNearbyAsks(e.currentTarget.checked);
+          }}
+        />
         <Text size="sm" c="dimmed">
           Everyone on the trip sees your phone, vehicle and tag if you’re 3 hours overdue, and not before that.
           {followersSee(trip, 'them')} We fill them in on your next trip.

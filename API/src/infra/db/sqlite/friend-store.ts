@@ -342,6 +342,8 @@ export class SqliteFriendStore implements FriendStore {
         findableByName: profile.findableByName,
         shareMarks: profile.shareMarks,
         emailNotices: profile.emailNotices,
+        allowNearbyAsks: profile.allowNearbyAsks,
+        receiveNearbyAsks: profile.receiveNearbyAsks,
       };
       this.db
         .insert(userSettings)
@@ -431,5 +433,7 @@ function profileOf(db: SqliteDb, userId: string): FriendProfile {
     findableByName: row?.findableByName ?? false,
     shareMarks: row?.shareMarks ?? true,
     emailNotices: row?.emailNotices ?? true,
+    allowNearbyAsks: row?.allowNearbyAsks ?? false,
+    receiveNearbyAsks: row?.receiveNearbyAsks ?? false,
   };
 }

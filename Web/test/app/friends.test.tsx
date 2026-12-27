@@ -167,7 +167,14 @@ describe('Account page friend settings', () => {
 
     await waitFor(() => {
       expect(saved).toEqual([
-        { phone: '404 555 1234', findable_by_name: true, share_marks: true, email_notices: true },
+        {
+          phone: '404 555 1234',
+          findable_by_name: true,
+          share_marks: true,
+          email_notices: true,
+          allow_nearby_asks: false,
+          receive_nearby_asks: false,
+        },
       ]);
     });
   });

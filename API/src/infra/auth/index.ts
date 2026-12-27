@@ -7,6 +7,7 @@ import type { AuthConfig } from '../../config/env.js';
 import type { AuthPublicConfig, Principal, SignedInSession, SignInProvider } from '../../domain/auth.js';
 import { ConflictError, ValidationError } from '../../domain/errors.js';
 import type { Mailer } from '../../domain/mail.js';
+import { linkKeys } from '../../domain/link-keys.js';
 import { DEFAULT_ROLE, isRoleName, OWNER_ROLE, parseRoles, type RoleName } from '../../domain/permissions.js';
 import type { AssistantStore, AuditActor, AuditStore, LimitStore, TripStore } from '../../domain/stores.js';
 import { backgroundTasks } from '../../lib/background.js';
@@ -19,6 +20,8 @@ import {
   huntInviteEmail,
   inviteEmail,
   messageReportedEmail,
+  ownerNearbyAskEmail,
+  ownerNearbyReportEmail,
   tripInviteEmail,
   type HuntInviteNotice,
   type TripInviteNotice,
@@ -95,6 +98,24 @@ export interface AuthService {
     report: { readonly reportId: number; readonly hasPhotos: boolean },
     contactEmail: string | null,
   ): Promise<void>;
+  /** Emails the overdue person whenever a nearby ask goes out about them, with a signed stop link. Never throws. */
+  sendOwnerNearbyAskNotice(info: {
+    readonly askId: number;
+    readonly nonce: string;
+    readonly ownerEmail: string;
+    readonly areaLabel: string;
+    readonly recipientCount: number;
+    readonly requesterLabel: string;
+    readonly isAuto: boolean;
+  }): Promise<void>;
+  /** Emails the overdue person when a recipient reports a nearby ask, with a signed stop link. Never throws. */
+  sendOwnerNearbyReportNotice(info: {
+    readonly askId: number;
+    readonly nonce: string;
+    readonly ownerEmail: string;
+    readonly areaLabel: string;
+    readonly reason: string;
+  }): Promise<void>;
   /**
    * The way back in after a lost phone or a changed secret: removes the user's authenticator app
    * (and backup codes), signs out every session and forgets trusted devices, so the next sign-in
@@ -392,10 +413,12 @@ export function createAuthService(deps: AuthServiceDeps): AuthService {
           recipients = [contactEmail];
         } else {
           const context = await auth.$context;
-          const admins = await context.adapter.findMany<{ email: string; role: string | null; banned: boolean | null }>({
-            model: 'user',
-            where: [{ field: 'role', operator: 'contains', value: OWNER_ROLE }],
-          });
+          const admins = await context.adapter.findMany<{ email: string; role: string | null; banned: boolean | null }>(
+            {
+              model: 'user',
+              where: [{ field: 'role', operator: 'contains', value: OWNER_ROLE }],
+            },
+          );
           recipients = [
             ...new Set(
               admins.filter((u) => u.banned !== true && parseRoles(u.role).includes(OWNER_ROLE)).map((u) => u.email),
@@ -414,6 +437,34 @@ export function createAuthService(deps: AuthServiceDeps): AuthService {
         );
       } catch (error) {
         deps.logger.warn('message report alert failed', { error, reportId: report.reportId });
+      }
+    },
+    async sendOwnerNearbyAskNotice(info) {
+      try {
+        const stopUrl = `${config.appUrl}/t/stop-ask#${linkKeys(config).sign('stop_ask', info.askId, info.nonce)}`;
+        await deps.mailer.send(
+          ownerNearbyAskEmail(info.ownerEmail, stopUrl, {
+            areaLabel: info.areaLabel,
+            recipientCount: info.recipientCount,
+            requesterLabel: info.requesterLabel,
+            isAuto: info.isAuto,
+          }),
+        );
+      } catch (error) {
+        deps.logger.warn('owner nearby ask email failed', { error, askId: info.askId });
+      }
+    },
+    async sendOwnerNearbyReportNotice(info) {
+      try {
+        const stopUrl = `${config.appUrl}/t/stop-ask#${linkKeys(config).sign('stop_ask', info.askId, info.nonce)}`;
+        await deps.mailer.send(
+          ownerNearbyReportEmail(info.ownerEmail, stopUrl, {
+            areaLabel: info.areaLabel,
+            reason: info.reason,
+          }),
+        );
+      } catch (error) {
+        deps.logger.warn('owner nearby report email failed', { error, askId: info.askId });
       }
     },
   };

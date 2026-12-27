@@ -108,6 +108,7 @@ services:
       VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
       VAPID_SUBJECT: ${VAPID_SUBJECT:-}
       ASSISTANTS: ${ASSISTANTS:-}
+      NEARBY_ASKS: ${NEARBY_ASKS:-}
       CONTACT_EMAIL: ${CONTACT_EMAIL:-}
     volumes:
       - data:/data

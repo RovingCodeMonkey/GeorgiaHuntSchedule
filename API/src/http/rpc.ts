@@ -206,12 +206,23 @@ export type {
   TripEventDto,
   TripHuntDto,
   TripLateDto,
+  TripNearbyAskDto,
   TripPhotoDto,
   TripPlaceDto,
   TripQuestionDto,
+  TripSightingDto,
   TripStatusDto,
   TripVehicleDto,
 } from './routes/trip-now-dto.js';
+export type {
+  NearbyAnswerResponse,
+  NearbyAskCreateResponse,
+  NearbyAskPreviewDto,
+  NearbyAskResponse,
+  NearbyAskViewDto,
+  NearbyReportResponse,
+  NearbyStopResponse,
+} from './routes/nearby.js';
 export type {
   CheckInBody,
   CheckInWhat,

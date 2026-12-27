@@ -74,7 +74,15 @@ async function main(): Promise<void> {
   const huntExporter = new ExportPool({ workers: config.exportWorkers });
   const wss = new WebSocketServer({ noServer: true, maxPayload: WS_MAX_PAYLOAD });
   const tripLive = auth ? createTripLiveHub({ stores, auth, logger, wss }) : null;
-  const dueTimer = startDueTimer({ stores, sender, photoDeleter, logger, tripLive });
+  const dueTimer = startDueTimer({
+    stores,
+    sender,
+    photoDeleter,
+    logger,
+    tripLive,
+    nearbyAsksEnabled: config.nearbyAsks,
+    ...(auth ? { onNearbyAskCreated: (info) => auth.sendOwnerNearbyAskNotice(info) } : {}),
+  });
   const app = createApp({
     config,
     logger,

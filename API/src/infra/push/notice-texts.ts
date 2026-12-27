@@ -30,6 +30,34 @@ export function noticeTexts(
   const answerKey = (dueId: number, nonce: string): string => keys.sign('answer', dueId, nonce);
   return (facts, now) => {
     const { notice, trip } = facts;
+    if (notice.kind === 'nearby_ask' || notice.kind === 'nearby_clear') {
+      const info = facts.nearby;
+      if (!info) return null;
+      const first = firstName(oneLine(info.firstName));
+      const area = oneLine(info.areaLabel);
+      const isAsk = notice.kind === 'nearby_ask';
+      return {
+        question: null,
+        urgent: isAsk,
+        keepSeconds: 24 * HOUR,
+        title: cut(
+          isAsk
+            ? `Have you seen ${first}?`
+            : info.status === 'stopped'
+              ? `Request about ${first} stopped`
+              : `All clear: ${first} is safe`,
+          MAX_TITLE,
+        ),
+        body: cut(
+          isAsk
+            ? `Overdue near ${area}${info.vehicleLine ? ` · ${oneLine(info.vehicleLine)}` : ''}. Tap to answer.`
+            : `Thank you for keeping an eye out near ${area}.`,
+          MAX_BODY,
+        ),
+        tag: `nearby-ask-${String(info.askId)}`,
+        path: `/trips/seen/${String(info.askId)}`,
+      };
+    }
     const words = notice.followerId === null ? memberWords(facts, answerKey, now) : followerWords(facts, now);
     if (!words) return null;
     // One notification for each person: a newer word about them takes the place of the one before it.
@@ -154,10 +182,20 @@ function memberWords(
         keepSeconds: 12 * HOUR,
       };
     }
+    case 'sighting': {
+      if (!line) return null;
+      return {
+        title: `Possible sighting of ${first}`,
+        body: `${oneLine(line.place?.name ?? '') || 'Open the trip for details'}. Alarm is still active.`,
+        keepSeconds: 24 * HOUR,
+      };
+    }
     // Emails only (`noticeChannels`).
     case 'not_home':
     case 'following':
     case 'save_photos':
+    case 'nearby_ask':
+    case 'nearby_clear':
       return null;
   }
 }
@@ -181,6 +219,12 @@ function followerWords({ notice, trip, follower, event, counties }: NoticeFacts,
     }
     case 'phone_wrong':
       return phoneWrongNotice(first);
+    case 'sighting':
+      return {
+        title: `Possible sighting of ${first}`,
+        body: 'Another hunter nearby reported seeing them or their vehicle. Alarm is still active.',
+        keepSeconds: 24 * HOUR,
+      };
     default:
       return null;
   }

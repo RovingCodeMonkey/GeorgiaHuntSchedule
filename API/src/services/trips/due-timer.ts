@@ -26,15 +26,33 @@ export interface DueTimer {
 }
 
 export function startDueTimer(deps: {
-  readonly stores: Pick<Stores, 'trips' | 'tripDue'>;
+  readonly stores: Pick<Stores, 'trips' | 'tripDue'> & Partial<Pick<Stores, 'nearby'>>;
   /** Null when sign-in is off: there are no trips to watch then, only old places to delete. */
   readonly sender: OutboxSender | null;
   readonly photoDeleter?: PhotoDeleter | null;
   readonly logger: Logger;
   readonly tripLive?: Pick<TripLiveHub, 'broadcastNews'> | null;
+  readonly nearbyAsksEnabled?: boolean;
+  readonly onNearbyAskCreated?: (ask: {
+    readonly askId: number;
+    readonly nonce: string;
+    readonly ownerEmail: string;
+    readonly areaLabel: string;
+    readonly recipientCount: number;
+    readonly requesterLabel: string;
+    readonly isAuto: boolean;
+  }) => Promise<void>;
   readonly now?: () => Date;
 }): DueTimer {
-  const { stores, sender, photoDeleter = null, logger, tripLive = null } = deps;
+  const {
+    stores,
+    sender,
+    photoDeleter = null,
+    logger,
+    tripLive = null,
+    nearbyAsksEnabled = false,
+    onNearbyAskCreated,
+  } = deps;
   const now = deps.now ?? (() => new Date());
   let finishedAt = now().getTime();
   let clearedAt = Number.NEGATIVE_INFINITY;
@@ -73,9 +91,32 @@ export function startDueTimer(deps: {
     }
   };
 
+  const runAutoAsks = async (): Promise<void> => {
+    if (!nearbyAsksEnabled || !stores.nearby) return;
+    try {
+      const created = await stores.nearby.runDueAsks(now(), { enabled: nearbyAsksEnabled });
+      for (const ask of created) {
+        if (ask.ownerEmail && onNearbyAskCreated) {
+          await onNearbyAskCreated(ask.ownerEmail).catch((error: unknown) => {
+            logger.warn('failed to send owner nearby ask email', { error, askId: ask.id });
+          });
+        }
+        if (tripLive) {
+          const trip = await stores.trips.get(ask.tripId, ask.aboutId).catch(() => null);
+          if (trip) tripLive.broadcastNews(ask.tripId, trip.rev);
+        }
+      }
+    } catch (error) {
+      logger.error('automatic nearby asks failed', { error });
+    }
+  };
+
   const pass = async (): Promise<void> => {
     try {
-      if (sender) await takeSteps();
+      if (sender) {
+        await takeSteps();
+        await runAutoAsks();
+      }
       finishedAt = now().getTime();
     } catch (error) {
       logger.error('looking for people overdue failed', { error });

@@ -74,6 +74,10 @@ export const userSettings = sqliteTable(
     tripContact: text('trip_contact', { mode: 'json' }).$type<{ phone: string; vehicle: string; tag: string }>(),
     /** Their phones (`devices`) hear of check-ins on their trips. */
     pushCheckIns: integer('push_check_ins', { mode: 'boolean' }).notNull().default(true),
+    /** Explicit opt-in: let their group or the site ask other opted-in groups nearby if they are overdue. */
+    allowNearbyAsks: integer('allow_nearby_asks', { mode: 'boolean' }).notNull().default(false),
+    /** Explicit opt-in: receive "Have you seen ...?" alerts about overdue hunters nearby. */
+    receiveNearbyAsks: integer('receive_nearby_asks', { mode: 'boolean' }).notNull().default(false),
   },
   (t) => [index('user_settings_phone_idx').on(t.phone)],
 );

@@ -118,6 +118,7 @@
     "./invites": "./src/domain/invites.ts",
     "./land-changes": "./src/domain/land-changes.ts",
     "./marks": "./src/domain/marks.ts",
+    "./nearby": "./src/domain/nearby.ts",
     "./permissions": "./src/domain/permissions.ts",
     "./photos": "./src/domain/photos.ts",
     "./plan-link": "./src/domain/plan-link.ts",

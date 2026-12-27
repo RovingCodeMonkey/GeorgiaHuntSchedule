@@ -1,4 +1,4 @@
-import type { FollowDto, TripPlanDto } from '@ga-hunts/api/rpc';
+import type { FollowDto, NearbyAskCreateResponse, NearbyAskPreviewDto, TripPlanDto } from '@ga-hunts/api/rpc';
 import { firstName, isBack, phoneWords, tripClock } from '@ga-hunts/api/trip-events';
 import {
   Alert,
@@ -14,7 +14,15 @@ import {
   Text,
   Title,
 } from '@mantine/core';
-import { IconCloudOff, IconDirections, IconMapPin, IconPhoneCall, IconShieldCheck } from '@tabler/icons-react';
+import {
+  IconBroadcast,
+  IconCloudOff,
+  IconDirections,
+  IconEye,
+  IconMapPin,
+  IconPhoneCall,
+  IconShieldCheck,
+} from '@tabler/icons-react';
 import { lazy, Suspense, useId, useMemo, useState, type JSX, type ReactNode } from 'react';
 import { areaPageLink } from '../../app/addresses';
 import { useAreaLands } from '../../api/queries';
@@ -51,6 +59,7 @@ import layout from '../layout/layout.module.css';
 import { useBreakpoints } from '../layout/useBreakpoints';
 import { Section } from '../Section';
 import { CheckInLines } from './CheckInLines';
+import { AskSheet } from './AskSheet';
 import classes from './FollowView.module.css';
 import lateClasses from './LatePanels.module.css';
 import { PinIcon } from './pinIcons';
@@ -69,6 +78,9 @@ export function FollowView({
   asOf,
   ends,
   onHeard,
+  onAskPreview,
+  onAskSend,
+  onAsked,
   named = false,
   above,
   below,
@@ -79,6 +91,9 @@ export function FollowView({
   /** "the link stops working …", for the last lines. */
   readonly ends: string;
   readonly onHeard: (heard: Heard) => Promise<boolean>;
+  readonly onAskPreview?: () => Promise<NearbyAskPreviewDto>;
+  readonly onAskSend?: () => Promise<NearbyAskCreateResponse>;
+  readonly onAsked?: () => void;
   /** Begin with "Sam’s trip" as the page's heading, where the header above doesn't say it. */
   readonly named?: boolean;
   readonly above?: ReactNode;
@@ -127,6 +142,9 @@ export function FollowView({
       onHeard={() => {
         setHearing(true);
       }}
+      onAskPreview={onAskPreview}
+      onAskSend={onAskSend}
+      onAsked={onAsked}
     />
   );
 
@@ -298,16 +316,32 @@ function Steps({
   late,
   now,
   onHeard,
+  onAskPreview,
+  onAskSend,
+  onAsked,
 }: {
   readonly follow: FollowDto;
   readonly late: boolean;
   readonly now: Date;
   readonly onHeard: () => void;
+  readonly onAskPreview?: (() => Promise<NearbyAskPreviewDto>) | undefined;
+  readonly onAskSend?: (() => Promise<NearbyAskCreateResponse>) | undefined;
+  readonly onAsked?: (() => void) | undefined;
 }): JSX.Element {
   const { touch } = useTouch();
+  const [askOpen, setAskOpen] = useState(false);
   const first = firstName(follow.person);
   const phone = follow.contact?.phone ?? '';
   const words = tellWords(follow, now);
+  const search = follow.status?.late?.search ?? null;
+  const sightings = search?.sightings ?? [];
+  const nearbyAsk = search?.nearby_ask ?? null;
+  const canAsk =
+    follow.nearby_asks_enabled &&
+    search?.can_ask_nearby === true &&
+    nearbyAsk === null &&
+    onAskPreview !== undefined &&
+    onAskSend !== undefined;
   return (
     <Section title={late ? 'What to do' : `If you can’t reach ${first}`}>
       <ol className={classes.steps}>
@@ -353,7 +387,30 @@ function Steps({
           )}
         </li>
       </ol>
-      {(phone || follow.can_say_heard) && (
+      {sightings.length > 0 && (
+        <Stack gap="xs">
+          {sightings.map((sg) => (
+            <Group key={sg.id} gap="xs" wrap="nowrap" align="flex-start">
+              <IconEye size={18} aria-hidden style={{ flexShrink: 0, marginTop: 2 }} />
+              <Text size="sm" style={{ overflowWrap: 'anywhere' }}>
+                <strong>
+                  {sg.who || 'Another hunter'} saw {sg.saw === 'person' ? first : 'the vehicle'}
+                  {sg.place_words ? ` at ${sg.place_words}` : ''}
+                </strong>{' '}
+                ({tripClock(sg.at, now)}){sg.note ? ` · ${sg.note}` : ''}
+              </Text>
+            </Group>
+          ))}
+        </Stack>
+      )}
+      {nearbyAsk?.status === 'open' && (
+        <Text size="sm" c="dimmed">
+          Asked {String(nearbyAsk.recipient_count)} opted-in {nearbyAsk.recipient_count === 1 ? 'hunter' : 'hunters'}{' '}
+          nearby · {String(nearbyAsk.answered_count)} answered · {String(nearbyAsk.sighting_count)}{' '}
+          {nearbyAsk.sighting_count === 1 ? 'sighting' : 'sightings'}
+        </Text>
+      )}
+      {(phone || follow.can_say_heard || canAsk) && (
         <Group gap="xs">
           {phone && (
             <Button
@@ -371,7 +428,33 @@ function Steps({
               I’ve heard from {first}
             </Button>
           )}
+          {canAsk && (
+            <Button
+              variant="default"
+              leftSection={<IconBroadcast size={18} aria-hidden />}
+              style={touch}
+              onClick={() => {
+                setAskOpen(true);
+              }}
+            >
+              Ask other groups
+            </Button>
+          )}
         </Group>
+      )}
+      {askOpen && onAskPreview && onAskSend && (
+        <AskSheet
+          firstName={first}
+          loadPreview={onAskPreview}
+          sendAsk={onAskSend}
+          onSent={() => {
+            onAsked?.();
+            setAskOpen(false);
+          }}
+          onClose={() => {
+            setAskOpen(false);
+          }}
+        />
       )}
       <Text size="sm">This site can’t call for help. It only shows what {first} shared.</Text>
     </Section>

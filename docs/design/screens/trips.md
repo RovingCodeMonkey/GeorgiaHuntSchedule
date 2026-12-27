@@ -170,6 +170,12 @@ Friends join it for the days, hunts and place to sleep that suit them, and each 
 - **Reporting a message:** every other member's non-removed message has a ⋯ menu with **Report** (and **Remove message**
   for the trip maker). Report opens a dialog asking for a reason and notes that staff see only that message, its photo,
   and the reason — nothing else from the trip.
+- **Asking other groups nearby (stage 4):** opt-in switches sit on Account → Friends (`allow_nearby_asks`,
+  `receive_nearby_asks`, both off by default) and inside **If you’re overdue**. From 3 hours overdue on a trip with 2+
+  confirmed members, `MissingPanel` and `FollowView` show **Ask other groups**, opening `AskSheet` with the exact
+  recipient count and what is (and isn't) shared. Recipients open `/trips/seen/$askId` (`SeenPage`) to answer or
+  **Report**; owners stop an active request from `/t/stop-ask#<key>` (`StopAskPage`). Sightings appear on the panel
+  and map (`data-trip-sightings`) without ending the alarm.
 - **Leaving** asks first: one's own pins go, one's hunts stay Going on one's calendar, and when the maker leaves it says who has the
   trip next.
 - **Elsewhere:** My season on the [calendar](calendar.md#my-hunts-calmine) lists the trips, a hunt's plan sheet can put it

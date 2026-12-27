@@ -1,7 +1,7 @@
 import '../../map/setup';
 import { ActionIcon, Box, Group, useComputedColorScheme } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
-import { IconCar, IconMaximize, IconMinimize } from '@tabler/icons-react';
+import { IconCar, IconEye, IconMaximize, IconMinimize } from '@tabler/icons-react';
 import turfCircle from '@turf/circle';
 import type { Feature, FeatureCollection, Polygon } from 'geojson';
 import { useEffect, useMemo, useRef, useState, type JSX, type MouseEventHandler } from 'react';
@@ -118,6 +118,12 @@ export default function TripMap({
           .map((p) => p.user);
   const vehicles = now === null ? [] : parkedVehicles(trip, me);
   const vehiclesAt = (planId: number): string | null => vehicles.find((v) => v.planId === planId)?.label ?? null;
+  const sightings =
+    now === null
+      ? []
+      : trip.now.flatMap((s) =>
+          (s.late?.search?.sightings ?? []).flatMap((sg) => (sg.spot ? [{ ...sg, spot: sg.spot }] : [])),
+        );
   const pinned = new Set(pins.map((p) => p.id));
   // In the answer only once its person is 3 hours overdue, and only for the others.
   const phones = lastPhones(trip, now ?? new Date());
@@ -141,6 +147,7 @@ export default function TripMap({
       data-trip-areas={lands.length}
       data-trip-vehicles={vehicles.length}
       data-trip-phones={phones.length}
+      data-trip-sightings={sightings.length}
     >
       <MapGL
         ref={mapRef}
@@ -280,6 +287,17 @@ export default function TripMap({
             <span className={classes.phone} role="img" aria-label={p.label}>
               <span className={classes.phoneDot} />
               <span className={classes.phoneName}>{p.label}</span>
+            </span>
+          </Marker>
+        ))}
+        {sightings.map((sg) => (
+          <Marker key={`sighting-${sg.id}`} longitude={sg.spot.lon} latitude={sg.spot.lat} anchor="center">
+            <span
+              className={classes.vehicle}
+              role="img"
+              aria-label={`Sighting by ${sg.who || 'another hunter'}${sg.place_words ? ` at ${sg.place_words}` : ''}`}
+            >
+              <IconEye size={16} aria-hidden />
             </span>
           </Marker>
         ))}

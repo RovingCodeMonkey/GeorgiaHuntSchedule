@@ -230,6 +230,59 @@ export function deleteAccountEmail(to: string, url: string): MailMessage {
   );
 }
 
+export function ownerNearbyAskEmail(
+  to: string,
+  stopUrl: string,
+  info: {
+    readonly areaLabel: string;
+    readonly recipientCount: number;
+    readonly requesterLabel: string;
+    readonly isAuto: boolean;
+  },
+): MailMessage {
+  const who = oneLine(info.requesterLabel);
+  const count = info.recipientCount;
+  const reached =
+    count === 0
+      ? 'No opted-in hunters were in the area right now.'
+      : `${String(count)} opted-in ${count === 1 ? 'hunter was' : 'hunters were'} asked.`;
+  return message(
+    to,
+    `We asked nearby hunters about you (${oneLine(info.areaLabel)})`,
+    [
+      info.isAuto
+        ? `Because you have been overdue for 24 hours, ${APP_NAME} asked other opted-in hunters near ${oneLine(info.areaLabel)} if they have seen you.`
+        : `${who} asked other opted-in hunters near ${oneLine(info.areaLabel)} if they have seen you.`,
+      reached,
+      'They were only given your first name, general area, how long you are overdue, and a short vehicle description (never your last name, phone number, full tag, trip name, or exact coordinates).',
+      'If you are safe or want to stop this request right away, use the link below.',
+    ],
+    { label: 'Stop this request', url: stopUrl },
+    'If you are safe, please also check in on your trip so your group knows.',
+  );
+}
+
+export function ownerNearbyReportEmail(
+  to: string,
+  stopUrl: string,
+  info: {
+    readonly areaLabel: string;
+    readonly reason: string;
+  },
+): MailMessage {
+  return message(
+    to,
+    `Someone reported a nearby request about you`,
+    [
+      `A hunter who received the nearby request about you near ${oneLine(info.areaLabel)} reported it.`,
+      `Reason given: ${oneLine(info.reason)}`,
+      'If you did not mean for this request to be sent or you are safe, you can stop it immediately using the link below.',
+    ],
+    { label: 'Stop this request', url: stopUrl },
+    'You can also turn off "Let others ask nearby groups if I’m overdue" in your account settings.',
+  );
+}
+
 /** A user-chosen name, safe for a subject line: one line, at most 80 characters. */
 export function oneLine(name: string): string {
   return name.replace(/\s+/g, ' ').trim().slice(0, 80) || 'Someone';

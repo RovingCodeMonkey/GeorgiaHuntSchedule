@@ -114,7 +114,10 @@ export interface TripMeChange {
   readonly phone?: string | undefined;
   readonly vehicle?: string | undefined;
   readonly tag?: string | undefined;
+  /** Silences message notifications for this trip; never silences overdue notices. */
   readonly muted?: boolean | undefined;
+  /** Whether other groups nearby may be asked if this person is overdue (default false). */
+  readonly allowNearbyAsks?: boolean | undefined;
 }
 
 /** One chat message (`MessageBodySchema`). Times are ISO timestamps. */
@@ -502,4 +505,121 @@ export interface TripReportStore {
   } | null>;
   removeMessage(reportId: number, actor: AuditActor): Promise<RemovedReportedMessage>;
   dismiss(reportId: number, actor: AuditActor): Promise<ReportedMessage>;
+}
+
+// ---------------------------------------------------------------------------
+// Nearby asks ("Have you seen Sam?", trips stage 4)
+// ---------------------------------------------------------------------------
+
+export interface NearbyAskPreview {
+  readonly eligible: boolean;
+  readonly reason: string | null;
+  readonly code: string | null;
+  readonly firstName: string;
+  readonly areaLabel: string;
+  readonly overdueSince: string | null;
+  readonly vehicleLine: string;
+  readonly otherGroups: number;
+  readonly hunters: number;
+  readonly recipientCount: number;
+  readonly existingAskId: number | null;
+}
+
+export interface NearbyOwnerEmail {
+  readonly askId: number;
+  readonly nonce: string;
+  readonly ownerEmail: string;
+  readonly ownerName: string;
+  readonly areaLabel: string;
+  readonly recipientCount: number;
+  readonly requesterLabel: string;
+  readonly isAuto: boolean;
+}
+
+export interface CreatedNearbyAsk {
+  readonly id: number;
+  readonly tripId: number;
+  readonly aboutId: string;
+  readonly recipientCount: number;
+  readonly otherGroups: number;
+  readonly hunters: number;
+  readonly ownerEmail: NearbyOwnerEmail | null;
+}
+
+export interface NearbyAskView {
+  readonly id: number;
+  readonly status: 'open' | 'cleared' | 'stopped';
+  readonly firstName: string;
+  readonly areaLabel: string;
+  readonly overdueSince: string;
+  readonly vehicleLine: string;
+  readonly requestedByKind: 'member' | 'follower' | 'auto';
+  readonly requestedAt: string;
+  readonly closedAt: string | null;
+  readonly myAnswer: {
+    readonly saw: 'person' | 'vehicle' | 'neither';
+    readonly at: string | null;
+    readonly placeWords: string;
+    readonly note: string;
+    readonly answeredAt: string;
+  } | null;
+  readonly reported: boolean;
+}
+
+export interface NearbyAnswerInput {
+  readonly saw: 'person' | 'vehicle' | 'neither';
+  readonly at?: string | undefined;
+  readonly spot?: { readonly lat: number; readonly lon: number } | undefined;
+  readonly placeWords?: string | undefined;
+  readonly note?: string | undefined;
+}
+
+export interface NearbyAskReportResult {
+  readonly askId: number;
+  readonly ownerEmail: {
+    readonly askId: number;
+    readonly nonce: string;
+    readonly ownerEmail: string;
+    readonly ownerName: string;
+    readonly areaLabel: string;
+    readonly reason: string;
+  } | null;
+}
+
+export interface NearbyStore {
+  preview(
+    tripId: number,
+    aboutId: string,
+    requester:
+      { readonly kind: 'member'; readonly userId: string } | { readonly kind: 'follower'; readonly followerId: number },
+    opts: { readonly enabled: boolean; readonly now: Date },
+  ): Promise<NearbyAskPreview>;
+  create(
+    tripId: number,
+    aboutId: string,
+    requester:
+      { readonly kind: 'member'; readonly userId: string } | { readonly kind: 'follower'; readonly followerId: number },
+    opts: { readonly enabled: boolean; readonly now: Date },
+  ): Promise<CreatedNearbyAsk>;
+  getForRecipient(askId: number, userId: string): Promise<NearbyAskView | null>;
+  answer(
+    askId: number,
+    userId: string,
+    input: NearbyAnswerInput,
+    now: Date,
+  ): Promise<{ readonly tripId: number; readonly eventId: number | null; readonly rev: number | null }>;
+  report(askId: number, userId: string, reason: string, now: Date): Promise<NearbyAskReportResult>;
+  nonceOf(askId: number): Promise<string | null>;
+  stop(
+    askId: number,
+    nonce: string,
+    now: Date,
+  ): Promise<{
+    readonly askId: number;
+    readonly stopped: boolean;
+    readonly tripId: number;
+    readonly rev: number | null;
+  } | null>;
+  /** Finds overdue members at `told_at + 21h` (24h total) who opted in and haven't been asked, and sends asks. */
+  runDueAsks(now: Date, opts: { readonly enabled: boolean }): Promise<readonly CreatedNearbyAsk[]>;
 }
