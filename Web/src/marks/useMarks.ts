@@ -346,7 +346,7 @@ export function useMarksOwner(): void {
   // there in the new user's name (`api/pageUser.ts`).
   useEffect(() => {
     let shown = ownerOf(queryClient.getQueryData<MeResponse>(ME_KEY));
-    return queryClient.getQueryCache().subscribe(({ query }) => {
+    return queryClient.getQueryCache().subscribe(({ query }: { readonly query: Query }) => {
       if (query.queryKey[0] !== ME_KEY[0]) return;
       const owner = ownerOf(query.state.data as MeResponse | undefined);
       if (owner === undefined || owner === shown) return;
