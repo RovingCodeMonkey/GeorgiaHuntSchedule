@@ -536,7 +536,7 @@ async function emailInvites(c: Context<AppEnv>, tripId: number, invited: readonl
  * never audited. Someone not on a trip gets a 404 for it, never a 403, so an id says nothing. A pin's place
  * travels only in a request body. Every answer goes through `visibleTrip`.
  *
- * What a phone kept to send later names its user (`X-Trip-User`): 401 when someone else is signed in by then.
+ * Every request that changes something names its user (`X-Trip-User`): 400 without, 401 when someone else is signed in by then.
  *
  * Followers from home have their own file (`trip-followers.ts`).
  *

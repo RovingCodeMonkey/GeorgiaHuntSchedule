@@ -116,6 +116,7 @@ describe('trip photos', () => {
   const rawReq = (who: Person, url: string, init: RequestInit) => {
     const headers = new Headers(init.headers);
     headers.set('cookie', who.cookie);
+    if (!headers.has(TRIP_USER_HEADER)) headers.set(TRIP_USER_HEADER, who.userId);
     return ctx.app.request(`http://localhost:3000${url}`, { ...init, headers });
   };
   const sendPhotoMessage = async (

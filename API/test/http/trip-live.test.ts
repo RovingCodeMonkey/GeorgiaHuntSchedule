@@ -20,6 +20,7 @@ import type {
   TripResponse,
 } from '../../src/http/rpc.js';
 import { WS_CLOSE, WS_MAX_PAYLOAD, type ServerLiveFrame } from '../../src/domain/trip-live.js';
+import { TRIP_USER_HEADER } from '../../src/domain/trip-user.js';
 import { createTripLiveHub, type TripLiveHub } from '../../src/services/trips/live.js';
 import { APP_URL, authApp, cookiesFrom, PASSWORD, signedInUser, type AuthApp } from '../helpers/auth.js';
 
@@ -154,6 +155,7 @@ describe('trip live WebSocket (/api/trips/:tripId/live)', () => {
       headers: {
         cookie: who.cookie,
         origin: APP_URL,
+        [TRIP_USER_HEADER]: who.userId,
         ...(init.json !== undefined ? { 'content-type': 'application/json' } : {}),
       },
       ...(init.json !== undefined ? { body: JSON.stringify(init.json) } : {}),
@@ -292,6 +294,26 @@ describe('trip live WebSocket (/api/trips/:tripId/live)', () => {
     expect(log.events.map((e) => e.text)).toEqual(['From Dale’s page']);
   });
 
+  it.each([
+    ['seen', { type: 'seen', rev: 1_000 }],
+    ['typing', { type: 'typing' }],
+  ])('takes no "%s" from a page that is someone else’s or doesn’t say whose it is', async (_, frame) => {
+    const written = await req(sam, `/api/trips/${String(tripId)}/messages`, {
+      json: { client_id: `ws-old-${String(++seq).padStart(6, '0')}`, text: 'At noon', at: new Date().toISOString() },
+    });
+    expect(written.status).toBe(200);
+    const sMarcus = await connectWs(wsUrl(), authHeader(marcus));
+    const s = await connectWs(wsUrl(), authHeader(dale));
+    await s.waitFor((f) => f.type === 'hello');
+    s.send(frame);
+    s.send({ ...frame, user_id: sam.userId });
+    expect((await s.waitClose()).code).toBe(WS_CLOSE.unauthorized);
+    const { trip } = (await (await req(dale, `/api/trips/${String(tripId)}`)).json()) as TripResponse;
+    expect(trip).toMatchObject({ unread: 1, me: { seen_rev: 0 } });
+    expect(sMarcus.frames.filter((f) => f.type === frame.type)).toEqual([]);
+    sMarcus.close();
+  });
+
   it('delivers hello, typing, messages (idempotent with HTTP), removal, seen, news, and presence', async () => {
     const sSam = await connectWs(wsUrl(), authHeader(sam));
     const sDale = await connectWs(wsUrl(), authHeader(dale));
@@ -301,7 +323,7 @@ describe('trip live WebSocket (/api/trips/:tripId/live)', () => {
     expect(helloDale.type === 'hello' && helloDale.online).toEqual(expect.arrayContaining([sam.userId, dale.userId]));
 
     // Typing reaches only the other member.
-    sDale.send({ type: 'typing' });
+    sDale.send({ type: 'typing', user_id: dale.userId });
     const typing = await sSam.waitFor((f) => f.type === 'typing');
     expect(typing).toEqual({ type: 'typing', user_id: dale.userId });
     expect(sDale.frames.some((f) => f.type === 'typing')).toBe(false);
@@ -309,7 +331,7 @@ describe('trip live WebSocket (/api/trips/:tripId/live)', () => {
     // Say over WS delivers to BOTH sender (receipt) and Dale.
     const clientId = `ws-msg-${String(++seq).padStart(6, '0')}`;
     const at = new Date().toISOString();
-    sDale.send({ type: 'say', client_id: clientId, text: 'Hello live', at });
+    sDale.send({ type: 'say', user_id: dale.userId, client_id: clientId, text: 'Hello live', at });
     const gotSam = await sSam.waitFor((f) => f.type === 'message' && f.event.text === 'Hello live');
     const gotDale = await sDale.waitFor((f) => f.type === 'message' && f.event.text === 'Hello live');
     // Only its author hears which of the messages they sent it is.
@@ -327,7 +349,7 @@ describe('trip live WebSocket (/api/trips/:tripId/live)', () => {
     expect(dupBody.message).toEqual({ id: msgId, rev: msgRev, photos: [] });
 
     // Seen broadcasts live without bumping trips.rev.
-    sSam.send({ type: 'seen', rev: msgRev });
+    sSam.send({ type: 'seen', rev: msgRev, user_id: sam.userId });
     const seen = await sDale.waitFor((f) => f.type === 'seen' && f.user_id === sam.userId);
     expect(seen).toEqual({ type: 'seen', user_id: sam.userId, rev: msgRev });
     const tripRes = (await (await req(sam, `/api/trips/${String(tripId)}`)).json()) as TripResponse;
@@ -443,7 +465,7 @@ describe('trip live WebSocket (/api/trips/:tripId/live)', () => {
     // A phone whose clock runs an hour fast.
     const clientId = `ws-twice-${String(++seq).padStart(6, '0')}`;
     const fast = new Date(Date.now() + HOUR).toISOString();
-    sDale.send({ type: 'say', client_id: clientId, text: 'At the north stand', at: fast });
+    sDale.send({ type: 'say', user_id: dale.userId, client_id: clientId, text: 'At the north stand', at: fast });
     const first = await sDale.waitFor((f) => f.type === 'message');
     const { events } = (await (
       await req(sam, `/api/trips/${String(tripId)}/changes?after=0`)
@@ -455,7 +477,13 @@ describe('trip live WebSocket (/api/trips/:tripId/live)', () => {
 
     // Again, saying something else: its author hears that it arrived, as it was.
     sDale.frames.length = 0;
-    sDale.send({ type: 'say', client_id: clientId, text: 'I never said that', at: '2020-01-01T00:00:00.000Z' });
+    sDale.send({
+      type: 'say',
+      user_id: dale.userId,
+      client_id: clientId,
+      text: 'I never said that',
+      at: '2020-01-01T00:00:00.000Z',
+    });
     expect(await sDale.waitFor((f) => f.type === 'message')).toEqual(first);
     const again = await req(dale, `/api/trips/${String(tripId)}/messages`, {
       json: { client_id: clientId, text: 'Nor that', at: '2020-01-01T00:00:00.000Z' },
@@ -467,12 +495,18 @@ describe('trip live WebSocket (/api/trips/:tripId/live)', () => {
     for (let i = 0; i < 2; i++) expect((await req(sam, address, { method: 'DELETE' })).status).toBe(200);
     // And a removed one can't come back by sending it again.
     sDale.frames.length = 0;
-    sDale.send({ type: 'say', client_id: clientId, text: 'At the north stand', at: fast });
+    sDale.send({ type: 'say', user_id: dale.userId, client_id: clientId, text: 'At the north stand', at: fast });
     expect(await sDale.waitFor((f) => f.type === 'message' && 'client_id' in f)).toMatchObject({
       event: { removed: true, text: '' },
     });
 
-    sDale.send({ type: 'say', client_id: `${clientId}-b`, text: 'Last one', at: new Date().toISOString() });
+    sDale.send({
+      type: 'say',
+      user_id: dale.userId,
+      client_id: `${clientId}-b`,
+      text: 'Last one',
+      at: new Date().toISOString(),
+    });
     await sSam.waitFor((f) => f.type === 'message' && f.event.text === 'Last one');
     expect(messages(sSam).map((f) => [f.event.text, f.event.removed])).toEqual([
       ['At the north stand', false],
@@ -613,13 +647,20 @@ describe('trip live WebSocket (/api/trips/:tripId/live)', () => {
     for (let i = 0; i < 15; i++) {
       sMarcus.send({
         type: 'say',
+        user_id: marcus.userId,
         client_id: `lim-w-${String(i).padStart(4, '0')}`,
         text: `w${String(i)}`,
         at: new Date().toISOString(),
       });
       await sMarcus.waitFor((f) => f.type === 'message' && f.event.text === `w${String(i)}`);
     }
-    sMarcus.send({ type: 'say', client_id: 'lim-over-001', text: 'over limit', at: new Date().toISOString() });
+    sMarcus.send({
+      type: 'say',
+      user_id: marcus.userId,
+      client_id: 'lim-over-001',
+      text: 'over limit',
+      at: new Date().toISOString(),
+    });
     const refused = await sMarcus.waitFor((f) => f.type === 'no' && f.client_id === 'lim-over-001');
     expect(refused.type === 'no' && refused.code).toBe('RATE_LIMITED');
     sMarcus.close();

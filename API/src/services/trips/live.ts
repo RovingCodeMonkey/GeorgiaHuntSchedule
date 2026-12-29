@@ -340,6 +340,11 @@ export function createTripLiveHub(options: TripLiveHubOptions): TripLiveHub {
       conn.missedBeats = 0;
       return;
     }
+    if (frame.user_id !== conn.userId) {
+      // From the page of whoever was signed in here before: never taken as this user's.
+      end(conn, WS_CLOSE.unauthorized, 'Someone else is signed in');
+      return;
+    }
     if (frame.type === 'typing') {
       broadcast(conn.tripId, { type: 'typing', user_id: conn.userId }, conn.userId);
       return;
@@ -357,11 +362,6 @@ export function createTripLiveHub(options: TripLiveHubOptions): TripLiveHub {
     }
 
     // frame.type === 'say'
-    if (frame.user_id !== undefined && frame.user_id !== conn.userId) {
-      // Written by whoever was signed in here before: never said in this user's name.
-      end(conn, WS_CLOSE.unauthorized, 'Someone else is signed in');
-      return;
-    }
     if (!messageLimiter.allow(conn.userId)) {
       send(conn, {
         type: 'no',

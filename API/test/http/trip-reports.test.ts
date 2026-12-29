@@ -27,6 +27,7 @@ import type {
   TripMessageResponse,
   TripReportResponse,
 } from '../../src/http/rpc.js';
+import { TRIP_USER_HEADER } from '../../src/domain/trip-user.js';
 import { openDatabase } from '../../src/infra/db/index.js';
 import { openSqlite } from '../../src/infra/db/sqlite/client.js';
 import { outbox, tripDue, tripPhotos } from '../../src/infra/db/sqlite/schema.js';
@@ -67,6 +68,7 @@ describe('trip message reports and moderation', () => {
   const rawReq = (who: Person, url: string, init: RequestInit) => {
     const headers = new Headers(init.headers);
     headers.set('cookie', who.cookie);
+    if (!headers.has(TRIP_USER_HEADER)) headers.set(TRIP_USER_HEADER, who.userId);
     return ctx.app.request(`http://localhost:3000${url}`, { ...init, headers });
   };
   const sendMsg = async (
@@ -129,7 +131,14 @@ describe('trip message reports and moderation', () => {
     const today = new Date().toISOString().slice(0, 10);
     ({ id: tripId } = await ctx.stores.trips.create(
       sam.userId,
-      { name: 'TOP_SECRET_TRIP_NAME', from: today, to: today, hunts: [], invite: [dale.userId, invited.userId], note: '' },
+      {
+        name: 'TOP_SECRET_TRIP_NAME',
+        from: today,
+        to: today,
+        hunts: [],
+        invite: [dale.userId, invited.userId],
+        note: '',
+      },
       today,
     ));
     await ctx.stores.trips.setMe(tripId, dale.userId, { status: 'going' });
@@ -141,8 +150,12 @@ describe('trip message reports and moderation', () => {
 
     // Empty / overlong reason rejected.
     expect(
-      (await ctx.request(`${path()}/messages/${String(eventId)}/report`, { cookie: dale.cookie, json: { reason: '   ' } }))
-        .status,
+      (
+        await ctx.request(`${path()}/messages/${String(eventId)}/report`, {
+          cookie: dale.cookie,
+          json: { reason: '   ' },
+        })
+      ).status,
     ).toBe(400);
     expect(
       (
@@ -277,12 +290,16 @@ describe('trip message reports and moderation', () => {
     });
     const { report_id: reportId } = (await repRes.json()) as TripReportResponse;
 
-    const auditBeforeCount = (await (await ctx.request('/api/admin/audit?entity=report', { cookie: admin.cookie })).json()) as AuditPage;
+    const auditBeforeCount = (await (
+      await ctx.request('/api/admin/audit?entity=report', { cookie: admin.cookie })
+    ).json()) as AuditPage;
     // Sidebar badge count does NOT write an audit entry.
     const countRes = await ctx.request('/api/admin/reports/count', { cookie: admin.cookie });
     expect(countRes.status).toBe(200);
     expect(((await countRes.json()) as AdminReportCountResponse).open).toBeGreaterThanOrEqual(1);
-    const auditAfterCount = (await (await ctx.request('/api/admin/audit?entity=report', { cookie: admin.cookie })).json()) as AuditPage;
+    const auditAfterCount = (await (
+      await ctx.request('/api/admin/audit?entity=report', { cookie: admin.cookie })
+    ).json()) as AuditPage;
     expect(auditAfterCount.total).toBe(auditBeforeCount.total);
 
     // GET /api/admin/reports writes report.view and leaks nothing else from the trip.

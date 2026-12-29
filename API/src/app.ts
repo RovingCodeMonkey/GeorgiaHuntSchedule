@@ -12,6 +12,7 @@ import {
   publicBodyAndTimeout,
   publicRateLimit,
 } from './http/middleware/api-defaults.js';
+import { refuseOtherUser } from './http/middleware/auth.js';
 import { errorHandler, notFoundHandler } from './http/middleware/error-handler.js';
 import { byAddress, rateLimit } from './http/middleware/rate-limit.js';
 import { requestLog } from './http/middleware/request-log.js';
@@ -97,6 +98,11 @@ export function createApp(deps: AppDeps): Hono<AppEnv> {
       trustedProxies: [],
     };
     app.on(['GET', 'POST'], '/api/auth/*', async (c) => {
+      // A page left open by someone else names them: it must not end the sign-in of whoever is here now.
+      if (c.req.path === '/api/auth/sign-out') {
+        const session = await auth.getSession(c.req.raw.headers);
+        if (session) refuseOtherUser(c, session.user.id);
+      }
       const res = await auth.handler(withTrustedClientAddress(c, clientIpHeader, trustedProxies));
       // Clear cached private trip photos on sign-out so shared devices never retain them.
       if (c.req.path === '/api/auth/sign-out' && res.ok) {

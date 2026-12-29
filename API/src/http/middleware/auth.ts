@@ -7,6 +7,7 @@ import {
   NotFoundError,
   SessionExpiredError,
   UnauthorizedError,
+  ValidationError,
 } from '../../domain/errors.js';
 import { ADMIN_AREA, hasPermission, type Permissions } from '../../domain/permissions.js';
 import type { AuditActor } from '../../domain/stores.js';
@@ -34,15 +35,27 @@ export const requireSession: MiddlewareHandler<AppEnv> = async (c, next) => {
   await next();
 };
 
-/**
- * Refuses what a page sends for someone who isn't the one signed in now (after `requireSession`): theirs is never taken as
- * someone else's. A 401, on which a phone keeps what it wanted to send. Without the header the page didn't say.
- */
-export const requireNamedUser: MiddlewareHandler<AppEnv> = async (c, next) => {
+/** Refuses what a page says it sends for someone other than `userId`, who is signed in now. */
+export function refuseOtherUser(c: Context<AppEnv>, userId: string): void {
   const named = c.req.header(TRIP_USER_HEADER);
-  if (named !== undefined && named !== c.var.session.user.id) {
+  if (named !== undefined && named !== userId) {
     throw new UnauthorizedError('Someone else is signed in here now. Sign in again to go on.');
   }
+}
+
+/** What only reads. Everything else names its user, whatever it is. */
+const READS = new Set(['GET', 'HEAD']);
+
+/**
+ * Refuses what a page sends for someone who isn't the one signed in now (after `requireSession`): theirs is never taken as
+ * someone else's. A 401, on which a phone keeps what it wanted to send. A request that changes something has to say whose
+ * it is (else 400); one that only reads may leave it out, as a picture's address can't say.
+ */
+export const requireNamedUser: MiddlewareHandler<AppEnv> = async (c, next) => {
+  if (!READS.has(c.req.method) && c.req.header(TRIP_USER_HEADER) === undefined) {
+    throw new ValidationError('This page is out of date. Load it again, then try again.');
+  }
+  refuseOtherUser(c, c.var.session.user.id);
   await next();
 };
 

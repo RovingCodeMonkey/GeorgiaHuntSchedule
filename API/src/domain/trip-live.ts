@@ -65,7 +65,10 @@ export interface LiveEventDto {
   readonly photos?: readonly LivePhotoDto[];
 }
 
-/** Frames accepted from a client over the WebSocket. */
+/** Who the page is open as: the connection may have been made with someone else's sign-in since. */
+const user_id = z.string();
+
+/** Frames accepted from a client over the WebSocket. Each that does something names its user. */
 export const ClientLiveFrameSchema = z.discriminatedUnion('type', [
   z
     .object({
@@ -75,8 +78,7 @@ export const ClientLiveFrameSchema = z.discriminatedUnion('type', [
       photos: z.array(TripPhotoSlotSchema).max(MAX_PHOTOS_PER_MESSAGE).optional(),
       at: MessageBodySchema.shape.at,
       sent_at: MessageBodySchema.shape.sent_at,
-      /** Who the page is open as: the connection may have been made with someone else's sign-in since. */
-      user_id: z.string().optional(),
+      user_id,
     })
     .refine((b) => b.text.length > 0 || (b.photos !== undefined && b.photos.length > 0), {
       error: 'Write a message or add a photo',
@@ -84,9 +86,11 @@ export const ClientLiveFrameSchema = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('seen'),
     rev: z.number().int().nonnegative(),
+    user_id,
   }),
   z.object({
     type: z.literal('typing'),
+    user_id,
   }),
   z.object({
     type: z.literal('beat'),
