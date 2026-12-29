@@ -27,7 +27,7 @@ entry it came from (the area's listing or the statewide table row), with its pag
 
 ## Screens
 
-The public app is a search page with four views (List, Map, Both, **Calendar**), plus an **Area page** per public land (`/hunt/georgia/area/8-allatoona-wma`) and a **Harvest results** page (`/hunt/georgia/harvest`). The search itself is at `/hunt/georgia`; the bare `/` leads there, and pages for the whole site (sign-in, account, friends, trips, admin) sit outside it. Staff screens have their own file. The search page's view is stored in the URL (`view=list|map|split|calendar`).
+The public app is a search page with four views (List, Map, Both, **Calendar**), plus an **Area page** per public land (`/hunt/georgia/area/8-allatoona-wma`), a **Harvest results** page (`/hunt/georgia/harvest`), **Season pages** (`/hunt/georgia/seasons`), the **AI assistant guide** (`/ai-assistant`) with its plan review (`/plan`), and **About, Privacy and Terms** (`/about`, `/privacy`, `/terms`). The search itself is at `/hunt/georgia`; the bare `/` leads there, and pages for the whole site (sign-in, account, friends, trips, admin) sit outside it. Staff screens have their own file. The search page's view is stored in the URL (`view=list|map|split|calendar`).
 
 The search page has two separate sides, chosen by a **Public land | Statewide | Harvest** switch in a second header row (every screen size; stored as `scope=statewide`, absent = public land, the default). **Harvest** opens the harvest results page; there the same switch leads back:
 
@@ -38,21 +38,21 @@ The search page has two separate sides, chosen by a **Public land | Statewide | 
 Each screen's brief is in [docs/design/screens](docs/design/screens). Read the ones a change touches. A new screen gets a
 new file there and a row here.
 
-| Screen                                                                   | What it covers                                                                |
-| ------------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
-| [Header and layout](docs/design/screens/header-and-layout.md)            | Screen sizes, header, quick filters, loading, empty, error and offline states |
-| [Filters](docs/design/screens/filters.md)                                | Every search filter and the remembered search                                 |
-| [Results](docs/design/screens/results.md)                                | List cards, desktop table, clusters, sort, export                             |
-| [Map](docs/design/screens/map.md)                                        | The public-land map and the Statewide county map                              |
-| [Calendar](docs/design/screens/calendar.md)                              | All hunts, My hunts and Availability                                          |
-| [AI assistant guide](docs/design/screens/ai-assistant.md)                | `/ai-assistant`                                                               |
-| [Harvest results](docs/design/screens/harvest.md)                        | `/hunt/georgia/harvest`                                                       |
-| [Area page](docs/design/screens/area-page.md)                            | `/hunt/georgia/area/<number>-<name>`                                          |
-| [Season pages](docs/design/screens/seasons.md)                           | `/hunt/georgia/seasons` and one for each animal                               |
-| [About, privacy and terms](docs/design/screens/about-pages.md)           | `/about`, `/privacy`, `/terms`, the line under dates, Report a problem        |
-| [Hunt marks and friends](docs/design/screens/marks-and-friends.md)       | Marks, the plan sheet, My marks, friends and invites                          |
-| [Trips](docs/design/screens/trips.md)                                    | The trips list, New trip, the trip page and its pins, checking in, the strip  |
-| [Accounts and the admin area](docs/design/screens/accounts-and-admin.md) | Sign-in, account page, staff screens                                          |
+| Screen                                                                   | What it covers                                                                                                                    |
+| ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| [Header and layout](docs/design/screens/header-and-layout.md)            | Screen sizes, header, quick filters, loading, empty, error and offline states                                                     |
+| [Filters](docs/design/screens/filters.md)                                | Every search filter and the remembered search                                                                                     |
+| [Results](docs/design/screens/results.md)                                | List cards, desktop table, clusters, sort, export                                                                                 |
+| [Map](docs/design/screens/map.md)                                        | The public-land map and the Statewide county map                                                                                  |
+| [Calendar](docs/design/screens/calendar.md)                              | All hunts, My hunts and Availability                                                                                              |
+| [AI assistant guide](docs/design/screens/ai-assistant.md)                | `/ai-assistant` and the plan review at `/plan`                                                                                    |
+| [Harvest results](docs/design/screens/harvest.md)                        | `/hunt/georgia/harvest`                                                                                                           |
+| [Area page](docs/design/screens/area-page.md)                            | `/hunt/georgia/area/<number>-<name>`                                                                                              |
+| [Season pages](docs/design/screens/seasons.md)                           | `/hunt/georgia/seasons` and one for each animal                                                                                   |
+| [About, privacy and terms](docs/design/screens/about-pages.md)           | `/about`, `/privacy`, `/terms`, the line under dates, Report a problem                                                            |
+| [Hunt marks and friends](docs/design/screens/marks-and-friends.md)       | Marks, the plan sheet, My marks, friends and invites                                                                              |
+| [Trips](docs/design/screens/trips.md)                                    | The trips list, New trip, the trip page and its pins, checking in, following from home, messages and photos, asking nearby groups |
+| [Accounts and the admin area](docs/design/screens/accounts-and-admin.md) | Sign-in, linking an assistant, account page, staff screens                                                                        |
 
 ## Design system
 

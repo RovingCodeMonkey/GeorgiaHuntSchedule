@@ -3,10 +3,10 @@
 Terraform, in two parts, so that replacing the server can't touch the data or the address
 ([plan](../../docs/plans/2026-12-aws-deployment.md), section 3.3):
 
-| Folder         | What it makes                                                                                                                  | Who applies it             |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------ | -------------------------- |
-| [`base`](base) | Three S3 buckets, the fixed IP address, DNS, email (SES) and its alarms, the server's access keys, the roles GitHub's jobs use | The owner, by hand, rarely |
-| [`box`](box)   | The Lightsail server, its firewall, and [`bootstrap.sh`](box/bootstrap.sh), which installs Docker on a new server              | The rebuild workflow       |
+| Folder         | What it makes                                                                                                                 | Who applies it             |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| [`base`](base) | Four S3 buckets, the fixed IP address, DNS, email (SES) and its alarms, the server's access keys, the roles GitHub's jobs use | The owner, by hand, rarely |
+| [`box`](box)   | The Lightsail server, its firewall, and [`bootstrap.sh`](box/bootstrap.sh), which installs Docker on a new server             | The rebuild workflow       |
 
 About $13 a month, nearly all of it the server. Until there is a server, `base` alone costs about $4: AWS charges for a fixed
 address that nothing uses. What runs on the server is in [`deploy/`](../../deploy/compose.yaml).
@@ -24,10 +24,10 @@ You need an AWS account, [Terraform](https://developer.hashicorp.com/terraform/i
 2. **Check that the bucket names are free.** Names are shared by all of AWS.
 
    ```bash
-   for name in tfstate db sources; do aws s3api head-bucket --bucket ga-hunts-$name; done
+   for name in tfstate db sources trip-photos; do aws s3api head-bucket --bucket ga-hunts-$name; done
    ```
 
-   "Not Found" (404) three times is what you want. "Forbidden" (403) means someone has it: choose another `bucket_prefix`
+   "Not Found" (404) four times is what you want. "Forbidden" (403) means someone has it: choose another `bucket_prefix`
    (`base/variables.tf`), and put its `…-tfstate` name in both `versions.tf` files. Do it now, because the buckets refuse to be
    renamed later.
 
@@ -83,15 +83,20 @@ What each setting does is in [`deploy/.env.example`](../../deploy/.env.example).
 
 **Secrets, in the `production` environment** (never as repository secrets, which every workflow could read):
 
-| Name                                                                                       | Where it comes from                                       |
-| ------------------------------------------------------------------------------------------ | --------------------------------------------------------- |
-| `DEPLOY_SSH_KEY`                                                                           | The whole file `~/.ssh/ga-hunts-deploy`                   |
-| `BETTER_AUTH_SECRET`                                                                       | `openssl rand -base64 32`                                 |
-| `SMTP_URL`, `LITESTREAM_ACCESS_KEY_ID`, `LITESTREAM_SECRET_ACCESS_KEY`                     | `terraform output -json server_env`, which prints secrets |
-| `SOURCES_ACCESS_KEY_ID`, `SOURCES_SECRET_ACCESS_KEY`                                       | The same output                                           |
-| `BETTER_AUTH_SECRETS`, `GEMINI_API_KEY`, `GOOGLE_CLIENT_SECRET`, `MICROSOFT_CLIENT_SECRET` | Only if used                                              |
+| Name                                                                                       | Where it comes from                                                             |
+| ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
+| `DEPLOY_SSH_KEY`                                                                           | The whole file `~/.ssh/ga-hunts-deploy`                                         |
+| `BETTER_AUTH_SECRET`                                                                       | `openssl rand -base64 32`                                                       |
+| `SMTP_URL`, `LITESTREAM_ACCESS_KEY_ID`, `LITESTREAM_SECRET_ACCESS_KEY`                     | `terraform output -json server_env`, which prints secrets                       |
+| `SOURCES_ACCESS_KEY_ID`, `SOURCES_SECRET_ACCESS_KEY`                                       | The same output                                                                 |
+| `TRIP_PHOTOS_ACCESS_KEY_ID`, `TRIP_PHOTOS_SECRET_ACCESS_KEY`                               | The same output                                                                 |
+| `VAPID_PRIVATE_KEY`                                                                        | [Turn on notifications](../../docs/ops/runbook.md#turn-on-notifications), later |
+| `BETTER_AUTH_SECRETS`, `GEMINI_API_KEY`, `GOOGLE_CLIENT_SECRET`, `MICROSOFT_CLIENT_SECRET` | Only if used                                                                    |
 
-**Variables, for the repository** (not secret):
+**Variables, for the repository** (not secret). `VAPID_PUBLIC_KEY`, `VAPID_SUBJECT` and `CONTACT_EMAIL` may stand in the
+`production` environment instead, where the [runbook](../../docs/ops/runbook.md) puts them: only the deploy reads them. Jobs
+outside that environment read `DEPLOY_ENABLED`, `LITESTREAM_BUCKET`, `SOURCE_ARCHIVE_BUCKET`, `RESTORE_TEST_ROLE_ARN` and
+`SEED_SYNC_ROLE_ARN`, so those must be repository variables.
 
 | Name                                                              | Value                                                                                                       |
 | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
@@ -99,6 +104,7 @@ What each setting does is in [`deploy/.env.example`](../../deploy/.env.example).
 | `MAIL_FROM`                                                       | Such as `Georgia Hunts <no-reply@huntgeorgia.rovingcodemonkey.io>`                                          |
 | `LITESTREAM_BUCKET`                                               | `ga-hunts-db`, or what `server_env` says                                                                    |
 | `SOURCE_ARCHIVE_BUCKET`                                           | `ga-hunts-sources`, or what `server_env` says                                                               |
+| `TRIP_PHOTOS_BUCKET`                                              | `ga-hunts-trip-photos`, or what `server_env` says. With the two keys above, or photos stay on the server    |
 | `DEPLOY_ROLE_ARN`, `RESTORE_TEST_ROLE_ARN`, `SEED_SYNC_ROLE_ARN`  | `deploy`, `restore-test`, `seed-sync` in `terraform output github_role_arns`                                |
 | `OWNER_PUBLIC_KEY`, `DEPLOY_PUBLIC_KEY`                           | The one line in `ga-hunts-owner.pub` and in `ga-hunts-deploy.pub`                                           |
 | `SIGNUP_MODE`                                                     | `invite` until SES gives production access, then `open` (blank means `open`)                                |
@@ -108,6 +114,8 @@ What each setting does is in [`deploy/.env.example`](../../deploy/.env.example).
 | `SEARCH_CACHE_MB`, `EXPORT_WORKERS`, `PUBLIC_REQUESTS_PER_MINUTE` | Only to tune the server; `API/.env.example` has the defaults                                                |
 | `CONTACT_EMAIL`                                                   | `huntgeorgia@rovingcodemonkey.io`, once [mail to it arrives](../../docs/ops/runbook.md#the-contact-address) |
 | `STATS_URL`                                                       | Blank until you [turn on the visit counts](../../docs/ops/runbook.md#turn-on-the-visit-counts)              |
+| `VAPID_PUBLIC_KEY`, `VAPID_SUBJECT`                               | Blank until you [turn on notifications](../../docs/ops/runbook.md#turn-on-notifications)                    |
+| `ASSISTANTS`, `NEARBY_ASKS`                                       | Blank: [the feature switches](../../docs/ops/runbook.md#feature-switches)                                   |
 
 ## Later changes
 

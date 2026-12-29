@@ -52,7 +52,8 @@ What `AGENTS.md` says never to do is refused in four places. All but the first a
 
 `npm run check` runs the document checks, typechecks and lints of both workspaces at the same time (`check:static`: one core each), then
 the API's tests, then the Web's. Never run both test suites at once: each already uses every core, and together they took ten minutes and
-timed out on the owner's computer.
+timed out on the owner's computer. With all five of `check:static` running, `lint -w Web` can reach Node's default heap limit of about
+2 GB and stop with "JavaScript heap out of memory": set `NODE_OPTIONS=--max-old-space-size=4096` for that run.
 
 ## What CI runs
 
