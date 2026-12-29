@@ -965,10 +965,10 @@ test('a page left open changes nothing, and signs nobody out, once someone else 
   const refused = page.waitForResponse((r) => r.request().method() === 'POST' && r.url().includes(tripPath));
   await share.getByRole('button', { name: 'Make the link' }).click();
   expect((await refused).status()).toBe(401);
-  await kayla.goto(`/trips/${String(trip.id)}`);
-  await kayla.getByRole('tab', { name: 'People' }).click();
-  await expect(kayla.getByRole('heading', { name: 'Shared computer' })).toBeVisible();
-  await expect(kayla.getByRole('button', { name: 'More for Mom' })).toHaveCount(0);
+  await expect(page.getByText(/^Someone else is signed in here now/)).toBeVisible();
+  const hers = await kayla.request.get(tripPath);
+  expect(hers.ok(), String(hers.status())).toBe(true);
+  expect(await hers.text()).not.toContain('Mom');
 
   // The same again with "Sign out": Kayla stays signed in.
   await context.addCookies(sams);
