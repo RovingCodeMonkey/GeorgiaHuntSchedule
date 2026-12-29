@@ -17,7 +17,6 @@ export function adminErrorMessage(error: unknown): string {
     case 'FORBIDDEN':
       return 'You don’t have permission to do this.';
     case 'RATE_LIMITED':
-      return 'Too many changes in a short time. Wait a minute and try again.';
     case 'CONFLICT':
     case 'VALIDATION_FAILED':
     case 'VERIFICATION_FAILED':

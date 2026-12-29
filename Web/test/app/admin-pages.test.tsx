@@ -266,33 +266,6 @@ describe('booklet imports', () => {
     await user.click(screen.getByRole('button', { name: '1 warnings' }));
     expect(await screen.findByText(/Kept staff-edited hunt #7/)).toBeInTheDocument();
   });
-
-  it("attaches a year's booklet PDF to draw its page pictures", async () => {
-    const user = userEvent.setup();
-    let pages = 0;
-    let sentSeason: string | undefined;
-    server.use(
-      http.get('*/api/admin/booklets', () =>
-        HttpResponse.json({ years: [{ season: 2026, pages, file: '2026-2027 Regulations.pdf' }], drawing: true }),
-      ),
-      http.post('*/api/admin/booklets/:season/pdf', ({ params }) => {
-        sentSeason = String(params.season);
-        pages = 84;
-        return HttpResponse.json({ season: 2026, drawn: 84, failed: [], skipped: false });
-      }),
-    );
-    renderAt('/admin/imports');
-    const table = await screen.findByRole('table', { name: 'Page pictures' });
-    expect(within(table).getByText('None')).toBeInTheDocument();
-    const attach = within(table).getByRole('button', { name: 'Attach PDF for the 2026–2027 booklet' });
-    // FileButton keeps its input beside the button.
-    const input = attach.parentElement?.querySelector<HTMLInputElement>('input[type="file"]');
-    if (!input) throw new Error('no file input');
-    await user.upload(input, new File(['%PDF-1.7'], '2026-2027 Regulations.pdf', { type: 'application/pdf' }));
-    expect(await screen.findByText('84 pages stored')).toBeInTheDocument();
-    expect(sentSeason).toBe('2026');
-    expect(await within(table).findByText('84 pages')).toBeInTheDocument();
-  });
 });
 
 describe('the booklet beside a hunt', () => {

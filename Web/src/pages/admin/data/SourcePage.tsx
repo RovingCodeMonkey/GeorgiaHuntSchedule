@@ -36,6 +36,8 @@ import {
   STATUS_BADGES,
 } from '../../../admin/data';
 import { whenLabel } from '../../../admin/format';
+import { JobCards } from '../../../admin/JobCards';
+import { followJob, isJob, isUnfinished, useJobs, type JobKind } from '../../../admin/jobs';
 import { clashesLabel } from '../../../admin/antlers';
 import { isRutMap, needsMapFields } from '../../../admin/rut';
 import { AdminPageHeader, ErrorAlert, QueryView } from '../../../admin/ui';
@@ -53,6 +55,8 @@ const FORM_LABELS: Partial<Record<DataSourceSummary['key'], string>> = {
   'mast-routes': 'Edit the routes',
   bear: 'Type a summary',
 };
+
+const OUTLINE_JOBS: readonly JobKind[] = ['land-outlines'];
 
 /** One source: its ways in, and every load (newest first) with preview, restore and seed file. */
 export function SourcePage(): JSX.Element {
@@ -81,6 +85,9 @@ function SourceView({ source }: { readonly source: DataSourceSummary }): JSX.Ele
   const loads = useSourceLoads(source.key);
   const canStage = can(user, { data: ['stage'] });
   const canApply = can(user, { data: ['apply'] });
+  // Matching every outline takes minutes, so for this source alone the server answers with a job.
+  const withJobs = canStage && source.key === 'land-outlines';
+  const working = useJobs(OUTLINE_JOBS, withJobs).data?.some(isUnfinished) ?? false;
   return (
     <Stack gap="lg">
       <AdminPageHeader
@@ -97,9 +104,10 @@ function SourceView({ source }: { readonly source: DataSourceSummary }): JSX.Ele
         <Text size="sm" c="dimmed">
           {source.lastChecked ? `Last checked ${whenLabel(source.lastChecked)}` : 'Never checked'}
         </Text>
-        {canStage && source.ways.includes('check') && <CheckNowButton source={source} />}
+        {canStage && source.ways.includes('check') && <CheckNowButton source={source} working={working} />}
       </Group>
-      {canStage && source.ways.includes('fetch') && <FetchForm source={source} />}
+      {canStage && source.ways.includes('fetch') && <FetchForm source={source} working={working} />}
+      {withJobs && <JobCards kinds={OUTLINE_JOBS} />}
       {canStage && source.ways.includes('form') && (
         <Group>
           <ButtonLink to="/admin/data/$key/edit" params={{ key: source.key }} leftSection={<IconPencil size={18} />}>
@@ -188,8 +196,14 @@ function SourceView({ source }: { readonly source: DataSourceSummary }): JSX.Ele
   );
 }
 
+interface FetchProps {
+  readonly source: DataSourceSummary;
+  /** Its fetch or check goes on in the background. */
+  readonly working: boolean;
+}
+
 /** Runs the source's daily check now; opens the load it staged, if one. */
-function CheckNowButton({ source }: { readonly source: DataSourceSummary }): JSX.Element {
+function CheckNowButton({ source, working }: FetchProps): JSX.Element {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState(false);
@@ -200,6 +214,10 @@ function CheckNowButton({ source }: { readonly source: DataSourceSummary }): JSX
     setError(null);
     try {
       const report = await adminWrites.checkSource(source.key);
+      if (isJob(report)) {
+        await followJob(queryClient, report);
+        return;
+      }
       await queryClient.invalidateQueries({ queryKey: ['admin', 'data'] });
       notifications.show({ color: report.outcome === 'failed' ? 'red' : 'blue', message: checkResultText(report) });
       const [staged] = report.staged;
@@ -218,7 +236,7 @@ function CheckNowButton({ source }: { readonly source: DataSourceSummary }): JSX
       <Button
         size="xs"
         variant="default"
-        loading={busy}
+        loading={busy || working}
         leftSection={<IconRefresh size={16} />}
         onClick={() => void check()}
       >
@@ -230,7 +248,7 @@ function CheckNowButton({ source }: { readonly source: DataSourceSummary }): JSX
 }
 
 /** Fetches a season from the source and opens its preview. */
-function FetchForm({ source }: { readonly source: DataSourceSummary }): JSX.Element {
+function FetchForm({ source, working }: FetchProps): JSX.Element {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const spring = source.seasonUnit === 'spring';
@@ -245,6 +263,10 @@ function FetchForm({ source }: { readonly source: DataSourceSummary }): JSX.Elem
     setError(null);
     try {
       const load = await adminWrites.fetchLoad(source.key, source.seasonal ? season : null);
+      if (isJob(load)) {
+        await followJob(queryClient, load);
+        return;
+      }
       await queryClient.invalidateQueries({ queryKey: ['admin', 'data'] });
       await navigate({ to: '/admin/data/loads/$loadId', params: { loadId: String(load.id) } });
     } catch (err) {
@@ -278,7 +300,7 @@ function FetchForm({ source }: { readonly source: DataSourceSummary }): JSX.Elem
                 w={180}
               />
             )}
-            <Button type="submit" loading={busy} leftSection={<IconCloudDownload size={18} />}>
+            <Button type="submit" loading={busy || working} leftSection={<IconCloudDownload size={18} />}>
               Fetch and preview
             </Button>
           </Group>

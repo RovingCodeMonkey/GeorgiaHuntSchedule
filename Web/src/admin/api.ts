@@ -27,7 +27,6 @@ import type {
   FeralHogSectionDto,
   ImportRun,
   ImportRunSummary,
-  ImportSummary,
   LandAmenities,
   LandAntlersDto,
   LandHogListStatus,
@@ -40,15 +39,15 @@ import type {
   SourceCurrent,
   SourceFormInput,
   SourceKey,
+  Job,
   StaffAmenities,
   UserListResponse,
-  VerificationReport,
 } from '@ga-hunts/api/rpc';
 import type { ClashAnswerInput, StaffAntlersInput } from '@ga-hunts/api/antlers';
 import type { RoleName } from '@ga-hunts/api/permissions';
 import { keepPreviousData, useQuery, type QueryClient, type UseQueryResult } from '@tanstack/react-query';
 import type { InferRequestType, InferResponseType } from 'hono/client';
-import { ApiError, api, unwrap } from '../api/client';
+import { api, unwrap } from '../api/client';
 
 export type {
   AdminHuntDetailDto,
@@ -97,25 +96,6 @@ export type AuditQuery = InferRequestType<typeof api.admin.audit.$get>['query'];
 
 /** A land's stored shapes, as GET /public-lands/:id/geometries returns them (a GeoJSON FeatureCollection). */
 export type LandShapes = InferResponseType<(typeof api.admin)['public-lands'][':id']['geometries']['$get'], 200>;
-
-/** POST /api/admin/imports?format=json: what was stored, plus verification and parser warnings. */
-export interface BookletImportResult {
-  readonly import: ImportSummary;
-  readonly verification?: VerificationReport;
-  readonly warnings: readonly unknown[];
-}
-
-/** 422 from POST /api/admin/imports when verification failed and force was not ticked. */
-export class BookletVerificationError extends ApiError {
-  constructor(
-    message: string,
-    requestId: string | null,
-    readonly verification: VerificationReport,
-  ) {
-    super(message, 422, 'VERIFICATION_FAILED', requestId);
-    this.name = 'BookletVerificationError';
-  }
-}
 
 const id = (n: number): { id: string } => ({ id: String(n) });
 
@@ -422,50 +402,21 @@ export const adminWrites = {
         json: { version, source, geojson: geojson as never },
       }),
     ),
-  /** Draws a hunt year's page pictures from its own booklet PDF (refused for any other file); about a minute. */
+  /** Starts a job that draws a hunt year's page pictures from its own booklet PDF (refused for any other file). */
   attachBookletPdf: (season: number, file: File) =>
     unwrap(api.admin.booklets[':season'].pdf.$post({ param: { season: String(season) }, form: { file } })),
-  /** Can take minutes: the server reads the whole booklet. */
-  importBooklet: async (
-    file: File,
-    options: { useLlm: boolean; season: number | null; force?: boolean },
-  ): Promise<BookletImportResult> => {
-    // The route also serves CSV/XLSX files, so its typed response is a union; format=json is JSON.
-    let response: Response;
-    try {
-      response = await api.admin.imports.$post({
-        query: { format: 'json' },
+  /** Starts a job that reads, checks and stores a booklet. */
+  importBooklet: (file: File, options: { useLlm: boolean; season: number | null; force: boolean }) =>
+    unwrap(
+      api.admin.imports.$post({
         form: {
           file,
           use_llm: options.useLlm ? 'true' : 'false',
           ...(options.force ? { force: 'true' } : {}),
           ...(options.season === null ? {} : { season_start_year: String(options.season) }),
         },
-      });
-    } catch {
-      throw new ApiError('Could not reach the server. Check your connection and try again.', 0, 'NETWORK', null);
-    }
-    if (response.ok) return (await response.json()) as BookletImportResult;
-    let body: (Partial<ErrorBody> & { verification?: VerificationReport }) | null = null;
-    try {
-      body = (await response.json()) as Partial<ErrorBody> & { verification?: VerificationReport };
-    } catch {
-      // Non-JSON error: fall back to status.
-    }
-    if (response.status === 422 && body?.verification) {
-      throw new BookletVerificationError(
-        body.error?.message ?? 'Booklet verification failed.',
-        body.error?.requestId ?? null,
-        body.verification,
-      );
-    }
-    throw new ApiError(
-      body?.error?.message ?? `Request failed (${String(response.status)})`,
-      response.status,
-      body?.error?.code ?? 'HTTP_ERROR',
-      body?.error?.requestId ?? null,
-    );
-  },
+      }),
+    ),
   inviteUser: (json: { email: string; name: string; role: RoleName }) => unwrap(api.admin.users.invite.$post({ json })),
   resendInvite: (userId: string) => unwrap(api.admin.users[':id']['resend-invite'].$post({ param: { id: userId } })),
   setUserRole: (userId: string, role: RoleName) =>
@@ -486,9 +437,9 @@ export const adminWrites = {
         query: { version: String(version), source },
       }),
     ),
-  /** Fetches a season (or the whole source) and stages it; can take a minute (the source is asked slowly). */
+  /** Fetches a season (or the whole source) and stages it; can take a minute. Answers with a job for the land outlines. */
   fetchLoad: (key: SourceKey, season: number | null) =>
-    unwrap(api.admin.data.sources[':key'].fetch.$post({ param: { key }, json: { season } })),
+    unwrap<DataLoad | Job>(api.admin.data.sources[':key'].fetch.$post({ param: { key }, json: { season } })),
   /** Stages a file staff picked (a source's own format, checked and previewed on the server). */
   uploadLoad: (key: SourceKey, file: File, fields: UploadFields) =>
     unwrap(
@@ -503,9 +454,9 @@ export const adminWrites = {
         },
       }),
     ),
-  /** Runs the source's daily check now (metered like the nightly run; a few an hour). */
-  checkSource: (key: SourceKey): Promise<CheckReport> =>
-    unwrap(api.admin.data.sources[':key'].check.$post({ param: { key } })),
+  /** Runs the source's daily check now (metered like the nightly run; a few an hour); a job for the land outlines. */
+  checkSource: (key: SourceKey): Promise<CheckReport | Job> =>
+    unwrap<CheckReport | Job>(api.admin.data.sources[':key'].check.$post({ param: { key } })),
   applyLoad: (loadId: number) => unwrap(api.admin.data.loads[':id'].apply.$post({ param: id(loadId) })),
   discardLoad: (loadId: number) => unwrap(api.admin.data.loads[':id'].discard.$post({ param: id(loadId) })),
   /** Previews a staged load again (after a new alias, or another load was applied). */

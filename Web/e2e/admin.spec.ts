@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import { summaryPdf } from '../../API/test/helpers/bear-pdf';
+import { miniBooklet } from '../../API/test/helpers/booklet-pdf';
 import { ADMIN_E2E_URL } from './support/admin-env';
 import { acceptInviteAndSignIn, invite, staffSignIn } from './support/accounts';
 
@@ -28,6 +29,43 @@ interface HuntRow {
   readonly start_date: string | null;
   readonly origin: string;
 }
+
+test('staff import a booklet in the background: refused by the checks, then forced', async ({
+  page,
+  context,
+}, testInfo) => {
+  const phone = (page.viewportSize()?.width ?? 1440) < 1200;
+  // Each project its own hunt year, long before those the other tests search.
+  const year = phone ? 2001 : 2002;
+  const file = `booklet-${testInfo.project.name}.pdf`;
+  await staffSignIn(page, context, `import-${testInfo.project.name}@example.org`, '/admin/imports');
+  await expect(page.getByRole('heading', { name: 'Booklet imports', level: 1 })).toBeVisible();
+  await page
+    .locator('form input[type="file"]')
+    .setInputFiles({ name: file, mimeType: 'application/pdf', buffer: Buffer.from(await miniBooklet()) });
+  await page.getByRole('textbox', { name: 'Hunt year' }).fill(String(year));
+  await page.getByRole('button', { name: 'Import', exact: true }).click();
+
+  // One small area is no whole booklet, so nothing is stored. A job starts a thread of its own, which takes seconds.
+  const jobs = page.getByRole('article', { name: `Import of ${file}` });
+  await expect(jobs.getByText('Verification failed, so the booklet was not imported')).toBeVisible({ timeout: 45_000 });
+  await expect(page.getByRole('cell', { name: file })).toHaveCount(0);
+
+  await page.getByRole('checkbox', { name: /^Import even if verification fails/ }).check();
+  await page.getByRole('button', { name: 'Import', exact: true }).click();
+  // Leaving the page stops nothing.
+  await expect(jobs).toHaveCount(2);
+  await page.goto('/admin/audit');
+  await page.goto('/admin/imports');
+  await expect(jobs.getByText(`Booklet ${String(year)}–${String(year + 1)} imported`)).toBeVisible({ timeout: 45_000 });
+  await expect(page.getByRole('cell', { name: file })).toBeVisible(); // the history
+  if (!phone) await page.screenshot({ path: 'test-results/admin-imports-desktop.png', fullPage: true });
+
+  const link = await jobs.getByRole('link', { name: 'Download the rows (CSV)' }).getAttribute('href');
+  const rows = await page.request.get(link ?? '', { headers: { connection: 'close' } });
+  expect(rows.headers()['content-disposition']).toContain(`${file.replace('.pdf', '')}-output.csv`);
+  expect(await rows.text()).toContain('Sample Creek WMA');
+});
 
 test('staff hide a guessed published outline, and restore it', async ({ page, context, request }, testInfo) => {
   const phone = (page.viewportSize()?.width ?? 1440) < 1200;

@@ -2,6 +2,9 @@ import type {
   AdminHuntDetailDto,
   HuntValuesDto,
   ImportRunSummary,
+  Job,
+  JobKind,
+  JobOf,
   LandAntlersDto,
   LookupEntry,
   ManagedUser,
@@ -115,6 +118,24 @@ export const IMPORTS: ImportRunSummary[] = [
   },
 ];
 
+/** A background job, waiting to start unless told otherwise. */
+export function staffJob<K extends JobKind>(kind: K, overrides: Partial<JobOf<K>> = {}): Job {
+  return {
+    id: 21,
+    kind,
+    key: kind === 'land-outlines' ? 'all' : '2026',
+    status: 'queued',
+    fileName: kind === 'land-outlines' ? null : '2026-2027 Regs.pdf',
+    progress: null,
+    result: null,
+    error: null,
+    createdAt: new Date().toISOString(),
+    startedAt: null,
+    finishedAt: null,
+    ...overrides,
+  } as Job;
+}
+
 /** A land's trophy antlers: by default only the app's estimate (118″). */
 export function landAntlers(overrides: Partial<LandAntlersDto> = {}): LandAntlersDto {
   const estimate = { score_eighths: 944, non_typical: false, method: null, kind: 'estimate' as const };
@@ -156,6 +177,7 @@ export function adminReadHandlers() {
     http.get('*/api/admin/public-lands/:id/antlers', () => HttpResponse.json(landAntlers())),
     http.get('*/api/admin/audit', () => HttpResponse.json({ total: 0, limit: 20, offset: 0, entries: [] })),
     http.get('*/api/admin/imports', () => HttpResponse.json({ imports: IMPORTS })),
+    http.get('*/api/admin/jobs', () => HttpResponse.json({ jobs: [] })),
     http.get('*/api/admin/booklets', () =>
       HttpResponse.json({ years: [{ season: 2026, pages: 0, file: '2026-2027 Regulations.pdf' }], drawing: true }),
     ),

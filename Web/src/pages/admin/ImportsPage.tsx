@@ -1,7 +1,5 @@
 import '@mantine/core/styles/NumberInput.layer.css';
 import {
-  Alert,
-  Badge,
   Button,
   Checkbox,
   FileInput,
@@ -19,24 +17,22 @@ import {
 import { IconFileTypePdf, IconUpload } from '@tabler/icons-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState, type JSX, type SubmitEvent } from 'react';
-import {
-  adminWrites,
-  BookletVerificationError,
-  refreshAfterWrite,
-  useImport,
-  useImports,
-  type BookletImportResult,
-} from '../../admin/api';
-import { saved, whenLabel } from '../../admin/format';
+import { adminWrites, useImport, useImports } from '../../admin/api';
+import { whenLabel } from '../../admin/format';
+import { JobCards } from '../../admin/JobCards';
+import { followJob, type JobKind } from '../../admin/jobs';
 import { AdminPageHeader, ErrorAlert, QueryView } from '../../admin/ui';
 import { can, useMe } from '../../auth/session';
 import { BookletPictures } from './BookletPictures';
 
-/** Booklet imports: upload a new booklet, and every past import with its warnings. */
+const JOBS: readonly JobKind[] = ['booklet-import', 'booklet-pictures'];
+
+/** Booklet imports: upload a new booklet, how the upload is going, and every past import with its warnings. */
 export function ImportsPage(): JSX.Element {
   const user = useMe().data?.user;
   const imports = useImports();
   const [shown, setShown] = useState<number | null>(null);
+  const canImport = can(user, { import: ['run'] });
 
   return (
     <Stack gap="lg">
@@ -44,8 +40,9 @@ export function ImportsPage(): JSX.Element {
         title="Booklet imports"
         description="An import replaces matching booklet rows and keeps every staff edit; kept edits are listed as warnings."
       />
-      {can(user, { import: ['run'] }) && <UploadBooklet />}
-      <BookletPictures canAttach={can(user, { import: ['run'] })} />
+      {canImport && <UploadBooklet />}
+      {canImport && <JobCards kinds={JOBS} />}
+      <BookletPictures canAttach={canImport} />
       <Stack gap="xs">
         <Title order={2} size="h4">
           History
@@ -139,8 +136,6 @@ function WarningsDialog({
   );
 }
 
-type ImportResult = BookletImportResult;
-
 function UploadBooklet(): JSX.Element {
   const queryClient = useQueryClient();
   const [file, setFile] = useState<File | null>(null);
@@ -149,24 +144,19 @@ function UploadBooklet(): JSX.Element {
   const [force, setForce] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
-  const [result, setResult] = useState<ImportResult | null>(null);
 
   const submit = async (e: SubmitEvent<HTMLFormElement>): Promise<void> => {
     e.preventDefault();
     if (!file) return;
     setBusy(true);
     setError(null);
-    setResult(null);
     try {
-      setResult(
-        await adminWrites.importBooklet(file, {
-          useLlm,
-          season: typeof season === 'number' ? season : null,
-          force,
-        }),
-      );
-      await refreshAfterWrite(queryClient);
-      saved('Booklet imported');
+      const job = await adminWrites.importBooklet(file, {
+        useLlm,
+        season: typeof season === 'number' ? season : null,
+        force,
+      });
+      await followJob(queryClient, job);
     } catch (err) {
       setError(err);
     } finally {
@@ -219,62 +209,7 @@ function UploadBooklet(): JSX.Element {
               setForce(e.currentTarget.checked);
             }}
           />
-          {error instanceof BookletVerificationError ? (
-            <Alert color="red" title="Verification failed — booklet was not imported" role="alert">
-              <Stack gap="xs">
-                <Text size="sm">{error.message}</Text>
-                <List size="sm" spacing={4}>
-                  {error.verification.checks
-                    .filter((c) => !c.passed)
-                    .map((c) => (
-                      <List.Item key={c.name}>
-                        <Text component="span" fw={600} size="sm">
-                          {c.name}:
-                        </Text>{' '}
-                        {c.detail}
-                      </List.Item>
-                    ))}
-                </List>
-                {error.verification.areas.some((a) => a.status === 'MISSING') && (
-                  <Text size="xs" c="dimmed">
-                    Missing areas:{' '}
-                    {error.verification.areas
-                      .filter((a) => a.status === 'MISSING')
-                      .map((a) => a.name)
-                      .join(', ')}
-                  </Text>
-                )}
-              </Stack>
-            </Alert>
-          ) : (
-            <ErrorAlert error={error} />
-          )}
-          {busy && (
-            <Text size="sm" c="dimmed">
-              Reading the booklet. This can take a few minutes; keep this page open.
-            </Text>
-          )}
-          {result && (
-            <Alert color="green" title={`Imported ${String(result.import.seasonStartYear)}`}>
-              <Group gap="xs">
-                <Badge variant="light">{result.import.rowsUpdated} updated</Badge>
-                <Badge variant="light">{result.import.rowsInserted} added</Badge>
-                {result.import.rowsReplaced > 0 && (
-                  <Badge variant="light" color="gray">
-                    {result.import.rowsReplaced} merged away
-                  </Badge>
-                )}
-                {result.import.rowsKept > 0 && (
-                  <Badge variant="light" color="orange">
-                    {result.import.rowsKept} staff edits kept
-                  </Badge>
-                )}
-                <Badge variant="light" color="gray">
-                  {result.warnings.length} parser warnings
-                </Badge>
-              </Group>
-            </Alert>
-          )}
+          <ErrorAlert error={error} />
           <Group>
             <Button type="submit" leftSection={<IconUpload size={16} />} loading={busy} disabled={!file}>
               Import

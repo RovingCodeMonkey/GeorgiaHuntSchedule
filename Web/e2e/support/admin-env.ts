@@ -59,6 +59,8 @@ export const ADMIN_E2E_ENV: Readonly<Record<string, string>> = {
   TRUSTED_ORIGINS: '',
   SIGNUP_MODE: 'open',
   SMTP_URL: '', // emails go to the log, and to files
+  SOURCE_ARCHIVE_DIR: join(ADMIN_E2E_DIR, 'source-archive'), // booklet uploads, their pictures and job files
+  SOURCE_ARCHIVE_BUCKET: '',
   MAIL_OUTBOX_DIR: ADMIN_E2E_OUTBOX,
   VAPID_PUBLIC_KEY: pushKeys.getPublicKey('base64url'),
   VAPID_PRIVATE_KEY: pushKeys.getPrivateKey('base64url'),
