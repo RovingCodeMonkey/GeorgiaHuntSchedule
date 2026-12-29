@@ -37,6 +37,8 @@ Use this only when the owner asks for it by name. They name the plan, then the P
 - The sections of `docs/architecture/` that cover the services the PR changes. Pick them from its `README.md`, post the list, and
   read those sections.
 - `API/AGENTS.md` or `Web/AGENTS.md`, for the workspaces the PR touches, and the files in `.claude/rules/` that cover what it changes.
+  Claude Code and Antigravity load these by themselves once you open a file they cover: don't read them a second time. Gemini CLI
+  and other tools must open them.
 - The plan's mockups for the screens in this PR.
 
 ## 4. Build
@@ -49,5 +51,8 @@ Use this only when the owner asks for it by name. They name the plan, then the P
 - **If the work struggles** (the same step fails twice, the approach has to be thrown away), stop and ask whether a stronger model or more
   effort would have avoided it. If so, follow
   [When the choice was wrong](../../../docs/architecture/model-choice.md#when-the-choice-was-wrong) now, not at the end.
+- **A `Careful` or `Critical` PR** ([levels](../../../docs/architecture/model-choice.md#levels): `Opus, high`, or `Neon, high` and up)
+  needs a `## Abuse and failure cases` section in its plan: who could misuse it or what could go wrong, and what must happen
+  instead. If there is none, write it first, in this PR. Every case listed for this PR gets a negative test in this PR.
 - Build this PR only. What the next PR must know goes into the plan file before the session ends.
 - Finish with the `ship-pr` skill.

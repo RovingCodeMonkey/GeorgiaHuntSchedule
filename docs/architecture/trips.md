@@ -11,6 +11,7 @@ phones (migration `0049_push_notifications`). After it, [home safe from a phone 
 Stage 3, part 2: live WebSocket sync (`/api/trips/:tripId/live`), typing indicators, online presence, `"Last online"` at 3 hours overdue, and live `"Seen by"`.
 Stage 3, part 3: trip photos (migration `0052_trip_photos`), streaming JPEG sanitization preserving orientation, private unversioned S3 bucket (`ga-hunts-trip-photos`), durable deletion queue + weekly orphan sweep, 7-day save-photos email, `Clear-Site-Data: "cache"` on sign-out, and chunked client-side ZIP download.
 Stage 3, part 4: reporting and moderation (migration `0053_trip_reports`), staff **Reported messages** page isolated to reported messages/photos, audit entries on view/resolve, and admin suspension overriding Stage 2's "cannot remove someone who is out" check.
+Stage 4: [asking other opted-in groups nearby](#asking-other-groups-nearby-apisrcdomainnearbyts) about someone overdue (migration `0054_nearby_asks`).
 
 ## Rules (`API/src/domain/trips.ts`, pure)
 
@@ -176,6 +177,22 @@ Someone who isn't going follows **one** member: by a private link, or as a frien
   gave ("Mom says Sam is home safe"). Undo works for them too.
 - **Only the member** sees who follows them (`TripDto.followers`), and whether each has opened the page (once an hour at most; their own look doesn't count).
 
+## Asking other groups nearby (`API/src/domain/nearby.ts`)
+
+Stage 4: "Have you seen Sam?", to opted-in hunters in the same area.
+
+- **Tables** (migration `0054_nearby_asks`): `allow_nearby_asks` and `receive_nearby_asks` (both default `0`) on `user_settings`,
+  plus `nearby_asks`, `nearby_recipients` and `nearby_answers` (all in `PRIVATE_TABLES`). The pure rules are exported as
+  `@ga-hunts/api/nearby`; storage is `infra/db/sqlite/nearby-store.ts`.
+- **Who can be asked about (Dec 23 safeguards):** explicit opt-in on both sides, at least 2 confirmed going members (no solo trips),
+  account at least 7 days old, own check-in phone place in the area, 1 ask per person per 24 h.
+- **Who is asked:** a 10-mile radius cap when outside public land (no county-wide fallback), at most 3 alerts a day per recipient and
+  100 recipients per ask. `NEARBY_ASKS=off` is the kill switch: no new ask, by hand or by itself.
+- **When:** members and followers can ask from 3 h overdue (`DUE_STEP.told`); `due-timer.ts` asks by itself at 24 h (`told_at + 21 h`).
+- **Stopping:** every ask emails the overdue person a signed `/t/stop-ask#<key>` link (`stop_ask` purpose).
+- **Answers:** a sighting appends `kind = 'sighting'` to `trip_events`, tells members and told followers, and never ends an overdue
+  alarm. All-clears go to the exact `nearby_recipients` list (`nearby_clear`).
+
 ## Tables (migration `0040_trips`)
 
 Personal data: never audited, never in a search or an export, `no-store` on every route.
@@ -233,16 +250,7 @@ Client (`live.ts`, pure TypeScript) reconnects with 1–60 s backoff (0–5 s af
 5 s `say` fallback to stage 2's offline queue using the same `client_id`, and permanent stop on `4401`/`4404`.
 `MessagesTab` and `PeopleTab` show green dots paired with text (`"Online"`), and typing dots stand still under reduced motion.
 
-Migration `0054_nearby_asks` adds `allow_nearby_asks` and `receive_nearby_asks` (both default `0`) on `user_settings`,
-plus `nearby_asks`, `nearby_recipients`, and `nearby_answers` (all in `PRIVATE_TABLES`). Pure rules live in
-`API/src/domain/nearby.ts` (`@ga-hunts/api/nearby`) and storage in `API/src/infra/db/sqlite/nearby-store.ts`.
-Dec 23 safeguards: explicit opt-in on both sides, at least 2 confirmed going members (no solo trips), account at least
-7 days old, own check-in phone place in the area, 10-mile radius cap when outside public land (no county-wide fallback),
-1 ask per person per 24 h, max 3 alerts/day per recipient, max 100 recipients per ask, and `NEARBY_ASKS=off` kill
-switch. Groups/followers can ask from 3 h overdue (`DUE_STEP.told`); `due-timer.ts` auto-asks at 24 h (`told_at + 21 h`).
-Every ask emails the overdue person a signed `/t/stop-ask#<key>` link (`stop_ask` purpose). Sightings append
-`kind = 'sighting'` to `trip_events`, notify members and told followers, and never end an overdue alarm. All-clears go
-to the exact `nearby_recipients` list (`nearby_clear`).
+Migration `0054_nearby_asks` adds [the tables of stage 4](#asking-other-groups-nearby-apisrcdomainnearbyts).
 
 - **`rev`:** every write adds one to `trips.rev` and stamps what it changed: `plan_rev` for people and plans,
   `info_rev` for the name and dates, `trip_items.rev` for a plan. A change names the `rev` it was made on; a later
@@ -289,6 +297,11 @@ Followers (`routes/trip-followers.ts`, `/api/trips`): `POST /:id/followers` (`{ 
 for the member; `GET /:id/following`, `POST …/following/:followerId/heard`, `DELETE …/heard/:eventId` and `DELETE …/following/:followerId` for the
 friend who follows. The list (`GET /`) has them under `following`.
 
+Asking other groups: `GET` (who would hear) and `POST` (send) on `/:id/people/:userId/ask` for a member, the same on
+`/:id/following/:followerId/ask` for a friend who follows, and `POST /api/follow/ask-preview` and `/ask` for a follower's link.
+`routes/nearby.ts` (`/api/nearby`) has the rest: `GET` and `POST /:askId` and `POST /:askId/report` for a signed-in recipient, and
+`POST /stop` `{ key }` for the owner's email link, without a session.
+
 Outside `/api/trips`, without a session, the key never in the address (but for one-tap unsubscribe):
 
 - `POST /api/trips/home-shortcut`: [a phone got home](#home-safe-from-a-phone-apisrcdomainhome-shortcutts-pure), its key in a header. The key itself is made and
@@ -334,7 +347,8 @@ The screens are described in [the trips screen file](../design/screens/trips.md)
   the cache; a 409 `STALE` puts the trip from its body (`ApiError.body`) in the cache and shows a yellow notice; a
   404 (removed meanwhile) asks for the trip again. Its options say what else to refresh: `marks`, and `me` for the
   invites counted there and for `trip_now`. `useCreateTrip` refreshes the marks (the hunts become Going).
-- **Others' changes:** `useTripLive` asks `changes` every 30 seconds while the page is on screen, and fetches the trip again when `rev` moved.
+- **Others' changes:** `useTripLiveConnection` (`trips/useTripLive.ts`) hears of them over the live WebSocket (above). While that is closed or
+  unavailable it asks `changes` every 30 seconds instead, and fetches the trip again when `rev` moved.
   So a form keeps the `rev` it opened on (`TripInfoSheet`, `PinSheet`) and takes the newer one only from a 409 (`onStale`), after its
   user was told. `useTripLog` is the log, keyed by `rev`. An answer older than the trip in the cache is dropped.
 - **Checking in** (`trips/core/checkIn.ts`, pure): `firstStep`, `placeChoices`, `defaultBackBy`, `vehicleChoices` and `readings` are what
@@ -355,6 +369,9 @@ The screens are described in [the trips screen file](../design/screens/trips.md)
     link's answer is dropped as soon as the page closes (`gcTime: 0`), and nothing of it is kept offline.
   - `FollowedTrip` stands at `/trips/$tripId` when the trip itself answers 404: whom this user follows there, else "You're not on this trip".
   - `Followers.tsx` has the Share sheet, the link's sheet and "Following you from home" on the People tab.
+- **Asking other groups:** `AskSheet` (from `LatePanels` and `FollowView`) shows who would hear and what is shared. `SeenPage`
+  (`/trips/seen/$askId`, signed in) is a recipient's answer and **Report**; `StopAskPage` (`/t/stop-ask#<key>`, no sign-in) stops one.
+  Both addresses are private in `PAGE_ROUTES`.
 - **The strip** (`TripStripSlot` in `PageShell` and `FilteredPageShell`, lazy) reads `me.user.trip_now`, and fetches the trip only when Check in is
   tapped.
 - **The plan** (`trips/core/plan.ts`, pure): `stopsOf(trip, me, day?)` groups the days that have the same plans into stops;
@@ -475,6 +492,8 @@ The one place personal data is kept offline: `trips/phoneStore.ts`, two IndexedD
   the server's next step at once and makes that link); then one followed from home, by a link signed out and by a friend, until it is turned off. `e2e/a11y.spec.ts` checks New trip, the trip, the placer, the pin sheet, People, Your dates, Invite
   friends, the invite page, Trips, the check-in sheet, Right now, Messages, the strip, someone late, Share and the page behind its link.
 - Messages: `API/test/http/trip-messages.test.ts`, `Web/test/trips/messages.test.ts`, and `Web/test/app/trip-messages.test.tsx` (`Web/src/components/trips/MessagesTab.tsx`, `Web/src/trips/core/messages.ts`, `Web/src/trips/useMessages.ts`).
+- Asking other groups: `API/test/domain/nearby.test.ts`, `API/test/http/trip-nearby.test.ts`, `Web/test/app/trip-nearby.test.tsx`, and the
+  Stage 4 case in `Web/e2e/trips.spec.ts` (the opt-ins persist, and both pages render safely).
 - Live sync: `API/test/http/trip-live.test.ts` (real HTTP + `WebSocketServer` on port `0`) and `Web/test/trips/live.test.ts` (fake timers).
 - Photos: `API/test/domain/photos.test.ts` (streaming JPEG EXIF-GPS stripping preserving orientation), `API/test/http/trip-photos.test.ts` (two-step send > 64 KB, headers, `Clear-Site-Data: "cache"`, limits, isolation, deletion retries, weekly orphan sweep, day-83 email), `Web/test/trips/shrink.test.ts`, `Web/test/trips/photoZip.test.ts`, and `Web/test/trips/trip-photos.test.tsx`.
 - Reporting & moderation: `API/test/http/trip-reports.test.ts` (report limits/alerts, isolation, audit log, photo streaming, remove/dismiss, suspension overriding out/overdue check and dropping pending notices).

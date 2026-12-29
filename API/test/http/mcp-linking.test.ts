@@ -2,7 +2,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { resolve } from 'node:path';
 import { validateClientIdUrl } from '@better-auth/cimd';
 import { fetchClientMetadataResource } from '@better-auth/cimd/node';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { ASSISTANT_CHANGE_RETENTION_DAYS } from '../../src/domain/assistants.js';
 import type { MyAssistantsResponse, UndoAssistantChangeResponse } from '../../src/http/rpc.js';
 import { renderPlanCardHtml } from '../../src/http/mcp/plan-card.js';
@@ -135,6 +135,8 @@ describe('MCP OAuth 2.1 linking, free dates, plan card, and undo', () => {
   let adminCookie = '';
 
   beforeAll(async () => {
+    // A day in the season, with the free dates and hunts below still to come: only what is left of them is shown.
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-15T17:00:00Z') });
     const database = openDatabase('sqlite::memory:');
     const silent = createLogger('error');
     await seedPublicLands(
@@ -196,6 +198,7 @@ describe('MCP OAuth 2.1 linking, free dates, plan card, and undo', () => {
   }, 120_000);
 
   afterAll(async () => {
+    vi.useRealTimers();
     await ctx.stores.close();
   });
 

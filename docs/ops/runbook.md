@@ -16,6 +16,9 @@ What to do with the production server, step by step. How it is built is in the
 | A pull request "seed files from the live site" came | [Seed files](#the-weekly-seed-file-pull-request)            |
 | GitHub says that the package audit failed           | [Package updates](../../README.md#package-updates)          |
 | A key or secret leaked                              | [Change a key](#change-a-key-or-secret)                     |
+| The key to the trip photos leaked                   | [The other S3 keys](#the-email-source-file-and-photo-keys)  |
+| People should get trip news on their phones         | [Notifications on phones](#notifications-on-phones)         |
+| Turn AI assistants or asking nearby groups on, off  | [Feature switches](#feature-switches)                       |
 | The phone with the authenticator app is lost        | [Lost phone](#the-phone-with-the-authenticator-app-is-lost) |
 | How many people visit, and what do they use?        | [Visit counts](#visit-counts)                               |
 | Amazon says that emails bounce, or are spam         | [Too many emails bounce](#too-many-emails-bounce)           |
@@ -64,7 +67,8 @@ About an hour, plus a day or so of waiting for DNS and for Amazon's answer about
 
 1. **Make [the contact address](#the-contact-address) receive mail** (its steps 1 to 4, about ten minutes and an hour's wait): Amazon writes to it
    in the next part. Then do ["The first time"](../../infra/terraform/README.md#the-first-time): AWS, DNS, email, keys, and GitHub's secrets and variables.
-   Wait until SES has given production access. Before that, emails only reach addresses you verified there, so nobody could
+   Among them are the trip photos' bucket and keys (`TRIP_PHOTOS_…`): without them photos are kept on the server's disk, and
+   a rebuild loses them. Wait until SES has given production access. Before that, emails only reach addresses you verified there, so nobody could
    confirm a new account. To start sooner, set the variable `SIGNUP_MODE` to `invite`; blank or `open` lets anyone sign up.
 2. Every merge into `main` already publishes an image. On GitHub, open the package `georgiahuntschedule` and make it **public**, so
    the server can fetch it without a password. It holds only public code and data.
@@ -399,6 +403,19 @@ Once, after the first deploy, on your own computer:
 
 To stop them, delete the three and re-run the deploy. The phones stay listed, and work again when the same keys are back.
 
+## Feature switches
+
+Two features have a switch of their own, a **repository variable** on GitHub. After changing one, [re-run the deploy](#change-a-key-or-secret).
+
+| Variable      | Blank means | What it does                                                                                        |
+| ------------- | ----------- | --------------------------------------------------------------------------------------------------- |
+| `ASSISTANTS`  | off         | `on` opens `/mcp`, where hunters link Claude or ChatGPT to their account, and shows the links to it |
+| `NEARBY_ASKS` | on          | `off` is the emergency stop for "Ask other groups" about someone overdue                            |
+
+- **Before `ASSISTANTS=on`:** run the live tunnel test in Claude and ChatGPT
+  ([how](../architecture/local-development.md#testing-ai-assistants-through-a-tunnel)).
+- **With `NEARBY_ASKS=off`,** no new request goes out, by hand or by itself. Requests already sent stay open and can still be answered.
+
 ## The contact address
 
 Visitors write to `huntgeorgia@rovingcodemonkey.io`: about a wrong date, their account, or their data. Amazon's alarms and the companies
@@ -428,8 +445,9 @@ The privacy page says that people may ask what the site holds about them, and ha
 
 - **Is it really them?** Answer only to the email address of the account. Anyone can write that they are somebody else.
 - **Delete:** they can do it themselves on their account page. Or in the admin area: **Users**, the account's menu, **Delete…**. Their
-  marks, free days, friends and settings go at once, and the change history says "deleted user" from then on. Backups keep the old data
-  for up to 120 days more.
+  marks, free days, friends, settings, trip messages and linked AI assistants go at once, and the change history says "deleted user"
+  from then on. Database backups keep the old data for up to 120 days more.
+- **Their trip photos** are deleted within a few minutes, and can't be brought back: that bucket keeps no old versions.
 - **What we hold:** most of it is on their own pages: My hunts, the calendar, Friends, Trips and the account page.
 
 ### A child's account
@@ -482,8 +500,15 @@ hand:** the next deploy overwrites it. After changing one, re-run the job "deplo
    couldn't copy its last changes.
 5. `docker compose logs --tail 20 litestream` shows no errors. An hour later, run the restore test.
 
-The email key is the same with `["mail"]` and `SMTP_URL`. So is the key to the source files, with `["app"]`, `SOURCES_ACCESS_KEY_ID` and
-`SOURCES_SECRET_ACCESS_KEY`.
+### The email, source file and photo keys
+
+The same steps, with another name in `-replace='aws_iam_access_key.server[…]'` and other secrets:
+
+| Key          | Name in the brackets | Secrets to change                                            |
+| ------------ | -------------------- | ------------------------------------------------------------ |
+| Email        | `["mail"]`           | `SMTP_URL`                                                   |
+| Source files | `["app"]`            | `SOURCES_ACCESS_KEY_ID`, `SOURCES_SECRET_ACCESS_KEY`         |
+| Trip photos  | `["trip_photos"]`    | `TRIP_PHOTOS_ACCESS_KEY_ID`, `TRIP_PHOTOS_SECRET_ACCESS_KEY` |
 
 ### `BETTER_AUTH_SECRET`
 

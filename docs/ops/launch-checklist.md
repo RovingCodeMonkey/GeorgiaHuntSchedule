@@ -6,14 +6,14 @@ How to do most of them is in the [runbook](runbook.md).
 
 ## Built and merged
 
-| What                                                                                                            | Checked        |
-| --------------------------------------------------------------------------------------------------------------- | -------------- |
-| Exports off the request thread                                                                                  | Claude, Dec 22 |
-| Phase 0 of the [build order](../plans/README.md#phase-0-immediate-efficiency-security-and-reliability-do-first) |                |
-| Open registration, with what open sign-up opens                                                                 |                |
-| About, privacy and terms pages, contact address, alarms for bouncing email                                      |                |
-| [The front page between seasons](../history/2026-12-between-seasons/README.md)                                  | Claude, Dec 25 |
-| Caching, hunt-seed drift and the security follow-ups                                                            |                |
+| What                                                                           | Checked        |
+| ------------------------------------------------------------------------------ | -------------- |
+| Exports off the request thread                                                 | Claude, Dec 22 |
+| Phase 0 of the [build order](../plans/README.md#build-order-across-plans)      | Claude, Dec 28 |
+| Open registration, with what open sign-up opens                                | Claude, Dec 28 |
+| About, privacy and terms pages, contact address, alarms for bouncing email     | Claude, Dec 28 |
+| [The front page between seasons](../history/2026-12-between-seasons/README.md) | Claude, Dec 25 |
+| Caching, hunt-seed drift and the security follow-ups                           | Claude, Dec 28 |
 
 ## The words
 
@@ -21,6 +21,7 @@ How to do most of them is in the [runbook](runbook.md).
 | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
 | The owner has read and approved `/about`, `/privacy` and `/terms`                                                                                                                            | Owner, Dec 25 |
 | The live site shows the three pages as approved, with the contact address, and any later change to their words was approved in its pull request                                              |               |
+| The words added since Dec 25 are read and approved: trip messages, photos, reporting, asking nearby groups and AI assistants, with `SITE_TEXT_DATE`                                          |               |
 | The privacy page names everything the site now stores, shows to others or sends elsewhere (`API/src/domain/site-pages.ts`), trips, phone notifications and home safe from the phone included |               |
 
 ## Email

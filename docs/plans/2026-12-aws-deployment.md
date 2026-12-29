@@ -167,7 +167,8 @@ Two stacks, so a rebuild never touches the data or the address:
   replica bucket (versioning on, public access blocked, SSE-S3, lifecycle: non-current versions expire after 30
   days, `snapshots/` after 90), the Litestream IAM user and key, the GitHub OIDC provider and three roles (deploy:
   Lightsail and state; restore test: read-only on `ga-hunts-db`; `seed-sync.yml`: read-only on `ga-hunts-sources`
-  `seeds/*`), the Lightsail static IP, and the DNS record if it lives in Route 53.
+  `seeds/*`), the trip photos bucket (`ga-hunts-trip-photos`, private, encrypted, unversioned) with its own `trip_photos` IAM
+  user and key, the Lightsail static IP, and the DNS record if it lives in Route 53.
 - **`infra/terraform/box`** (applied by the rebuild workflow): the Lightsail instance, its key pair, the static-IP
   attachment, the firewall (22, 80, 443) and `user_data` that installs Docker and the Compose plugin (no AWS CLI: Compose
   runs it as a container, `snapshot-upload`), turns on `unattended-upgrades` (security updates), adds swap and creates `/opt/ga-hunts`.
@@ -215,7 +216,7 @@ Built; the files are the truth where they differ from this section. What buildin
   encode zstd gzip
   reverse_proxy app:3000 {
     # Hold requests for a few seconds while the app container is replaced.
-    lb_try_duration 15s
+    lb_try_duration 30s
   }
 }
 ```

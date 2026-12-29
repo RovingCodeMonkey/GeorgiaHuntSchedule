@@ -1,16 +1,16 @@
 <!-- plan
 index: Security review skill, trust-boundary rules, and automated CI ratchets
-status: Todo
-next: Build PR 1 (`chore/security-review-gates`, no migration) first, then PR 2 (`chore/security-ratchet-guards`) after Priority 1 hardening merges
+status: In progress
+next: PR 1 is built; build PR 2 (`chore/security-ratchet-guards`) after the Priority 1 ops-docs PR and the two hardening PRs merge
 mockups: no
-build: Sonnet, high
-gemini: Helium, high
+build: Opus, medium
+gemini: Orchestrator (Neon)
 -->
 
 # Security review skill, trust-boundary rules, and automated CI ratchets
 
-Status: **Todo** (Dec 27, 2026). Priority 1 (two PRs, no migration). PR 1 lands immediately so its rules and `/security-review`
-skill protect the Priority 1 hardening PRs; PR 2 locks in the automated CI ratchet tests right after those fixes merge.
+Status: **In progress** (Dec 28, 2026). Priority 1 (two PRs, no migration). PR 1, the rules and the `/security-review` skill, is
+built, so they protect the Priority 1 hardening PRs; PR 2 locks in the automated CI ratchet tests right after those fixes merge.
 
 ## Why this exists
 
@@ -91,6 +91,9 @@ Two PRs, no migration:
      (Claude ↔ Antigravity) on new trust boundaries.
    - **`docs/plans/README.md`:** document the required `## Abuse and failure cases` section for active `Careful`/`Critical`
      plans under `## Status` / `## A model and effort for each PR`.
+
+PR 1 also covers `API/src/app.ts` (the session revocation list) and `API/src/http/middleware/**` (sign-in checks and rate
+limits), which the list above left out though two of its rules are written there.
 
 ### PR 2: `chore/security-ratchet-guards` (Opus, medium / Orchestrator (Neon))
 
