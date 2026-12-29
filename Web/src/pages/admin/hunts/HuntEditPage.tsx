@@ -10,6 +10,7 @@ import { adminWrites, refreshAfterWrite, useAdminHunt, useAudit, type AdminHuntD
 import { saved, whenLabel } from '../../../admin/format';
 import { isConflict } from '../../../admin/messages';
 import { AdminPageHeader, ConfirmButton, OriginBadge, QueryView } from '../../../admin/ui';
+import { pageUserId } from '../../../api/pageUser';
 import { useSeasons } from '../../../api/queries';
 import { can, useMe } from '../../../auth/session';
 import { BookletPanel } from './BookletPanel';
@@ -51,6 +52,8 @@ function HuntEditor({ hunt }: { readonly hunt: AdminHuntDetailDto }): JSX.Elemen
     await queryClient.invalidateQueries({ queryKey: ['admin', 'hunts', hunt.id] });
   };
   const afterWrite = async (updated: AdminHuntDetailDto, message: string): Promise<void> => {
+    // Someone else is signed in here by now: this answer isn't for them.
+    if (pageUserId() !== user?.id) return;
     queryClient.setQueryData(['admin', 'hunts', hunt.id], updated);
     await refreshAfterWrite(queryClient);
     saved(message);

@@ -1,5 +1,5 @@
 /** Sending the check-ins that wait on the phone: their order, what stops them, and what is left when the site answers. */
-import { TRIP_USER_HEADER } from '@ga-hunts/api/trip-user';
+import { PAGE_USER_HEADER } from '@ga-hunts/api/page-user';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -74,7 +74,7 @@ function useSite(): void {
 /** Whom each request that came said it was for, in order. */
 const named: (string | null)[] = [];
 server.events.on('request:start', ({ request }) => {
-  if (request.method !== 'GET') named.push(request.headers.get(TRIP_USER_HEADER));
+  if (request.method !== 'GET') named.push(request.headers.get(PAGE_USER_HEADER));
 });
 
 const refuse =

@@ -3,7 +3,7 @@
  * refuses it, and the page becomes the new user's. And every trip request of the API client names its user.
  */
 import type { MeResponse, MeUser, TripDto } from '@ga-hunts/api/rpc';
-import { TRIP_USER_HEADER } from '@ga-hunts/api/trip-user';
+import { PAGE_USER_HEADER } from '@ga-hunts/api/page-user';
 import { notifications } from '@mantine/notifications';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { act, render, renderHook, screen, waitFor } from '@testing-library/react';
@@ -54,7 +54,7 @@ describe('the API client', () => {
     server.use(
       http.all('*/api/*', ({ request }) => {
         const { pathname } = new URL(request.url);
-        asked.push({ url: `${request.method} ${pathname}`, named: request.headers.get(TRIP_USER_HEADER) });
+        asked.push({ url: `${request.method} ${pathname}`, named: request.headers.get(PAGE_USER_HEADER) });
         return HttpResponse.json({});
       }),
     );
@@ -97,7 +97,7 @@ describe('the API client', () => {
 
   it('leaves the name a request has: what was kept for a user is theirs', async () => {
     createQueryClient().setQueryData(['me'], me(DALE));
-    await api.trips[':tripId'].$delete({ param }, { headers: { [TRIP_USER_HEADER]: SAM.id } });
+    await api.trips[':tripId'].$delete({ param }, { headers: { [PAGE_USER_HEADER]: SAM.id } });
     expect(asked).toEqual([{ url: 'DELETE /api/trips/5', named: SAM.id }]);
   });
 });
@@ -116,7 +116,7 @@ describe('a trip’s page, with someone else signed in here since', () => {
   const signIn = (who: typeof SAM): void => {
     server.use(
       http.all(/[/]api[/]trips([/?]|$)/, ({ request }) => {
-        const named = request.headers.get(TRIP_USER_HEADER);
+        const named = request.headers.get(PAGE_USER_HEADER);
         if (named === null || named === who.id) return undefined;
         refused.push(`${request.method} ${named}`);
         const error = { code: 'UNAUTHORIZED', message: 'Someone else is signed in here now. Sign in again to go on.' };

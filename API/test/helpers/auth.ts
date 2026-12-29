@@ -4,8 +4,8 @@ import { createApp } from '../../src/app.js';
 import type { AppDeps } from '../../src/http/types.js';
 import { loadConfig } from '../../src/config/env.js';
 import { georgiaProfile } from '../../src/config/profiles/georgia.js';
+import { PAGE_USER_HEADER } from '../../src/domain/page-user.js';
 import type { RoleName } from '../../src/domain/permissions.js';
-import { TRIP_USER_HEADER } from '../../src/domain/trip-user.js';
 import { createAuthService, type AuthService } from '../../src/infra/auth/index.js';
 import { openDatabase, type Database } from '../../src/infra/db/index.js';
 import { memoryMailer } from '../../src/infra/mail/index.js';
@@ -38,7 +38,7 @@ const userOf = new Map<string, string>();
 function tripName(cookie: string | undefined, path: string, method: string): Record<string, string> {
   const userId = cookie === undefined ? undefined : userOf.get(cookie);
   if (userId === undefined || method === 'GET' || !new URL(path, APP_URL).pathname.startsWith('/api/trips')) return {};
-  return { [TRIP_USER_HEADER]: userId };
+  return { [PAGE_USER_HEADER]: userId };
 }
 
 /**

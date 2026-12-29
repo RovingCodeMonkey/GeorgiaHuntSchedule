@@ -3,7 +3,7 @@
  * something refuses that, and so does signing out. The routes are read from the routers, so a new one is covered by itself.
  */
 import { beforeAll, describe, expect, it } from 'vitest';
-import { TRIP_USER_HEADER } from '../../src/domain/trip-user.js';
+import { PAGE_USER_HEADER } from '../../src/domain/page-user.js';
 import type { TripChangesResponse, TripResponse } from '../../src/http/rpc.js';
 import { tripFollowerRoutes } from '../../src/http/routes/trip-followers.js';
 import { tripRoutes } from '../../src/http/routes/trips.js';
@@ -31,7 +31,7 @@ describe('a trip request that changes something names its user', () => {
         Origin: APP_URL,
         Cookie: dale.cookie,
         'Content-Type': 'application/json',
-        ...(named === null ? {} : { [TRIP_USER_HEADER]: named }),
+        ...(named === null ? {} : { [PAGE_USER_HEADER]: named }),
       },
       body: '{}',
     });
@@ -96,7 +96,7 @@ describe('a trip request that changes something names its user', () => {
     expect((await fromPage('PUT', url, '')).status).toBe(401);
     const signedOut = await ctx.app.request(url, {
       method: 'PUT',
-      headers: { Origin: APP_URL, 'Content-Type': 'application/json', [TRIP_USER_HEADER]: sam.userId },
+      headers: { Origin: APP_URL, 'Content-Type': 'application/json', [PAGE_USER_HEADER]: sam.userId },
       body: JSON.stringify({ status: 'left' }),
     });
     expect(signedOut.status).toBe(401);
@@ -106,8 +106,8 @@ describe('a trip request that changes something names its user', () => {
     const url = `/api/trips/${String(tripId)}`;
     const read = (headers: Record<string, string>) => ctx.request(url, { cookie: dale.cookie, headers });
     expect((await read({})).status).toBe(200);
-    expect((await read({ [TRIP_USER_HEADER]: dale.userId })).status).toBe(200);
-    expect((await read({ [TRIP_USER_HEADER]: sam.userId })).status).toBe(401);
+    expect((await read({ [PAGE_USER_HEADER]: dale.userId })).status).toBe(200);
+    expect((await read({ [PAGE_USER_HEADER]: sam.userId })).status).toBe(401);
   });
 
   it('signs out only whom the page names, or whoever is here when it names nobody', async () => {

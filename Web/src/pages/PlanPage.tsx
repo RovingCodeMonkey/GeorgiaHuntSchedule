@@ -66,6 +66,8 @@ const planRoute = getRouteApi('/plan');
 type PlanMarkChoice = 'going' | 'interested';
 
 interface SavedSummary {
+  /** Whose marks these are: Undo writes their earlier ones back, so nobody else may see or press it. */
+  readonly userId: string;
   readonly goingCount: number;
   readonly interestedCount: number;
   readonly savedMarks: readonly HuntMarkDto[];
@@ -124,7 +126,8 @@ export function PlanPage(): JSX.Element {
   const today = useToday();
   const me = useMe();
   const authPending = me.isPending;
-  const signedIn = Boolean(me.data?.user);
+  const userId = me.data?.user?.id;
+  const signedIn = userId !== undefined;
   const { marks } = useMyMarks();
   const { days: freeDays } = useFreeDays(signedIn);
 
@@ -164,7 +167,8 @@ export function PlanPage(): JSX.Element {
   const [saving, setSaving] = useState(false);
   const [undoing, setUndoing] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
-  const [saved, setSaved] = useState<SavedSummary | null>(null);
+  const [lastSaved, setSaved] = useState<SavedSummary | null>(null);
+  const saved = lastSaved?.userId === userId ? lastSaved : null;
 
   const existingByHunt = useMemo(() => new Map(marks.map((m) => [m.hunt_id, m])), [marks]);
 
@@ -359,6 +363,7 @@ export function PlanPage(): JSX.Element {
         ...saveableQuota.map((q) => [q.hunt.id, q.hunt.source_page] as const),
       ]);
       setSaved({
+        userId,
         goingCount: res.marks.filter((m) => m.status === 'going').length,
         interestedCount: res.marks.filter((m) => m.status === 'interested').length,
         savedMarks: res.marks,

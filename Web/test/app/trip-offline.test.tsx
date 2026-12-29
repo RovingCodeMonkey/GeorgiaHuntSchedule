@@ -1,6 +1,6 @@
 /** Trips without signal: opened from the phone's own copy, checked in on, kept up to date, and gone at sign-out. */
 import type { MeUser, TripDto } from '@ga-hunts/api/rpc';
-import { TRIP_USER_HEADER } from '@ga-hunts/api/trip-user';
+import { PAGE_USER_HEADER } from '@ga-hunts/api/page-user';
 import { notifications } from '@mantine/notifications';
 import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -506,7 +506,7 @@ describe('signing out', () => {
     const daleSignsIn = (): { readonly named: (string | null)[] } => {
       const named: (string | null)[] = [];
       const refuse = ({ request }: { readonly request: Request }): Response => {
-        named.push(request.headers.get(TRIP_USER_HEADER));
+        named.push(request.headers.get(PAGE_USER_HEADER));
         return HttpResponse.json({ error: { code: 'UNAUTHORIZED', message: 'Someone else' } }, { status: 401 });
       };
       server.use(

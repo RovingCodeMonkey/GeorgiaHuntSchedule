@@ -14,7 +14,7 @@ import type {
   TripStatusDto,
   TripSummaryDto,
 } from '@ga-hunts/api/rpc';
-import { TRIP_USER_HEADER } from '@ga-hunts/api/trip-user';
+import { PAGE_USER_HEADER } from '@ga-hunts/api/page-user';
 import { http, HttpResponse, ws } from 'msw';
 
 export const SAM = { id: 'u1', name: 'Sam Hunter', image: null };
@@ -331,7 +331,7 @@ export interface Sent {
 
 /** As the site does: what changes something on a trip names its user, or goes no further. */
 const namesItsUser = http.all(/[/]api[/]trips([/?]|$)/, ({ request }) =>
-  request.method === 'GET' || request.headers.has(TRIP_USER_HEADER)
+  request.method === 'GET' || request.headers.has(PAGE_USER_HEADER)
     ? undefined
     : HttpResponse.json({ error: { code: 'VALIDATION', message: 'This page names no user' } }, { status: 400 }),
 );

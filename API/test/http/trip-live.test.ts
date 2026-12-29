@@ -20,7 +20,7 @@ import type {
   TripResponse,
 } from '../../src/http/rpc.js';
 import { WS_CLOSE, WS_MAX_PAYLOAD, type ServerLiveFrame } from '../../src/domain/trip-live.js';
-import { TRIP_USER_HEADER } from '../../src/domain/trip-user.js';
+import { PAGE_USER_HEADER } from '../../src/domain/page-user.js';
 import { createTripLiveHub, type TripLiveHub } from '../../src/services/trips/live.js';
 import { APP_URL, authApp, cookiesFrom, PASSWORD, signedInUser, type AuthApp } from '../helpers/auth.js';
 
@@ -155,7 +155,7 @@ describe('trip live WebSocket (/api/trips/:tripId/live)', () => {
       headers: {
         cookie: who.cookie,
         origin: APP_URL,
-        [TRIP_USER_HEADER]: who.userId,
+        [PAGE_USER_HEADER]: who.userId,
         ...(init.json !== undefined ? { 'content-type': 'application/json' } : {}),
       },
       ...(init.json !== undefined ? { body: JSON.stringify(init.json) } : {}),

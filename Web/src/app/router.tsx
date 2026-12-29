@@ -10,10 +10,11 @@ import {
   redirect,
 } from '@tanstack/react-router';
 import { areaPath, harvestPath, searchPath } from '@ga-hunts/api/addresses';
+import { Fragment, type JSX } from 'react';
 import { z } from 'zod';
 import type { LAND_HOG_STATUSES } from '../admin/feral-hogs';
 import type { OutlineState } from '../admin/outline';
-import { meQuery, type MeUser } from '../auth/session';
+import { meQuery, usePageUserId, type MeUser } from '../auth/session';
 import { areaSearchSchema } from '../area/schema';
 import { harvestSchema } from '../harvest/schema';
 import { RESULTS_LIST_ID, SearchPage } from '../pages/SearchPage';
@@ -237,6 +238,18 @@ async function openTripWithoutSession(
   }
 }
 
+/**
+ * What is typed, ticked or open on a signed-in page is one user's: the page starts anew when it becomes someone else's. Not
+ * when the site confirms the user whose copies on the phone it opened from.
+ */
+function SignedInPages(): JSX.Element {
+  return (
+    <Fragment key={usePageUserId()}>
+      <Outlet />
+    </Fragment>
+  );
+}
+
 /** Pathless layout: everything under it needs a session (else → /login?redirect=…). */
 const signedInRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -248,7 +261,7 @@ const signedInRoute = createRoute({
     if (!me.user) throw redirect({ to: '/login', search: { redirect: location.href } });
     return { user: me.user };
   },
-  component: Outlet,
+  component: SignedInPages,
 });
 
 /** "Have you seen Sam?" page for an opted-in nearby hunter (signed in, lazy). */

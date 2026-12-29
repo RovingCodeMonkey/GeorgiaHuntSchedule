@@ -225,7 +225,7 @@ describe('on the account page', () => {
       expect(box).toBeEnabled();
     });
     await userEvent.click(box);
-    expect(await screen.findByText('Could not save that choice. Try again.')).toBeInTheDocument();
+    expect(await screen.findByText(/^Could not reach the server/)).toBeInTheDocument();
     expect(box).toBeChecked();
   });
 

@@ -3,6 +3,7 @@ import { except } from 'hono/combine';
 import { csrf } from 'hono/csrf';
 import { requestId } from 'hono/request-id';
 import { secureHeaders } from 'hono/secure-headers';
+import { PAGE_USER_HEADER } from './domain/page-user.js';
 import { MAX_PHOTO_BYTES, PHOTO_UPLOAD_TIMEOUT_MS } from './domain/photos.js';
 import { apiRoutes } from './http/api.js';
 import { withTrustedClientAddress } from './http/client-address.js';
@@ -24,6 +25,14 @@ import { mountWeb } from './http/web.js';
 
 /** Better Auth endpoints that check an authenticator code against the stored (encrypted) key. */
 const MFA_CODE_PATHS = new Set(['/api/auth/two-factor/verify-totp', '/api/auth/two-factor/verify-backup-code']);
+
+/**
+ * Better Auth endpoints that start a sign-in or an account, or need neither: they work from anyone's page, so nobody is ever
+ * locked out by the name on it. Every other one is refused for someone else's page, a new one too. The code step of a sign-in
+ * isn't here: there is no session yet, so there is nobody to protect.
+ */
+const FROM_ANY_PAGE =
+  /^\/api\/auth\/(?:sign-in\/.+|sign-up\/.+|request-password-reset|reset-password|send-verification-email)$/;
 
 /** Builds the Hono app around injected dependencies (no global state, easy to test). */
 export function createApp(deps: AppDeps): Hono<AppEnv> {
@@ -98,10 +107,10 @@ export function createApp(deps: AppDeps): Hono<AppEnv> {
       trustedProxies: [],
     };
     app.on(['GET', 'POST'], '/api/auth/*', async (c) => {
-      // A page left open by someone else names them: it must not end the sign-in of whoever is here now.
-      if (c.req.path === '/api/auth/sign-out') {
+      // A page left open by someone else names them: it must not change the account or the sign-in of whoever is here now.
+      if (c.req.header(PAGE_USER_HEADER) !== undefined && !FROM_ANY_PAGE.test(c.req.path)) {
         const session = await auth.getSession(c.req.raw.headers);
-        if (session) refuseOtherUser(c, session.user.id);
+        if (session) refuseOtherUser(c, session);
       }
       const res = await auth.handler(withTrustedClientAddress(c, clientIpHeader, trustedProxies));
       // Clear cached private trip photos on sign-out so shared devices never retain them.

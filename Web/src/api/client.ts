@@ -1,5 +1,5 @@
 import type { ApiRoutes, ErrorBody } from '@ga-hunts/api/rpc';
-import { TRIP_USER_HEADER } from '@ga-hunts/api/trip-user';
+import { PAGE_USER_HEADER } from '@ga-hunts/api/page-user';
 import { hc, type InferRequestType } from 'hono/client';
 import { heardVersion, nextRequest } from './dataVersion';
 import { askWhoIsIn, pageUserId } from './pageUser';
@@ -92,23 +92,26 @@ export type {
 } from '@ga-hunts/api/rpc';
 
 /**
- * `fetch` for anything under `/api/trips`: names the user the page shows, unless the request names one itself (what was kept
- * for a user names that one). The site refuses it with 401 when someone else is signed in here by now, or nobody is: the
- * page then asks who.
+ * `fetch` for anything the page asks the site: names the user the page shows, unless the request names one itself (what was
+ * kept for a user names that one). The site refuses it with 401 when someone else is signed in here by now, or nobody is:
+ * the page then asks who. Signed out it names nobody, and a 401 (a wrong password) says nothing about who is in.
  */
-export const tripFetch: typeof fetch = async (input, init) => {
-  const headers = new Headers(init?.headers);
+export const pageFetch: typeof fetch = async (input, init) => {
+  const headers = new Headers(init?.headers ?? (input instanceof Request ? input.headers : undefined));
   const user = pageUserId();
-  if (user !== null && !headers.has(TRIP_USER_HEADER)) headers.set(TRIP_USER_HEADER, user);
+  if (user !== null && !headers.has(PAGE_USER_HEADER)) headers.set(PAGE_USER_HEADER, user);
   const response = await fetch(input, { ...init, headers });
-  if (response.status === 401) askWhoIsIn();
+  if (response.status === 401 && headers.has(PAGE_USER_HEADER)) askWhoIsIn();
   return response;
 };
 
-/** Every trip request goes out by `tripFetch`, whatever it is: a list of those that need it would miss the next one. */
+/**
+ * Every request goes out by `pageFetch`, whatever it is: a list of those that need it would miss the next one. All but the
+ * question who is signed in, which is anyone's to ask.
+ */
 const apiFetch: typeof fetch = (input, init) => {
   const { pathname } = new URL(input instanceof Request ? input.url : input, window.location.origin);
-  return pathname === '/api/trips' || pathname.startsWith('/api/trips/') ? tripFetch(input, init) : fetch(input, init);
+  return pathname === '/api/me' ? fetch(input, init) : pageFetch(input, init);
 };
 
 /**
@@ -150,6 +153,14 @@ export class ApiError extends Error {
     super(message);
     this.name = 'ApiError';
   }
+}
+
+/**
+ * What to say about a failed write: the site's own words for a lost connection, a page that is no longer this user's, or
+ * whatever else is in `own`; the plain sentence for the rest.
+ */
+export function errorText(err: unknown, fallback: string, ...own: readonly string[]): string {
+  return err instanceof ApiError && ['NETWORK', 'UNAUTHORIZED', ...own].includes(err.code) ? err.message : fallback;
 }
 
 /**

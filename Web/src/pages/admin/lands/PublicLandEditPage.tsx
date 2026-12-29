@@ -36,6 +36,7 @@ import { saved } from '../../../admin/format';
 import { guessCaption, isWorkedOut, OUTLINE_SOURCE_LABELS, SEED_SOURCE, seedSourceLabel } from '../../../admin/outline';
 import { isConflict } from '../../../admin/messages';
 import { AdminPageHeader, ConfirmButton, ErrorAlert, QueryView } from '../../../admin/ui';
+import { pageUserId } from '../../../api/pageUser';
 import { can, useMe } from '../../../auth/session';
 import { AnchorLink } from '../../../components/AnchorLink';
 import { AmenitiesSection } from './AmenitiesSection';
@@ -166,6 +167,8 @@ function LandEditor({ land }: { readonly land: PublicLandDetail }): JSX.Element 
   const [error, setError] = useState<unknown>(null);
 
   const afterWrite = async (updated: PublicLandDetail, message: string): Promise<void> => {
+    // Someone else is signed in here by now: this answer isn't for them.
+    if (pageUserId() !== user?.id) return;
     queryClient.setQueryData(['admin', 'public-lands', land.id], updated);
     await refreshAfterWrite(queryClient);
     saved(message);

@@ -1,10 +1,10 @@
-import type { MeResponse, MeUser } from '@ga-hunts/api/rpc';
+import type { MeUser } from '@ga-hunts/api/rpc';
 import { Button, Group, Switch } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState, type JSX } from 'react';
-import { api, ApiError, unwrap } from '../../api/client';
-import { meQuery } from '../../auth/session';
+import { api, errorText, unwrap } from '../../api/client';
+import { patchMe } from '../../auth/session';
 import { Section } from './shared';
 
 /** "Remember my last search" and "Forget my saved search" (the search page restores it on a bare address). */
@@ -14,21 +14,18 @@ export function SearchSettingsSection({ user }: { readonly user: MeUser }): JSX.
 
   /** Changes the cached user at once, and puts it back if the server refuses. */
   const optimistic = async (
-    patch: Partial<MeUser>,
+    patch: Partial<Pick<MeUser, 'remember_search' | 'saved_search'>>,
     write: () => Promise<unknown>,
     failure: string,
   ): Promise<boolean> => {
-    const before = queryClient.getQueryData<MeResponse>(meQuery.queryKey);
-    if (before?.user)
-      queryClient.setQueryData<MeResponse>(meQuery.queryKey, { ...before, user: { ...before.user, ...patch } });
+    const { remember_search, saved_search } = user;
+    patchMe(queryClient, user.id, patch);
     try {
       await write();
       return true;
     } catch (err) {
-      if (before) queryClient.setQueryData(meQuery.queryKey, before);
-      // A lost connection says so; anything else gets the plain sentence.
-      const message = err instanceof ApiError && err.code === 'NETWORK' ? err.message : failure;
-      notifications.show({ color: 'red', message });
+      patchMe(queryClient, user.id, { remember_search, saved_search });
+      notifications.show({ color: 'red', message: errorText(err, failure) });
       return false;
     }
   };
