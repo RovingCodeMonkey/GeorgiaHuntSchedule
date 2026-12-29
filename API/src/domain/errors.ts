@@ -16,6 +16,7 @@ export type ErrorCode =
   | 'ALREADY_UPLOADED'
   | 'RATE_LIMITED'
   | 'EXPORT_STOPPED'
+  | 'JOB_STOPPED'
   | 'PDF_INVALID'
   | 'PLAN_FAILED'
   | 'LLM_QUOTA_EXHAUSTED'
@@ -121,6 +122,12 @@ export class ExportStoppedError extends AppError {
   ) {
     super(message);
   }
+}
+
+/** A background job ended from outside: it took too long, needed too much memory, or the server is stopping. */
+export class JobStoppedError extends AppError {
+  readonly code = 'JOB_STOPPED';
+  readonly status = 503;
 }
 
 /** The resource or route does not exist (or is disabled). */

@@ -2,10 +2,12 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import type { Job } from '../../src/domain/jobs.js';
 import { folderSourceArchive } from '../../src/infra/data/source-archive.js';
-import { pdfPageRenderer } from '../../src/infra/pdf/page-pictures.js';
+import { openDatabase } from '../../src/infra/db/index.js';
 import { authApp, signedInUser, type AuthApp } from '../helpers/auth.js';
 import { bookletPdf, importedFrom, miniBooklet, sha256Of } from '../helpers/booklet-pdf.js';
+import { resultOf, testJobs, type TestJobs } from '../helpers/jobs.js';
 
 function pdfForm(pdf: Uint8Array, name = 'regs.pdf', fields: Record<string, string> = {}): FormData {
   const body = new FormData();
@@ -19,14 +21,27 @@ describe('/api/admin/booklets', () => {
   let ctx: AuthApp;
   let cookie: string;
 
+  let jobs: TestJobs;
+
   beforeEach(async () => {
     dir = await mkdtemp(join(tmpdir(), 'ga-booklets-http-'));
-    ctx = authApp({}, { sourceArchive: folderSourceArchive(dir), pageRenderer: pdfPageRenderer() });
+    const database = openDatabase('sqlite::memory:');
+    const sourceArchive = folderSourceArchive(dir);
+    jobs = await testJobs(database.stores, sourceArchive);
+    ctx = authApp({}, { sourceArchive, jobs: jobs.jobs }, database);
     cookie = (await signedInUser(ctx, { totp: true })).cookie;
   });
   afterEach(async () => {
+    await jobs.remove();
     await rm(dir, { recursive: true, force: true });
   });
+
+  /** Uploads to an address that starts a job, and waits until it has ended. */
+  const jobFrom = async (path: string, body: FormData): Promise<Job> => {
+    const res = await ctx.request(path, { method: 'POST', cookie, body });
+    expect(res.status).toBe(202);
+    return jobs.ended(((await res.json()) as Job).id);
+  };
 
   it('lists each hunt year with its page pictures, none until a PDF is attached', async () => {
     const pdf = await bookletPdf();
@@ -57,9 +72,9 @@ describe('/api/admin/booklets', () => {
     });
     expect(wrong.status).toBe(409);
 
-    const res = await ctx.request('/api/admin/booklets/2026/pdf', { method: 'POST', cookie, body: pdfForm(pdf) });
-    expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ season: 2026, drawn: 2, failed: [], skipped: false });
+    const job = await jobFrom('/api/admin/booklets/2026/pdf', pdfForm(pdf));
+    expect(resultOf(job, 'booklet-pictures')).toEqual({ season: 2026, drawn: 2, failed: [], skipped: false });
+    expect(job.progress).toEqual({ step: 'drawing', done: expect.any(Number) as number, total: 2 });
     const audit = await ctx.stores.audit.list({ entity: 'booklet', limit: 10, offset: 0 });
     expect(audit.entries[0]).toMatchObject({ action: 'booklet.attach', entityId: '2026' });
 
@@ -77,12 +92,8 @@ describe('/api/admin/booklets', () => {
 
   it('draws the pages of a booklet uploaded on Booklet imports', async () => {
     const pdf = await miniBooklet();
-    const res = await ctx.request('/api/admin/imports?format=json', {
-      method: 'POST',
-      cookie,
-      body: pdfForm(pdf, 'regs.pdf', { use_llm: 'false', force: 'true', season_start_year: '2026' }),
-    });
-    expect(res.status).toBe(200);
+    const fields = { use_llm: 'false', force: 'true', season_start_year: '2026' };
+    resultOf(await jobFrom('/api/admin/imports', pdfForm(pdf, 'regs.pdf', fields)), 'booklet-import');
     expect((await ctx.stores.booklet.pages(2026))?.sha256).toBe(sha256Of(pdf));
 
     // The hunt's edit page gets its listing and the size of the printed page it is on.

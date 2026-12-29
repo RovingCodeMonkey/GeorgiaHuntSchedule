@@ -495,24 +495,44 @@ function mustGet(tx: SqliteTx, id: number): StoredHunt {
 
 /** Lookup ids for a change (new names are added to the lists); the public land must exist. */
 export function resolveIds(tx: SqliteTx, change: HuntChange): HuntIds {
-  if (change.publicLandId !== null) {
-    const land = tx
-      .select({ id: publicLands.id })
-      .from(publicLands)
-      .where(eq(publicLands.id, change.publicLandId))
-      .get();
-    if (!land) throw new ValidationError(`No public land ${String(change.publicLandId)}`);
+  return resolveAllIds(tx, [change])(change);
+}
+
+/** `resolveIds` for each of these changes, looked up in one go. */
+export function resolveAllIds(tx: SqliteTx, changes: readonly HuntChange[]): (change: HuntChange) => HuntIds {
+  const landIds = [...new Set(changes.flatMap((c) => c.publicLandId ?? []))];
+  for (const part of chunks(landIds, IN_CHUNK)) {
+    const lands = tx.select({ id: publicLands.id }).from(publicLands).where(inArray(publicLands.id, part)).all();
+    const known = new Set(lands.map((l) => l.id));
+    const missing = part.find((id) => !known.has(id));
+    if (missing !== undefined) throw new ValidationError(`No public land ${String(missing)}`);
   }
-  return {
-    animalId: idOf(lookupIds(tx, animals, [change.animal]), change.animal),
-    weaponTypeId: idOf(lookupIds(tx, weaponTypes, [change.weapon_type]), change.weapon_type),
-    countyIds: lookupIds(tx, counties, change.counties),
-    specIds: lookupIds(
-      tx,
-      specifications,
-      change.specifications.filter((s) => CANONICAL_TAGS.has(s)),
-    ),
-  };
+  const animalIds = lookupIds(
+    tx,
+    animals,
+    changes.map((c) => c.animal),
+  );
+  const weaponIds = lookupIds(
+    tx,
+    weaponTypes,
+    changes.map((c) => c.weapon_type),
+  );
+  const countyIds = lookupIds(
+    tx,
+    counties,
+    changes.flatMap((c) => c.counties),
+  );
+  const specIds = lookupIds(
+    tx,
+    specifications,
+    changes.flatMap((c) => c.specifications.filter((s) => CANONICAL_TAGS.has(s))),
+  );
+  return (change) => ({
+    animalId: idOf(animalIds, change.animal),
+    weaponTypeId: idOf(weaponIds, change.weapon_type),
+    countyIds,
+    specIds,
+  });
 }
 
 type HuntColumns = Pick<
@@ -546,26 +566,47 @@ export function huntColumns(change: HuntChange, ids: HuntIds): HuntColumns {
   };
 }
 
+export interface HuntLinks {
+  readonly huntId: number;
+  readonly change: HuntChange;
+  readonly ids: HuntIds;
+}
+
 /** Replaces a hunt's county and tag links; records the animal as available at its land. */
-export function writeLinks(tx: SqliteTx, huntId: number, change: HuntChange, ids: HuntIds): void {
-  tx.delete(huntCounties).where(eq(huntCounties.huntId, huntId)).run();
-  const countyLinks = [...new Set(change.counties.map((c) => c.trim()).filter(Boolean))].map((c) => ({
-    huntId,
-    countyId: idOf(ids.countyIds, c),
-  }));
-  if (countyLinks.length > 0) tx.insert(huntCounties).values(countyLinks).onConflictDoNothing().run();
+function writeLinks(tx: SqliteTx, huntId: number, change: HuntChange, ids: HuntIds): void {
+  writeAllLinks(tx, [{ huntId, change, ids }]);
+}
 
-  tx.delete(huntSpecifications).where(eq(huntSpecifications.huntId, huntId)).run();
-  const specLinks = change.specifications
-    .filter((s) => CANONICAL_TAGS.has(s))
-    .map((s) => ({ huntId, specificationId: idOf(ids.specIds, s) }));
-  if (specLinks.length > 0) tx.insert(huntSpecifications).values(specLinks).onConflictDoNothing().run();
+/** `writeLinks` for many hunts, in as few statements as it takes: an import has thousands. */
+export function writeAllLinks(tx: SqliteTx, links: readonly HuntLinks[]): void {
+  for (const part of chunks(links, IN_CHUNK)) {
+    const written = part.map((l) => l.huntId);
+    tx.delete(huntCounties).where(inArray(huntCounties.huntId, written)).run();
+    tx.delete(huntSpecifications).where(inArray(huntSpecifications.huntId, written)).run();
+  }
+  const countyLinks = links.flatMap(({ huntId, change, ids }) =>
+    [...new Set(change.counties.map((c) => c.trim()).filter(Boolean))].map((c) => ({
+      huntId,
+      countyId: idOf(ids.countyIds, c),
+    })),
+  );
+  for (const part of chunks(countyLinks, IN_CHUNK)) tx.insert(huntCounties).values(part).onConflictDoNothing().run();
 
-  if (change.publicLandId !== null) {
-    tx.insert(publicLandAnimals)
-      .values({ publicLandId: change.publicLandId, animalId: ids.animalId })
-      .onConflictDoNothing()
-      .run();
+  const specLinks = links.flatMap(({ huntId, change, ids }) =>
+    change.specifications
+      .filter((s) => CANONICAL_TAGS.has(s))
+      .map((s) => ({ huntId, specificationId: idOf(ids.specIds, s) })),
+  );
+  for (const part of chunks(specLinks, IN_CHUNK))
+    tx.insert(huntSpecifications).values(part).onConflictDoNothing().run();
+
+  const landAnimals = new Map(
+    links.flatMap(({ change: { publicLandId }, ids: { animalId } }) =>
+      publicLandId === null ? [] : [[`${String(publicLandId)}|${String(animalId)}`, { publicLandId, animalId }]],
+    ),
+  );
+  for (const part of chunks([...landAnimals.values()], IN_CHUNK)) {
+    tx.insert(publicLandAnimals).values(part).onConflictDoNothing().run();
   }
 }
 
@@ -790,6 +831,7 @@ function importSeasonTx(tx: SqliteTx, input: SeasonImport): ImportSummary {
 
   // First pass, before any write: each record's matches and the staff rows covering it.
   const given = new Set(records.map((r) => placeOf(r.location_type, r.location_name, r.animal)));
+  const rowsAt = earlierRows(tx, input, importId);
   const plans = records.map((record): RecordPlan => {
     const whole = wholeAreaName(record, given);
     const animalId = idOf(animalIds, record.animal);
@@ -811,29 +853,14 @@ function importSeasonTx(tx: SqliteTx, input: SeasonImport): ImportSummary {
       change: { ...recordFields(record), publicLandId },
       ids: { animalId, weaponTypeId, countyIds, specIds },
       covering,
-      matches: tx
-        .select({
-          id: hunts.id,
-          locationName: hunts.locationName,
-          weaponTypeId: hunts.weaponTypeId,
-          startDate: hunts.startDate,
-          endDate: hunts.endDate,
-          specificationsText: hunts.specificationsText,
-          bagLimitNotes: hunts.bagLimitNotes,
-          sourceText: hunts.sourceText,
-        })
-        .from(hunts)
-        .where(
-          and(
-            ne(hunts.importId, importId),
-            eq(hunts.origin, 'import'),
-            eq(hunts.locationType, record.location_type),
-            inArray(hunts.locationName, [...earlierNames(record.location_name), ...(whole === null ? [] : [whole])]),
-            eq(hunts.animalId, animalId),
-            or(sameDates(record, seasonStartYear), samePrintedLine(record, weaponTypeId, seasonStartYear)),
-          ),
+      matches: rowsAt(
+        record.location_type,
+        [...earlierNames(record.location_name), ...(whole === null ? [] : [whole])],
+        animalId,
+      )
+        .filter(
+          (m) => sameDates(record, m, seasonStartYear) || samePrintedLine(record, weaponTypeId, m, seasonStartYear),
         )
-        .all()
         .filter((m) => m.locationName !== whole || fromSameLine(record, m.sourceText))
         .filter((m) => weaponMatches(record, weaponTypeId, m, defaults)),
     };
@@ -853,6 +880,10 @@ function importSeasonTx(tx: SqliteTx, input: SeasonImport): ImportSummary {
   let rowsInserted = 0;
   let rowsKept = 0;
   const warnings: string[] = [];
+  // Each update's row as it is now: a record writes only its own, so all can be read at once.
+  const earlier = new Map(getHunts(tx, [...claimed]).map((h) => [h.id, h]));
+  const write = importWriter(tx);
+  const links: HuntLinks[] = [];
   for (const [index, plan] of plans.entries()) {
     const { record, change, ids, covering } = plan;
     const [keeper] = covering;
@@ -870,35 +901,23 @@ function importSeasonTx(tx: SqliteTx, input: SeasonImport): ImportSummary {
       continue;
     }
 
-    const best = assigned.get(index);
-    if (best === undefined) {
-      const id = tx
-        .insert(hunts)
-        .values({ importId, seasonStartYear, ...huntColumns(change, ids), origin: record.origin ?? 'import' })
-        .returning({ id: hunts.id })
-        .get().id;
-      writeLinks(tx, id, change, ids);
+    const row = { importId, seasonStartYear, ...huntColumns(change, ids), origin: record.origin ?? 'import' };
+    const before = earlier.get(assigned.get(index) ?? 0);
+    let huntId: number;
+    if (before) {
+      huntId = before.id;
+      // An open staff edit form must see the change (409), so the version moves only with the values.
+      const version = sameValues(changeOf(before), change) ? before.version : before.version + 1;
+      write.update.run({ ...row, version, id: huntId });
+      rowsUpdated++;
+    } else {
+      huntId = write.insert.get({ ...row, version: 1 }).id;
       rowsInserted++;
-      rowsReplaced += absorbHunts(tx, id, leftovers(plan));
-      continue;
     }
-
-    const before = mustGet(tx, best);
-    tx.update(hunts)
-      .set({
-        importId,
-        seasonStartYear,
-        ...huntColumns(change, ids),
-        origin: record.origin ?? 'import',
-        // An open staff edit form must see the change (409), so the version moves only with the values.
-        ...(sameValues(changeOf(before), change) ? {} : { version: before.version + 1 }),
-      })
-      .where(eq(hunts.id, best))
-      .run();
-    writeLinks(tx, best, change, ids);
-    rowsUpdated++;
-    rowsReplaced += absorbHunts(tx, best, leftovers(plan));
+    links.push({ huntId, change, ids });
+    rowsReplaced += absorbHunts(tx, huntId, leftovers(plan));
   }
+  writeAllLinks(tx, links);
   const left = dropLineRows(tx, importId, input);
   rowsReplaced += left.dropped;
   warnings.push(...left.warnings);
@@ -913,6 +932,36 @@ function importSeasonTx(tx: SqliteTx, input: SeasonImport): ImportSummary {
     .where(eq(imports.id, importId))
     .run();
   return { importId, seasonStartYear, rowsInserted, rowsReplaced, rowsUpdated, rowsKept };
+}
+
+/** The statements an import repeats for each of its thousands of rows, built and compiled once. */
+function importWriter(tx: SqliteTx) {
+  const given = (name: string): SQL => sql`${sql.placeholder(name)}`;
+  const row = {
+    importId: given('importId'),
+    seasonStartYear: given('seasonStartYear'),
+    locationType: given('locationType'),
+    locationName: given('locationName'),
+    publicLandId: given('publicLandId'),
+    animalId: given('animalId'),
+    weaponTypeId: given('weaponTypeId'),
+    startDate: given('startDate'),
+    endDate: given('endDate'),
+    specificationsText: given('specificationsText'),
+    bagLimitNotes: given('bagLimitNotes'),
+    sourcePage: given('sourcePage'),
+    sourceText: given('sourceText'),
+    origin: given('origin'),
+    version: given('version'),
+  } satisfies Record<keyof HuntColumns | 'importId' | 'seasonStartYear' | 'origin' | 'version', SQL>;
+  return {
+    insert: tx.insert(hunts).values(row).returning({ id: hunts.id }).prepare(),
+    update: tx
+      .update(hunts)
+      .set(row)
+      .where(eq(hunts.id, given('id')))
+      .prepare(),
+  };
 }
 
 /**
@@ -1009,6 +1058,57 @@ interface Match {
   readonly specificationsText: string;
   readonly bagLimitNotes: string;
   readonly sourceText: string;
+  readonly seasonStartYear: number;
+}
+
+/**
+ * The booklet rows of earlier imports that an import's records may match, by where and for which animal: of its season, or
+ * with dates among the records' own. Read in one go, since a query for each of its thousands of records takes seconds.
+ */
+function earlierRows(
+  tx: SqliteTx,
+  { records, seasonStartYear }: SeasonImport,
+  importId: number,
+): (locationType: string, names: readonly string[], animalId: number) => Match[] {
+  const key = (type: string, name: string, animalId: number): string => [type, name, animalId].join('|');
+  const starts = records.flatMap((r) => r.start_date ?? []).sort();
+  const ends = records.flatMap((r) => r.end_date ?? []).sort();
+  const rows = tx
+    .select({
+      id: hunts.id,
+      locationType: hunts.locationType,
+      locationName: hunts.locationName,
+      animalId: hunts.animalId,
+      weaponTypeId: hunts.weaponTypeId,
+      startDate: hunts.startDate,
+      endDate: hunts.endDate,
+      specificationsText: hunts.specificationsText,
+      bagLimitNotes: hunts.bagLimitNotes,
+      sourceText: hunts.sourceText,
+      seasonStartYear: hunts.seasonStartYear,
+    })
+    .from(hunts)
+    .where(
+      and(
+        ne(hunts.importId, importId),
+        eq(hunts.origin, 'import'),
+        or(
+          eq(hunts.seasonStartYear, seasonStartYear),
+          and(lte(hunts.startDate, ends.at(-1) ?? ''), gte(hunts.endDate, starts[0] ?? '')),
+        ),
+      ),
+    )
+    .orderBy(asc(hunts.id))
+    .all();
+  const byPlace = new Map<string, Match[]>();
+  for (const { locationType, animalId, ...row } of rows) {
+    const at = key(locationType, row.locationName, animalId);
+    const there = byPlace.get(at);
+    if (there) there.push(row);
+    else byPlace.set(at, [row]);
+  }
+  return (locationType, names, animalId) =>
+    names.flatMap((name) => byPlace.get(key(locationType, name, animalId)) ?? []);
 }
 
 /** One record of an import: what it would store, the rows it matches and the staff rows covering it. */
@@ -1309,11 +1409,13 @@ function recordFields(record: HuntInput): Omit<HuntChange, 'publicLandId'> {
 }
 
 /** Overlapping dated rows (inclusive), or undated rows of the same season. */
-function sameDates(record: HuntInput, seasonStartYear: number): SQL | undefined {
+function sameDates(record: HuntInput, m: Match, seasonStartYear: number): boolean {
   if (record.start_date !== null && record.end_date !== null) {
-    return and(lte(hunts.startDate, record.end_date), gte(hunts.endDate, record.start_date));
+    return (
+      m.startDate !== null && m.endDate !== null && m.startDate <= record.end_date && m.endDate >= record.start_date
+    );
   }
-  return and(isNull(hunts.startDate), eq(hunts.seasonStartYear, seasonStartYear));
+  return m.startDate === null && m.seasonStartYear === seasonStartYear;
 }
 
 /**
@@ -1325,18 +1427,12 @@ function sameDates(record: HuntInput, seasonStartYear: number): SQL | undefined 
  * It also took the date that limits a season for the hunt's own ("Sundays, Wednesdays during State Season after
  * Nov. 11", or only the wrapped "Nov. 15."), so a row whose whole text ends the printed line matches too.
  */
-function samePrintedLine(record: HuntInput, weaponTypeId: number, seasonStartYear: number): SQL | undefined {
+function samePrintedLine(record: HuntInput, weaponTypeId: number, m: Match, seasonStartYear: number): boolean {
   const line = stateSeasonLine(record);
-  if (line === null) return undefined;
+  if (line === null || m.seasonStartYear !== seasonStartYear) return false;
+  if (m.weaponTypeId !== weaponTypeId && !archeryOnlyLine(record, line)) return false;
   const printed = line.slice(0, -STATE_SEASON_MARK.length);
-  return and(
-    eq(hunts.seasonStartYear, seasonStartYear),
-    archeryOnlyLine(record, line) ? undefined : eq(hunts.weaponTypeId, weaponTypeId),
-    or(
-      sql`substr(${hunts.sourceText}, 1, length(${line})) = ${line}`,
-      sql`${hunts.sourceText} <> '' and substr(${printed}, -length(${hunts.sourceText})) = ${hunts.sourceText}`,
-    ),
-  );
+  return m.sourceText.startsWith(line) || (m.sourceText !== '' && printed.endsWith(m.sourceText));
 }
 
 /** `seed_files` key holding the link rule version booklet rows were relinked with. */

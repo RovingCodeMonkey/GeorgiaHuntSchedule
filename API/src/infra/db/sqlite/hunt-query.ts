@@ -202,7 +202,7 @@ export function searchAreas(db: SqliteDb, filter: HuntFilter, page: HuntPage): H
 }
 
 /** These hunts' rows, in no set order. */
-function huntRows(db: SqliteDb, ids: readonly number[], distance: SQL | null): HuntRow[] {
+function huntRows(db: Queryable, ids: readonly number[], distance: SQL | null): HuntRow[] {
   return [...chunks(ids, IN_CHUNK)].flatMap((part) =>
     db
       .select({ ...HUNT_COLUMNS, distance: distanceColumn(distance) })
@@ -215,7 +215,7 @@ function huntRows(db: SqliteDb, ids: readonly number[], distance: SQL | null): H
 }
 
 /** Hunts by id (no distance), in no set order. */
-export function getHunts(db: SqliteDb, ids: readonly number[]): StoredHunt[] {
+export function getHunts(db: Queryable, ids: readonly number[]): StoredHunt[] {
   return toStoredHunts(db, huntRows(db, ids, null));
 }
 

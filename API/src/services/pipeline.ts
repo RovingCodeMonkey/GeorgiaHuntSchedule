@@ -10,6 +10,7 @@ import {
 } from '../domain/booklet.js';
 import type { DocumentSource } from '../domain/document.js';
 import type { HuntRecord } from '../domain/hunt.js';
+import type { OnProgress } from '../domain/jobs.js';
 import type { PageText } from '../domain/text.js';
 import type { LlmProvider } from '../infra/llm/index.js';
 import type { Logger } from '../lib/logger.js';
@@ -40,6 +41,10 @@ export interface ExtractionOptions {
   readonly pages?: readonly number[] | undefined;
   readonly legendPage?: number | undefined;
   readonly seasonStartYear?: number | undefined;
+  /** Told how far it is. */
+  readonly onProgress?: OnProgress | undefined;
+  /** Told the hunt year as soon as it is known. */
+  readonly onSeason?: ((seasonStartYear: number) => Promise<void>) | undefined;
 }
 
 export interface ExtractionStats {
@@ -88,7 +93,10 @@ export async function runExtraction(
   const { profile, logger } = deps;
   const warnings: string[] = [];
 
-  const pages = await doc.pages();
+  const pages = await doc.pages((done, total) => {
+    opts.onProgress?.({ step: 'reading', done, total });
+  });
+  opts.onProgress?.({ step: 'finding', done: null, total: null });
   const selection = await selectPages(pages, opts.useLlm ? deps.llm : null, {
     triageMode: opts.triageMode,
     profile,
@@ -97,6 +105,7 @@ export async function runExtraction(
     seasonStartYear: opts.seasonStartYear,
   });
   warnings.push(...selection.warnings);
+  await opts.onSeason?.(selection.seasonStartYear);
 
   const byCategory = (match: (c: string) => boolean): PageText[] => {
     const wanted = new Set(selection.targets.filter((t) => match(t.category)).map((t) => t.page));

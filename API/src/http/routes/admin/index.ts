@@ -2,6 +2,7 @@ import { zValidator } from '@hono/zod-validator';
 import { Hono } from 'hono';
 import { AuditQuerySchema } from '../../../domain/admin.js';
 import type { AuditEntry, SeasonStats } from '../../../domain/stores.js';
+import { bodyAndTimeout } from '../../middleware/api-defaults.js';
 import { allow, requireStaff } from '../../middleware/auth.js';
 import { isRead, rateLimit } from '../../middleware/rate-limit.js';
 import type { AppEnv } from '../../types.js';
@@ -10,6 +11,7 @@ import { adminBookletRoutes, BOOKLET_PAGE_CACHE } from './booklets.js';
 import { adminDataRoutes } from './data.js';
 import { adminHuntRoutes } from './hunts.js';
 import { adminImportRoutes, type ImportRunSummary } from './imports.js';
+import { adminJobRoutes } from './jobs.js';
 import { adminLandChangeRoutes } from './land-changes.js';
 import { adminLookupRoutes } from './lookups.js';
 import { adminPublicLandRoutes } from './public-lands.js';
@@ -45,6 +47,12 @@ export const adminRoutes = new Hono<AppEnv>()
   })
   .use('*', requireStaff)
   .use('*', rateLimit({ ...ADMIN_WRITE_LIMIT, skip: isRead }))
+  // Room for booklet PDFs and area shapes, and time for a throttled fetch from DNR. After `requireStaff`: a body sent without
+  // its length is read into memory here.
+  .use('*', (c, next) => {
+    const { maxUploadBytes, requestTimeoutMs } = c.var.deps.config;
+    return bodyAndTimeout(maxUploadBytes, requestTimeoutMs)(c, next);
+  })
   .get('/overview', allow({ hunt: ['read'] }), async (c) => {
     const { stores } = c.var.deps;
     const [seasons, lands, imports] = await Promise.all([
@@ -83,6 +91,7 @@ export const adminRoutes = new Hono<AppEnv>()
   .route('/land-changes', adminLandChangeRoutes)
   .route('/imports', adminImportRoutes)
   .route('/booklets', adminBookletRoutes)
+  .route('/jobs', adminJobRoutes)
   .route('/data', adminDataRoutes)
   .route('/users', adminUserRoutes)
   .route('/reports', adminReportRoutes);

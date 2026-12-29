@@ -22,7 +22,8 @@ type AuthAppExtra = Partial<
     AppDeps,
     | 'harvestSource'
     | 'sourceArchive'
-    | 'pageRenderer'
+    | 'jobs'
+    | 'landOutlineSource'
     | 'sourceProbes'
     | 'logger'
     | 'pusher'

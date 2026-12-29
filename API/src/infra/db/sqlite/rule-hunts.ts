@@ -5,7 +5,7 @@
 import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
 import type { HogRow } from '../../../domain/feral-hogs.js';
 import type { HogReplaceSummary, HuntChange, HuntOrigin } from '../../../domain/stores.js';
-import { absorbHunts, huntColumns, resolveIds, writeLinks } from './hunt-store.js';
+import { absorbHunts, huntColumns, resolveAllIds, writeAllLinks, type HuntLinks } from './hunt-store.js';
 import { chunks, IN_CHUNK, type SqliteTx } from './lookups.js';
 import { animals, hunts, imports, weaponTypes } from './schema.js';
 
@@ -150,9 +150,11 @@ export function replaceRuleHuntsTx(
   let updated = 0;
   let deleted = 0;
   const handled = new Set<number>(taken);
+  const idsOf = resolveAllIds(tx, fresh.map(changeOf));
+  const links: HuntLinks[] = [];
   for (const [index, row] of fresh.entries()) {
     const change = changeOf(row);
-    const ids = resolveIds(tx, change);
+    const ids = idsOf(change);
     const columns = huntColumns(change, ids);
     let id = assigned.get(index);
     if (id === undefined) {
@@ -173,13 +175,14 @@ export function replaceRuleHuntsTx(
         .run();
       updated++;
     }
-    writeLinks(tx, id, change, ids);
+    links.push({ huntId: id, change, ids });
     afterWrite?.(id, row);
     // Old rows this one overlaps that no new row took: merged into it, so their marks move.
     const leftovers = (candidates[index] ?? []).map((o) => o.id).filter((o) => !handled.has(o));
     for (const o of leftovers) handled.add(o);
     deleted += absorbHunts(tx, id, leftovers);
   }
+  writeAllLinks(tx, links);
 
   const gone = old.map((o) => o.id).filter((o) => !handled.has(o));
   for (const part of chunks(gone, IN_CHUNK)) {

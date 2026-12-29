@@ -13,8 +13,9 @@ import { SqliteAssistantStore } from './sqlite/assistant-store.js';
 import { SqliteDeviceStore } from './sqlite/device-store.js';
 import { SqliteHomeShortcutStore } from './sqlite/home-shortcut-store.js';
 import { SqliteHarvestStatStore } from './sqlite/harvest-stat-store.js';
+import { SqliteJobStore } from './sqlite/job-store.js';
 import { backupSqlite } from './sqlite/backup.js';
-import { openSqlite } from './sqlite/client.js';
+import { atomically, openSqlite } from './sqlite/client.js';
 import { SqliteFriendStore } from './sqlite/friend-store.js';
 import { SqliteLimitStore } from './sqlite/limit-store.js';
 import { SqliteHuntInviteStore } from './sqlite/hunt-invite-store.js';
@@ -129,6 +130,8 @@ export function openDatabase(
       lookups: new SqliteLookupStore(connection.db),
       audit: new SqliteAuditStore(connection.db),
       assistants: new SqliteAssistantStore(connection.db),
+      jobs: new SqliteJobStore(connection.db),
+      atomically: (work) => atomically(connection.sqlite, work),
       userBootstrap: (userId, today, startsBy) =>
         settle(() => userBootstrap(connection.db, userId, today, startsBy ?? today)),
       clearExpiredSignIns: (now) => settle(() => clearExpiredSignIns(connection.db, now)),

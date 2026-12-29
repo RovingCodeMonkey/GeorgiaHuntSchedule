@@ -39,6 +39,8 @@ export interface PageRenderer {
     onPage: (
       page: number,
       picture: { readonly webp: Uint8Array; readonly width: number; readonly height: number },
+      /** The PDF's pages. */
+      total: number,
     ) => Promise<void>,
     onError: (page: number, error: unknown) => void,
   ): Promise<void>;

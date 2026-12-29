@@ -214,7 +214,7 @@ export const landOutlines = defineSource<LandOutlinesLoad>({
 /** The layers matched to our lands, with the raw layers to archive. */
 async function fetchedOf(published: PublishedLandShapes, deps: DataSourceDeps): Promise<Fetched<LandOutlinesLoad>> {
   const corpsAreas = (await deps.corpsAreaSeeds?.read()) ?? null;
-  const build = await outlineBuildOf(deps.stores, deps.profile, published, corpsAreas);
+  const build = await outlineBuildOf(deps.stores, deps.profile, published, corpsAreas, deps.buildOutlines ?? undefined);
   return {
     input: { outlines: build.seed, areas: build.areas },
     sourceUrl: DNR_HUNTING_MAP_URL,

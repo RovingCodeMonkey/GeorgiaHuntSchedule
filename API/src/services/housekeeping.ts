@@ -9,6 +9,7 @@ import { georgiaToday } from '../lib/georgia-today.js';
 import type { Logger } from '../lib/logger.js';
 import { saveAllSeeds } from './data-sources/seed-archive.js';
 import type { DataSourceDeps } from './data-sources/types.js';
+import type { StaffJobs } from './jobs.js';
 import type { PhotoDeleter } from './photos/deleter.js';
 import { sweepOrphanPhotos } from './photos/sweep.js';
 
@@ -56,6 +57,7 @@ export function housekeepingTasks(
   sourceDeps: DataSourceDeps | null = null,
   accounts: UnverifiedAccounts | null = null,
   photos: PhotoCleanUp | null = null,
+  jobs: Pick<StaffJobs, 'cleanUp'> | null = null,
 ): HousekeepingTask[] {
   return [
     {
@@ -117,6 +119,7 @@ export function housekeepingTasks(
           },
         ]
       : []),
+    ...(jobs ? [{ name: 'old-jobs', run: async ({ now }: { now: Date }) => ({ ...(await jobs.cleanUp(now)) }) }] : []),
     // Last: a slow S3 holds up nothing else.
     ...(sourceDeps
       ? [{ name: 'seed-files', run: ({ signal }: { signal: AbortSignal }) => saveAllSeeds(sourceDeps, signal) }]

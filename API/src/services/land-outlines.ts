@@ -17,7 +17,7 @@ import {
 import type { Stores } from '../domain/stores.js';
 import type { Logger } from '../lib/logger.js';
 import { areaKey } from '../parser/text.js';
-import { buildLandOutlines, type OutlineBuild } from './land-outline-build.js';
+import { buildLandOutlines, type OutlineBuild, type OutlineBuildInput } from './land-outline-build.js';
 
 /** The file's outlines on our lands (by exact name key), and the names no land has. */
 export async function seedOutlinesForLands(
@@ -45,17 +45,20 @@ export async function seedOutlinesForLands(
   return { outlines, unknown };
 }
 
+/** `buildLandOutlines` for our profile, which the server runs in a thread (`StaffJobs.buildOutlines`). */
+export type BuildOutlines = (input: Omit<OutlineBuildInput, 'profile'>) => Promise<OutlineBuild>;
+
 /** The published layers (and the Corps' hunting areas read off its maps) matched to our lands as they are now. */
 export async function outlineBuildOf(
   stores: Stores,
   profile: BookletProfile,
   published: PublishedLandShapes,
   corpsAreas: CorpsAreasSeed | null = null,
+  build: BuildOutlines = (input) => Promise.resolve(buildLandOutlines({ ...input, profile })),
 ): Promise<OutlineBuild> {
-  return buildLandOutlines({
-    lands: await stores.publicLands.listDetailed(),
+  return build({
+    lands: (await stores.publicLands.listDetailed()).map(({ id, name }) => ({ id, name })),
     huntPlaces: await stores.harvestStats.historyCandidates(),
-    profile,
     published: published.outlines,
     areas: published.areas,
     corps: published.corps ?? null,

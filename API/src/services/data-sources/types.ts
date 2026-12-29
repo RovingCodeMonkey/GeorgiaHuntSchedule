@@ -31,6 +31,7 @@ import type { TurkeySource } from '../../domain/county-harvest.js';
 import type { AuditActor, Stores } from '../../domain/stores.js';
 import type { WmaInfoSource } from '../../domain/wma-info.js';
 import type { Logger } from '../../lib/logger.js';
+import type { BuildOutlines } from '../land-outlines.js';
 
 /** Everything adapters need, injected (the HTTP deps, a CLI, or start-up). */
 export interface DataSourceDeps {
@@ -49,6 +50,8 @@ export interface DataSourceDeps {
   readonly wmaInfoSeeds: WmaInfoSeedFiles | null;
   /** DNR's hunting map, its 2018 layer and PAD-US (land outlines); null when fetches are off. */
   readonly landOutlineSource: LandOutlineSource | null;
+  /** Matches them to our lands in a thread (the server); absent or null: here (commands, start-up, unit tests). */
+  readonly buildOutlines?: BuildOutlines | null;
   /** The committed land outlines and designated areas; null: no seed files (unit tests). */
   readonly landShapeSeeds: LandShapesSeedFiles | null;
   readonly landAreaSeeds: LandAreasSeedFiles | null;

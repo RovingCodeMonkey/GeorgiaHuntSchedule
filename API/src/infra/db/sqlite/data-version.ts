@@ -79,6 +79,7 @@ export const PRIVATE_TABLES = [
   'hunt_invites',
   'hunt_mark_days',
   'hunt_marks',
+  'jobs',
   'jwks',
   'limit_hits',
   'nearby_answers',

@@ -15,6 +15,7 @@ import { openStores } from '../bootstrap.js';
 import { loadConfig } from '../config/env.js';
 import { georgiaProfile } from '../config/profiles/georgia.js';
 import type { ImportSummary } from '../domain/stores.js';
+import type { VerificationReport } from '../domain/verification.js';
 import { requireLlmProvider } from '../infra/llm/index.js';
 import { createSourceArchive } from '../infra/data/source-archive.js';
 import { pdfPageRenderer } from '../infra/pdf/page-pictures.js';
@@ -23,7 +24,7 @@ import { createLogger } from '../lib/logger.js';
 import { toXlsx } from '../services/export.js';
 import { extractForImport, persistExtraction } from '../services/import-booklet.js';
 import type { ExtractionResult } from '../services/pipeline.js';
-import { verifyExtraction, type VerificationReport } from '../services/verify.js';
+import { verifyExtraction } from '../services/verify.js';
 
 async function main(): Promise<void> {
   const { values } = parseArgs({

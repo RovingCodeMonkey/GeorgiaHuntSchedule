@@ -15,6 +15,7 @@ import type {
 import type { AssistantStore } from './assistants.js';
 import type { DeviceStore } from './devices.js';
 import type { HomeShortcutStore } from './home-shortcut.js';
+import type { JobStore } from './jobs.js';
 import type { AreaHarvestStore, AntlerStore, HarvestStatStore } from './harvest.js';
 import type { BookletStore, CorpsStore, FeralHogStore, HuntStore } from './hunts.js';
 import type {
@@ -43,6 +44,7 @@ export * from './devices.js';
 export * from './harvest.js';
 export * from './home-shortcut.js';
 export * from './hunts.js';
+export * from './jobs.js';
 export * from './lands.js';
 export * from './social.js';
 export * from './trips.js';
@@ -92,6 +94,13 @@ export interface Stores {
   readonly lookups: LookupStore;
   readonly audit: AuditStore;
   readonly assistants: AssistantStore;
+  readonly jobs: JobStore;
+  /**
+   * Everything `work` writes through these stores is stored together, or none of it when it throws or the program ends. Only
+   * where nobody else uses this connection meanwhile (a command, or a job's own thread): `work` awaits, so another request's
+   * writes would join in. Nothing slow belongs inside: every other connection's writes wait for it.
+   */
+  atomically<T>(work: () => Promise<T>): Promise<T>;
   /**
    * Everything a page load asks about the signed-in user, in one call that reads their settings once. A trip that starts
    * by `startsBy` (absent = today) is on already.

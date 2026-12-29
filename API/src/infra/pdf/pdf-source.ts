@@ -44,7 +44,7 @@ export class PdfSource implements DocumentSource {
   }
 
   /** Positioned text for every page (cached). Pages without a text layer have no items. */
-  async pages(): Promise<readonly PageText[]> {
+  async pages(onPage?: (done: number, total: number) => void): Promise<readonly PageText[]> {
     if (this.textCache) return this.textCache;
 
     // pdf.js may detach the buffer it is given, so hand it a copy.
@@ -66,6 +66,7 @@ export class PdfSource implements DocumentSource {
         }
         result.push({ page: n, width: viewport.width, height: viewport.height, items });
         page.cleanup();
+        onPage?.(n, pdf.numPages);
       }
       this.textCache = result;
       return result;

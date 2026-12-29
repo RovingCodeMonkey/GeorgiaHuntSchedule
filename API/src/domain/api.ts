@@ -3,11 +3,6 @@ import { z } from 'zod';
 export const ExportFormatSchema = z.enum(['json', 'csv', 'xlsx']);
 export type ExportFormat = z.infer<typeof ExportFormatSchema>;
 
-export const ExtractQuerySchema = z.object({
-  format: ExportFormatSchema.default('xlsx'),
-});
-export type ExtractQuery = z.infer<typeof ExtractQuerySchema>;
-
 /** Parses "11-23,32-57" into a sorted, de-duplicated list of 1-based page numbers. */
 export const PageListSchema = z
   .string()
@@ -23,7 +18,7 @@ export const PageListSchema = z
 
 const booleanString = z.enum(['true', 'false']).transform((v) => v === 'true');
 
-/** multipart/form-data body for POST /api/extract. */
+/** multipart/form-data body for POST /api/admin/imports. */
 export const ExtractFormSchema = z.object({
   file: z
     .instanceof(File, { error: 'A PDF file is required in the "file" field' })
