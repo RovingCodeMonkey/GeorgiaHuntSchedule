@@ -198,25 +198,36 @@ const PHOTOS_MS = 10_000;
  * refused doesn't count: it can't go.
  */
 export async function stillWaiting(userId: string): Promise<'check-in' | 'message' | 'photo' | null> {
-  if ((await sendWaiting(userId)) > 0) {
+  const wordsWait = async (): Promise<'check-in' | 'message' | null> => {
+    if ((await sendWaiting(userId)) === 0) return null;
     const mine = (await waitingCheckIns()).filter((i) => i.user_id === userId && i.refused === null);
-    if (mine.length > 0) return mine.every(isMessage) ? 'message' : 'check-in';
-  }
+    if (mine.length === 0) return null;
+    return mine.every(isMessage) ? 'message' : 'check-in';
+  };
+  const words = await wordsWait();
+  if (words !== null) return words;
   const photosWait = async (): Promise<boolean> =>
     (await pendingPhotoUploads()).some((i) => i.userId === userId && i.error === null);
   if (!(await photosWait())) return null;
   await Promise.race([flushPhotoUploads(userId), new Promise((resolve) => setTimeout(resolve, PHOTOS_MS))]);
-  return (await photosWait()) ? 'photo' : null;
+  // Something may have been tapped while the photos went.
+  return (await wordsWait()) ?? ((await photosWait()) ? 'photo' : null);
 }
 
-/** After signing out: nothing personal stays on the phone, whatever this page believes is there. */
-export async function emptyPhone(userId: string): Promise<void> {
+/**
+ * After signing out: nothing personal stays on the phone, whatever this page believes is there. But a check-in that still waits
+ * was tapped since `stillWaiting` found none, here or in another tab: it stays for when its user signs in again, as "home safe"
+ * is never lost without a word. Resolves to whether there is one.
+ */
+export async function emptyPhone(userId: string): Promise<boolean> {
   const mine = (await waitingCheckIns()).filter((i) => i.user_id === userId);
-  await dropCheckIns(mine.map((i) => i.client_id));
+  const late = mine.filter((i) => i.refused === null && !isMessage(i));
+  await dropCheckIns(mine.filter((i) => !late.includes(i)).map((i) => i.client_id));
   const myUploads = (await pendingPhotoUploads()).filter((i) => i.userId === userId);
   await dropPhotoUploads(myUploads.map((i) => i.key));
   tellCheckInNews(null);
   dropUnsent();
   dropTripCaches();
   await dropCopies('all');
+  return late.length > 0;
 }

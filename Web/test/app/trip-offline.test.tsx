@@ -417,6 +417,70 @@ describe('signing out', () => {
     worker.remove();
   });
 
+  it('empties the phone when the sign-in did end and only the answer was lost', async () => {
+    useTripServer(() => onTrip(), sam({ phone_trips: [{ id: 5, rev: 3 }] }));
+    server.use(
+      http.post('*/api/auth/sign-out', () => {
+        server.use(meHandler());
+        return HttpResponse.error();
+      }),
+    );
+    const user = userEvent.setup();
+    renderAt('/trips');
+    await waitFor(async () => {
+      expect(await savedTrips()).toHaveLength(1);
+    });
+    await signOut(user);
+    expect(await screen.findByText(/signed out/i)).toBeInTheDocument();
+    expect(await savedTrips()).toEqual([]);
+    expect(screen.queryByText('You’re still signed in')).not.toBeInTheDocument();
+  });
+
+  it('waits for a check-in tapped while the photos went', async () => {
+    const blob = new Blob(['jpeg']);
+    const photo = { userId: SAM.id, tripId: 5, photoId: 8, thumb: blob, full: blob, attempts: 0, error: null };
+    useTripServer(() => onTrip());
+    server.use(
+      http.put('*/api/trips/5/photos/8', async () => {
+        await keepCheckIn(HOME_SAFE);
+        return HttpResponse.json({ photo: null });
+      }),
+      http.post('*/api/trips/:id/check-ins', () => HttpResponse.error()),
+    );
+    const user = userEvent.setup();
+    renderAt('/trips');
+    await screen.findByRole('button', { name: /^Account menu/ });
+    await keepPhotoUpload({ ...photo, key: '5/8' });
+    await signOut(user);
+    // No request to sign out went.
+    expect(await screen.findByText('A check-in is still waiting for signal')).toBeInTheDocument();
+    expect(await waitingCheckIns()).toHaveLength(1);
+  });
+
+  it('keeps a check-in tapped while the site ended the sign-in, and says so', async () => {
+    useTripServer(() => onTrip());
+    server.use(
+      http.post('*/api/auth/sign-out', async () => {
+        await keepCheckIn({ ...HOME_SAFE, client_id: 'words', said: { message: 'Bye' } });
+        await keepCheckIn(HOME_SAFE);
+        server.use(meHandler());
+        return HttpResponse.json({ success: true });
+      }),
+      // Nobody is signed in any more, whatever the page still believes.
+      http.post('*/api/trips/:id/check-ins', () => new HttpResponse(null, { status: 401 })),
+      http.post('*/api/trips/:id/messages', () => new HttpResponse(null, { status: 401 })),
+    );
+    const user = userEvent.setup();
+    renderAt('/trips');
+    await signOut(user);
+    expect(await screen.findByText('A check-in is still on this phone')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByRole('button', { name: /^Account menu/ })).not.toBeInTheDocument();
+    });
+    // For when Sam signs in again; the rest went.
+    expect((await waitingCheckIns()).map((i) => i.client_id)).toEqual([HOME_SAFE.client_id]);
+  });
+
   it('forgets what was half-written, also for the same user on this page', async () => {
     useTripServer(() => onTrip({ plans: [] }));
     server.use(

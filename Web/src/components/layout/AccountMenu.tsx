@@ -12,6 +12,7 @@ import {
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useLocation, useNavigate } from '@tanstack/react-router';
 import type { JSX } from 'react';
+import { api, unwrap } from '../../api/client';
 import { refreshMe, useMe } from '../../auth/session';
 import { showMarksLabel } from '../../marks/marks';
 import { useGoingCalendar } from '../../marks/useGoingCalendar';
@@ -67,12 +68,21 @@ function SignInButton(): JSX.Element {
   );
 }
 
+/** How long signing out waits to hear whether it happened after all. */
+const ASK_MS = 10_000;
+
 /** Ends this browser's sign-in; false when the site didn't say that it did. */
 async function endSession(): Promise<boolean> {
   try {
     // Loaded on demand: public pages never download the auth client.
     const { authClient } = await import('../../auth/client');
-    return (await authClient.signOut()).error === null;
+    if ((await authClient.signOut()).error === null) return true;
+  } catch {
+    // Maybe only the answer was lost.
+  }
+  try {
+    const me = await unwrap(api.me.$get({}, { init: { signal: AbortSignal.timeout(ASK_MS) } }));
+    return me.user === null;
   } catch {
     return false;
   }
@@ -127,7 +137,14 @@ export function AccountMenu(): JSX.Element | null {
       });
       return;
     }
-    await phone.emptyPhone(user.id);
+    if (await phone.emptyPhone(user.id)) {
+      notifications.show({
+        color: 'yellow',
+        autoClose: false,
+        title: 'A check-in is still on this phone',
+        message: 'You signed out before it went, so the others don’t have it. Sign in again to send it.',
+      });
+    }
     if (useUiStore.getState().pushFor !== null) await (await import('../../notify/browserPush')).forgetHere();
     await refreshMe(queryClient);
     // Drop anything fetched with the old session (admin data, account settings, marks, friends, personal searches).

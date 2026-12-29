@@ -118,6 +118,15 @@ describe('when the site refuses one that waited', () => {
     expect(waitedTooLong(message, new Date('2027-01-06T17:00:00Z'))).toBe(false);
     expect(waitedTooLong(message, new Date('2027-01-07T17:00:00Z'))).toBe(true);
     expect(waitedTooLong(item(), new Date('2027-01-07T17:00:00Z'))).toBe(false);
+    // Never more than a month after it was written, however far away the trip is.
+    const nextYear = messageKeptUntil(
+      trip({ from: '2027-11-01', to: '2027-11-05', me: { ...trip().me, to: null } }),
+      NOW,
+    );
+    expect(nextYear).toBe('2027-11-13T00:00:00.000Z');
+    const early = item({ said: { message: 'I bring the stove' }, until: nextYear });
+    expect(waitedTooLong(early, new Date('2027-01-20T12:00:00Z'))).toBe(false);
+    expect(waitedTooLong(early, new Date('2027-01-27T23:12:00Z'))).toBe(true);
     // Written after that it has a day; a week for someone still out.
     const late = new Date('2027-01-20T12:00:00Z');
     expect(messageKeptUntil(trip(), late)).toBe('2027-01-21T12:00:00.000Z');
