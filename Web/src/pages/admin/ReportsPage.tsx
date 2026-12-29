@@ -1,13 +1,4 @@
-import {
-  Badge,
-  Button,
-  Group,
-  Modal,
-  Paper,
-  SegmentedControl,
-  Stack,
-  Text,
-} from '@mantine/core';
+import { Badge, Button, Group, Modal, Paper, SegmentedControl, Stack, Text } from '@mantine/core';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState, type JSX } from 'react';
 import { adminWrites, useReports, type AdminReportDto, type AdminReportPhotoDto } from '../../admin/api';
@@ -15,6 +6,7 @@ import { saved, whenLabel } from '../../admin/format';
 import { AdminPageHeader, ErrorAlert, QueryView } from '../../admin/ui';
 import { can, useMe } from '../../auth/session';
 import { AnchorLink } from '../../components/AnchorLink';
+import { NearbyReports } from './NearbyReports';
 
 type FilterStatus = 'open' | 'all' | 'removed' | 'dismissed';
 
@@ -31,8 +23,8 @@ const reportPhotoUrl = (reportId: number, photoId: number, size: 'thumb' | 'full
 
 /**
  * Staff moderation page for reported trip messages. Shows ONLY the reported message, its attached photo(s), and the
- * report reason — never the trip's name, dates, plans, check-ins, other messages, or members. Opening this page is
- * recorded in the change history.
+ * report reason — never the trip's name, dates, plans, check-ins, other messages, or members. Reported nearby
+ * requests come below. Opening this page is recorded in the change history.
  */
 export function ReportsPage(): JSX.Element {
   const me = useMe().data?.user;
@@ -82,7 +74,7 @@ export function ReportsPage(): JSX.Element {
     <Stack gap="md">
       <AdminPageHeader
         title="Reported messages"
-        description="Only the reported message and its photo appear here. Staff see nothing else of a trip. Opening this page is recorded in the change history."
+        description="Only the reported message and its photo appear here, and what a reported nearby request showed. Staff see nothing else of a trip. Opening this page is recorded in the change history."
       />
       <Group justify="space-between" gap="sm" wrap="wrap">
         <SegmentedControl
@@ -255,6 +247,9 @@ export function ReportsPage(): JSX.Element {
           )
         }
       </QueryView>
+
+      {/* A nearby request is never removed, only dismissed. */}
+      {status !== 'removed' && <NearbyReports status={status} canResolve={canResolve} />}
 
       <Modal
         opened={confirmRemove !== null}

@@ -68,7 +68,7 @@ export function AskSheet({
 
   return (
     <TripSheet
-      title={`Ask other groups near ${preview?.area_label ?? 'the area'}`}
+      title={`Ask other groups near ${preview?.area_label || 'the area'}`}
       onClose={onClose}
       footer={
         <>

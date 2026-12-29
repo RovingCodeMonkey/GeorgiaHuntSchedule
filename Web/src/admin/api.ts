@@ -9,6 +9,8 @@ import type {
   AdminLandChangeDto,
   AdminLandChangesResponse,
   AdminHuntSearchResponse,
+  AdminNearbyReportDto,
+  AdminNearbyReportsResponse,
   AdminOverview,
   AdminReportCountResponse,
   AdminReportDto,
@@ -53,6 +55,7 @@ export type {
   AdminHuntDto,
   AdminLandChangeDto,
   AdminLandChangesResponse,
+  AdminNearbyReportDto,
   AdminOverview,
   AdminReportCountResponse,
   AdminReportDto,
@@ -261,6 +264,13 @@ export function useReports(status: 'open' | 'removed' | 'dismissed' | 'all'): Us
   });
 }
 
+export function useNearbyReports(status: 'open' | 'dismissed' | 'all'): UseQueryResult<AdminNearbyReportsResponse> {
+  return useQuery({
+    queryKey: ['admin', 'reports', 'nearby', status],
+    queryFn: () => unwrap(api.admin.reports.nearby.$get({ query: { status } })),
+  });
+}
+
 export function useUserSessions(userId: string | null): UseQueryResult<readonly ManagedSession[]> {
   return useQuery({
     queryKey: ['admin', 'users', userId, 'sessions'],
@@ -465,9 +475,10 @@ export const adminWrites = {
   enableUser: (userId: string) => unwrap(api.admin.users[':id'].enable.$post({ param: { id: userId } })),
   signOutUser: (userId: string) => unwrap(api.admin.users[':id'].sessions.$delete({ param: { id: userId } })),
   deleteUser: (userId: string) => unwrap(api.admin.users[':id'].$delete({ param: { id: userId } })),
-  removeReportedMessage: (reportId: number) =>
-    unwrap(api.admin.reports[':id'].remove.$post({ param: id(reportId) })),
+  removeReportedMessage: (reportId: number) => unwrap(api.admin.reports[':id'].remove.$post({ param: id(reportId) })),
   dismissReport: (reportId: number) => unwrap(api.admin.reports[':id'].dismiss.$post({ param: id(reportId) })),
+  dismissNearbyReport: (reportId: number) =>
+    unwrap(api.admin.reports.nearby[':id'].dismiss.$post({ param: id(reportId) })),
   deleteShapes: (landId: number, version: number, source: string) =>
     unwrap(
       api.admin['public-lands'][':id'].geometries.$delete({

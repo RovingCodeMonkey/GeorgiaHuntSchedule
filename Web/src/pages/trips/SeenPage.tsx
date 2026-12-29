@@ -114,11 +114,12 @@ export function SeenPage(): JSX.Element {
           json: { reason: reportReason.trim() },
         }),
       );
+      setAsk({ ...ask, reported: true });
       setReportOpen(false);
       setReportReason('');
       notifications.show({
         color: 'green',
-        message: 'Report sent. We emailed the account owner a link to stop this request.',
+        message: 'Report sent. We emailed the account owner a link to stop this request, and staff will look at it.',
       });
     } catch (err) {
       notifications.show({
@@ -273,19 +274,25 @@ export function SeenPage(): JSX.Element {
               . This site can’t call for you.
             </Text>
 
-            <Group justify="flex-start">
-              <Button
-                variant="subtle"
-                color="gray"
-                size="xs"
-                leftSection={<IconFlag size={14} />}
-                onClick={() => {
-                  setReportOpen(true);
-                }}
-              >
-                Report this request
-              </Button>
-            </Group>
+            {ask.reported ? (
+              <Text size="sm" c="dimmed">
+                You reported this request.
+              </Text>
+            ) : (
+              <Group justify="flex-start">
+                <Button
+                  variant="subtle"
+                  color="gray"
+                  size="xs"
+                  leftSection={<IconFlag size={14} />}
+                  onClick={() => {
+                    setReportOpen(true);
+                  }}
+                >
+                  Report this request
+                </Button>
+              </Group>
+            )}
           </Stack>
 
           <Modal
@@ -297,7 +304,8 @@ export function SeenPage(): JSX.Element {
           >
             <Stack gap="md">
               <Alert color="yellow" icon={<IconAlertTriangle size={18} />}>
-                Reporting notifies the account owner right away with a link to stop this request.
+                Reporting emails the account owner a link to stop this request, and shows staff the request and your
+                reason.
               </Alert>
               <Textarea
                 label="Why are you reporting this request?"
