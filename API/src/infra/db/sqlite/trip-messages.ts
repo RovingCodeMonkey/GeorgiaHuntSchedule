@@ -2,7 +2,7 @@
  * Trip conversation messages, removal, and per-person read cursor (`seen_rev`).
  * Personal data, never audited. `sayTx` is reused by both HTTP (`POST /messages`) and PR 2's WebSocket handler.
  */
-import { and, eq, ne, sql } from 'drizzle-orm';
+import { and, eq, gte, ne, sql } from 'drizzle-orm';
 import { ConflictError, ForbiddenError, NotFoundError } from '../../../domain/errors.js';
 import type { TripPhotoState } from '../../../domain/photos.js';
 import type { MessageInput } from '../../../domain/stores.js';
@@ -66,10 +66,11 @@ export function sayTx(
   const photos = insertPhotoSlotsTx(tx, state.id, id, userId, input.photos ?? [], now);
 
   tx.update(trips).set({ rev }).where(eq(trips.id, state.id)).run();
-  // Sender has seen their own message immediately.
+  // The sender has seen their own message, but not what others wrote meanwhile: one that waited on the phone can go while
+  // nobody looks, and what counts as seen gets no notification.
   tx.update(tripMembers)
-    .set({ seenRev: sql`max(${tripMembers.seenRev}, ${rev})` })
-    .where(and(eq(tripMembers.tripId, state.id), eq(tripMembers.userId, userId)))
+    .set({ seenRev: rev })
+    .where(and(eq(tripMembers.tripId, state.id), eq(tripMembers.userId, userId), gte(tripMembers.seenRev, state.rev)))
     .run();
 
   const deliverAfter = new Date(received.getTime() + MESSAGE_NOTICE_HOLD_MS).toISOString();

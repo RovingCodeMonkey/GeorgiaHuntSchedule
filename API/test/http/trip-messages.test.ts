@@ -118,7 +118,14 @@ describe('trip conversation messages', () => {
     const today = at(0).slice(0, 10);
     ({ id: tripId } = await ctx.stores.trips.create(
       sam.userId,
-      { name: 'Lake weekend', from: today, to: at(2 * DAY).slice(0, 10), hunts: [], invite: [dale.userId, marcus.userId], note: '' },
+      {
+        name: 'Lake weekend',
+        from: today,
+        to: at(2 * DAY).slice(0, 10),
+        hunts: [],
+        invite: [dale.userId, marcus.userId],
+        note: '',
+      },
       today,
     ));
     await ctx.stores.trips.setMe(tripId, dale.userId, { status: 'going' });
@@ -201,6 +208,23 @@ describe('trip conversation messages', () => {
     const afterMute = await trip(sam);
     expect(afterMute.rev).toBe(before.rev);
     expect(afterMute.muted).toBe(true);
+  });
+
+  it('takes a sender’s own message for seen, never what others wrote before it: that still notifies', async () => {
+    await say(dale, 'Truck is stuck, need a hand');
+    // Sam's phone sends one that waited for signal, with nobody looking at it.
+    await say(sam, 'Running late');
+    expect((await trip(sam)).unread).toBe(1);
+    go(10 * SECOND);
+    await flush();
+    const toSam = pusher.sent.filter((p) => p.to === 'sam-phone').map((p) => p.message.body);
+    expect(toSam).toEqual(['dale: Truck is stuck, need a hand']);
+
+    // Caught up, Sam's own next one counts as seen.
+    await as(sam, `${path()}/seen`, { method: 'PUT', json: { rev: (await trip(sam)).rev } });
+    await say(sam, 'On my way');
+    const now = await trip(sam);
+    expect(now).toMatchObject({ unread: 0, me: { seen_rev: now.rev } });
   });
 
   it('keeps messages out of followers views', async () => {

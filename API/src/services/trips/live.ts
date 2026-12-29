@@ -195,6 +195,11 @@ export function createTripLiveHub(options: TripLiveHubOptions): TripLiveHub {
     }
   };
 
+  /** To one user's own pages on the trip. */
+  const sendToOwn = (tripId: number, userId: string, frame: ServerLiveFrame): void => {
+    for (const conn of [...(byTrip.get(tripId) ?? [])]) if (conn.userId === userId) send(conn, frame);
+  };
+
   const onlineUsers = (tripId: number): string[] => {
     const set = byTrip.get(tripId);
     if (!set) return [];
@@ -333,7 +338,13 @@ export function createTripLiveHub(options: TripLiveHubOptions): TripLiveHub {
           ready: p.ready,
         })),
       };
-      broadcast(conn.tripId, { type: 'message', event, rev: saved.rev });
+      broadcast(conn.tripId, { type: 'message', event, rev: saved.rev }, conn.userId);
+      sendToOwn(conn.tripId, conn.userId, {
+        type: 'message',
+        event,
+        rev: saved.rev,
+        client_id: frame.client_id,
+      });
     } catch (error) {
       if (error instanceof NotFoundError || error instanceof ForbiddenError) {
         safeClose(conn, WS_CLOSE.notOnTrip, 'No longer on trip');
