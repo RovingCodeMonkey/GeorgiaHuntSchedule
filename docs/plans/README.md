@@ -17,8 +17,8 @@ Completed waves (Phase 0 #1–#6, Phase 1 #1–#9, Phase 2 #1–#7, AI/MCP build
 Trips Stages 1–4 + Home Safe) have been removed from the active roadmap and live in
 [`docs/history/`](../history/README.md).
 
-Every plan with a migration takes the number after the last file in `API/drizzle/sqlite` when it is built (currently
-`0055` after `0054_nearby_asks.sql`).
+Every plan with a migration takes the number after the last file in `API/drizzle/sqlite` when it is built (`0056` on
+Dec 29, 2026), with its snapshot and journal line (`scripts/migrations.test.mjs`).
 
 ### Now, by the owner (waiting on these costs time later)
 
@@ -34,11 +34,7 @@ Every plan with a migration takes the number after the last file in `API/drizzle
 Added Dec 27, 2026 from the full architecture, security, UX, and live Playwright review. Do these **before the first live
 deploy or announcing Trips**:
 
-1. [Security review skill, trust-boundary rules, and automated CI ratchets](2026-12-security-review-ratchets.md) (two PRs, no
-   migration): PR 1 (`chore/security-review-gates`) is built, so its path-scoped `security-boundaries.md` rules,
-   `/security-review` skill, and updated `review-checklist` / `build-plan` / `ship-pr` gates are in place; build PR 2
-   (`chore/security-ratchet-guards`, `Opus, medium` / `Orchestrator (Neon)`) next, now that the hardening it waited for is
-   done, to lock in automated rate-limit, sign-out cleanup, Drizzle snapshot, ops-doc env, and abuse-matrix tests.
+1. Built: the [security review skill, trust-boundary rules and CI ratchets](../history/2026-12-security-review-ratchets.md).
 2. [Every trip request that changes something names its user](2026-12-trip-requests-name-their-user.md)
    (`fix/trip-requests-name-user`, no migration, `Opus, high` / `Neon, high`): on a shared computer, a tap on a page left open
    goes out as whoever is signed in by then.
@@ -132,7 +128,8 @@ How to choose them, what to do when a choice proves too weak, and the lessons so
 that names none, or whose two lines come from different levels.
 
 A `Careful` or `Critical` plan (`Opus, high`, or `Neon, high` and up) also has a `## Abuse and failure cases` section: who could
-misuse the feature or what could go wrong, and what must happen instead. The PR that builds it tests every case listed for it.
+misuse the feature or what could go wrong, and what must happen instead. The PR that builds it tests every case listed for it. `npm run check:docs` fails while a plan that can be
+built has none (`scripts/plan-abuse-cases.test.mjs`); one marked `later:` may still wait.
 
 ## Work left for later
 

@@ -44,5 +44,8 @@ prefixes, a flag on the screen, a header to skip on) misses the next case that i
   dimensions), or use a proven decoder with a pixel limit (for example `sharp` with `limitInputPixels`). Test what the worst
   file costs too (pieces, writes, steps), not only what is refused: 1.5 MB of fill bytes once took 20 s of CPU.
 - **Tests:** a change here has a test for what must be **refused**, not only for what works. It fails without the change.
+- **Two tests list everything by themselves:** `API/test/http/rate-limit-inventory.test.ts` (every address has a limit before
+  sign-in) and `Web/test/app/sign-out-storage.test.tsx` (every database and cache is empty after signing out). When a new one
+  fails there, fix it. An exception needs its reason beside it, and the owner hears of it in the PR.
 
 Before merging a change to these files, run the `security-review` skill in a fresh session (`ship-pr` says how).

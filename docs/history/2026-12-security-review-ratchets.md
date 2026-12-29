@@ -1,16 +1,27 @@
-<!-- plan
-index: Security review skill, trust-boundary rules, and automated CI ratchets
-status: In progress
-next: PR 1 is built; build PR 2 (`chore/security-ratchet-guards`), as the ops-docs and both hardening PRs it waited for are done
-mockups: no
-build: Opus, medium
-gemini: Orchestrator (Neon)
--->
-
 # Security review skill, trust-boundary rules, and automated CI ratchets
 
-Status: **In progress** (Dec 28, 2026). Priority 1 (two PRs, no migration). PR 1, the rules and the `/security-review` skill, is
-built, so they protect the Priority 1 hardening PRs; PR 2 locks in the automated CI ratchet tests right after those fixes merge.
+Status: **Done** (Dec 29, 2026), in two PRs without a migration: #270 (the rules and the `/security-review` skill) and
+`chore: guard the security rules with tests` (the CI ratchets).
+
+> Historical record, kept for the reasoning. The current rules are in
+> [the security boundary rules](../../.claude/rules/security-boundaries.md), [the request rules](../../.claude/rules/api-http.md) and
+> [the plans' README](../plans/README.md#a-model-and-effort-for-each-pr).
+
+## How PR 2 differed
+
+- **The rate-limit test found a gap, closed in the same PR:** `/api/auth/*` had only Better Auth's limits, which count each path
+  apart. Someone who made up a new path every time was never refused, and left a row in the database with each. Those addresses
+  now have the public limit too, with a count of their own.
+- **Staff addresses** (`/api/admin/*`) have no limit per address, as before: they refuse everyone but staff first, and staff changes
+  are counted per user. The test names that and the few public addresses without a limit, each with its reason.
+- **The sign-out test runs the real thing:** it fills every database and cache, signs out in the app's own menu, and gives the page's
+  messages to the real service worker. It covers all of `Web/src`, not only the two folders the plan names.
+- **Migrations:** also that each snapshot was made from the one before, and that the journal's times go up, as a migration older than
+  the last one that ran is skipped without a word.
+- **GitHub's settings:** every workflow's secrets and variables, not only the deploy's, and both ways, so a row whose setting is gone
+  doesn't stay either.
+- **Abuse cases** are checked in a file of their own, `scripts/plan-abuse-cases.test.mjs`. The only plan without them was
+  [staff imports as background jobs](../plans/2026-12-staff-background-jobs.md), which has them now.
 
 ## Why this exists
 

@@ -69,9 +69,12 @@ export function createApp(deps: AppDeps): Hono<AppEnv> {
   app.use('/api/trips/:tripId/photos/:photoId', bodyAndTimeout(MAX_PHOTO_BYTES, PHOTO_UPLOAD_TIMEOUT_MS));
   app.use('/api/*', except(['/api/admin/*', '/api/trips/:tripId/photos/:photoId'], publicBodyAndTimeout()));
 
-  // Public limits per client address (Better Auth limits its own endpoints; staff have theirs).
+  // Public limits per client address (staff have theirs).
   const { requestsPerMinute, exportsPerMinute } = deps.config.publicLimits;
   app.use('/api/*', except(['/api/admin/*', '/api/auth/*'], publicRateLimit(requestsPerMinute)));
+  // An allowance of its own, on top of Better Auth's limits: those count each path apart, so a new made-up path every time
+  // was never refused, and each one left a row in the database.
+  app.use('/api/auth/*', publicRateLimit(requestsPerMinute));
   app.use(
     '/api/hunts/export',
     rateLimit({
