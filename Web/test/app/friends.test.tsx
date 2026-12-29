@@ -154,7 +154,14 @@ describe('Account page friend settings', () => {
       http.put('*/api/me/profile', async ({ request }) => {
         const body = await request.json();
         saved.push(body);
-        return HttpResponse.json({ ...(body as object), phone: '+14045551234' });
+        return HttpResponse.json({
+          share_marks: true,
+          email_notices: true,
+          allow_nearby_asks: false,
+          receive_nearby_asks: false,
+          ...(body as object),
+          phone: '+14045551234',
+        });
       }),
     );
     const user = userEvent.setup();
@@ -166,16 +173,16 @@ describe('Account page friend settings', () => {
     await user.click(within(section).getByRole('button', { name: 'Save friend settings' }));
 
     await waitFor(() => {
-      expect(saved).toEqual([
-        {
-          phone: '404 555 1234',
-          findable_by_name: true,
-          share_marks: true,
-          email_notices: true,
-          allow_nearby_asks: false,
-          receive_nearby_asks: false,
-        },
-      ]);
+      // What was changed, and nothing else.
+      expect(saved).toEqual([{ phone: '404 555 1234', findable_by_name: true }]);
+    });
+
+    // The phone comes back in another spelling: left as it stands, it isn't sent again.
+    expect(await within(section).findByDisplayValue('(404) 555-1234')).toBeInTheDocument();
+    await user.click(within(section).getByRole('switch', { name: /^Share my Interested/ }));
+    await user.click(within(section).getByRole('button', { name: 'Save friend settings' }));
+    await waitFor(() => {
+      expect(saved[1]).toEqual({ share_marks: false });
     });
   });
 

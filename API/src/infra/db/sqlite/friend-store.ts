@@ -335,21 +335,27 @@ export class SqliteFriendStore implements FriendStore {
     return settle(() => profileOf(this.db, userId));
   }
 
-  setProfile(userId: string, profile: FriendProfile): Promise<FriendProfile> {
+  setProfile(
+    userId: string,
+    changes: { readonly [K in keyof FriendProfile]?: FriendProfile[K] | undefined },
+  ): Promise<FriendProfile> {
     return settle(() => {
+      // Drizzle leaves out what is undefined.
       const values = {
-        phone: profile.phone,
-        findableByName: profile.findableByName,
-        shareMarks: profile.shareMarks,
-        emailNotices: profile.emailNotices,
-        allowNearbyAsks: profile.allowNearbyAsks,
-        receiveNearbyAsks: profile.receiveNearbyAsks,
+        phone: changes.phone,
+        findableByName: changes.findableByName,
+        shareMarks: changes.shareMarks,
+        emailNotices: changes.emailNotices,
+        allowNearbyAsks: changes.allowNearbyAsks,
+        receiveNearbyAsks: changes.receiveNearbyAsks,
       };
-      this.db
-        .insert(userSettings)
-        .values({ userId, ...values })
-        .onConflictDoUpdate({ target: userSettings.userId, set: values })
-        .run();
+      if (Object.values(values).some((v) => v !== undefined)) {
+        this.db
+          .insert(userSettings)
+          .values({ userId, ...values })
+          .onConflictDoUpdate({ target: userSettings.userId, set: values })
+          .run();
+      }
       return profileOf(this.db, userId);
     });
   }

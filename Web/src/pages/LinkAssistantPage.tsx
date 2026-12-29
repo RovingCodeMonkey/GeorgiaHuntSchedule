@@ -52,11 +52,13 @@ interface LinkRequest {
 function linkRequest(search: string): LinkRequest | null {
   const oauthQuery = buildSignedOAuthQuery(search);
   if (oauthQuery === null) return null;
-  // Read from the signed part only: anyone can add a client of their own beside it.
+  // The signature says which names it covers, not how often each may stand there: with a second client put in front,
+  // the page would name that one. So each at most once.
   const signed = new URLSearchParams(oauthQuery);
-  const clientId = signed.get('client_id') ?? '';
-  if (clientId === '') return null;
-  const exp = Number(signed.get('exp') ?? '');
+  const [clientId, ...otherClients] = signed.getAll('client_id');
+  const [until, ...otherTimes] = signed.getAll('exp');
+  if (!clientId || otherClients.length > 0 || otherTimes.length > 0) return null;
+  const exp = Number(until ?? '');
   return { clientId, oauthQuery, expiresAt: exp > 0 ? exp * 1000 : null };
 }
 
