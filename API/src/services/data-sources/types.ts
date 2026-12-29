@@ -29,6 +29,7 @@ import type {
 } from '../../domain/seed.js';
 import type { TurkeySource } from '../../domain/county-harvest.js';
 import type { AuditActor, Stores } from '../../domain/stores.js';
+import type { PageText } from '../../domain/text.js';
 import type { WmaInfoSource } from '../../domain/wma-info.js';
 import type { Logger } from '../../lib/logger.js';
 import type { BuildOutlines } from '../land-outlines.js';
@@ -52,6 +53,8 @@ export interface DataSourceDeps {
   readonly landOutlineSource: LandOutlineSource | null;
   /** Matches them to our lands in a thread (the server); absent or null: here (commands, start-up, unit tests). */
   readonly buildOutlines?: BuildOutlines | null;
+  /** The text of a PDF staff uploaded, read in a thread (the server); absent or null: here (commands, unit tests). */
+  readonly readPdf?: ((bytes: Uint8Array) => Promise<readonly PageText[]>) | null;
   /** The committed land outlines and designated areas; null: no seed files (unit tests). */
   readonly landShapeSeeds: LandShapesSeedFiles | null;
   readonly landAreaSeeds: LandAreasSeedFiles | null;

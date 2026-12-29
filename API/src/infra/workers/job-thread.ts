@@ -3,14 +3,17 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 import { setFlagsFromString } from 'node:v8';
 import { Worker } from 'node:worker_threads';
-import { JobStoppedError } from '../../domain/errors.js';
+import { JobStoppedError, PdfError } from '../../domain/errors.js';
 import { SERVER_RESTARTED } from '../../domain/jobs.js';
 import type { Logger } from '../../lib/logger.js';
-import type { JobTask, JobTaskResult, JobTaskRunner } from '../../services/job-tasks.js';
+import { taskRunningError, type JobTask, type JobTaskResult, type JobTaskRunner } from '../../services/job-tasks.js';
 import type { JobWorkerConfig, JobWorkerData, JobWorkerReply } from './job-worker.js';
 
 /** From a task's start. A booklet takes one to three minutes; the AI's slow free tier can add several. */
 export const JOB_TIMEOUT_MS = 30 * 60_000;
+/** A person waits for this one. DNR's summary takes about a second. */
+export const PDF_TEXT_TIMEOUT_MS = 30_000;
+const timeoutOf = (task: JobTask): number => (task.type === 'pdf-text' ? PDF_TEXT_TIMEOUT_MS : JOB_TIMEOUT_MS);
 
 /**
  * A task that needs more ends alone, instead of the container running out for everyone. Measured (Dec 2026): the 2026
@@ -37,6 +40,7 @@ const STOP_WAIT_MS = 10_000;
 export interface JobThreadOptions {
   readonly config: JobWorkerConfig;
   readonly logger: Logger;
+  /** Instead of the task's own limit (tests). */
   readonly timeoutMs?: number;
   readonly memoryBytes?: number;
   /** The server's memory in bytes, replaced in tests. */
@@ -52,14 +56,27 @@ export interface JobThreadOptions {
 export class JobThread implements JobTaskRunner {
   private last: Promise<unknown> = Promise.resolve();
   private stopRunning: ((reason: JobStoppedError) => Promise<void>) | null = null;
+  /** The running task's type, then those waiting. */
+  private readonly unfinished: JobTask['type'][] = [];
   private closed = false;
 
   constructor(private readonly options: JobThreadOptions) {}
 
   run<T extends JobTask>(task: T): Promise<JobTaskResult<T>> {
-    const mine = this.last.then(() => this.start(task));
+    this.unfinished.push(task.type);
+    const mine = this.last
+      .then(() => this.start(task))
+      .finally(() => {
+        this.unfinished.shift();
+      });
     this.last = mine.catch(() => undefined);
     return mine as Promise<JobTaskResult<T>>;
+  }
+
+  async runNow<T extends JobTask>(task: T): Promise<JobTaskResult<T>> {
+    const [running] = this.unfinished;
+    if (running) throw taskRunningError(running);
+    return this.run(task);
   }
 
   async close(): Promise<void> {
@@ -96,10 +113,13 @@ export class JobThread implements JobTaskRunner {
         });
       this.stopRunning = stop;
 
-      const timer = setTimeout(() => {
-        logger.warn('job task took too long', { task: task.type });
-        void stop(new JobStoppedError('This took too long, so it was stopped. Is it the right file?'));
-      }, this.options.timeoutMs ?? JOB_TIMEOUT_MS);
+      const timer = setTimeout(
+        () => {
+          logger.warn('job task took too long', { task: task.type });
+          void stop(new JobStoppedError('This took too long, so it was stopped. Is it the right file?'));
+        },
+        this.options.timeoutMs ?? timeoutOf(task),
+      );
       const memoryTimer = setInterval(() => {
         const used = memoryUsed();
         most = Math.max(most, used);
@@ -111,7 +131,7 @@ export class JobThread implements JobTaskRunner {
       worker.on('message', (reply: JobWorkerReply) => {
         void end(() => {
           if ('done' in reply) resolve(reply.done);
-          else reject(new JobStoppedError(reply.failed));
+          else reject(reply.badPdf ? new PdfError(reply.failed) : new JobStoppedError(reply.failed));
         });
       });
       // A crash reports 'error', then 'exit'.

@@ -63,6 +63,9 @@ Staff work that takes minutes never waits in a request (`domain/jobs.ts`, `servi
   - A page or an image over 16 million pixels isn't drawn (`infra/pdf/page-pictures.ts`).
   - `test/infra/workers/job-thread.test.ts` holds `GET /health` under 100 ms while a booklet is read.
   - The land outlines' requests stay on the main thread, with the client that paces them; `buildOutlines` goes to the thread, for the nightly check too (which is no job).
+- **An uploaded bear summary is no job:** staff wait for its preview, so the request waits for the thread (`StaffJobs.readPdf`, task `pdf-text`, no database).
+  - It never waits behind another task (`runNow`): `409` says what is running, as two threads together could need more memory than the server has. A job started meanwhile waits for it.
+  - It ends after `PDF_TEXT_TIMEOUT_MS` (30 seconds) or at the memory limits above, with `503 JOB_STOPPED`. A file that isn't a PDF is refused before a thread starts; one that can't be read, or has more than `PDF_TEXT_LIMITS`, answers `422 PDF_INVALID`.
 - **All or nothing:** what an import stores is one transaction (`Stores.atomically`), with the job's `done` in it, so a thread stopped halfway leaves the hunts as they were. It holds the database about 2 seconds for a whole booklet; another write waits (5 s at most, then it fails), and the server's waiting stops every answer. `lockedMs` in the log's `import stored` line is that time.
 - **A stop or a crash** ends every job as `failed` ("The server restarted…"), at the stop and again at the next start (`recover`). None starts again by itself.
 - **Files** (`infra/data/job-files.ts`) are in `.jobs` under `SOURCE_ARCHIVE_DIR`, named by the job's number: the upload until its job ends, the rows until the job is deleted, `JOB_KEEP_DAYS` (14) after it ended (the daily `old-jobs` task, which also clears files without a job).

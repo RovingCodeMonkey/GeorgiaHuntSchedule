@@ -20,6 +20,8 @@ export function adminErrorMessage(error: unknown): string {
     case 'CONFLICT':
     case 'VALIDATION_FAILED':
     case 'VERIFICATION_FAILED':
+    case 'PDF_INVALID':
+    case 'JOB_STOPPED':
     case 'NOT_FOUND':
     case 'NETWORK':
       return error.message;

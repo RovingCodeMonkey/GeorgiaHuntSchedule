@@ -3,21 +3,31 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Worker } from 'node:worker_threads';
-import { PDFDocument } from 'pdf-lib';
+import { PDFDocument, StandardFonts } from 'pdf-lib';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../../../src/app.js';
 import { loadConfig } from '../../../src/config/env.js';
 import { georgiaProfile } from '../../../src/config/profiles/georgia.js';
+import { ConflictError, JobStoppedError, PdfError } from '../../../src/domain/errors.js';
 import { SERVER_RESTARTED, isUnfinished, type Job } from '../../../src/domain/jobs.js';
+import { MAX_SOURCE_UPLOAD_BYTES } from '../../../src/domain/data-sources.js';
 import type { PublishedLandShapes } from '../../../src/domain/land-outlines.js';
 import type { Stores } from '../../../src/domain/stores.js';
 import { folderJobFiles, jobFilesDir, type JobFiles } from '../../../src/infra/data/job-files.js';
 import { createStores } from '../../../src/infra/db/index.js';
-import { JobThread, startJobWorker, type JobThreadOptions } from '../../../src/infra/workers/job-thread.js';
+import { PdfSource } from '../../../src/infra/pdf/pdf-source.js';
+import {
+  JobThread,
+  PDF_TEXT_TIMEOUT_MS,
+  startJobWorker,
+  type JobThreadOptions,
+} from '../../../src/infra/workers/job-thread.js';
 import type { JobWorkerConfig } from '../../../src/infra/workers/job-worker.js';
 import { createLogger } from '../../../src/lib/logger.js';
+import { PDF_TEXT_LIMITS } from '../../../src/services/job-tasks.js';
 import { StaffJobs } from '../../../src/services/jobs.js';
 import { outlineBuildOf } from '../../../src/services/land-outlines.js';
+import { summaryPdf } from '../../helpers/bear-pdf.js';
 import { miniBooklet, sha256Of } from '../../helpers/booklet-pdf.js';
 import { resultOf } from '../../helpers/jobs.js';
 import { listAll } from '../../helpers/stores.js';
@@ -29,6 +39,17 @@ const importOptions = {
 };
 /** Failures are what these tests are about: they would only fill the output. */
 const quiet = { ...createLogger('error'), warn: () => undefined, error: () => undefined };
+const endless = (): Worker => new Worker('for (;;) {}', { eval: true });
+
+/** One page that writes a word this many times: a small file, as the repeats are compressed. */
+async function wordyPdf(words: number): Promise<Uint8Array> {
+  const doc = await PDFDocument.create();
+  const page = doc.addPage();
+  const font = page.node.newFontDictionary('F', (await doc.embedFont(StandardFonts.Helvetica)).ref);
+  const ops = `BT ${font.toString()} 8 Tf ${'1 0 0 1 9 9 Tm (word) Tj 1 0 0 1 9 700 Tm (word) Tj '.repeat(words / 2)}ET`;
+  page.node.addContentStream(doc.context.register(doc.context.flateStream(ops)));
+  return doc.save();
+}
 
 describe('JobThread', { timeout: 60_000 }, () => {
   let dir: string;
@@ -75,6 +96,27 @@ describe('JobThread', { timeout: 60_000 }, () => {
     return job;
   };
 
+  /** Asks `GET /health` for as long as something goes on: the server's own thread must be free for it. */
+  const keepsAnswering = async (goesOn: () => Promise<boolean>): Promise<void> => {
+    const app = createApp({
+      config: loadConfig({ LLM_PROVIDER: 'none' }),
+      logger: createLogger('error'),
+      profile: georgiaProfile,
+      llm: null,
+      stores,
+    });
+    const waits: number[] = [];
+    do {
+      const due = performance.now() + 50;
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect((await app.request('/health')).status).toBe(200);
+      waits.push(performance.now() - due);
+    } while (await goesOn());
+    expect(waits.length).toBeGreaterThan(5);
+    // Of the answers, 19 in 20: this computer may be busy with other tests, the server's own thread may not.
+    expect(waits.sort((a, b) => a - b)[Math.floor(waits.length * 0.95)]).toBeLessThan(100);
+  };
+
   it('imports a booklet in its own thread: hunts, pictures, backup, history and rows', async () => {
     const pdf = await miniBooklet();
     const before = await stores.dataVersion();
@@ -94,31 +136,16 @@ describe('JobThread', { timeout: 60_000 }, () => {
     const one = await PDFDocument.load(await miniBooklet());
     const many = await PDFDocument.create();
     for (const page of await many.copyPages(one, Array<number>(60).fill(0))) many.addPage(page);
-    const app = createApp({
-      config: loadConfig({ LLM_PROVIDER: 'none' }),
-      logger: createLogger('error'),
-      profile: georgiaProfile,
-      llm: null,
-      stores,
-    });
     const jobs = staffJobs();
     const { id } = await start(jobs, await many.save());
-    const waits: number[] = [];
     const steps = new Set<string>();
-    for (;;) {
-      const due = performance.now() + 50;
-      await new Promise((resolve) => setTimeout(resolve, 50));
-      expect((await app.request('/health')).status).toBe(200);
-      waits.push(performance.now() - due);
+    await keepsAnswering(async () => {
       const job = await stores.jobs.get(id);
       if (job?.progress) steps.add(job.progress.step);
-      if (!job || !isUnfinished(job)) break;
-    }
+      return job !== null && isUnfinished(job);
+    });
     expect((await stores.jobs.get(id))?.status).toBe('done');
     expect([...steps]).toEqual(expect.arrayContaining(['reading', 'drawing']));
-    expect(waits.length).toBeGreaterThan(5);
-    // Of the answers, 19 in 20: this computer may be busy with other tests, the server's own thread may not.
-    expect(waits.sort((a, b) => a - b)[Math.floor(waits.length * 0.95)]).toBeLessThan(100);
   });
 
   it('builds the land outlines as the server’s own thread would', async () => {
@@ -181,7 +208,6 @@ describe('JobThread', { timeout: 60_000 }, () => {
   });
 
   it('ends a job that takes too long or too much memory, with nothing of it stored', async () => {
-    const endless = (): Worker => new Worker('for (;;) {}', { eval: true });
     const slow = staffJobs({ timeoutMs: 300, startWorker: endless });
     expect((await ended(slow, await start(slow))).error).toMatch(/took too long/);
     let used = 0;
@@ -237,12 +263,76 @@ describe('JobThread', { timeout: 60_000 }, () => {
   });
 
   it('ends the running job when the server stops, and says so', async () => {
-    const jobs = staffJobs({ startWorker: () => new Worker('for (;;) {}', { eval: true }) });
+    const jobs = staffJobs({ startWorker: endless });
     const job = await start(jobs);
     await vi.waitFor(async () => {
       expect((await stores.jobs.get(job.id))?.status).toBe('running');
     });
     await jobs.close();
     expect(await stores.jobs.get(job.id)).toMatchObject({ status: 'failed', error: SERVER_RESTARTED });
+  });
+
+  describe('a PDF someone waits for', () => {
+    it('is read as here, without a database', async () => {
+      const pdf = await summaryPdf();
+      const read = await staffJobs({ config: { ...config, databaseUrl: 'sqlite:Z:/none/hunts.db' } }).readPdf(pdf);
+      expect(read).toEqual(await (await PdfSource.load(pdf)).pages());
+    });
+
+    it('is refused before a thread starts when it is no PDF, and as a bad file when it can’t be read', async () => {
+      const words = new TextEncoder();
+      const none = staffJobs({ startWorker: () => expect.fail('a thread was started') });
+      await expect(none.readPdf(words.encode('hello'))).rejects.toThrow(PdfError);
+      await expect(staffJobs().readPdf(words.encode('%PDF-1.7 and nothing else'))).rejects.toThrow(PdfError);
+    });
+
+    it('is refused with more text than the server’s own thread should take over', async () => {
+      const jobs = staffJobs();
+      expect((await jobs.readPdf(await wordyPdf(100)))[0]?.items).toHaveLength(100);
+      const reading = jobs.readPdf(await wordyPdf(PDF_TEXT_LIMITS.items + 2));
+      await expect(reading).rejects.toThrow(PdfError);
+      await expect(reading).rejects.toThrow('far more pages or text than expected');
+    });
+
+    it('never stops the other answers, however slow it was made', async () => {
+      const pdf = await wordyPdf(4_000_000);
+      expect(pdf.byteLength).toBeLessThan(MAX_SOURCE_UPLOAD_BYTES);
+      let ended = false;
+      const reading = staffJobs({ timeoutMs: 5_000 })
+        .readPdf(pdf)
+        .catch((error: unknown) => error)
+        .finally(() => (ended = true));
+      await keepsAnswering(() => Promise.resolve(!ended));
+      expect(await reading).toBeInstanceOf(JobStoppedError);
+    });
+
+    it('has 30 seconds, not a booklet’s 30 minutes', async () => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+      try {
+        let ended = false;
+        const reading = staffJobs({ startWorker: endless })
+          .readPdf(await summaryPdf())
+          .finally(() => (ended = true));
+        const refused = expect(reading).rejects.toThrow(/took too long/);
+        await vi.advanceTimersByTimeAsync(PDF_TEXT_TIMEOUT_MS - 1);
+        expect(ended).toBe(false);
+        await vi.advanceTimersByTimeAsync(1);
+        await refused;
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('is refused while a booklet is imported, and a booklet waits for it', async () => {
+      const pdf = await summaryPdf();
+      const jobs = staffJobs();
+      const job = await start(jobs);
+      await vi.waitFor(() => expect(jobs.readPdf(pdf)).rejects.toThrow(ConflictError), { interval: 5, timeout: 5_000 });
+      expect((await ended(jobs, job)).status).toBe('done');
+      const reading = jobs.readPdf(pdf);
+      const next = await start(jobs);
+      expect(await reading).toHaveLength(2);
+      expect((await ended(jobs, next)).status).toBe('done');
+    });
   });
 });

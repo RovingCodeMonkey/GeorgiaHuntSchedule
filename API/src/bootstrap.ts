@@ -64,8 +64,8 @@ export function dataSourceDeps(parts: {
   readonly wmaInfoSource: WmaInfoSource | null;
   /** DNR's hunting map, its 2018 layer and PAD-US (null: fetches off, or start-up). */
   readonly landOutlineSource: LandOutlineSource | null;
-  /** Matches fetched outlines off the main thread (the server only). */
-  readonly jobs?: Pick<StaffJobs, 'buildOutlines'> | null;
+  /** Matches fetched outlines and reads uploaded PDFs off the main thread (the server only). */
+  readonly jobs?: Pick<StaffJobs, 'buildOutlines' | 'readPdf'> | null;
   readonly archive: SourceArchive | null;
   /** The daily check's requests (null: off). */
   readonly probes: SourceProbes | null;
@@ -84,6 +84,7 @@ export function dataSourceDeps(parts: {
     wmaInfoSeeds: wmaInfoSeedFiles(parts.config.seedDir),
     landOutlineSource: parts.landOutlineSource,
     buildOutlines: jobs ? (input) => jobs.buildOutlines(input) : null,
+    readPdf: jobs ? (bytes) => jobs.readPdf(bytes) : null,
     landShapeSeeds: landShapesSeedFiles(parts.config.seedDir),
     landAreaSeeds: landAreasSeedFiles(parts.config.seedDir),
     rutSeeds: rutSeedFiles(parts.config.seedDir),

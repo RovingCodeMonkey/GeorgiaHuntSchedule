@@ -88,6 +88,7 @@ describe('StaffJobs', () => {
   it('starts none of those waiting once the server stops', async () => {
     const closing: JobTaskRunner = {
       run: () => new Promise(() => undefined),
+      runNow: () => new Promise(() => undefined),
       close: () => Promise.resolve(),
     };
     const jobs = new StaffJobs({ stores, runner: closing, files: test.files, logger: createLogger('error') });
