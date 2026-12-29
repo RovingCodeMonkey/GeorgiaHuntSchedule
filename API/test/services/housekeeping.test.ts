@@ -80,6 +80,18 @@ describe('accounts whose email was never confirmed', () => {
   });
 });
 
+describe('files that interrupted photo uploads left', () => {
+  it('are deleted in the daily run', async () => {
+    const clearLeftUploads = vi.fn(() => Promise.resolve(2));
+    const photos = { clearLeftUploads } as unknown as Parameters<typeof housekeepingTasks>[3];
+    const stores = {} as Parameters<typeof housekeepingTasks>[0];
+    const cleanUp = housekeepingTasks(stores, null, null, photos).find((t) => t.name === 'photo-left-uploads');
+    const { signal } = new AbortController();
+    expect(await cleanUp?.run({ now: MIDNIGHT, signal })).toEqual({ files: 2 });
+    expect(clearLeftUploads).toHaveBeenCalledExactlyOnceWith(MIDNIGHT, signal);
+  });
+});
+
 describe('the daily timer', () => {
   beforeEach(() => {
     vi.useFakeTimers({ now: MIDNIGHT });

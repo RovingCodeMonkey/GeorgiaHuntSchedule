@@ -4,12 +4,12 @@
  */
 import { randomBytes } from 'node:crypto';
 import { and, asc, eq, inArray, isNotNull, isNull, sql } from 'drizzle-orm';
-import { ConflictError, ForbiddenError, NotFoundError } from '../../../domain/errors.js';
-import { MAX_PHOTOS_PER_TRIP, type TripPhotoState } from '../../../domain/photos.js';
+import { AlreadyUploadedError, ConflictError, ForbiddenError, NotFoundError } from '../../../domain/errors.js';
+import { MAX_PHOTOS_PER_TRIP, type PhotoSize, type TripPhotoState } from '../../../domain/photos.js';
 import type { UploadedPhotoItem } from '../../../domain/stores.js';
 import type { TripDb } from './trip-log.js';
 import type { SqliteTx } from './lookups.js';
-import { photoDeletes, tripEvents, tripPhotos, trips, user } from './schema.js';
+import { photoDeletes, tripEvents, tripMessageReports, tripPhotos, trips, user } from './schema.js';
 import { goingOrForbidden, onTrip } from './trip-state.js';
 
 export const randomPhotoKey = (): string => `photos/${randomBytes(16).toString('hex')}`;
@@ -182,17 +182,40 @@ export function insertPhotoSlotsTx(
   });
 }
 
+/** Refuses a picture that is there already: what others saw, and may have reported, is never replaced. */
+export function assertNotUploaded(
+  row: { readonly uploadedAt: string | null; readonly thumbBytes: number | null },
+  kind: PhotoSize,
+): void {
+  if ((kind === 'full' ? row.uploadedAt : row.thumbBytes) !== null) {
+    throw new AlreadyUploadedError('This photo is already uploaded');
+  }
+}
+
+/** Staff see a reported message as it was. Its sender isn't told that someone reported it, only that this can't be done. */
+export function assertNotReported(tx: SqliteTx, eventId: number): void {
+  const reported = tx
+    .select({ id: tripMessageReports.id })
+    .from(tripMessageReports)
+    .where(and(eq(tripMessageReports.eventId, eventId), eq(tripMessageReports.status, 'open')))
+    .limit(1)
+    .get();
+  if (reported) throw new ConflictError('This photo can’t be added');
+}
+
 export function preparePhotoUploadTx(
   tx: SqliteTx,
   tripId: number,
   photoId: number,
   userId: string,
-): { readonly storageKey: string; readonly uploadedAt: string | null; readonly thumbBytes: number | null } {
+  kind: PhotoSize,
+): { readonly storageKey: string } {
   const state = onTrip(tx, tripId, userId);
   goingOrForbidden(state, userId);
   const row = tx
     .select({
       storageKey: tripPhotos.storageKey,
+      eventId: tripPhotos.eventId,
       byId: tripPhotos.byId,
       uploadedAt: tripPhotos.uploadedAt,
       thumbBytes: tripPhotos.thumbBytes,
@@ -204,7 +227,9 @@ export function preparePhotoUploadTx(
     .get();
   if (row?.removedAt !== null) throw new NotFoundError('No such photo');
   if (row.byId !== userId) throw new ForbiddenError('Only the sender uploads this photo');
-  return { storageKey: row.storageKey, uploadedAt: row.uploadedAt, thumbBytes: row.thumbBytes };
+  assertNotUploaded(row, kind);
+  assertNotReported(tx, row.eventId);
+  return { storageKey: row.storageKey };
 }
 
 export function getPhotoForReadTx(

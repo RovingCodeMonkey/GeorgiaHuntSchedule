@@ -128,7 +128,8 @@ const answerLimit = rateLimit({
  * - POST /stop           { key } (signed from owner email, no sign-in needed) -> { stopped, already_closed }
  * - GET  /:askId         signed-in recipient views request (404 otherwise) -> { ask }
  * - POST /:askId         signed-in recipient answers ("person" | "vehicle" | "neither") -> { saved, ask }
- * - POST /:askId/report  signed-in recipient reports abuse -> { reported: true } (emails owner with stop link)
+ * - POST /:askId/report  signed-in recipient reports abuse -> { reported: true } (the first time: saved for staff, and emails
+ *                        the owner a stop link)
  */
 export const nearbyRoutes = new Hono<AppEnv>()
   .use(async (c, next) => {
@@ -196,8 +197,12 @@ export const nearbyRoutes = new Hono<AppEnv>()
       const { askId } = c.req.valid('param');
       const { reason } = c.req.valid('json');
       const result = await c.var.deps.stores.nearby.report(askId, c.var.session.user.id, reason, new Date());
-      if (result.ownerEmail && c.var.deps.auth) {
-        await c.var.deps.auth.sendOwnerNearbyReportNotice(result.ownerEmail);
+      const { auth, config } = c.var.deps;
+      if (auth && result.ownerEmail && result.reportId !== null) {
+        await Promise.all([
+          auth.sendOwnerNearbyReportNotice(result.ownerEmail),
+          auth.sendNearbyReportNotice(result.reportId, config.contactEmail),
+        ]);
       }
       return c.json<NearbyReportResponse>({ reported: true });
     },

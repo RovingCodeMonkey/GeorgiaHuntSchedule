@@ -5,11 +5,15 @@
  * - Requires >= 2 confirmed going trip members (never solo trips).
  * - 10-mile radius cap when the last check-in is not on public land (no county-wide fallback).
  * - Account >= 7 days old, own check-in phone place in area, 24h cooldown, max 3/day per recipient, max 100 recipients.
- * - Answers with `saw !== 'neither'` append a `sighting` line to `trip_events` without ever ending an alarm.
+ * - One ask for each time someone is overdue, also after it was stopped.
+ * - A preview for someone who can't be asked about says why, and nothing else: no place is looked up and nobody counted.
+ * - Answers with `saw !== 'neither'` append a `sighting` line to `trip_events` without ever ending an alarm. Once an ask is
+ *   closed it takes no more.
  */
 import booleanPointInPolygon from '@turf/boolean-point-in-polygon';
 import type { MultiPolygon, Polygon } from 'geojson';
-import { and, desc, eq, gte, inArray, isNotNull, isNull, lte, ne, sql } from 'drizzle-orm';
+import { and, count, desc, eq, gte, inArray, isNotNull, isNull, lte, ne, sql, type SQL } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/sqlite-core';
 import { ConflictError, ForbiddenError, NotFoundError } from '../../../domain/errors.js';
 import { newNonce } from '../../../domain/link-keys.js';
 import {
@@ -23,19 +27,24 @@ import {
   encodeSightingMeta,
   formatNearbyVehicle,
   type NearbyEligibilityResult,
+  type NearbyReportStatus,
 } from '../../../domain/nearby.js';
 import type {
+  AuditActor,
   CreatedNearbyAsk,
   NearbyAnswerInput,
   NearbyAskPreview,
   NearbyAskReportResult,
   NearbyAskView,
   NearbyStore,
+  ReportedNearbyAsk,
 } from '../../../domain/stores.js';
 import { DUE_STEP, type TripNearbyAskSummary } from '../../../domain/trip-due.js';
 import { easternTime, firstName, isBack } from '../../../domain/trip-events.js';
 import { followersTold } from '../../../domain/trip-followers.js';
+import { NOTICE_HOLD_MS } from '../../../domain/trip-notices.js';
 import { dueIn, goingMember, statusIn, type TripState } from '../../../domain/trips.js';
+import { recordAuditTx } from './audit-store.js';
 import type { SqliteDb } from './client.js';
 import { usable } from './friend-store.js';
 import { settle, type SqliteTx } from './lookups.js';
@@ -44,8 +53,10 @@ import {
   huntMarks,
   hunts,
   nearbyAnswers,
+  nearbyAskReports,
   nearbyAsks,
   nearbyRecipients,
+  outbox,
   publicLandGeometries,
   publicLands,
   tripDue,
@@ -84,22 +95,31 @@ interface CandidateRecipient {
   readonly tripId: number | null;
 }
 
+/** What an ask tells others about someone, and where its recipients are looked for. */
+interface AskSubject {
+  readonly phone: OwnPhonePlace;
+  readonly area: AreaInfo;
+  readonly vehicleLine: string;
+}
+
 interface EvaluatedAsk {
   readonly trip: TripState;
   readonly aboutId: string;
   readonly aboutName: string;
   readonly aboutEmail: string;
   readonly first: string;
-  readonly vehicleLine: string;
   readonly dueNonce: string | null;
   readonly overdueSince: string | null;
-  readonly phone: OwnPhonePlace | null;
-  readonly area: AreaInfo;
+  /** Null unless `eligibility.ok`. */
+  readonly subject: AskSubject | null;
   readonly existingAskId: number | null;
   readonly eligibility: NearbyEligibilityResult;
 }
 
-/** Closes any open nearby asks for a member and queues `nearby_clear` to the exact `nearby_recipients` list. */
+/**
+ * Closes any open nearby asks for a member and queues `nearby_clear` to the exact `nearby_recipients` list. `cleared` was
+ * someone's tap, so its notices wait until the tap can't be undone (`reopenForPersonTx`). `stopped` can't be undone.
+ */
 export function closeForPersonTx(
   tx: SqliteTx,
   tripId: number,
@@ -122,6 +142,7 @@ export function closeForPersonTx(
     .where(inArray(nearbyRecipients.askId, ids))
     .all();
   const nonceByAsk = new Map(open.map((r) => [r.id, r.nonce]));
+  const deliverAfter = status === 'cleared' ? new Date(now.getTime() + NOTICE_HOLD_MS).toISOString() : at;
   return enqueue(
     tx,
     recipients.flatMap((r) => {
@@ -136,11 +157,48 @@ export function closeForPersonTx(
           of: String(r.askId),
           nonce,
           createdAt: at,
-          deliverAfter: at,
+          deliverAfter,
         },
       ];
     }),
   );
+}
+
+/**
+ * The tap that ended an alarm was taken back: the asks it closed are open again, for whoever was asked. One that was
+ * stopped stays stopped. `dueNonce` is the alarm's own, which the undo puts back.
+ */
+export function reopenForPersonTx(tx: SqliteTx, tripId: number, aboutId: string, dueNonce: string, now: Date): void {
+  const reopened = tx
+    .update(nearbyAsks)
+    .set({ status: 'open', closedAt: null })
+    .where(
+      and(
+        eq(nearbyAsks.tripId, tripId),
+        eq(nearbyAsks.aboutId, aboutId),
+        eq(nearbyAsks.dueNonce, dueNonce),
+        eq(nearbyAsks.status, 'cleared'),
+      ),
+    )
+    .returning({ nonce: nearbyAsks.nonce })
+    .all();
+  if (reopened.length === 0) return;
+  const ofAsks = and(
+    eq(outbox.tripId, tripId),
+    inArray(
+      outbox.nonce,
+      reopened.map((r) => r.nonce),
+    ),
+  );
+  // None has gone out yet. Deleted and not dropped: the real all-clear later has the same key, and must be written then.
+  tx.delete(outbox)
+    .where(and(ofAsks, eq(outbox.kind, 'nearby_clear'), isNull(outbox.outcome)))
+    .run();
+  // An ask still waiting to go was dropped if it came up meanwhile.
+  tx.update(outbox)
+    .set({ outcome: null, deliverAfter: now.toISOString() })
+    .where(and(ofAsks, eq(outbox.kind, 'nearby_ask'), eq(outbox.outcome, 'dropped')))
+    .run();
 }
 
 /** Loads the latest/open ask summary for an overdue member (used by `loadSearches`). */
@@ -190,8 +248,9 @@ export function loadNearbyAskSummary(
  */
 export function canAskNearbyFor(
   db: SqliteDb | SqliteTx,
-  _tripId: number,
+  tripId: number,
   aboutId: string,
+  dueNonce: string,
   goingMembersCount: number,
   hasOwnPhonePlace: boolean,
   now: Date,
@@ -210,13 +269,6 @@ export function canAskNearbyFor(
   const createdMs =
     account.createdAt instanceof Date ? account.createdAt.getTime() : Date.parse(String(account.createdAt));
   const accountAgeMs = Number.isFinite(createdMs) ? Math.max(0, now.getTime() - createdMs) : 0;
-  const cutoff = new Date(now.getTime() - ASK_COOLDOWN_MS).toISOString();
-  const recentAsk = db
-    .select({ id: nearbyAsks.id })
-    .from(nearbyAsks)
-    .where(and(eq(nearbyAsks.aboutId, aboutId), gte(nearbyAsks.createdAt, cutoff)))
-    .limit(1)
-    .get();
   return checkNearbyEligibility({
     enabled,
     isTold: true,
@@ -224,8 +276,33 @@ export function canAskNearbyFor(
     goingMembersCount,
     accountAgeMs,
     hasOwnPhonePlaceInArea: hasOwnPhonePlace,
-    askedWithin24h: recentAsk !== undefined,
+    askedWithin24h: askedRecently(db, aboutId, now),
+    askedForThisOverdue: latestAskFor(db, tripId, aboutId, dueNonce) !== null,
   }).ok;
+}
+
+/** Whether anyone was asked about this person in the last 24 hours, on any trip. */
+function askedRecently(db: SqliteDb | SqliteTx, aboutId: string, now: Date): boolean {
+  const cutoff = new Date(now.getTime() - ASK_COOLDOWN_MS).toISOString();
+  const row = db
+    .select({ id: nearbyAsks.id })
+    .from(nearbyAsks)
+    .where(and(eq(nearbyAsks.aboutId, aboutId), gte(nearbyAsks.createdAt, cutoff)))
+    .limit(1)
+    .get();
+  return row !== undefined;
+}
+
+/** The latest ask about this person for the time watched as `dueNonce`, open or closed. */
+function latestAskFor(db: SqliteDb | SqliteTx, tripId: number, aboutId: string, dueNonce: string): number | null {
+  const row = db
+    .select({ id: nearbyAsks.id })
+    .from(nearbyAsks)
+    .where(and(eq(nearbyAsks.tripId, tripId), eq(nearbyAsks.aboutId, aboutId), eq(nearbyAsks.dueNonce, dueNonce)))
+    .orderBy(desc(nearbyAsks.id))
+    .limit(1)
+    .get();
+  return row?.id ?? null;
 }
 
 function lastOwnPhonePlace(db: SqliteDb | SqliteTx, tripId: number, aboutId: string): OwnPhonePlace | null {
@@ -325,57 +402,41 @@ function evaluateWithDb(
   if (!account) return null;
   const due = dueIn(trip, aboutId);
   const isTold = due?.step === DUE_STEP.told;
-  const phone = lastOwnPhonePlace(db, tripId, aboutId);
-  const area = phone ? publicLandForPoint(db, trip, phone) : { publicLandId: null, areaLabel: 'this area' };
   const goingMembersCount = trip.members.filter((m) => m.status === 'going').length;
   const createdMs =
     account.createdAt instanceof Date ? account.createdAt.getTime() : Date.parse(String(account.createdAt));
   const accountAgeMs = Number.isFinite(createdMs) ? Math.max(0, now.getTime() - createdMs) : 0;
-  const cutoff = new Date(now.getTime() - ASK_COOLDOWN_MS).toISOString();
-  const recentAsk = db
-    .select({ id: nearbyAsks.id })
-    .from(nearbyAsks)
-    .where(and(eq(nearbyAsks.aboutId, aboutId), gte(nearbyAsks.createdAt, cutoff)))
-    .orderBy(desc(nearbyAsks.id))
-    .limit(1)
-    .get();
-  const existing = due
-    ? db
-        .select({ id: nearbyAsks.id })
-        .from(nearbyAsks)
-        .where(
-          and(
-            eq(nearbyAsks.tripId, tripId),
-            eq(nearbyAsks.aboutId, aboutId),
-            eq(nearbyAsks.dueNonce, due.nonce),
-            eq(nearbyAsks.status, 'open'),
-          ),
-        )
-        .orderBy(desc(nearbyAsks.id))
-        .limit(1)
-        .get()
-    : undefined;
-  const eligibility = checkNearbyEligibility({
+  const existingAskId = due ? latestAskFor(db, tripId, aboutId, due.nonce) : null;
+  const facts = {
     enabled,
     isTold,
     optedIn: account.allowNearbyAsks ?? false,
     goingMembersCount,
     accountAgeMs,
-    hasOwnPhonePlaceInArea: phone !== null,
-    askedWithin24h: recentAsk !== undefined,
-  });
+    askedWithin24h: askedRecently(db, aboutId, now),
+    askedForThisOverdue: existingAskId !== null,
+  };
+  // Where they were is read last, and only when nothing else rules an ask out.
+  const others = checkNearbyEligibility({ ...facts, hasOwnPhonePlaceInArea: true });
+  const phone = others.ok ? lastOwnPhonePlace(db, tripId, aboutId) : null;
+  const eligibility = others.ok ? checkNearbyEligibility({ ...facts, hasOwnPhonePlaceInArea: phone !== null }) : others;
   return {
     trip,
     aboutId,
     aboutName: account.name,
     aboutEmail: account.email,
     first: firstName(account.name),
-    vehicleLine: formatNearbyVehicle(member.contact.vehicle, member.contact.tag),
     dueNonce: due?.nonce ?? null,
     overdueSince: due?.at ?? null,
-    phone,
-    area,
-    existingAskId: existing?.id ?? null,
+    subject:
+      eligibility.ok && phone
+        ? {
+            phone,
+            area: publicLandForPoint(db, trip, phone),
+            vehicleLine: formatNearbyVehicle(member.contact.vehicle, member.contact.tag),
+          }
+        : null,
+    existingAskId,
     eligibility,
   };
 }
@@ -607,15 +668,16 @@ function createAskTx(
     if (evalResult.eligibility.code === 'DISABLED') throw new ForbiddenError(evalResult.eligibility.message);
     throw new ConflictError(evalResult.eligibility.message);
   }
-  if (!evalResult.phone || !evalResult.dueNonce || !evalResult.overdueSince) {
+  const { subject } = evalResult;
+  if (!subject || !evalResult.dueNonce || !evalResult.overdueSince) {
     throw new ConflictError('No saved check-in location for this overdue person.');
   }
   const { recipients, otherGroups, hunters } = findRecipients(
     tx,
     evalResult.trip,
     aboutId,
-    evalResult.phone,
-    evalResult.area.publicLandId,
+    subject.phone,
+    subject.area.publicLandId,
     opts.now,
   );
   const status = statusIn(evalResult.trip, aboutId);
@@ -631,13 +693,13 @@ function createAskTx(
       requestedBy: by.requestedBy,
       requestedByKind: by.requestedByKind,
       status: 'open',
-      publicLandId: evalResult.area.publicLandId,
-      areaName: evalResult.area.areaLabel,
-      refLat: evalResult.phone.lat,
-      refLon: evalResult.phone.lon,
+      publicLandId: subject.area.publicLandId,
+      areaName: subject.area.areaLabel,
+      refLat: subject.phone.lat,
+      refLon: subject.phone.lon,
       overdueSince: evalResult.overdueSince,
       lastHeardAt: status?.latest.at ?? null,
-      vehicleSummary: evalResult.vehicleLine,
+      vehicleSummary: subject.vehicleLine,
       otherGroupsCount: otherGroups,
       huntersCount: hunters,
       createdAt: at,
@@ -681,12 +743,49 @@ function createAskTx(
       nonce,
       ownerEmail: evalResult.aboutEmail,
       ownerName: evalResult.aboutName,
-      areaLabel: evalResult.area.areaLabel,
+      areaLabel: subject.area.areaLabel,
       recipientCount: recipients.length,
       requesterLabel: by.label,
       isAuto: by.requestedByKind === 'auto',
     },
   };
+}
+
+/** Reports for staff. Reads nothing of the trip, the vehicle, the answers or the coordinates. */
+function loadReports(db: SqliteDb | SqliteTx, where?: SQL): ReportedNearbyAsk[] {
+  const reporter = alias(user, 'reporter');
+  const about = alias(user, 'about');
+  const requester = alias(user, 'requester');
+  const resolver = alias(user, 'resolver');
+  return db
+    .select({
+      id: nearbyAskReports.id,
+      status: nearbyAskReports.status,
+      reason: nearbyAskReports.reason,
+      createdAt: nearbyAskReports.createdAt,
+      resolvedAt: nearbyAskReports.resolvedAt,
+      resolvedByName: resolver.name,
+      reporter: { id: reporter.id, name: reporter.name, email: reporter.email },
+      about: { id: about.id, name: about.name, email: about.email },
+      requestedBy: { id: requester.id, name: requester.name, email: requester.email },
+      requestedByKind: nearbyAsks.requestedByKind,
+      areaLabel: nearbyAsks.areaName,
+      askedAt: nearbyAsks.createdAt,
+      askStatus: nearbyAsks.status,
+    })
+    .from(nearbyAskReports)
+    .innerJoin(nearbyAsks, eq(nearbyAsks.id, nearbyAskReports.askId))
+    .leftJoin(reporter, eq(reporter.id, nearbyAskReports.userId))
+    .leftJoin(about, eq(about.id, nearbyAsks.aboutId))
+    .leftJoin(requester, eq(requester.id, nearbyAsks.requestedBy))
+    .leftJoin(resolver, eq(resolver.id, nearbyAskReports.resolvedBy))
+    .where(where)
+    .orderBy(
+      sql`CASE WHEN ${nearbyAskReports.status} = 'open' THEN 0 ELSE 1 END`,
+      desc(nearbyAskReports.createdAt),
+      desc(nearbyAskReports.id),
+    )
+    .all();
 }
 
 export class SqliteNearbyStore implements NearbyStore {
@@ -704,17 +803,32 @@ export class SqliteNearbyStore implements NearbyStore {
         authorizeRequester(tx, tripId, aboutId, requester);
         const evalResult = evaluateWithDb(tx, tripId, aboutId, opts.enabled, opts.now);
         if (!evalResult) throw new NotFoundError('No such person on this trip');
-        const found = evalResult.phone
-          ? findRecipients(tx, evalResult.trip, aboutId, evalResult.phone, evalResult.area.publicLandId, opts.now)
-          : { recipients: [], otherGroups: 0, hunters: 0 };
+        const { eligibility, subject } = evalResult;
+        // Why not, and nothing more: the area, the vehicle or a count would each tell where they are.
+        if (!eligibility.ok || !subject) {
+          return {
+            eligible: false,
+            reason: eligibility.ok ? null : eligibility.message,
+            code: eligibility.ok ? null : eligibility.code,
+            firstName: evalResult.first,
+            areaLabel: '',
+            overdueSince: null,
+            vehicleLine: '',
+            otherGroups: 0,
+            hunters: 0,
+            recipientCount: 0,
+            existingAskId: null,
+          };
+        }
+        const found = findRecipients(tx, evalResult.trip, aboutId, subject.phone, subject.area.publicLandId, opts.now);
         return {
-          eligible: evalResult.eligibility.ok,
-          reason: evalResult.eligibility.ok ? null : evalResult.eligibility.message,
-          code: evalResult.eligibility.ok ? null : evalResult.eligibility.code,
+          eligible: true,
+          reason: null,
+          code: null,
           firstName: evalResult.first,
-          areaLabel: evalResult.area.areaLabel,
+          areaLabel: subject.area.areaLabel,
           overdueSince: evalResult.overdueSince,
-          vehicleLine: evalResult.vehicleLine,
+          vehicleLine: subject.vehicleLine,
           otherGroups: found.otherGroups,
           hunters: found.hunters,
           recipientCount: found.recipients.length,
@@ -760,6 +874,11 @@ export class SqliteNearbyStore implements NearbyStore {
         .from(nearbyAnswers)
         .where(and(eq(nearbyAnswers.askId, askId), eq(nearbyAnswers.userId, userId)))
         .get();
+      const report = this.db
+        .select({ id: nearbyAskReports.id })
+        .from(nearbyAskReports)
+        .where(and(eq(nearbyAskReports.askId, askId), eq(nearbyAskReports.userId, userId)))
+        .get();
       return {
         id: row.ask.id,
         status: row.ask.status,
@@ -779,7 +898,7 @@ export class SqliteNearbyStore implements NearbyStore {
               answeredAt: ans.createdAt,
             }
           : null,
-        reported: false,
+        reported: report !== undefined,
       };
     });
   }
@@ -808,6 +927,7 @@ export class SqliteNearbyStore implements NearbyStore {
           .where(and(eq(nearbyAnswers.askId, askId), eq(nearbyAnswers.userId, userId)))
           .get();
         if (existing) throw new ConflictError('You already answered this request');
+        if (rec.ask.status !== 'open') throw new ConflictError('This request has ended');
         const responder = tx.select({ name: user.name }).from(user).where(eq(user.id, userId)).get();
         const responderFirst = firstName(responder?.name ?? 'Someone');
         const at = now.toISOString();
@@ -889,35 +1009,85 @@ export class SqliteNearbyStore implements NearbyStore {
     );
   }
 
-  report(askId: number, userId: string, reason: string, _now: Date): Promise<NearbyAskReportResult> {
-    return settle(() => {
-      const rec = this.db
-        .select({
-          ask: nearbyAsks,
-          ownerEmail: user.email,
-          ownerName: user.name,
-        })
-        .from(nearbyAsks)
-        .innerJoin(
-          nearbyRecipients,
-          and(eq(nearbyRecipients.askId, nearbyAsks.id), eq(nearbyRecipients.userId, userId)),
-        )
-        .innerJoin(user, eq(user.id, nearbyAsks.aboutId))
-        .where(eq(nearbyAsks.id, askId))
-        .get();
-      if (!rec) throw new NotFoundError('No such request');
-      return {
-        askId,
-        ownerEmail: {
+  report(askId: number, userId: string, reason: string, now: Date): Promise<NearbyAskReportResult> {
+    return settle(() =>
+      this.db.transaction((tx) => {
+        const rec = tx
+          .select({
+            ask: nearbyAsks,
+            ownerEmail: user.email,
+            ownerName: user.name,
+          })
+          .from(nearbyAsks)
+          .innerJoin(
+            nearbyRecipients,
+            and(eq(nearbyRecipients.askId, nearbyAsks.id), eq(nearbyRecipients.userId, userId)),
+          )
+          .innerJoin(user, eq(user.id, nearbyAsks.aboutId))
+          .where(eq(nearbyAsks.id, askId))
+          .get();
+        if (!rec) throw new NotFoundError('No such request');
+        const saved = tx
+          .insert(nearbyAskReports)
+          .values({ askId, userId, reason, status: 'open', createdAt: now.toISOString() })
+          .onConflictDoNothing()
+          .returning({ id: nearbyAskReports.id })
+          .get() as { readonly id: number } | undefined;
+        // Reported before: the person it is about has had this one's email.
+        if (!saved) return { askId, reportId: null, ownerEmail: null };
+        return {
           askId,
-          nonce: rec.ask.nonce,
-          ownerEmail: rec.ownerEmail,
-          ownerName: rec.ownerName,
-          areaLabel: rec.ask.areaName,
-          reason,
-        },
-      };
-    });
+          reportId: saved.id,
+          ownerEmail: {
+            askId,
+            nonce: rec.ask.nonce,
+            ownerEmail: rec.ownerEmail,
+            ownerName: rec.ownerName,
+            areaLabel: rec.ask.areaName,
+            reason,
+          },
+        };
+      }, IMMEDIATE),
+    );
+  }
+
+  listReports(status: NearbyReportStatus | 'all'): Promise<readonly ReportedNearbyAsk[]> {
+    return settle(() => loadReports(this.db, status === 'all' ? undefined : eq(nearbyAskReports.status, status)));
+  }
+
+  openReportCount(): Promise<number> {
+    return settle(
+      () =>
+        this.db.select({ n: count() }).from(nearbyAskReports).where(eq(nearbyAskReports.status, 'open')).get()?.n ?? 0,
+    );
+  }
+
+  dismissReport(reportId: number, actor: AuditActor): Promise<ReportedNearbyAsk> {
+    return settle(() =>
+      this.db.transaction((tx) => {
+        const target = tx
+          .select({ status: nearbyAskReports.status })
+          .from(nearbyAskReports)
+          .where(eq(nearbyAskReports.id, reportId))
+          .get();
+        if (!target) throw new NotFoundError('No such report');
+        if (target.status !== 'open') throw new ConflictError('This report is already closed');
+        tx.update(nearbyAskReports)
+          .set({ status: 'dismissed', resolvedAt: new Date().toISOString(), resolvedBy: actor.userId })
+          .where(eq(nearbyAskReports.id, reportId))
+          .run();
+        recordAuditTx(tx, {
+          actor,
+          action: 'report.dismiss',
+          entity: 'report',
+          entityId: `nearby-${String(reportId)}`,
+          after: { status: 'dismissed' },
+        });
+        const report = loadReports(tx, eq(nearbyAskReports.id, reportId))[0];
+        if (!report) throw new NotFoundError('No such report');
+        return report;
+      }, IMMEDIATE),
+    );
   }
 
   nonceOf(askId: number): Promise<string | null> {

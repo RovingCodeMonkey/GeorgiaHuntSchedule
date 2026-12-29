@@ -126,7 +126,7 @@ app HTTP Shortcuts (routines can't call a web address). It is a backup to checki
   but say "this phone got home".
 - **`POST /api/trips/home-shortcut`** takes it as `Authorization: Bearer`, never in the address, and always answers `{ received: true }`: whoever finds a key must not learn from it
   whether its owner is out. A wrong, replaced or turned-off key, or a disabled account, all answer the same 401. No session and no `Origin`, so it is an exception to the CSRF check
-  (`app.ts`), and it is mounted before `/trips`. At most 20 calls in 10 minutes a key and 60 an address. The server's log says only what became of it.
+  (`app.ts`), and it is mounted before `/trips`. At most 20 calls in 10 minutes a key and 60 an address. The server's log says only what became of it. The trip's open pages hear of a "home safe" at once (`broadcastNews`).
 - **What it means (`phoneHomeMove`),** for each trip its owner is on. The owner decided (Dec 25, 2026) that a phone reaching home means its person is safe:
   - `home`: home safe, as if tapped. When they said they were heading home, arrived anywhere, have been out for 2 hours (`PHONE_SURE_AFTER_MS`), or a time they gave has passed.
     It ends an alarm too, and the all-clear goes to whoever was told, saying that the phone noticed it.
@@ -191,7 +191,8 @@ Stage 4: "Have you seen Sam?", to opted-in hunters in the same area.
 - **When:** members and followers can ask from 3 h overdue (`DUE_STEP.told`); `due-timer.ts` asks by itself at 24 h (`told_at + 21 h`).
 - **Stopping:** every ask emails the overdue person a signed `/t/stop-ask#<key>` link (`stop_ask` purpose).
 - **Answers:** a sighting appends `kind = 'sighting'` to `trip_events`, tells members and told followers, and never ends an overdue
-  alarm. All-clears go to the exact `nearby_recipients` list (`nearby_clear`).
+  alarm. All-clears go to the exact `nearby_recipients` list (`nearby_clear`), once the tap can't be undone.
+- **Undo:** taking back the "home safe" that ended the alarm opens its ask again (`reopenForPersonTx`). A stopped ask stays stopped.
 
 ## Tables (migration `0040_trips`)
 
@@ -241,16 +242,20 @@ up to 2,000 characters and 30 a minute per person. Removing clears `note` and se
 **Live WebSocket sync (`API/src/domain/trip-live.ts`, `services/trips/live.ts`, `http/middleware/own-pages.ts`, `Web/src/trips/live.ts`, `useTripLive.ts`):**
 `GET /api/trips/:tripId/live` upgrades through `@hono/node-server` with `ws` (`WebSocketServer({ noServer: true, maxPayload: 16 KB })`),
 guarded by `requireSession`, `ownPages` (`Origin` check), and `going` membership (404 non-member, 403 invited, 503 when full).
-Caps: 5 connections per user, 2,000 total, 30 messages/min shared with HTTP (`services/trips/message-limit.ts`), 120 other frames/min,
-256 KB buffered backpressure, 25 s heartbeat (2 missed closes), 5 min session/membership recheck, 10 s offline grace before saving `last_online_at`
+Caps: 5 connections per user and 2,000 total (counted again when a connection opens), 30 messages/min shared with HTTP (`services/trips/message-limit.ts`),
+120 frames/min a connection (every frame, before it is read), 256 KB waiting for a page that doesn't read (then dropped without a goodbye), 2 s to answer a goodbye before the socket is cut (`WS_GOODBYE_MS`), 25 s heartbeat (2 missed closes), 5 min session/membership recheck, 10 s offline grace before saving `last_online_at`
 (exposed only in `late.search` at 3 hours overdue and cleared 1 hour after `ended_at` with phone places).
+A connection ends with the sign-in it was opened with, through `AuthService.onSessionEnded`: the auth library's own event for a deleted session, so signing out,
+ending a session, a new password and a disabled or deleted account all count, whatever endpoint they come from. Once ended, nothing it still sends is read.
+A message goes out as it is stored (`messageDto`), the same as in the log. One sent again under the same `client_id` changes nothing and reaches nobody:
+only its author's page hears that it arrived. Removing a message twice says so once.
 Only messages travel whole; everything else emits `{ type: 'news', rev }` with 100–500 ms client jitter before fetching `/changes`.
 Shutdown closes all sockets first with code `1012`. `documentCsp` includes same-origin `wss:`/`ws:` for Safari ≤ 15.3.
 Client (`live.ts`, pure TypeScript) reconnects with 1–60 s backoff (0–5 s after `1012`), 40 s silence timeout, 30 s background close,
 5 s `say` fallback to stage 2's offline queue using the same `client_id`, and a stop on `4401`/`4404`.
 The author's own sockets get their message with its `client_id`, which settles the send; the others' frames leave it out.
 After `4401` the page asks `/api/me`: nobody signed in shows "You're signed out" (`TripPage`), and the same user still signed in
-(signing out on one device closes the sockets of all) connects again.
+(with a new session, as after changing the password) connects again.
 `MessagesTab` and `PeopleTab` show green dots paired with text (`"Online"`), and typing dots stand still under reduced motion.
 
 Migration `0054_nearby_asks` adds [the tables of stage 4](#asking-other-groups-nearby-apisrcdomainnearbyts).
@@ -446,9 +451,11 @@ The one place personal data is kept offline: `trips/phoneStore.ts`, three Indexe
 
 - **Two-step send:** `POST /api/trips/:tripId/messages` accepts optional `photos: [{ width, height, alt? }]` (up to 10/message, 200/trip), creating pending `trip_photos` rows with random `photos/<32-hex>` keys (never exposed to clients). Each photo then uploads via `PUT /api/trips/:tripId/photos/:photoId` (`?size=thumb`, then full) with a dedicated 1.5 MiB body limit and 60/hour per-user rate limit.
 - **Streaming & sanitization:** uploads stream through `createJpegSanitizer` directly to a temp file (computing SHA-256 and byte length on the fly), stripping APP1–APP15 and COM metadata while rebuilding a minimal 36-byte APP1 block only for EXIF Orientation `2..8`, checking SOI/SOF/SOS/EOI, and rejecting polyglot trailing data or oversized streams. Downloads stream directly from `PhotoStore.getStream` with `X-Content-Type-Options: nosniff` and `Cache-Control: private, max-age=86400`; `POST /api/auth/sign-out` emits `Clear-Site-Data: "cache"` and `emptyPhone` clears cached thumbnails from the service worker (`ga-hunts-trip-photos`).
+- **What the sanitizer refuses or drops:** metadata between scans too (a progressive picture has several), a JFIF header's thumbnail, a second frame, more than 16 million pixels (`MAX_PHOTO_PIXELS`), and pictures with endless markers or scans. Fill bytes inside a scan stay as they came, and each chunk that comes in is one write, so a crafted file costs no more than a photo.
+- **Stored once:** a second `PUT` of the same size answers 409 `ALREADY_UPLOADED` and changes nothing, so what people saw or reported can't be swapped. While the message has an open report, a picture still missing is refused too (409 `CONFLICT`, in words that don't say so), also when the report comes while it is on its way. The same picture sent twice at once gets 429 with `Retry-After` (`onePhotoAtATime`). Files that interrupted uploads left in `.tmp` go in the daily housekeeping after an hour (`photo-left-uploads`).
 - **Storage & retention:** production uses private, encrypted, **unversioned** S3 bucket `ga-hunts-trip-photos` via `aws4fetch` with its own IAM user (`TRIP_PHOTOS_BUCKET`, `TRIP_PHOTOS_ACCESS_KEY_ID`, `TRIP_PHOTOS_SECRET_ACCESS_KEY`); development/tests use `TRIP_PHOTOS_DIR`. Deletions (message, trip, account, or 90 days after `ended_at`) remove DB rows first and record keys in `photo_deletes` (no FK to `trips`, plus an `AFTER DELETE` trigger) for retry with backoff; a weekly Sunday housekeeping sweep deletes unreferenced objects older than 1 hour. Seven days before the 90-day cutoff, `remindSavePhotos` sends one email per going member linking to `?tab=messages&save=photos`, which builds uncompressed ZIP downloads in chunks of 50 photos on the client.
 
-- **Sending from any page** (`photoUploads.ts`, run by `TripKeeper`): the shrunk pictures wait in `ga-hunts-photo-uploads` and go one at a time, one page at a time (Web Locks). No answer, a 401, 408, 429 or a 5xx keeps them; a message whose photos the site refused keeps its words and pictures together for **Try again**, under the same `client_id`.
+- **Sending from any page** (`photoUploads.ts`, run by `TripKeeper`): the shrunk pictures wait in `ga-hunts-photo-uploads` and go one at a time, one page at a time (Web Locks). No answer, a 401, 408, 429 or a 5xx keeps them; `ALREADY_UPLOADED` counts as sent (only the answer was lost); a message whose photos the site refused keeps its words and pictures together for **Try again**, under the same `client_id`.
 - **Thumbnails kept by the worker** (`ga-hunts-trip-photos`) go when the user signs out, when another user signs in, and when the site says that nobody is signed in any more.
 
 ## Reported messages and moderation (`trip_message_reports`, `API/src/infra/db/sqlite/trip-report-store.ts`, `API/src/http/routes/admin/reports.ts`)
@@ -456,6 +463,7 @@ The one place personal data is kept offline: `trips/phoneStore.ts`, three Indexe
 - **User reporting:** any going member may report another member's non-removed message via `POST /api/trips/:tripId/messages/:eventId/report` (`reason` up to 500 chars, 10 reports/hour per user, unique open report per `(event_id, reporter_id)`). Reporting emails `CONTACT_EMAIL` (or active admins when unset) with a link to `/admin/reports` and never includes the trip name, location, coordinates, or message text.
 - **Strict isolation:** staff routes under `/api/admin/reports` require `requireStaff` plus `allow({ report: ['read'] })` or `allow({ report: ['resolve'] })`. Queries join only `trip_message_reports`, `trip_events`, `trip_photos`, and `user` — never `trips`, `trip_items`, `trip_members`, or other messages. Photos stream only via `GET /api/admin/reports/:id/photos/:photoId` with `Cache-Control: no-store` and `X-Content-Type-Options: nosniff`.
 - **Audit trail:** `GET /api/admin/reports` and `GET /api/admin/reports/:id` record `report.view`; `POST /:id/remove` records `report.remove` (clearing message text, enqueueing attached photos for deletion, resolving all open reports on that message, and broadcasting removal over WS); `POST /:id/dismiss` records `report.dismiss`. `GET /api/admin/reports/count` is unaudited so the sidebar badge stays quiet.
+- **Reported nearby requests** ("Have you seen Sam?", table `nearby_ask_reports`, migration `0055_trips_hardening`): one per person and request. The first emails the person asked about their stop link, and staff; repeats do neither. `GET /api/admin/reports/nearby` shows who reported it and why, whom it is about, who asked, the area its recipients saw, and whether it is still open: never the trip or a coordinate. `POST …/nearby/:id/dismiss` closes it. Both are audited, and `/count` adds them to the badge. They go with the request, 90 days after everyone is home safe.
 - **Admin suspension precedence:** `POST /api/admin/users/:id/disable` calls `stores.trips.suspendUser(id)`, which intentionally overrides Stage 2's "cannot remove someone who is out" check. It removes the user via `leaveTx` (handing over maker role or deleting solo trips), deletes their `trip_due` timers, drops pending non-`clear` `outbox` notices for them on that trip, deletes their `trip_followers` links as a friend, kicks their WebSockets, and broadcasts `news` to remaining members.
 
 ## Tests
@@ -508,6 +516,6 @@ The one place personal data is kept offline: `trips/phoneStore.ts`, three Indexe
 - Messages: `API/test/http/trip-messages.test.ts`, `Web/test/trips/messages.test.ts`, and `Web/test/app/trip-messages.test.tsx` (`Web/src/components/trips/MessagesTab.tsx`, `Web/src/trips/core/messages.ts`, `Web/src/trips/useMessages.ts`).
 - Asking other groups: `API/test/domain/nearby.test.ts`, `API/test/http/trip-nearby.test.ts`, `Web/test/app/trip-nearby.test.tsx`, and the
   Stage 4 case in `Web/e2e/trips.spec.ts` (the opt-ins persist, and both pages render safely).
-- Live sync: `API/test/http/trip-live.test.ts` (real HTTP + `WebSocketServer` on port `0`) and `Web/test/trips/live.test.ts` (fake timers).
+- Live sync: `API/test/http/trip-live.test.ts` (real HTTP + `WebSocketServer` on port `0`), `API/test/services/trip-live-hub.test.ts` (what the hub refuses), `API/test/http/session-ended.test.ts` (every way a sign-in ends) and `Web/test/trips/live.test.ts` (fake timers).
 - Photos: `API/test/domain/photos.test.ts` (streaming JPEG EXIF-GPS stripping preserving orientation), `API/test/http/trip-photos.test.ts` (two-step send > 64 KB, headers, `Clear-Site-Data: "cache"`, limits, isolation, deletion retries, weekly orphan sweep, day-83 email), `Web/test/trips/shrink.test.ts`, `Web/test/trips/photoZip.test.ts`, and `Web/test/trips/trip-photos.test.tsx`.
 - Reporting & moderation: `API/test/http/trip-reports.test.ts` (report limits/alerts, isolation, audit log, photo streaming, remove/dismiss, suspension overriding out/overdue check and dropping pending notices).

@@ -2,7 +2,8 @@
  * Storage ports for trips (personal data: not audited; domain/trips.ts decides who sees and changes what).
  */
 import type { DayRange } from '../mark-days.js';
-import type { TripPhotoState } from '../photos.js';
+import type { NearbyAskStatus, NearbyReportStatus, NearbyRequestedByKind } from '../nearby.js';
+import type { PhotoSize, TripPhotoState } from '../photos.js';
 import type { CheckInWhat, DueAnswer, TripEventState } from '../trip-events.js';
 import type { FollowedMore } from '../trip-followers.js';
 import type { NoticeFacts } from '../trip-notices.js';
@@ -391,29 +392,32 @@ export interface TripStore {
   /** Deletes the phone places of trips that ended an hour or more ago; returns how many. */
   clearPhonePlaces(now: Date): Promise<number>;
   /** Adds a message (and optional pending photo slots) to the trip's conversation (idempotent on `clientId`). */
-  say(
-    tripId: number,
-    userId: string,
-    input: MessageInput,
-  ): Promise<{ readonly id: number; readonly rev: number; readonly photos: readonly TripPhotoState[] }>;
-  /** Marks a message removed (author or trip maker); row stays without text. */
-  removeMessage(tripId: number, eventId: number, userId: string): Promise<void>;
+  say(tripId: number, userId: string, input: MessageInput): Promise<SaidMessage>;
+  /** Marks a message removed (author or trip maker); its row stays without text. Null when it was removed already. */
+  removeMessage(tripId: number, eventId: number, userId: string): Promise<TripEventState | null>;
   /** Advances this member's `seen_rev` up to `min(rev, trips.rev)` without bumping `trips.rev`. */
   markSeen(tripId: number, userId: string, rev: number): Promise<{ readonly seenRev: number }>;
   /** Records when a member's last live socket closed without bumping `trips.rev`. */
   setLastOnline(tripId: number, userId: string, at: string): Promise<void>;
-  /** Checks upload permission for a pending photo slot and returns its random storage key. */
+  /**
+   * Checks upload permission for a pending photo slot and returns its random storage key. `AlreadyUploadedError` once that
+   * size is there, `ConflictError` while the message has an open report.
+   */
   preparePhotoUpload(
     tripId: number,
     photoId: number,
     userId: string,
-  ): Promise<{ readonly storageKey: string; readonly uploadedAt: string | null; readonly thumbBytes: number | null }>;
-  /** Records a completed full or thumbnail upload; returns null if the photo/message was removed during upload. */
+    kind: PhotoSize,
+  ): Promise<{ readonly storageKey: string }>;
+  /**
+   * Records a completed full or thumbnail upload; null if the photo/message was removed during upload.
+   * `AlreadyUploadedError` when that size was there already: the stored picture then stays.
+   */
   completePhotoUpload(
     tripId: number,
     photoId: number,
     userId: string,
-    kind: 'full' | 'thumb',
+    kind: PhotoSize,
     bytes: number,
   ): Promise<{ readonly photo: TripPhotoState; readonly event: TripEventState; readonly rev: number } | null>;
   /** Checks read permission for an uploaded photo on the trip; null for non-member, invited, or missing. */
@@ -468,6 +472,13 @@ export interface ReportedMessage {
     readonly removed: boolean;
     readonly photos: readonly ReportedMessagePhoto[];
   };
+}
+
+export interface SaidMessage {
+  /** As it is stored, which for one sent before isn't what was sent this time. */
+  readonly event: TripEventState;
+  /** False when this `clientId` was sent before: nothing changed, so nobody hears of it. */
+  readonly created: boolean;
 }
 
 export interface RemovedReportedMessage {
@@ -574,8 +585,33 @@ export interface NearbyAnswerInput {
   readonly note?: string | undefined;
 }
 
+/**
+ * Staff view of a reported nearby ask: what its recipient was shown, who asked, and why it was reported. Never the trip,
+ * the vehicle, a sighting or a coordinate.
+ */
+export interface ReportedNearbyAsk {
+  readonly id: number;
+  readonly status: NearbyReportStatus;
+  readonly reason: string;
+  readonly createdAt: string;
+  readonly resolvedAt: string | null;
+  readonly resolvedByName: string | null;
+  readonly reporter: ReportedMessagePerson | null;
+  /** The overdue person it asked about. */
+  readonly about: ReportedMessagePerson | null;
+  /** Null for an automatic ask, a follower without an account, and a deleted account. */
+  readonly requestedBy: ReportedMessagePerson | null;
+  readonly requestedByKind: NearbyRequestedByKind;
+  readonly areaLabel: string;
+  readonly askedAt: string;
+  readonly askStatus: NearbyAskStatus;
+}
+
 export interface NearbyAskReportResult {
   readonly askId: number;
+  /** Null when this person had reported it before: a repeat saves nothing and emails nobody. */
+  readonly reportId: number | null;
+  /** Null with `reportId`. */
   readonly ownerEmail: {
     readonly askId: number;
     readonly nonce: string;
@@ -609,6 +645,11 @@ export interface NearbyStore {
     now: Date,
   ): Promise<{ readonly tripId: number; readonly eventId: number | null; readonly rev: number | null }>;
   report(askId: number, userId: string, reason: string, now: Date): Promise<NearbyAskReportResult>;
+  /** Newest first, open ones before the rest. */
+  listReports(status: NearbyReportStatus | 'all'): Promise<readonly ReportedNearbyAsk[]>;
+  openReportCount(): Promise<number>;
+  /** Marks a report as looked at. The ask itself goes on: only the person it is about stops it. */
+  dismissReport(reportId: number, actor: AuditActor): Promise<ReportedNearbyAsk>;
   nonceOf(askId: number): Promise<string | null>;
   stop(
     askId: number,

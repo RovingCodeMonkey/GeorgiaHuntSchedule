@@ -97,8 +97,10 @@ export const phoneHomeRoutes = new Hono<AppEnv>()
   })
   .post('/', perAddress, perKey, async (c) => {
     authOrNotFound(c);
-    const moves = await c.var.deps.stores.homeShortcuts.arrived(homeTokenHash(tokenOf(c)), new Date());
-    if (moves === null) throw refused();
-    c.var.log.info('a phone got home', { moves });
+    const effects = await c.var.deps.stores.homeShortcuts.arrived(homeTokenHash(tokenOf(c)), new Date());
+    if (effects === null) throw refused();
+    // Whoever watches the trip sees it at once, as when someone taps "I'm home safe".
+    for (const e of effects) if (e.move === 'home') c.var.deps.tripLive?.broadcastNews(e.tripId, e.rev);
+    c.var.log.info('a phone got home', { moves: effects.map((e) => e.move) });
     return c.json<PhoneHomeResponse>({ received: true });
   });

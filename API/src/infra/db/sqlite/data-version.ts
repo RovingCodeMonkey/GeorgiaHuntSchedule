@@ -82,6 +82,7 @@ export const PRIVATE_TABLES = [
   'jwks',
   'limit_hits',
   'nearby_answers',
+  'nearby_ask_reports',
   'nearby_asks',
   'nearby_recipients',
   'oauth_access_token',

@@ -114,7 +114,8 @@ export const tripFollowerRoutes = new Hono<AppEnv>()
       const id = await c.var.deps.stores.followers.heard(followerId, heardInput(c.req.valid('json')));
       const found = (await following(c, tripId)).find((f) => f.follow.id === followerId);
       if (found) {
-        c.var.deps.tripLive?.broadcastNews(tripId, found.view.trip.rev + 1);
+        // Read after the change, so its `rev` is the new one.
+        c.var.deps.tripLive?.broadcastNews(tripId, found.view.trip.rev);
         return c.json<FollowHeardResponse>({ follow: found.follow, check_in: { id } });
       }
       throw new NotFoundError('No such trip');
@@ -130,7 +131,7 @@ export const tripFollowerRoutes = new Hono<AppEnv>()
       await c.var.deps.stores.followers.undoHeard(followerId, eventId);
       const found = (await following(c, tripId)).find((f) => f.follow.id === followerId);
       if (found) {
-        c.var.deps.tripLive?.broadcastNews(tripId, found.view.trip.rev + 1);
+        c.var.deps.tripLive?.broadcastNews(tripId, found.view.trip.rev);
         return c.json<FollowResponse>({ follow: found.follow });
       }
       throw new NotFoundError('No such trip');

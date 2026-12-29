@@ -3,7 +3,7 @@
  * - non-maker sees the ⋯ menu -> Report on another member's message and submits a reason
  * - ReportsPage shows only the reported message & photo (no trip name) and invokes Remove / Dismiss
  */
-import type { AdminReportDto, TripEventDto } from '@ga-hunts/api/rpc';
+import type { AdminNearbyReportDto, AdminReportDto, TripEventDto } from '@ga-hunts/api/rpc';
 import { notifications } from '@mantine/notifications';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -174,5 +174,51 @@ describe('admin Reported messages page', () => {
     await waitFor(() => {
       expect(dismissedId).toBe('8');
     });
+  });
+
+  it('lists reported nearby requests and dismisses one', async () => {
+    let open = true;
+    let dismissedId: string | null = null;
+    const report = (): AdminNearbyReportDto => ({
+      id: 3,
+      status: open ? 'open' : 'dismissed',
+      reason: 'He is not missing',
+      created_at: '2026-12-27T19:10:00.000Z',
+      resolved_at: null,
+      resolved_by_name: null,
+      reporter: { id: DALE.id, name: DALE.name, email: 'dale@example.org' },
+      about: { id: SAM.id, name: SAM.name, email: 'sam@example.org' },
+      requested_by: null,
+      requested_by_kind: 'auto',
+      area_label: 'Greene County',
+      asked_at: '2026-12-27T18:10:00.000Z',
+      ask_status: 'open',
+    });
+    server.use(
+      meHandler({ config: INVITE_CONFIG, user: meUser() }),
+      http.get('*/api/admin/reports/nearby', () => HttpResponse.json({ reports: open ? [report()] : [] })),
+      http.post('*/api/admin/reports/nearby/:id/dismiss', ({ params }) => {
+        dismissedId = String(params.id);
+        open = false;
+        return HttpResponse.json({ report: report() });
+      }),
+      http.get('*/api/admin/reports', () => HttpResponse.json({ reports: [], open: 0 })),
+      ...adminReadHandlers(),
+    );
+
+    const user = userEvent.setup();
+    renderAt('/admin/reports');
+
+    expect(await screen.findByRole('heading', { name: 'Reported nearby requests' })).toBeInTheDocument();
+    expect(await screen.findByText('He is not missing')).toBeInTheDocument();
+    expect(screen.getByText('Greene County')).toBeInTheDocument();
+    expect(screen.getByText(`${SAM.name} (sam@example.org)`)).toBeInTheDocument();
+    expect(screen.getByText('The site, after 24 hours overdue')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Dismiss nearby report #3' }));
+    await waitFor(() => {
+      expect(dismissedId).toBe('3');
+    });
+    expect(await screen.findByText('No open reported requests.')).toBeInTheDocument();
   });
 });

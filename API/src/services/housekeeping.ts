@@ -30,6 +30,14 @@ export interface UnverifiedAccounts {
   deleteUnverified(now: Date, signal: AbortSignal): Promise<number>;
 }
 
+/** What the daily run needs to clean up after trip photos. */
+export interface PhotoCleanUp {
+  readonly photoStore: PhotoStore;
+  readonly photoDeleter: PhotoDeleter;
+  /** Deletes the files that interrupted uploads left on the server's disk (`infra/photos/stream-sanitize.ts`). */
+  clearLeftUploads(now: Date, signal: AbortSignal): Promise<number>;
+}
+
 /** How long the sign-ins of people who aren't staff stay in the change history. The privacy page says so. */
 export const SIGN_INS_KEEP_MONTHS = 12;
 
@@ -47,7 +55,7 @@ export function housekeepingTasks(
   stores: Pick<Stores, 'clearExpiredSignIns' | 'outbox' | 'assistants' | 'audit' | 'trips'>,
   sourceDeps: DataSourceDeps | null = null,
   accounts: UnverifiedAccounts | null = null,
-  photos: { readonly photoStore: PhotoStore; readonly photoDeleter: PhotoDeleter } | null = null,
+  photos: PhotoCleanUp | null = null,
 ): HousekeepingTask[] {
   return [
     {
@@ -95,6 +103,12 @@ export function housekeepingTasks(
               await photos.photoDeleter.flush();
               return { flushed: 1 };
             },
+          },
+          {
+            name: 'photo-left-uploads',
+            run: async ({ now, signal }: { now: Date; signal: AbortSignal }) => ({
+              files: await photos.clearLeftUploads(now, signal),
+            }),
           },
           {
             name: 'photo-orphan-sweep',

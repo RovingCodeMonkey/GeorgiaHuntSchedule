@@ -18,6 +18,7 @@ import { APIError, createAuthMiddleware } from 'better-auth/api';
 import { admin, haveIBeenPwned, jwt, twoFactor } from 'better-auth/plugins';
 import { createAccessControl, type Role } from 'better-auth/plugins/access';
 import type { AuthConfig } from '../../config/env.js';
+import type { EndedSession } from '../../domain/auth.js';
 import {
   ASSISTANT_ACCESS_TOKEN_SECONDS,
   ASSISTANT_OAUTH_SCOPES,
@@ -73,6 +74,8 @@ export interface AuthDeps {
   readonly trips: Pick<TripStore, 'leaveAll'>;
   /** Emails go out here, so no answer waits for the mail server. */
   readonly background: BackgroundTasks;
+  /** Hears of every session the library deletes, whichever endpoint it came from. */
+  readonly sessionEnded: (session: EndedSession) => void;
   readonly logger: Logger;
   /** Enables OAuth 2.1 + CIMD + JWT plugins for linked AI assistants (`ASSISTANTS=on`). */
   readonly assistantsEnabled?: boolean;
@@ -417,6 +420,12 @@ export function createBetterAuth(deps: AuthDeps) {
           },
           after: async (session, ctx) => {
             await record(ctx, 'user.sign-in', session.userId);
+          },
+        },
+        delete: {
+          after: (session) => {
+            deps.sessionEnded({ id: session.id, userId: session.userId });
+            return Promise.resolve();
           },
         },
       },

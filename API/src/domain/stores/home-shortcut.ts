@@ -1,5 +1,5 @@
 /** Storage port for the key a user's phone calls with when it gets home (personal data: not audited). */
-import type { HomeShortcut, PhoneHomeMove } from '../home-shortcut.js';
+import type { HomeShortcut, PhoneHomeEffect } from '../home-shortcut.js';
 
 export interface HomeShortcutStore {
   of(userId: string): Promise<HomeShortcut | null>;
@@ -8,7 +8,7 @@ export interface HomeShortcutStore {
   remove(userId: string): Promise<void>;
   /**
    * The phone whose key has this hash got home: on every trip its owner is out on, what `phoneHomeMove` says, all in one
-   * transaction. Gives the moves; null for a key that is wrong, was replaced, or whose account is disabled.
+   * transaction. Gives what it did; null for a key that is wrong, was replaced, or whose account is disabled.
    */
-  arrived(tokenHash: string, now: Date): Promise<readonly PhoneHomeMove[] | null>;
+  arrived(tokenHash: string, now: Date): Promise<readonly PhoneHomeEffect[] | null>;
 }

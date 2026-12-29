@@ -49,7 +49,11 @@ async function putBlob(url: string, blob: Blob): Promise<Answer> {
     if (res.status === 408 || res.status === 429 || res.status >= 500) return 'retry';
     if (res.status === 401) return 'signed-out';
     if (res.status === 403 || res.status === 404) return 'gone';
-    const body = (await res.json().catch(() => null)) as { readonly error?: { readonly message?: string } } | null;
+    const body = (await res.json().catch(() => null)) as {
+      readonly error?: { readonly code?: string; readonly message?: string };
+    } | null;
+    // Sent before, and only the answer was lost: the site keeps the first one.
+    if (body?.error?.code === 'ALREADY_UPLOADED') return 'ok';
     return { refused: body?.error?.message ?? 'Could not upload photo' };
   } catch {
     return 'retry';

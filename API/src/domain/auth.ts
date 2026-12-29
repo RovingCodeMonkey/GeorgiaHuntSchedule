@@ -21,6 +21,12 @@ export interface SignedInSession {
   readonly mfaVerified: boolean;
 }
 
+/** A sign-in that is over: signed out, revoked, replaced by a new password, or gone with its account. */
+export interface EndedSession {
+  readonly id: string;
+  readonly userId: string;
+}
+
 export const SIGN_IN_PROVIDERS = ['email', 'google', 'microsoft'] as const;
 export type SignInProvider = (typeof SIGN_IN_PROVIDERS)[number];
 

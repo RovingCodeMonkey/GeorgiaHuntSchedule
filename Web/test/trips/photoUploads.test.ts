@@ -92,6 +92,32 @@ describe('photos that wait', () => {
     expect(puts).toEqual(['1?size=thumb']);
   });
 
+  it('one whose answer was lost is there already: its other size still goes, and it counts as sent', async () => {
+    for (const id of [1, 2]) await keepPhotoUpload(photo(id));
+    const there = () =>
+      HttpResponse.json(
+        { error: { code: 'ALREADY_UPLOADED', message: 'This photo is already there' } },
+        { status: 409 },
+      );
+    // The first got only its small size through, the second both.
+    answer = (id) => (id === '2' || puts.length === 1 ? there() : undefined);
+    const uploaded = vi.fn();
+    const stop = onPhotoUploaded(uploaded);
+    await flushPhotoUploads(SAM.id);
+    stop();
+    expect(puts).toEqual(['1?size=thumb', '1', '2?size=thumb', '2']);
+    expect(await left()).toEqual([]);
+    expect(uploaded.mock.calls).toEqual([[5], [5]]);
+  });
+
+  it('one refused with another conflict waits, and says why', async () => {
+    await keepPhotoUpload(photo(1));
+    answer = () =>
+      HttpResponse.json({ error: { code: 'CONFLICT', message: 'This message was reported' } }, { status: 409 });
+    await flushPhotoUploads(SAM.id);
+    expect(await pendingPhotoUploads()).toMatchObject([{ photoId: 1, error: 'This message was reported' }]);
+  });
+
   it('one added while others go is sent in the same run, and has every page keep trying', async () => {
     await keepPhotoUpload(photo(1));
     answer = (id) => {

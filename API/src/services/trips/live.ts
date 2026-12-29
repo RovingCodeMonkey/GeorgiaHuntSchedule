@@ -9,8 +9,9 @@ import {
   ClientLiveFrameSchema,
   WS_BEAT_MS,
   WS_CLOSE,
+  WS_GOODBYE_MS,
   WS_MAX_BUFFERED_BYTES,
-  WS_MAX_OTHER_PER_MIN,
+  WS_MAX_FRAMES_PER_MIN,
   WS_MAX_PER_USER,
   WS_MAX_TOTAL,
   WS_OFFLINE_GRACE_MS,
@@ -18,22 +19,32 @@ import {
   type LiveEventDto,
   type ServerLiveFrame,
 } from '../../domain/trip-live.js';
-import { goingMember } from '../../domain/trips.js';
+import { heardLateAt, type TripEventState } from '../../domain/trip-events.js';
+import { goingMember, type TripState } from '../../domain/trips.js';
 import type { AuthService } from '../../infra/auth/index.js';
 import type { Logger } from '../../lib/logger.js';
 import { createMessageRateLimiter, type MessageRateLimiter } from './message-limit.js';
 
-interface SocketWithBuffer extends WebSocketLike {
+interface LiveSocket extends WebSocketLike {
   readonly bufferedAmount?: number;
+  /** Drops the connection without a goodbye (`ws`). */
+  readonly terminate?: () => void;
+}
+
+/** Who connects: a socket ends with the sign-in it was opened with. */
+export interface LiveUser {
+  readonly userId: string;
+  readonly sessionId: string;
 }
 
 interface LiveConn {
   readonly tripId: number;
   readonly userId: string;
+  readonly sessionId: string;
   readonly headers: Headers;
-  readonly ws: SocketWithBuffer;
+  readonly ws: LiveSocket;
   missedBeats: number;
-  otherHits: number[];
+  frameHits: number[];
   closed: boolean;
   beatTimer: ReturnType<typeof setInterval> | null;
   recheckTimer: ReturnType<typeof setInterval> | null;
@@ -49,12 +60,12 @@ export interface TripLiveHub {
   /** Whether this user may open another live connection right now (global and per-user caps). */
   canAccept(userId: string): boolean;
   /**
-   * Attaches an upgraded WebSocket to `tripId` for `userId`.
+   * Attaches an upgraded WebSocket to `tripId` for this user, unless others took the last place since `canAccept`.
    * Returns handlers so `upgradeWebSocket` can replay any frames buffered during handshake without missing them.
    */
-  attach(tripId: number, userId: string, headers: Headers, ws: WebSocketLike): LiveHandlers;
-  /** Broadcasts a new or removed message to every connection on `tripId` (sender included as receipt). */
-  broadcastMessage(tripId: number, event: LiveEventDto, rev: number): void;
+  attach(tripId: number, user: LiveUser, headers: Headers, ws: WebSocketLike): LiveHandlers;
+  /** Broadcasts a message as it is stored now to every connection on `tripId` (sender included as receipt). */
+  broadcastMessage(tripId: number, event: TripEventState): void;
   /** Broadcasts someone's advanced read cursor without bumping `trips.rev`. */
   broadcastSeen(tripId: number, userId: string, rev: number): void;
   /** Broadcasts that something non-message changed so clients fetch `/changes` after jitter. */
@@ -73,7 +84,7 @@ export interface TripLiveHub {
 
 export interface TripLiveHubOptions {
   readonly stores: Pick<Stores, 'trips'>;
-  readonly auth: Pick<AuthService, 'getSession'>;
+  readonly auth: Pick<AuthService, 'getSession' | 'onSessionEnded'>;
   readonly logger: Logger;
   readonly wss?: WebSocketServerLike;
   readonly messageLimiter?: MessageRateLimiter;
@@ -82,7 +93,7 @@ export interface TripLiveHubOptions {
   readonly offlineGraceMs?: number;
   readonly maxPerUser?: number;
   readonly maxTotal?: number;
-  readonly maxOtherPerMin?: number;
+  readonly maxFramesPerMin?: number;
   readonly now?: () => Date;
 }
 
@@ -94,6 +105,23 @@ function rawToString(data: string | ArrayBuffer | Uint8Array | readonly Uint8Arr
     'utf8',
   );
 }
+
+/** A message as everyone on the trip reads it, the same as in the log (`eventDto`). */
+const messageDto = (e: TripEventState): LiveEventDto => ({
+  id: e.id,
+  kind: 'message',
+  about: { id: e.about.id, name: e.about.name, image: e.about.image },
+  by: e.by && { id: e.by.id, name: e.by.name, image: e.by.image },
+  text: e.removed ? '' : e.note,
+  note: '',
+  at: e.at,
+  received_at: heardLateAt(e),
+  rev: e.rev,
+  removed: e.removed,
+  photos: e.removed
+    ? []
+    : (e.photos ?? []).map((p) => ({ id: p.id, width: p.width, height: p.height, alt: p.alt, ready: p.ready })),
+});
 
 const presenceKey = (tripId: number, userId: string): string => `${String(tripId)}:${userId}`;
 
@@ -109,7 +137,7 @@ export function createTripLiveHub(options: TripLiveHubOptions): TripLiveHub {
     offlineGraceMs = WS_OFFLINE_GRACE_MS,
     maxPerUser = WS_MAX_PER_USER,
     maxTotal = WS_MAX_TOTAL,
-    maxOtherPerMin = WS_MAX_OTHER_PER_MIN,
+    maxFramesPerMin = WS_MAX_FRAMES_PER_MIN,
     now = () => new Date(),
   } = options;
 
@@ -162,27 +190,42 @@ export function createTripLiveHub(options: TripLiveHubOptions): TripLiveHub {
     return !stillOnline;
   };
 
-  const safeClose = (conn: LiveConn, code: number, reason?: string): void => {
+  /**
+   * Says goodbye, and closes the socket for good soon after: the other side could hold it open for 30 seconds by not
+   * answering, while its place is free for the next one.
+   */
+  const sayGoodbye = (ws: LiveSocket, code: number, reason?: string): void => {
     try {
-      if (conn.ws.readyState === 0 || conn.ws.readyState === 1) {
-        conn.ws.close(code, reason);
-      }
+      if (ws.readyState === 0 || ws.readyState === 1) ws.close(code, reason);
     } catch {
       // Socket already closed.
     }
+    const timer = setTimeout(() => {
+      if (ws.readyState !== 3) ws.terminate?.();
+    }, WS_GOODBYE_MS);
+    timer.unref();
+  };
+
+  /** Ends a connection at once: nothing more goes to it or is taken from it. */
+  const end = (conn: LiveConn, code: number, reason?: string): void => {
+    sayGoodbye(conn.ws, code, reason);
+    handleClose(conn);
   };
 
   const send = (conn: LiveConn, frame: ServerLiveFrame): void => {
     if (conn.closed || conn.ws.readyState !== 1) return;
     if ((conn.ws.bufferedAmount ?? 0) > WS_MAX_BUFFERED_BYTES) {
       logger.warn('closing slow trip live socket', { tripId: conn.tripId, userId: conn.userId });
-      safeClose(conn, WS_CLOSE.rateLimit, 'Too slow');
+      // A goodbye would wait behind everything it hasn't taken yet, and keep that in memory.
+      if (conn.ws.terminate) conn.ws.terminate();
+      else sayGoodbye(conn.ws, WS_CLOSE.rateLimit, 'Too slow');
+      handleClose(conn);
       return;
     }
     try {
       conn.ws.send(JSON.stringify(frame));
     } catch {
-      safeClose(conn, WS_CLOSE.restart);
+      end(conn, WS_CLOSE.restart);
     }
   };
 
@@ -206,16 +249,30 @@ export function createTripLiveHub(options: TripLiveHubOptions): TripLiveHub {
     return [...new Set([...set].map((c) => c.userId))];
   };
 
-  const allowOtherFrame = (conn: LiveConn): boolean => {
+  const allowFrame = (conn: LiveConn): boolean => {
     const at = now().getTime();
     const since = at - 60_000;
-    conn.otherHits = conn.otherHits.filter((t) => t > since);
-    if (conn.otherHits.length >= maxOtherPerMin) return false;
-    conn.otherHits.push(at);
+    conn.frameHits = conn.frameHits.filter((t) => t > since);
+    if (conn.frameHits.length >= maxFramesPerMin) return false;
+    conn.frameHits.push(at);
     return true;
   };
 
-  const handleClose = (conn: LiveConn): void => {
+  /** The trip, while its user is still signed in and going; ends the connection otherwise. */
+  const stillAllowed = async (conn: LiveConn): Promise<TripState | null> => {
+    const session = await auth.getSession(conn.headers);
+    if (session?.user.id !== conn.userId) {
+      end(conn, WS_CLOSE.unauthorized, 'Sign in again');
+      return null;
+    }
+    const state = await stores.trips.get(conn.tripId, conn.userId);
+    if (state && goingMember(state, conn.userId)) return state;
+    end(conn, WS_CLOSE.notOnTrip, 'No longer on trip');
+    return null;
+  };
+
+  /** Safe to call again: only the first call for a connection does anything. */
+  function handleClose(conn: LiveConn): void {
     const wentOffline = removeConn(conn);
     if (!wentOffline) return;
     const key = presenceKey(conn.tripId, conn.userId);
@@ -233,12 +290,25 @@ export function createTripLiveHub(options: TripLiveHubOptions): TripLiveHub {
     }, offlineGraceMs);
     timer.unref();
     offlineTimers.set(key, timer);
-  };
+  }
+
+  // Every way a sign-in ends: signing out, "sign out everywhere", a new password, a deleted or suspended account.
+  auth.onSessionEnded(({ id, userId }) => {
+    for (const conn of [...(byUser.get(userId) ?? [])]) {
+      if (conn.sessionId === id) end(conn, WS_CLOSE.unauthorized, 'Signed out');
+    }
+  });
 
   const handleMessage = async (
     conn: LiveConn,
     raw: string | ArrayBuffer | Uint8Array | readonly Uint8Array[],
   ): Promise<void> => {
+    if (conn.closed) return;
+    // Every frame counts, before any work on it: one that makes no sense costs as much as one that does.
+    if (!allowFrame(conn)) {
+      end(conn, WS_CLOSE.rateLimit, 'Too many events');
+      return;
+    }
     let parsedJson: unknown;
     try {
       parsedJson = JSON.parse(rawToString(raw));
@@ -271,24 +341,16 @@ export function createTripLiveHub(options: TripLiveHubOptions): TripLiveHub {
       return;
     }
     if (frame.type === 'typing') {
-      if (!allowOtherFrame(conn)) {
-        safeClose(conn, WS_CLOSE.rateLimit, 'Too many events');
-        return;
-      }
       broadcast(conn.tripId, { type: 'typing', user_id: conn.userId }, conn.userId);
       return;
     }
     if (frame.type === 'seen') {
-      if (!allowOtherFrame(conn)) {
-        safeClose(conn, WS_CLOSE.rateLimit, 'Too many events');
-        return;
-      }
       try {
         const { seenRev } = await stores.trips.markSeen(conn.tripId, conn.userId, frame.rev);
         broadcast(conn.tripId, { type: 'seen', user_id: conn.userId, rev: seenRev });
       } catch (error) {
         if (error instanceof NotFoundError || error instanceof ForbiddenError) {
-          safeClose(conn, WS_CLOSE.notOnTrip, 'No longer on trip');
+          end(conn, WS_CLOSE.notOnTrip, 'No longer on trip');
         }
       }
       return;
@@ -312,42 +374,18 @@ export function createTripLiveHub(options: TripLiveHubOptions): TripLiveHub {
         at: frame.at,
         sentAt: frame.sent_at ?? null,
       });
-      const state = await stores.trips.get(conn.tripId, conn.userId);
-      const me = state && goingMember(state, conn.userId);
-      if (!state || !me) {
-        safeClose(conn, WS_CLOSE.notOnTrip, 'No longer on trip');
-        return;
+      const message = { type: 'message', event: messageDto(saved.event), rev: saved.event.rev } as const;
+      const receipt = { ...message, client_id: frame.client_id };
+      if (saved.created) {
+        broadcast(conn.tripId, message, conn.userId);
+        sendToOwn(conn.tripId, conn.userId, receipt);
+      } else {
+        // Sent before: the others have it. Its author's page still waits to hear that it arrived.
+        send(conn, receipt);
       }
-      const person = { id: me.user.id, name: me.user.name, image: me.user.image };
-      const event: LiveEventDto = {
-        id: saved.id,
-        kind: 'message',
-        about: person,
-        by: person,
-        text: frame.text,
-        note: '',
-        at: frame.at,
-        received_at: null,
-        rev: saved.rev,
-        removed: false,
-        photos: saved.photos.map((p) => ({
-          id: p.id,
-          width: p.width,
-          height: p.height,
-          alt: p.alt,
-          ready: p.ready,
-        })),
-      };
-      broadcast(conn.tripId, { type: 'message', event, rev: saved.rev }, conn.userId);
-      sendToOwn(conn.tripId, conn.userId, {
-        type: 'message',
-        event,
-        rev: saved.rev,
-        client_id: frame.client_id,
-      });
     } catch (error) {
       if (error instanceof NotFoundError || error instanceof ForbiddenError) {
-        safeClose(conn, WS_CLOSE.notOnTrip, 'No longer on trip');
+        end(conn, WS_CLOSE.notOnTrip, 'No longer on trip');
         return;
       }
       if (error instanceof ValidationError || error instanceof ConflictError) {
@@ -359,22 +397,26 @@ export function createTripLiveHub(options: TripLiveHubOptions): TripLiveHub {
     }
   };
 
+  const canAccept = (userId: string): boolean => total < maxTotal && (byUser.get(userId)?.size ?? 0) < maxPerUser;
+
   return {
     messageLimiter,
+    canAccept,
 
-    canAccept(userId) {
-      if (total >= maxTotal) return false;
-      return (byUser.get(userId)?.size ?? 0) < maxPerUser;
-    },
-
-    attach(tripId, userId, headers, ws) {
+    attach(tripId, { userId, sessionId }, headers, ws) {
+      // Again: several can pass the first check together, before any of them is counted.
+      if (!canAccept(userId)) {
+        sayGoodbye(ws, WS_CLOSE.rateLimit, 'Too many connections');
+        return { onMessage: () => undefined, onClose: () => undefined, onError: () => undefined };
+      }
       const conn: LiveConn = {
         tripId,
         userId,
+        sessionId,
         headers,
         ws,
         missedBeats: 0,
-        otherHits: [],
+        frameHits: [],
         closed: false,
         beatTimer: null,
         recheckTimer: null,
@@ -392,15 +434,11 @@ export function createTripLiveHub(options: TripLiveHubOptions): TripLiveHub {
         broadcast(tripId, { type: 'online', user_id: userId, online: true }, userId);
       }
 
-      // Send initial hello snapshot with rev, online users, and per-person seen_rev.
-      void stores.trips
-        .get(tripId, userId)
+      // Send initial hello snapshot with rev, online users, and per-person seen_rev. The sign-in is checked again: one that
+      // ended during the handshake had no connection to close yet.
+      void stillAllowed(conn)
         .then((state) => {
-          if (conn.closed) return;
-          if (!state || !goingMember(state, userId)) {
-            safeClose(conn, WS_CLOSE.notOnTrip, 'No longer on trip');
-            return;
-          }
+          if (conn.closed || !state) return;
           const seen: Record<string, number> = {};
           for (const m of state.members) {
             if (m.status === 'going') seen[m.user.id] = m.seenRev;
@@ -413,14 +451,14 @@ export function createTripLiveHub(options: TripLiveHubOptions): TripLiveHub {
           });
         })
         .catch(() => {
-          safeClose(conn, WS_CLOSE.restart);
+          end(conn, WS_CLOSE.restart);
         });
 
       conn.beatTimer = setInterval(() => {
         if (conn.closed) return;
         conn.missedBeats++;
         if (conn.missedBeats > 2) {
-          safeClose(conn, WS_CLOSE.restart, 'Missed heartbeat');
+          end(conn, WS_CLOSE.restart, 'Missed heartbeat');
           return;
         }
         send(conn, { type: 'beat' });
@@ -429,18 +467,8 @@ export function createTripLiveHub(options: TripLiveHubOptions): TripLiveHub {
 
       conn.recheckTimer = setInterval(() => {
         if (conn.closed) return;
-        void (async () => {
-          const session = await auth.getSession(conn.headers);
-          if (session?.user.id !== conn.userId) {
-            safeClose(conn, WS_CLOSE.unauthorized, 'Sign in again');
-            return;
-          }
-          const state = await stores.trips.get(conn.tripId, conn.userId);
-          if (!state || !goingMember(state, conn.userId)) {
-            safeClose(conn, WS_CLOSE.notOnTrip, 'No longer on trip');
-          }
-        })().catch(() => {
-          safeClose(conn, WS_CLOSE.restart);
+        void stillAllowed(conn).catch(() => {
+          end(conn, WS_CLOSE.restart);
         });
       }, recheckMs);
       conn.recheckTimer.unref();
@@ -453,13 +481,13 @@ export function createTripLiveHub(options: TripLiveHubOptions): TripLiveHub {
           handleClose(conn);
         },
         onError: () => {
-          safeClose(conn, WS_CLOSE.restart);
+          end(conn, WS_CLOSE.restart);
         },
       };
     },
 
-    broadcastMessage(tripId, event, rev) {
-      broadcast(tripId, { type: 'message', event, rev });
+    broadcastMessage(tripId, event) {
+      broadcast(tripId, { type: 'message', event: messageDto(event), rev: event.rev });
     },
 
     broadcastSeen(tripId, userId, rev) {
@@ -474,20 +502,20 @@ export function createTripLiveHub(options: TripLiveHubOptions): TripLiveHub {
       const set = byTrip.get(tripId);
       if (!set) return;
       for (const conn of [...set]) {
-        if (conn.userId === userId) safeClose(conn, WS_CLOSE.notOnTrip, 'No longer on trip');
+        if (conn.userId === userId) end(conn, WS_CLOSE.notOnTrip, 'No longer on trip');
       }
     },
 
     kickTrip(tripId) {
       const set = byTrip.get(tripId);
       if (!set) return;
-      for (const conn of [...set]) safeClose(conn, WS_CLOSE.notOnTrip, 'Trip removed');
+      for (const conn of [...set]) end(conn, WS_CLOSE.notOnTrip, 'Trip removed');
     },
 
     kickUser(userId) {
       const set = byUser.get(userId);
       if (!set) return;
-      for (const conn of [...set]) safeClose(conn, WS_CLOSE.unauthorized, 'Signed out');
+      for (const conn of [...set]) end(conn, WS_CLOSE.unauthorized, 'Signed out');
     },
 
     closeAll() {
@@ -495,7 +523,8 @@ export function createTripLiveHub(options: TripLiveHubOptions): TripLiveHub {
       offlineTimers.clear();
       for (const set of [...byTrip.values()]) {
         for (const conn of [...set]) {
-          safeClose(conn, WS_CLOSE.restart, 'Server restarting');
+          // Not `end`, which would write when each was last online to a database about to close.
+          sayGoodbye(conn.ws, WS_CLOSE.restart, 'Server restarting');
           removeConn(conn);
         }
       }

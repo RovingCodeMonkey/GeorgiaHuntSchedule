@@ -43,6 +43,14 @@ export const PHONE_SURE_AFTER_MS = 2 * 60 * 60_000;
  */
 export type PhoneHomeMove = 'home' | 'ask';
 
+/** What the phone's call did on one trip. */
+export interface PhoneHomeEffect {
+  readonly tripId: number;
+  readonly move: PhoneHomeMove;
+  /** The trip's, after it. */
+  readonly rev: number;
+}
+
 /**
  * What it means for one trip that someone's phone got home; null when it means nothing there. `events` are the lines about
  * them since they joined.

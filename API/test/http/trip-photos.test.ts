@@ -8,10 +8,12 @@
  * - limits (wrong content-type/magic, >1.5 MiB, >10/message, >200/trip, >60/hour)
  * - security (non-member 404, cross-trip photoId 404, non-sender PUT 403, followers never see photos, no storage_key leaked)
  * - durable deletion queue with retry backoff when `PhotoStore.delete` fails once
+ * - write-once: a stored picture is never replaced, nor one added to a reported message, nor the same one stored twice at once
+ * - files that interrupted uploads left behind are deleted after an hour
  * - weekly orphan sweep spares referenced and <1h objects, deletes older orphans
  * - day-83 `remindSavePhotos` email enqueue + rendering
  */
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -24,7 +26,7 @@ import type {
   TripPhotoUploadResponse,
 } from '../../src/http/rpc.js';
 import { noticeLinks, tripNoticeEmail } from '../../src/infra/mail/trip-notices.js';
-import { folderPhotoStore } from '../../src/infra/photos/folder-photo-store.js';
+import { clearLeftUploads, folderPhotoStore, uploadTempDir } from '../../src/infra/photos/index.js';
 import { createLogger } from '../../src/lib/logger.js';
 import { outboxSender, type OutboxSender } from '../../src/services/notices/outbox.js';
 import { createPhotoDeleter } from '../../src/services/photos/deleter.js';
@@ -336,6 +338,141 @@ describe('trip photos', () => {
     });
     expect(res.status).toBe(200);
     expect(res.headers.get('clear-site-data')).toBe('"cache"');
+  });
+
+  describe('a stored picture', () => {
+    const put = (
+      photoId: number,
+      body: Uint8Array | ReadableStream<Uint8Array>,
+      size: 'full' | 'thumb' = 'full',
+      headers = {},
+    ) =>
+      rawReq(sam, `${path()}/photos/${String(photoId)}?size=${size}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'image/jpeg', ...headers },
+        body: body as NonNullable<RequestInit['body']>,
+        ...({ duplex: 'half' } as Record<string, unknown>),
+      });
+    const codeOf = async (res: Response) => ((await res.json()) as { error: { code: string } }).error.code;
+    const stored = async (photoId: number, size: 'full' | 'thumb') => {
+      const res = await rawReq(dale, `${path()}/photos/${String(photoId)}?size=${size}`, { method: 'GET' });
+      return new Uint8Array(await res.arrayBuffer()).length;
+    };
+    const slot = async (): Promise<{ readonly photoId: number; readonly messageId: number }> => {
+      const { message } = await sendPhotoMessage(sam, [{ width: 800, height: 600 }]);
+      const photoId = message.photos[0]?.id;
+      if (!photoId) throw new Error('expected photo id');
+      return { photoId, messageId: message.id };
+    };
+
+    it('is never replaced, in either size, and stays readable after someone tries', async () => {
+      const { photoId } = await slot();
+      expect((await put(photoId, makeJpegWithGps(1, 'A', 200), 'thumb')).status).toBe(200);
+      const again = await put(photoId, makeJpegWithGps(1, 'B', 900), 'thumb');
+      expect([again.status, await codeOf(again)]).toEqual([409, 'ALREADY_UPLOADED']);
+
+      expect((await put(photoId, makeJpegWithGps(1, 'A', 2000))).status).toBe(200);
+      const before = [await stored(photoId, 'full'), await stored(photoId, 'thumb')];
+      const full = await put(photoId, makeJpegWithGps(1, 'B', 5000));
+      expect([full.status, await codeOf(full)]).toEqual([409, 'ALREADY_UPLOADED']);
+      expect([await stored(photoId, 'full'), await stored(photoId, 'thumb')]).toEqual(before);
+    });
+
+    it('is not added to a message someone reported, until staff dismiss the report', async () => {
+      const { photoId, messageId } = await slot();
+      const report = await ctx.request(`${path()}/messages/${String(messageId)}/report`, {
+        cookie: dale.cookie,
+        json: { reason: 'Rude' },
+      });
+      expect(report.status).toBe(201);
+      const refused = await put(photoId, makeJpegWithGps(1, 'A', 200));
+      expect(refused.status).toBe(409);
+      // Its sender doesn't learn that someone reported it.
+      const { error } = (await refused.json()) as { error: { code: string; message: string } };
+      expect(error).toMatchObject({ code: 'CONFLICT', message: 'This photo can’t be added' });
+
+      const { report_id } = (await report.json()) as { report_id: number };
+      await ctx.stores.reports.dismiss(report_id, { userId: null, label: 'staff', requestId: null });
+      expect((await put(photoId, makeJpegWithGps(1, 'A', 200))).status).toBe(200);
+    });
+
+    it('is not added, nor left in storage, when the report comes while it is on its way', async () => {
+      const { photoId, messageId } = await slot();
+      const jpeg = makeJpegWithGps(1, 'A', 3000);
+      const keysBefore = await baseStore.listKeys();
+      let finish: () => void = () => undefined;
+      const slow = new ReadableStream<Uint8Array>({
+        start: (controller) => {
+          controller.enqueue(jpeg.subarray(0, 100));
+          finish = () => {
+            controller.enqueue(jpeg.subarray(100));
+            controller.close();
+          };
+        },
+      });
+      const begun = vi.spyOn(ctx.stores.trips, 'preparePhotoUpload');
+      const upload = put(photoId, slow, 'full', { 'Content-Length': String(jpeg.length) });
+      await vi.waitFor(() => {
+        expect(begun).toHaveBeenCalledOnce();
+      });
+      await begun.mock.results[0]?.value;
+      begun.mockRestore();
+      const report = await ctx.request(`${path()}/messages/${String(messageId)}/report`, {
+        cookie: dale.cookie,
+        json: { reason: 'Rude' },
+      });
+      expect(report.status).toBe(201);
+      finish();
+      const refused = await upload;
+      expect([refused.status, await codeOf(refused)]).toEqual([409, 'CONFLICT']);
+      expect(await baseStore.listKeys()).toEqual(keysBefore);
+    });
+
+    it('is stored once when the phone sends it twice at the same time', async () => {
+      const { photoId } = await slot();
+      const jpeg = makeJpegWithGps(1, 'A', 3000);
+      let finish: () => void = () => undefined;
+      const slow = new ReadableStream<Uint8Array>({
+        start: (controller) => {
+          controller.enqueue(jpeg.subarray(0, 100));
+          finish = () => {
+            controller.enqueue(jpeg.subarray(100));
+            controller.close();
+          };
+        },
+      });
+      // With its length, as phones send it: without one the server collects the whole body first.
+      const first = put(photoId, slow, 'full', { 'Content-Length': String(jpeg.length) });
+      // Uploads that were refused left nothing behind, so this file is the first one's: it has the picture's place now.
+      await vi.waitFor(() => {
+        expect(readdirSync(uploadTempDir(tempDir))).toHaveLength(1);
+      });
+      const second = await put(photoId, makeJpegWithGps(1, 'B', 200));
+      expect([second.status, second.headers.get('retry-after')]).toEqual([429, '5']);
+      finish();
+      expect((await first).status).toBe(200);
+      const third = await put(photoId, jpeg);
+      expect(await codeOf(third)).toBe('ALREADY_UPLOADED');
+      expect(await stored(photoId, 'full')).toBeGreaterThan(3000);
+    });
+  });
+
+  it('deletes what interrupted uploads left on the disk, after an hour', async () => {
+    const dir = uploadTempDir(tempDir);
+    expect(await clearLeftUploads(join(tempDir, 'never-made'), new Date())).toBe(0);
+    mkdirSync(dir, { recursive: true });
+    const now = new Date();
+    const make = (name: string, ageMs: number) => {
+      writeFileSync(join(dir, name), 'x');
+      const at = new Date(now.getTime() - ageMs);
+      utimesSync(join(dir, name), at, at);
+    };
+    make('.upload-00000000-0000-4000-8000-000000000001.jpg', 2 * HOUR);
+    make('.upload-00000000-0000-4000-8000-000000000002.jpg', HOUR / 2);
+    make('something-else.txt', 2 * HOUR);
+    expect(await clearLeftUploads(dir, now)).toBe(1);
+    expect(readdirSync(dir).sort()).toEqual(['.upload-00000000-0000-4000-8000-000000000002.jpg', 'something-else.txt']);
+    rmSync(dir, { recursive: true });
   });
 
   it('queues storage deletion on message removal and retries after a transient failure', async () => {

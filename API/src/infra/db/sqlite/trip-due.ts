@@ -33,7 +33,7 @@ import { devicesOf } from './device-store.js';
 import type { SqliteTx } from './lookups.js';
 import { outbox, tripDue, tripEvents, tripFollowers, tripItems, tripMembers, trips, type DueBefore } from './schema.js';
 import { toDue } from './trip-due-state.js';
-import { closeForPersonTx } from './nearby-store.js';
+import { closeForPersonTx, reopenForPersonTx } from './nearby-store.js';
 import { loadLatestEvents, loadTripEvents, toColumns } from './trip-log.js';
 import { loadTripState } from './trip-state.js';
 
@@ -180,6 +180,7 @@ export function settleDue(
       .set({ outcome: null, deliverAfter: at })
       .where(and(eq(outbox.tripId, tripId), eq(outbox.nonce, before.nonce), eq(outbox.outcome, 'dropped')))
       .run();
+    reopenForPersonTx(tx, tripId, userId, before.nonce, now);
     return none;
   }
   const word = status && {

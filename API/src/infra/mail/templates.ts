@@ -155,6 +155,19 @@ export function messageReportedEmail(
   );
 }
 
+/** To staff: a report of a nearby request. Who it is about and where stay in the admin area. */
+export function nearbyAskReportedEmail(to: string, url: string, reportId: number): MailMessage {
+  return message(
+    to,
+    `A nearby request was reported on ${APP_NAME}`,
+    [
+      `Someone who was asked whether they had seen an overdue hunter reported the request (report #${String(reportId)}).`,
+      'The hunter it is about has been emailed a link to stop it. Review who sent it in the admin area.',
+    ],
+    { label: 'Review reported request', url },
+  );
+}
+
 /** "Oct 3, 2026" for an ISO date (read as a calendar day, not a moment). */
 function dayLabel(iso: string): string {
   return new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', {

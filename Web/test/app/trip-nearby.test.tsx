@@ -262,6 +262,9 @@ describe('nearby asks UI', () => {
     await waitFor(() => {
       expect(reportedReason).toBe('Spam');
     });
+    // One report each: the button gives way to the fact.
+    expect(await screen.findByText('You reported this request.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Report this request' })).not.toBeInTheDocument();
   });
 
   it('stops a request on StopAskPage using the signed key in the URL hash', async () => {

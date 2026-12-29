@@ -29,7 +29,7 @@ import { WebSocketServer } from 'ws';
 import { WS_MAX_PAYLOAD } from './domain/trip-live.js';
 import { startDueTimer } from './services/trips/due-timer.js';
 import { createTripLiveHub } from './services/trips/live.js';
-import { createPhotoStore } from './infra/photos/index.js';
+import { clearLeftUploads, createPhotoStore, uploadTempDir } from './infra/photos/index.js';
 import { createPhotoDeleter } from './services/photos/deleter.js';
 
 async function main(): Promise<void> {
@@ -122,7 +122,11 @@ async function main(): Promise<void> {
 
   const heartbeat = config.nodeEnv === 'production' ? startHeartbeat(stores, logger) : null;
   const housekeeping = startHousekeeping(
-    housekeepingTasks(stores, sourceDeps, auth, { photoStore, photoDeleter }),
+    housekeepingTasks(stores, sourceDeps, auth, {
+      photoStore,
+      photoDeleter,
+      clearLeftUploads: (now, signal) => clearLeftUploads(uploadTempDir(config.tripPhotosDir), now, signal),
+    }),
     logger,
   );
 

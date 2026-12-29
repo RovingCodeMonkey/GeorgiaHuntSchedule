@@ -25,6 +25,7 @@ const okFacts = (overrides: Partial<NearbyEligibilityFacts> = {}): NearbyEligibi
   accountAgeMs: MIN_ACCOUNT_AGE_DAYS * DAY_MS,
   hasOwnPhonePlaceInArea: true,
   askedWithin24h: false,
+  askedForThisOverdue: false,
   ...overrides,
 });
 
@@ -91,6 +92,11 @@ describe('nearby domain helpers', () => {
       code: 'NO_PHONE_PLACE',
     });
     expect(checkNearbyEligibility(okFacts({ askedWithin24h: true }))).toMatchObject({
+      ok: false,
+      code: 'ALREADY_ASKED',
+    });
+    // However long ago: one ask for each time someone is overdue.
+    expect(checkNearbyEligibility(okFacts({ askedForThisOverdue: true }))).toMatchObject({
       ok: false,
       code: 'ALREADY_ASKED',
     });

@@ -23,12 +23,6 @@ import { mountWeb } from './http/web.js';
 
 /** Better Auth endpoints that check an authenticator code against the stored (encrypted) key. */
 const MFA_CODE_PATHS = new Set(['/api/auth/two-factor/verify-totp', '/api/auth/two-factor/verify-backup-code']);
-/** Auth paths that revoke a user's sessions: close their open live trip sockets immediately afterwards. */
-const SESSION_REVOKE_PATHS = new Set([
-  '/api/auth/sign-out',
-  '/api/auth/revoke-sessions',
-  '/api/auth/revoke-other-sessions',
-]);
 
 /** Builds the Hono app around injected dependencies (no global state, easy to test). */
 export function createApp(deps: AppDeps): Hono<AppEnv> {
@@ -103,10 +97,7 @@ export function createApp(deps: AppDeps): Hono<AppEnv> {
       trustedProxies: [],
     };
     app.on(['GET', 'POST'], '/api/auth/*', async (c) => {
-      const revokes = SESSION_REVOKE_PATHS.has(c.req.path);
-      const userId = revokes && deps.tripLive ? (await auth.getSession(c.req.raw.headers))?.user.id : undefined;
       const res = await auth.handler(withTrustedClientAddress(c, clientIpHeader, trustedProxies));
-      if (userId && res.ok) deps.tripLive?.kickUser(userId);
       // Clear cached private trip photos on sign-out so shared devices never retain them.
       if (c.req.path === '/api/auth/sign-out' && res.ok) {
         const headers = new Headers(res.headers);
@@ -143,7 +134,9 @@ export function createApp(deps: AppDeps): Hono<AppEnv> {
         '/.well-known/oauth-protected-resource/mcp',
         '/.well-known/oauth-authorization-server',
       ] as const;
+      const discoveryLimit = publicRateLimit(requestsPerMinute);
       for (const discoveryPath of discoveryPaths) {
+        app.use(discoveryPath, apiSecurityHeaders(), discoveryLimit);
         app.on(['GET', 'HEAD'], discoveryPath, async (c) => {
           const res = await auth.handler(c.req.raw);
           const headers = new Headers(res.headers);

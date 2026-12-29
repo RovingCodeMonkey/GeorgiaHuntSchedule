@@ -1,16 +1,32 @@
-<!-- plan
-index: Trips, JPEG sanitizer, and MCP security & reliability hardening
-status: Todo
-next: Build as `fix/trips-mcp-security-hardening` with the next free migration, before live deploy / announcing Trips
-mockups: no
-build: Opus, high
-gemini: Neon, extra
--->
-
 # Trips, JPEG sanitizer, and MCP security & reliability hardening
 
-Status: **Todo** (Dec 27, 2026). Priority 1 (before live deploy / announcing Trips). One PR with migration `0055`
-(next free number in `API/drizzle/sqlite/`).
+Status: **Done** (Dec 28, 2026, PR #274, migration `0055_trips_hardening`).
+
+> Historical record, kept for the reasoning and how the PR differed from the plan. The current rules are in
+> [Trips](../architecture/trips.md), [API: auth and social](../architecture/api-auth-and-social.md) and
+> [the security boundary rules](../../.claude/rules/security-boundaries.md). File and line numbers are those of Dec 27.
+
+## How the build differed
+
+- **Sessions that end (section 6):** no longer list of paths. `SESSION_REVOKE_PATHS` is gone: the auth library's own event for
+  a deleted session (`AuthService.onSessionEnded`) closes the connections opened with it, and only those. The list closed all
+  of a user's connections, on every device, when one signed out.
+- **Frames:** every frame counts toward one limit (120 a minute for a connection), before it is read, instead of separate
+  counts. A connection that was ended is no longer listened to: before, the other side could go on sending for 30 seconds by
+  not answering the goodbye.
+- **`sayTx`** returns the stored line of the log and whether it was new, so the live message and the log can't differ. Its
+  author's page still hears of a replay, or the message would wait on the phone for good.
+- **`WS_MAX_TOTAL` stayed at 2,000:** the memory measured with the smaller heap left room.
+- **`/mcp`:** batches are refused, and `GET /mcp/plan-card` is gone; assistants read the card as a resource.
+- **Photos:** the same picture sent twice at once gets 429 with `Retry-After`. The page takes `ALREADY_UPLOADED` as sent.
+- **After the security review of the finished build:**
+  - Taking back a mistaken "home safe" opens the request to hunters nearby again, and their all-clear waits out the undo time.
+  - A scan full of fill bytes no longer costs a write for every 3 bytes.
+  - A picture on its way when its message is reported is refused and deleted, and its sender isn't told of the report.
+  - A socket whose other side doesn't answer the goodbye is cut after 2 seconds, because its place is free at once.
+  - The photo key can still list its bucket when it names no prefix: S3 needs that to answer "not found" for a missing photo.
+- **Not built:** the optional storage-size alarm for the photo bucket. Each photo has a size limit, each user an hourly one,
+  and photos go 90 days after everyone is home.
 
 ## Why this exists
 

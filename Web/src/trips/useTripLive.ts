@@ -50,8 +50,8 @@ export function useTripLiveConnection(trip: Pick<TripDto, 'id' | 'rev' | 'me'>):
   /** The socket was closed as signed out: it stays closed until the site says that this user is signed in after all. */
   const refused = useRef(false);
   /**
-   * Asks who is signed in. Nobody: the page says so (`TripPage`), and asks for nothing more. Still this user, as signing out on
-   * one device closes the sockets of all of them: live again.
+   * Asks who is signed in. Nobody: the page says so (`TripPage`), and asks for nothing more. Still this user, with a
+   * new sign-in, as after changing the password: live again.
    */
   const askWhoIsIn = useCallback(async (): Promise<void> => {
     try {

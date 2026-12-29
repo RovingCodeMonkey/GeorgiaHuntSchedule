@@ -46,7 +46,7 @@ Before building `feat/staff-jobs` (next free migration after `0055` once securit
   (`services/data-sources/check-timer.ts`), not during `applyLoad`. (`bear-harvest/upload` also runs pdf.js on the main
   thread.) Clarify which entry points move to jobs.
 - **Worker heap limit on 2 GB Lightsail:** `deploy/compose.yaml` caps `app` at `mem_limit: 1200m` with
-  `NODE_OPTIONS=--max-old-space-size=1024` (applied per V8 isolate). Pass explicit `resourceLimits` (like
+  `NODE_OPTIONS=--max-old-space-size=768` (applied per V8 isolate). Pass explicit `resourceLimits` (like
   `export-pool.ts`'s `maxOldGenerationSizeMb: 384`) so a 60 MB PDF + canvas render cannot OOM-kill the container.
 - **Post-modularization wiring:** add `jobs` to `API/src/infra/db/sqlite/schema/` (barrel `schema.ts`), register it in
   `PRIVATE_TABLES` (`API/src/infra/db/sqlite/data-version.ts`), and register worker termination in `API/src/index.ts`'s

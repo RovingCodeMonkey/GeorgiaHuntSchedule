@@ -1,17 +1,14 @@
 /**
  * Standalone HTML + inline CSS/JS MCP App plan card (`docs/plans/2026-12-ai-hunt-planning/README.md`).
  *
- * Built apart from the Web app with zero external requests. Hosts frame it and exchange
+ * Built apart from the Web app with zero external requests. Hosts read it as an MCP resource, never from an address on
+ * this site, frame it in a sandbox of their own and exchange
  * JSON-RPC messages over `window.parent.postMessage` (`ui/initialize`, `ui/notifications/tool-result`,
  * `tools/call`, `ui/open-link`).
  */
 
 export const PLAN_CARD_URI = 'ui://georgiahunts/plan-card';
 export const PLAN_CARD_MIME_TYPE = 'text/html;profile=mcp-app';
-
-/** Frame-compatible CSP: deliberately omits `frame-ancestors 'none'` so MCP hosts can embed the card. */
-export const PLAN_CARD_CSP =
-  "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'";
 
 const PLAN_CARD_HTML = `<!doctype html>
 <html lang="en">
@@ -264,6 +261,18 @@ const PLAN_CARD_HTML = `<!doctype html>
     return 'Whole hunt';
   }
 
+  // The one link the card opens: a page over HTTPS (or this computer, while testing), never a script.
+  function safeLink(value) {
+    if (typeof value !== 'string') return null;
+    try {
+      var url = new URL(value);
+      var local = url.hostname === 'localhost' || url.hostname === '127.0.0.1';
+      return url.protocol === 'https:' || (url.protocol === 'http:' && local) ? url.href : null;
+    } catch (err) {
+      return null;
+    }
+  }
+
   function clearEl(el) {
     while (el.firstChild) el.removeChild(el.firstChild);
   }
@@ -358,10 +367,12 @@ const PLAN_CARD_HTML = `<!doctype html>
     approveBtn.disabled = false;
     undoBtn.hidden = state.changeIds.length === 0;
 
-    if (data.review_url) {
-      openSiteEl.href = data.review_url;
+    var reviewUrl = safeLink(data.review_url);
+    if (reviewUrl) {
+      openSiteEl.href = reviewUrl;
       openSiteEl.hidden = false;
     } else {
+      openSiteEl.removeAttribute('href');
       openSiteEl.hidden = true;
     }
 
@@ -371,10 +382,11 @@ const PLAN_CARD_HTML = `<!doctype html>
   }
 
   openSiteEl.addEventListener('click', function (ev) {
-    if (!state.data || !state.data.review_url) return;
     ev.preventDefault();
-    sendRequest('ui/open-link', { url: state.data.review_url }).catch(function () {
-      window.open(state.data.review_url, '_blank', 'noopener,noreferrer');
+    var reviewUrl = state.data && safeLink(state.data.review_url);
+    if (!reviewUrl) return;
+    sendRequest('ui/open-link', { url: reviewUrl }).catch(function () {
+      window.open(reviewUrl, '_blank', 'noopener,noreferrer');
     });
   });
 
@@ -486,6 +498,8 @@ const PLAN_CARD_HTML = `<!doctype html>
   });
 
   window.addEventListener('message', function (ev) {
+    // Only the assistant that frames the card may fill it in.
+    if (ev.source !== window.parent) return;
     var msg = ev.data;
     if (!msg || msg.jsonrpc !== '2.0') return;
     if (msg.id !== undefined && pending.has(msg.id)) {
