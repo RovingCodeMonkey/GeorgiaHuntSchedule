@@ -91,7 +91,8 @@ Friends join it for the days, hunts and place to sleep that suit them, and each 
   removed** in place. A check-in is a line of its own with its icon; a 3-hour overdue notice is a red box with **What to
   do**, which opens the panel on the Plan tab. While the user is asked "Are you back?" or is overdue, the same box
   stands above the messages for them (writing a message never answers it or ends an alarm). **Mute this trip** silences
-  message notifications, never overdue notices. The composer sends with Enter on a computer and starts a new line on a
+  message notifications, never overdue notices. The composer stands at the foot of the screen, also under a short
+  conversation. A screen reader reads new lines, not the ones **Earlier messages** adds at the top. The composer sends with Enter on a computer and starts a new line on a
   phone; offline messages say "Waiting for signal" and join the queue, and refused ones keep their text and photos with
   **Try again** and **Dismiss**. What is half-written, and the photos picked, are still there after a look at another tab. Links can be tapped (no previews). "Seen by Dale and Marcus" shows under the user's last message and updates
   live. A message is seen once the end of the list was on the screen: not on another tab, further down, or on a phone that is locked. While others have the trip open, a green dot and **Online: …** show above the messages (and **Online** beside
@@ -101,8 +102,9 @@ Friends join it for the days, hunts and place to sleep that suit them, and each 
   each to up to 1600 px and a 320 px thumbnail and redraws it to drop hidden metadata/location; unsupported formats (such
   as HEIC on some Android browsers) show a sentence explaining how to switch to JPEG. An optional **Add a description**
   field sets alt text. Others see a **Photo on its way** placeholder in the right aspect ratio until the picture arrives,
-  then the small thumbnail (cached offline). Tapping opens the full photo with **Save**. Once a trip has ended and still
-  has photos, a banner offers **Save photos** (also linked by email 7 days before the 90-day deletion) to download a
+  then the small thumbnail (cached offline). Tapping opens the full photo with **Save**, a spinner
+  while it loads, **Try again** when it doesn't, and the photos before and after it by button or arrow key. Once a trip has ended and still
+  has photos, a banner offers **Save photos** (with **Try again** when the list can't load; also linked by email 7 days before the 90-day deletion) to download a
   client-side ZIP in batches of 50 photos.
 - **The strip** (under the header of the search, harvest and signed-in pages while a trip is on): a light green row with the trip's name (a
   link), "Day 2 of 5 · at Food plot stand" and **Check in**. "Starts tomorrow" before (or "Starts Sat 26"); "You said back by 6:30 PM" once that has passed,
@@ -175,11 +177,11 @@ Friends join it for the days, hunts and place to sleep that suit them, and each 
 - **Reporting a message:** every other member's non-removed message has a ⋯ menu with **Report** (and **Remove message**
   for the trip maker). Report opens a dialog asking for a reason and notes that staff see only that message, its photo,
   and the reason — nothing else from the trip.
-- **Asking other groups nearby (stage 4):** opt-in switches sit on Account → Friends (`allow_nearby_asks`,
+- **Asking other groups nearby (stage 4):** opt-in switches sit on Account → **Asking nearby groups** (`allow_nearby_asks`,
   `receive_nearby_asks`, both off by default) and inside **If you’re overdue**. From 3 hours overdue on a trip with 2+
   confirmed members, `MissingPanel` and `FollowView` show **Ask other groups**, opening `AskSheet` with the exact
   recipient count and what is (and isn't) shared. Recipients open `/trips/seen/$askId` (`SeenPage`) to answer or
-  **Report** (once: then it says "You reported this request."); owners stop an active request from `/t/stop-ask#<key>` (`StopAskPage`). Sightings appear on the panel
+  **Report** (once: then it says "You reported this request."); when it can't load, it offers **Try again**; owners stop an active request from `/t/stop-ask#<key>` (`StopAskPage`). Sightings appear on the panel
   and map (`data-trip-sightings`) without ending the alarm.
 - **Leaving** asks first: one's own pins go, one's hunts stay Going on one's calendar, and when the maker leaves it says who has the
   trip next.

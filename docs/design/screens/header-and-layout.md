@@ -25,7 +25,9 @@ scrolling row (48 px, scrolls sideways with a subtle right-edge fade) at the top
     what the header button does and moves focus to it.
   - Screen readers hear "Filters" in every state, with the count as its description ("3 active"); "Hide" is "Hide
     filters".
-- Title.
+- Title. Pages under the search (an area, the season pages, trips, About and the like) have Back instead, and beside it a home button,
+  **Hunt search**: whoever came by a link has nothing to go back to. On phones a page with buttons of its own in the header
+  leaves it out, and the ⋮ menu has **Hunt search** on every page but the search.
 - **Quick filters** (search and harvest pages): Deer, Bear, Feral hog, Turkey, Migratory birds, Small game (the API's
   profile lists them), each a pill with its animal icon and name. On desktop they sit after Filters, lined up from the
   left; their names show only when there is room for all of them, else icons with tooltips (as at 1200 px). On phones

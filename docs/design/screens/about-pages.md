@@ -6,8 +6,8 @@ For someone who wonders whose site this is, whether its dates can be trusted, an
 text, one column, short sections. The server sends the same words as plain HTML, so they read without JavaScript too.
 
 - **Ways in:** "About, privacy and terms" in the ⋮ menu opens About, which links to the other two. The register page links Terms
-  and Privacy under its button.
-- **Header:** Back, the page's name (its only `<h1>`), and the ⋮ menu, whose share item is "Share this page".
+  and Privacy under its button. Each page ends with links to the other two and the season pages.
+- **Header:** Back, a home button (**Hunt search**), the page's name (its only `<h1>`), and the ⋮ menu, whose share item is "Share this page".
 - **About:** what the site is, that it is **not a Georgia DNR site**, a list of where each kind of data comes from and how old
   it is (with the hunt years we have a booklet for), and the contact address. It says "run by a Georgia hunter" and names nobody.
   Screenshot: `about-phone.png`.

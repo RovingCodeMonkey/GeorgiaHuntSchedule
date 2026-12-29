@@ -26,7 +26,6 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 | [Every trip request that changes something names its user](2026-12-trip-requests-name-their-user.md)                            | Todo        | Build as `fix/trip-requests-name-user` (no migration), before announcing Trips                                                                                                                                  | No      | Opus, high          | Neon, high                 |
 | [Trips, stage 5: a phone app that notices leaving, stopping and getting home](2026-12-trips-5-phone-app.md)                     | Todo        | After stages 1 to 4 and a season of real trips, try the home circle on two real phones, then build `feat/app-sign-in`                                                                                           | No      | Later: Opus, high   | Later: Neon, extra         |
 | [Trips on real phones: the notification keys and one evening's try, before announcing trips](2026-12-trips-on-real-phones.md)   | Todo        | Once the site is live, the owner sets the three keys (runbook, "Notifications on phones"), then tries an evening with a real iPhone and a real Android phone                                                    | No      | No PR               | No PR                      |
-| [End-user UX, desktop/mobile layout, and map/bundle polish](2026-12-ux-layout-and-map-polish.md)                                | Todo        | Build as `fix/ux-layout-and-map-polish` (no migration), before July launch                                                                                                                                      | No      | Opus, medium        | Orchestrator (Neon)        |
 | [Corps hunting areas and rule checks](2026-12-corps-hunting-areas.md)                                                           | Parked      | Owner gets Allatoona's last 2 maps and W.F. George's 8th; then the rule check                                                                                                                                   | No      | Later: Opus, medium | Later: Orchestrator (Neon) |
 | [Open design questions (brand, booklet links, alerts, onboarding, more states, area-by-name)](2026-12-design-open-questions.md) | Parked      | Owner picks one to turn into its own plan                                                                                                                                                                       | No      | No PR               | No PR                      |
 | [Harvest map and export](2026-12-harvest-map-export/README.md)                                                                  | Parked      | Only if users ask for them                                                                                                                                                                                      | No      | Later: Opus, medium | Later: Orchestrator (Neon) |
@@ -74,13 +73,7 @@ deploy or announcing Trips**:
 
 ### Priority 2: pre-launch UX polish and Help page (before July 2027 public launch)
 
-1. [End-user UX, desktop/mobile layout, and map/bundle polish](2026-12-ux-layout-and-map-polish.md)
-   (`fix/ux-layout-and-map-polish`, no migration, `Opus, medium` / `Orchestrator (Neon)`): fix `1280×800` clipping on
-   Search (`Export or ask AI`) and Harvest (`Success`), `seasons/deer` badge truncation & repeated multi-tract names, open
-   desktop Map Legend, misleading `"Someone overdue"` switch, bottom-pinned mobile Messages composer, small touch targets,
-   `BackShell` Home link & `/privacy` cross-links, `HuntMap` `straightRuns()` memoization, and JS bundle headroom
-   (lazy-load `MessagesTab`, slim `SettingsMenu` / `router.tsx`).
-2. [Help and FAQ page](2026-12-help-page.md) (`feat/help-page`, no migration, `Opus, medium` / `Orchestrator (Neon)`):
+1. [Help and FAQ page](2026-12-help-page.md) (`feat/help-page`, no migration, `Opus, medium` / `Orchestrator (Neon)`):
    public `/help` route (with `PAGE_ROUTES`, SSR head, `sitemap.xml`, `useCountPage`, `Accordion.layer.css`, and
    `MenuItemLink`), updated for Trophy sorts, Area cards, Between-seasons, Season pages, AI Assistant, and Report a problem.
 

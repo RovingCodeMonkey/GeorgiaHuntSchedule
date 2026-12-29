@@ -8,13 +8,15 @@ Part of the [design brief](../../../DESIGN.md), which holds the product, the des
   Otherwise squirrel, raccoon and opossum at one area fill the first screen in season. Picking an animal gives hunt cards.
   The wide desktop table keeps a row for each hunt. Screenshots: `area-cards-phone.png`, `area-cards-desktop.png`.
   - The area's name (a link to its page), its badges (**Last season**, land flag, notices, type) and its distance with a location.
+    On every card the badges stand at the right of a short name, and together on a line of their own under a long one.
+    **Area page** is there as well as the name: a name doesn't look like a link.
   - A line for each animal or group: its icon, its name in bold, the weapons for one animal ("Archery") or up to three
     animals for a group ("Squirrel, Rabbit, Quail +5 more"), then the days. The header buttons' animals come first, in their
     order, then other groups, then animals in no group (alligator). An animal in two groups counts in the first.
   - **Days** read "until Jan 10", or "until Dec 22 – Feb 28" when the hunts end on different days. When a hunt on the line isn't open
     yet on the first day searched, or every date is searched, they are the dates instead ("Sep 12 – Jan 10").
   - **"15 hunts"** opens the area's hunts in place, in the search's order, 25 at a time: animal and weapon, dates, the booklet's own
-    name for a part of the area, last season's success, tags, a Corps permit when one is needed, and the star and **Plan** when signed in.
+    name for a part of the area, last season's success, tags, a Corps permit when one is needed, the **Booklet text**, and the star and **Plan** when signed in.
     Screenshot: `area-cards-open-phone.png`. Beside it: Area page, Directions, onX and, in Both, Show on map.
   - An area takes the place of its first hunt in the chosen sort, so with a location the nearest is first. Pages count areas; Export
     and Ask AI take every hunt. A booklet listing over several places (two Corps ones) is a card without an area page.
@@ -49,6 +51,7 @@ Part of the [design brief](../../../DESIGN.md), which holds the product, the des
   far), and "+ success" also weighs how often hunters take a buck, never a doe. Antlerless Only hunts go last. Their
   menu lines say what they weigh, never odds. "Best buck on record" ignores distance.
   In the desktop table, column headers sort too (harvest columns sort highest first on the first click).
+- **Both and List differ on purpose:** beside the map there is room for cards only; List has the width for a table to compare in.
 - **Desktop table** columns: Location (with the land flag and "CWD area" badges under the type and counties), Animal, Weapon, **Dates** (one cell, "Sep 12 – Oct 16, 2026", breaking only after the dash; its header sorts by the first day, and "Ending soonest" in Sort sorts by the last), Specifications (with a small **Booklet** button at the right, an icon named "Booklet text: Deer · Firearms at Allatoona WMA" for screen readers, that opens the hunt's booklet entry in a dialog), Distance (with a search point), Rut (Public land: each part's stage on the
   dates searched, sortable by the earliest peak week), **Bears nearby** (Public land with Bear in the Animal filter: the
   card's bear line without its lead-in, sortable by the highest county level, most bears first; **Gobblers nearby**

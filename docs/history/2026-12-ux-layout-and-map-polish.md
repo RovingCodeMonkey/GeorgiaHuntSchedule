@@ -1,15 +1,23 @@
-<!-- plan
-index: End-user UX, desktop/mobile layout, and map/bundle polish
-status: Todo
-next: Build as `fix/ux-layout-and-map-polish` (no migration), before July launch
-mockups: no
-build: Opus, medium
-gemini: Orchestrator (Neon)
--->
-
 # End-user UX, desktop/mobile layout, and map/bundle polish
 
-Status: **Todo** (Dec 27, 2026). Priority 2 (before July 2027 public launch). One PR, no migration.
+Status: **Done** (Dec 29, 2026), in one PR (no migration).
+
+> Historical record, kept for the reasoning. The current rules are in [the screen files](../design/screens) and
+> [the Web's architecture](../architecture/web-features.md).
+
+## How the build differed
+
+- **The legend starts closed on the hunt map only.** The Statewide county map's holds the choice of what the map shows, so
+  it stays open on wide screens.
+- **An area card keeps both links** (its name and **Area page**): a name in bold doesn't look like a link.
+- **Both to List still changes cards to a table.** It is meant: beside the map there is no room for the table's columns.
+- **`/hunt/georgia/areas` already answered 404**, so nothing was changed.
+- **Home button:** a phone's header has no room for it beside a page's own buttons, so there it is only in the ⋮ menu.
+- **The consent page reads the raw address, not `useLocation()`:** the router writes a repeated `ba_param` another way, and the
+  assistant's signature would no longer match. Only the signed part is read.
+- **Found on the way:** on the account page the header was drawn anew once the account had loaded, which would close a menu
+  just opened; the first fix for the photos' **Try again** lost the arrow keys.
+- **First load:** 316.6 kB of scripts after the build, 317.8 kB before, of 319 kB.
 
 ## Why this exists
 
