@@ -1,6 +1,6 @@
 # Plan: every signed-in request names its user, not only trips
 
-Status: **Done** (Dec 29, 2026), in PR #PRNUMBER (no migration). Finding 4 (Medium) of the security review of #279.
+Status: **Done** (Dec 29, 2026), in PR #283 (no migration). Finding 4 (Medium) of the security review of #279.
 
 > Historical record, kept for the reasoning. The current rules are in
 > ["Whose page it is"](../architecture/api-auth-and-social.md#whose-page-it-is-apisrcdomainpage-userts-websrcapipageuserts).
