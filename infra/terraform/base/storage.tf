@@ -50,6 +50,28 @@ resource "aws_s3_bucket_public_access_block" "this" {
   restrict_public_buckets = true
 }
 
+# Nothing reads or writes these over plain HTTP, whoever holds a key.
+resource "aws_s3_bucket_policy" "tls_only" {
+  for_each = aws_s3_bucket.this
+  bucket   = each.value.bucket
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid       = "TlsOnly"
+        Effect    = "Deny"
+        Principal = "*"
+        Action    = "s3:*"
+        Resource  = [local.arns[each.key], "${local.arns[each.key]}/*"]
+        Condition = { Bool = { "aws:SecureTransport" = "false" } }
+      },
+    ]
+  })
+
+  # S3 refuses two changes to one bucket's access at the same moment.
+  depends_on = [aws_s3_bucket_public_access_block.this]
+}
+
 # Litestream deletes its own files after 7 days (deploy/litestream.yml). Its key can't delete versions, so what a broken
 # or stolen server deletes can still be brought back for 30 days.
 resource "aws_s3_bucket_lifecycle_configuration" "db" {

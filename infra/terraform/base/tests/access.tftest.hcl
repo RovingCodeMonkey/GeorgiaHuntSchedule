@@ -17,7 +17,7 @@ run "access" {
 
   # Not the email records: a made-up SES gives an empty list where the real one says "known after apply".
   plan_options {
-    target = [aws_iam_role_policy.github, aws_iam_user_policy.server, aws_s3_bucket_versioning.this]
+    target = [aws_iam_role_policy.github, aws_iam_user_policy.server, aws_s3_bucket_versioning.this, aws_s3_bucket_policy.tls_only]
   }
 
   assert {
@@ -57,6 +57,22 @@ run "access" {
   assert {
     condition     = strcontains(aws_iam_user_policy.server["trip_photos"].policy, "s3:DeleteObject") && !strcontains(aws_iam_user_policy.server["trip_photos"].policy, "ga-hunts-db") && !strcontains(aws_iam_user_policy.server["trip_photos"].policy, "ga-hunts-sources") && !strcontains(aws_iam_user_policy.server["trip_photos"].policy, "tfstate")
     error_message = "The trip_photos key is not strictly scoped to ga-hunts-trip-photos."
+  }
+
+  assert {
+    condition = alltrue([
+      for statement in jsondecode(aws_iam_user_policy.server["trip_photos"].policy).Statement :
+      statement.Action == "s3:ListBucket" ? statement.Condition.StringLikeIfExists["s3:prefix"] == ["photos/*"] : endswith(statement.Resource, "/photos/*")
+    ])
+    error_message = "The trip_photos key can open or list more than photos/."
+  }
+
+  assert {
+    condition = alltrue([
+      for name in ["tfstate", "db", "sources", "trip_photos"] :
+      jsondecode(aws_s3_bucket_policy.tls_only[name].policy).Statement[0].Effect == "Deny" && jsondecode(aws_s3_bucket_policy.tls_only[name].policy).Statement[0].Condition.Bool["aws:SecureTransport"] == "false"
+    ])
+    error_message = "A bucket answers over plain HTTP."
   }
 
   assert {
