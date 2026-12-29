@@ -31,6 +31,7 @@ import type {
   NearbyAskPreviewDto,
   NearbyAskResponse,
   NearbyStopResponse,
+  TripCheckInResponse,
   TripDto,
   TripResponse,
 } from '../../src/http/rpc.js';
@@ -47,6 +48,7 @@ import {
 } from '../../src/infra/db/sqlite/schema.js';
 import { DUE_STEP } from '../../src/domain/trip-due.js';
 import { AUTO_ASK_AFTER_TOLD_MS } from '../../src/domain/nearby.js';
+import { NOTICE_HOLD_MS } from '../../src/domain/trip-notices.js';
 import { authApp, signedInUser, type AuthApp } from '../helpers/auth.js';
 
 type Person = Awaited<ReturnType<typeof signedInUser>>;
@@ -516,6 +518,79 @@ describe('nearby asks ("Have you seen Sam?")', () => {
     } finally {
       conn2.close();
     }
+  });
+
+  it('is open again when “home safe” is taken back, and tells the hunters nearby only once it is true', async () => {
+    await setProfileOptIn(friendB, true, false);
+    const tripId = await createTrip(friendB, 'Undo Trip', [friendA]);
+    await makeOverdueWithOwnPhone(tripId, friendB, 33.5, -83.5);
+    const ask = async () =>
+      ctx.request(`/api/trips/${String(tripId)}/people/${friendB.userId}/ask`, {
+        method: 'POST',
+        cookie: friendA.cookie,
+      });
+    const { ask_id: askId } = (await (await ask()).json()) as NearbyAskCreateResponse;
+
+    const heardHome = async (clientId: string): Promise<number> => {
+      const res = await ctx.request(`/api/trips/${String(tripId)}/people/${friendB.userId}/heard`, {
+        cookie: friendA.cookie,
+        json: { client_id: clientId, how: 'home' },
+      });
+      expect(res.status, await res.clone().text()).toBe(200);
+      return ((await res.json()) as TripCheckInResponse).check_in.id;
+    };
+    const undo = async (eventId: number): Promise<void> => {
+      const path = `/api/trips/${String(tripId)}/check-ins/${String(eventId)}`;
+      expect((await ctx.request(path, { method: 'DELETE', cookie: friendA.cookie })).status).toBe(200);
+    };
+    const read = () => {
+      const conn = openSqlite(dbFile);
+      try {
+        return {
+          ask: conn.db.select().from(nearbyAsks).where(eq(nearbyAsks.id, askId)).get(),
+          clears: conn.db
+            .select()
+            .from(outbox)
+            .where(and(eq(outbox.tripId, tripId), eq(outbox.kind, 'nearby_clear')))
+            .all(),
+        };
+      } finally {
+        conn.close();
+      }
+    };
+    const answerAs = (saw: string) =>
+      ctx.request(`/api/nearby/${String(askId)}`, {
+        method: 'POST',
+        cookie: willNear.cookie,
+        json: { saw, place_words: 'Gate 2' },
+      });
+
+    const mistake = await heardHome('heard-by-mistake');
+    const closed = read();
+    expect(closed.ask?.status).toBe('cleared');
+    expect(closed.clears.length).toBeGreaterThan(0);
+    // Nobody hears it while it can still be taken back.
+    for (const { createdAt, deliverAfter } of closed.clears) {
+      expect(Date.parse(deliverAfter ?? '') - Date.parse(createdAt)).toBe(NOTICE_HOLD_MS);
+    }
+    expect((await answerAs('person')).status).toBe(409);
+
+    await undo(mistake);
+    expect(read()).toMatchObject({ ask: { status: 'open', closedAt: null }, clears: [] });
+    expect((await answerAs('person')).status).toBe(200);
+
+    // The real all-clear goes to the same hunters.
+    const real = await heardHome('heard-for-real');
+    expect(read().ask?.status).toBe('cleared');
+    expect(read().clears).toHaveLength(closed.clears.length);
+    await undo(real);
+
+    // Stopped by the person it is about: taking back a "home safe" doesn't start it again.
+    const nonce = read().ask?.nonce ?? '';
+    expect((await ctx.stores.nearby.stop(askId, nonce, new Date()))?.stopped).toBe(true);
+    await undo(await heardHome('heard-after-stop'));
+    expect(read().ask?.status).toBe('stopped');
+    expect(read().clears).toHaveLength(closed.clears.length);
   });
 
   it('respects the NEARBY_ASKS=off kill switch', async () => {
