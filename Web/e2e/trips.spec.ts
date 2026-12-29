@@ -321,6 +321,25 @@ test('checks in from the strip and the page, and the other sees it', async ({ pa
   await expect(samLog.getByText('Message removed')).toBeVisible();
   await page.getByRole('tab', { name: 'Plan' }).click();
 
+  // Seen is what was on the screen: not a message that came while Sam looked at the plan, nor the part of it below the screen.
+  const packing = Array.from({ length: 60 }, (_, i) => `Bring ${String(i + 1)}`).join('\n');
+  await kaylaBox.fill(packing);
+  await kayla.getByRole('button', { name: 'Send' }).click();
+  await expect(kaylaLog.getByText('Bring 60')).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Messages' })).toContainText('1');
+  await expect(kaylaLog.getByText(/^Seen by /)).toBeHidden();
+  await page.getByRole('tab', { name: 'Messages' }).click();
+  await expect(samLog.getByText('New', { exact: true })).toBeInViewport();
+  // Longer than word of it takes to reach Kayla, as above.
+  await page.waitForTimeout(1_500);
+  await expect(kaylaLog.getByText(/^Seen by /)).toBeHidden();
+  await samLog.evaluate((log) => {
+    // The mark at the end of the list, brought above the composer as the page does it.
+    log.lastElementChild?.scrollIntoView({ block: 'end' });
+  });
+  await expect(kaylaLog.getByText(/^Seen by /)).toBeVisible();
+  await page.getByRole('tab', { name: 'Plan' }).click();
+
   // Home safe: the strip goes, and the page says so.
   await page.getByRole('button', { name: 'Check in' }).click();
   await sheet.getByText('Home safe', { exact: true }).click();

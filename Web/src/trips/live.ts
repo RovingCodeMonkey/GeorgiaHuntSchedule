@@ -31,7 +31,6 @@ export type SendLiveResult = 'sent' | { readonly refused: string } | 'fallback';
 
 export interface TripLiveClientOptions {
   readonly url: string;
-  readonly meId?: string;
   readonly onConnectionChange: (connected: boolean) => void;
   readonly onHello: (hello: {
     readonly rev: number;
@@ -115,7 +114,6 @@ export function createTripLiveClient(options: TripLiveClientOptions): TripLiveCl
   let seenTimer: ReturnType<typeof setTimeout> | null = null;
   let lastTypingSentAt = 0;
 
-  const pendingMeta = new Map<string, string>();
   const pendingSends = new Map<
     string,
     { readonly resolve: (res: SendLiveResult) => void; readonly timer: ReturnType<typeof setTimeout> }
@@ -157,13 +155,17 @@ export function createTripLiveClient(options: TripLiveClientOptions): TripLiveCl
     if (added) emitTyping();
   };
 
+  /** Answers one that was sent here; one that wasn't, or was answered, changes nothing. */
+  const settle = (clientId: string, result: SendLiveResult): void => {
+    const pending = pendingSends.get(clientId);
+    if (!pending) return;
+    clearTimeout(pending.timer);
+    pendingSends.delete(clientId);
+    pending.resolve(result);
+  };
+
   const settleAllPendingAsFallback = (): void => {
-    pendingMeta.clear();
-    for (const [id, entry] of pendingSends) {
-      clearTimeout(entry.timer);
-      entry.resolve('fallback');
-      pendingSends.delete(id);
-    }
+    for (const id of [...pendingSends.keys()]) settle(id, 'fallback');
   };
 
   const sendFrame = (frame: ClientLiveFrame): boolean => {
@@ -280,33 +282,14 @@ export function createTripLiveClient(options: TripLiveClientOptions): TripLiveCl
         if (frame.event.by) clearTyping(frame.event.by.id);
         if (frame.rev > lastRev + 1) onGap();
         if (frame.rev > lastRev) lastRev = frame.rev;
-        if (!frame.event.removed && (!options.meId || frame.event.by?.id === options.meId)) {
-          for (const [clientId, text] of pendingMeta) {
-            if (frame.event.text === text) {
-              pendingMeta.delete(clientId);
-              const pending = pendingSends.get(clientId);
-              if (pending) {
-                clearTimeout(pending.timer);
-                pendingSends.delete(clientId);
-                pending.resolve('sent');
-              }
-              break;
-            }
-          }
-        }
+        // By its own id: two messages can say the same.
+        if (frame.client_id !== undefined) settle(frame.client_id, 'sent');
         onMessage(frame.event, frame.rev);
         return;
       }
-      case 'no': {
-        pendingMeta.delete(frame.client_id);
-        const pending = pendingSends.get(frame.client_id);
-        if (pending) {
-          clearTimeout(pending.timer);
-          pendingSends.delete(frame.client_id);
-          pending.resolve({ refused: frame.message });
-        }
+      case 'no':
+        settle(frame.client_id, { refused: frame.message });
         return;
-      }
     }
   };
 
@@ -381,7 +364,6 @@ export function createTripLiveClient(options: TripLiveClientOptions): TripLiveCl
       seenTimer = null;
       for (const timer of typingTimers.values()) clearTimeout(timer);
       typingTimers.clear();
-      pendingMeta.clear();
       disconnect(1000);
     },
 
@@ -403,12 +385,9 @@ export function createTripLiveClient(options: TripLiveClientOptions): TripLiveCl
         ...(input.sent_at ? { sent_at: input.sent_at } : {}),
       });
       if (!sent) return Promise.resolve('fallback');
-      pendingMeta.set(input.client_id, input.text);
       return new Promise<SendLiveResult>((resolve) => {
         const timer = setTimeout(() => {
-          pendingSends.delete(input.client_id);
-          pendingMeta.delete(input.client_id);
-          resolve('fallback');
+          settle(input.client_id, 'fallback');
         }, WS_SEND_FALLBACK_MS);
         pendingSends.set(input.client_id, { resolve, timer });
       });

@@ -25,7 +25,7 @@ import {
 } from '@ga-hunts/api/trip-events';
 import { planName, statusFor, whereWords } from './checkIn';
 import { ownDates } from './plan';
-import type { CheckInDraft, WaitingCheckIn } from './waitingItem';
+import { isMessage, type CheckInDraft, type WaitingCheckIn } from './waitingItem';
 
 const HOUR_MS = 60 * 60_000;
 const DAY_MS = 24 * HOUR_MS;
@@ -38,6 +38,8 @@ export interface SavedTrip {
   readonly user: { readonly id: string; readonly name: string };
   readonly trip: TripDto;
   readonly log: readonly TripEventDto[];
+  /** The site has older lines than `log`. Missing in copies from before messages. */
+  readonly more?: boolean;
   readonly lands: readonly PublicLandDto[];
   /** When the site gave it. */
   readonly at: string;
@@ -102,13 +104,13 @@ export const waitingFor = (
 export const waitingCheckInsFor = (
   waiting: readonly WaitingCheckIn[],
   trip: Pick<TripDto, 'id'> & { readonly me: { readonly user: { readonly id: string } } },
-): WaitingCheckIn[] => waitingFor(waiting, trip).filter((w) => !('message' in w.said));
+): WaitingCheckIn[] => waitingFor(waiting, trip).filter((w) => !isMessage(w));
 
 /** Waiting chat messages for this trip, oldest first. */
 export const waitingMessagesFor = (
   waiting: readonly WaitingCheckIn[],
   trip: Pick<TripDto, 'id'> & { readonly me: { readonly user: { readonly id: string } } },
-): WaitingCheckIn[] => waitingFor(waiting, trip).filter((w) => 'message' in w.said);
+): WaitingCheckIn[] => waitingFor(waiting, trip).filter(isMessage);
 
 /** "1 check-in and 1 message are waiting to send." */
 export function waitingCountsText(checkIns: number, messages: number): string | null {
@@ -126,7 +128,7 @@ export function waitingCountsText(checkIns: number, messages: number): string | 
  * step, and a question that was answered is gone. The others are as the site has them.
  */
 export function withWaiting(trip: TripDto, waiting: readonly WaitingCheckIn[]): TripDto {
-  const last = waiting.filter((w) => w.refused === null && !('message' in w.said)).at(-1);
+  const last = waiting.filter((w) => w.refused === null && !isMessage(w)).at(-1);
   const before = statusFor(trip, trip.me.user.id);
   if (!last || (before?.since && before.since > last.at)) return trip;
   const later = 'answer' in last.said && last.said.answer === 'later' && before?.state;

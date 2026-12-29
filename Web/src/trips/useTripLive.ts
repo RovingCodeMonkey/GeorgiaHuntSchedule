@@ -12,7 +12,7 @@ import { api, ApiError, unwrap } from '../api/client';
 import { meQuery } from '../auth/session';
 import { createTripLiveClient, tripLiveUrl, type SendLiveResult, type TripLiveClient } from './live';
 import { useNoSignal } from './useNoSignal';
-import { cachedTrip, TRIP_KEY } from './useTrips';
+import { cachedTrip, newestTripLog, noteSeen, TRIP_KEY } from './useTrips';
 
 const LIVE_POLL_MS = 30_000;
 const EMPTY_IDS: ReadonlySet<string> = new Set();
@@ -47,6 +47,23 @@ export function useTripLiveConnection(trip: Pick<TripDto, 'id' | 'rev' | 'me'>):
   const isGoing = trip.me.status === 'going';
   const active = isGoing && !noSignal && typeof WebSocket !== 'undefined';
 
+  /** The socket was closed as signed out: it stays closed until the site says that this user is signed in after all. */
+  const refused = useRef(false);
+  /**
+   * Asks who is signed in. Nobody: the page says so (`TripPage`), and asks for nothing more. Still this user, as signing out on
+   * one device closes the sockets of all of them: live again.
+   */
+  const askWhoIsIn = useCallback(async (): Promise<void> => {
+    try {
+      const { user } = await queryClient.query({ ...meQuery, staleTime: 0 });
+      if (user?.id !== meId || !refused.current) return;
+      refused.current = false;
+      clientRef.current?.start();
+    } catch {
+      // No answer: the poll goes on, and the next one it gets settles it.
+    }
+  }, [meId, queryClient]);
+
   // Fallback 30 s HTTP poll: active when not connected over WebSocket, and keeps `['trip', id, 'live']` refetchable.
   useQuery({
     queryKey: [...TRIP_KEY, id, 'live'],
@@ -60,9 +77,11 @@ export function useTripLiveConnection(trip: Pick<TripDto, 'id' | 'rev' | 'me'>):
           api.trips[':tripId'].changes.$get({ param: { tripId: String(id) }, query: { after: String(after) } }),
         );
         if (rev > (cachedTrip(queryClient, id)?.rev ?? after)) again();
+        if (refused.current) void askWhoIsIn();
         return rev;
       } catch (error) {
         if (error instanceof ApiError && error.status === 404) again();
+        if (error instanceof ApiError && error.status === 401) void askWhoIsIn();
         throw error;
       }
     },
@@ -83,25 +102,18 @@ export function useTripLiveConnection(trip: Pick<TripDto, 'id' | 'rev' | 'me'>):
       void queryClient.invalidateQueries({ queryKey: [...TRIP_KEY, id], exact: true });
     };
 
+    /** Messages that came here: one comes again when its photos are in, or when it is removed. */
+    const known = new Set<number>();
+    refused.current = false;
+
     const client = createTripLiveClient({
       url: tripLiveUrl(id),
-      meId,
       initialRev: cachedTrip(queryClient, id)?.rev ?? initialRevRef.current,
       onConnectionChange: setConnected,
       onHello: ({ rev, seen }) => {
-        const known = cachedTrip(queryClient, id);
-        if (known && rev > known.rev) invalidateTrip();
-        queryClient.setQueryData<TripDto>([...TRIP_KEY, id], (current) => {
-          if (!current) return current;
-          return {
-            ...current,
-            me: { ...current.me, seen_rev: Math.max(current.me.seen_rev, seen[current.me.user.id] ?? 0) },
-            people: current.people.map((p) => {
-              const s = seen[p.user.id];
-              return s !== undefined && s > p.seen_rev ? { ...p, seen_rev: s } : p;
-            }),
-          };
-        });
+        for (const [userId, seenRev] of Object.entries(seen)) noteSeen(queryClient, id, userId, seenRev);
+        const trip = cachedTrip(queryClient, id);
+        if (trip && rev > trip.rev) invalidateTrip();
       },
       onMessage: (rawEvent: LiveEventDto, rev: number) => {
         const event: TripEventDto = { ...rawEvent, photos: rawEvent.photos ?? [] };
@@ -116,48 +128,46 @@ export function useTripLiveConnection(trip: Pick<TripDto, 'id' | 'rev' | 'me'>):
           }
           return [...prev, event];
         });
+        const again =
+          known.has(event.id) || (newestTripLog(queryClient, id)?.events.some((e) => e.id === event.id) ?? false);
+        known.add(event.id);
         queryClient.setQueryData<TripDto>([...TRIP_KEY, id], (current) => {
           if (!current) return current;
-          const nextRev = Math.max(current.rev, rev);
-          const fromOther = event.by?.id !== current.me.user.id && !event.removed;
-          const nextUnread = fromOther && event.rev > current.me.seen_rev ? current.unread + 1 : current.unread;
+          const own = event.by?.id === current.me.user.id;
+          const isNew =
+            !own &&
+            !again &&
+            !event.removed &&
+            // The trip as it was fetched counts this one already.
+            event.rev > current.rev &&
+            // It came before this page did: only its photo is new.
+            !event.photos.some((p) => p.ready);
+          // Their own message is no news to them, but what others wrote before it may be.
+          const caughtUp = own && current.me.seen_rev >= current.rev;
           return {
             ...current,
-            rev: nextRev,
-            unread: nextUnread,
-            me:
-              event.by?.id === current.me.user.id
-                ? { ...current.me, seen_rev: Math.max(current.me.seen_rev, rev) }
-                : current.me,
+            rev: Math.max(current.rev, rev),
+            unread: isNew ? current.unread + 1 : current.unread,
+            me: caughtUp ? { ...current.me, seen_rev: Math.max(current.me.seen_rev, rev) } : current.me,
           };
         });
       },
       onNews: (rev) => {
-        const known = cachedTrip(queryClient, id);
-        if (!known || rev > known.rev) invalidateTrip();
+        const trip = cachedTrip(queryClient, id);
+        if (!trip || rev > trip.rev) invalidateTrip();
       },
       onGap: () => {
         invalidateTrip();
       },
       onSeen: (userId, rev) => {
-        queryClient.setQueryData<TripDto>([...TRIP_KEY, id], (current) => {
-          if (!current) return current;
-          return {
-            ...current,
-            unread: userId === current.me.user.id ? 0 : current.unread,
-            me:
-              userId === current.me.user.id
-                ? { ...current.me, seen_rev: Math.max(current.me.seen_rev, rev) }
-                : current.me,
-            people: current.people.map((p) => (p.user.id === userId && rev > p.seen_rev ? { ...p, seen_rev: rev } : p)),
-          };
-        });
+        noteSeen(queryClient, id, userId, rev);
       },
       onOnlineChange: setOnlineIds,
       onTypingChange: setTypingIds,
       onPermanentClose: (code) => {
         if (code === WS_CLOSE.unauthorized) {
-          void queryClient.invalidateQueries({ queryKey: meQuery.queryKey });
+          refused.current = true;
+          void askWhoIsIn();
         } else {
           invalidateTrip();
         }
@@ -172,7 +182,7 @@ export function useTripLiveConnection(trip: Pick<TripDto, 'id' | 'rev' | 'me'>):
       setOnlineIds(EMPTY_IDS);
       setTypingIds(EMPTY_IDS);
     };
-  }, [active, id, meId, queryClient]);
+  }, [active, askWhoIsIn, id, queryClient]);
 
   const sendMessage = useCallback(
     async (input: {

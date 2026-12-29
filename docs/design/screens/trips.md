@@ -92,9 +92,9 @@ Friends join it for the days, hunts and place to sleep that suit them, and each 
   do**, which opens the panel on the Plan tab. While the user is asked "Are you back?" or is overdue, the same box
   stands above the messages for them (writing a message never answers it or ends an alarm). **Mute this trip** silences
   message notifications, never overdue notices. The composer sends with Enter on a computer and starts a new line on a
-  phone; offline messages say "Waiting for signal" and join the queue, and refused ones keep their text with **Try
-  again**. Links can be tapped (no previews). "Seen by Dale and Marcus" shows under the user's last message and updates
-  live. While others have the trip open, a green dot and **Online: …** show above the messages (and **Online** beside
+  phone; offline messages say "Waiting for signal" and join the queue, and refused ones keep their text and photos with
+  **Try again** and **Dismiss**. What is half-written, and the photos picked, are still there after a look at another tab. Links can be tapped (no previews). "Seen by Dale and Marcus" shows under the user's last message and updates
+  live. A message is seen once the end of the list was on the screen: not on another tab, further down, or on a phone that is locked. While others have the trip open, a green dot and **Online: …** show above the messages (and **Online** beside
   their name on People); typing shows their face and three dots with "Dale is typing" (still under reduced motion).
   Followers never see messages, typing, online status, or photos.
 - **Photos in Messages:** tap the photo button beside the box to pick up to 10 pictures (200 per trip). The phone shrinks
@@ -135,6 +135,8 @@ Friends join it for the days, hunts and place to sleep that suit them, and each 
   - The others read "Sam's phone had no signal until 8:40 PM" under a check-in that came late (Right now, Check-ins, and the page of someone following).
   - **Sign out** is refused while a check-in waits: "Signing out would lose it."
   - A trip that isn't on the phone: "This trip isn't on your phone", with a link to **Your trips**, which lists those that are.
+  - Messages of a trip on the phone show too. Where they aren't there: "This trip's messages aren't on your phone. They show once there is signal."
+- **The sign-in ended** (here or on another device) while a trip is open: "You're signed out" in place of the trip, with **Sign in**, which leads back to it.
 - **Notifications on a phone or computer:**
   - **Asking:** a card on the Plan tab, under Right now, and on the page of someone followed: "Hear about it on this phone" ("computer" on one), "When someone on this trip
     checks in or is overdue.", **Turn on** and **Not now** (for that trip). It shows once someone else is going, or from the day before one's own first day. The browser's own

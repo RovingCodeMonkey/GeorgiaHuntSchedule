@@ -28,8 +28,7 @@ default**, in one place every request or user action passes through. A list of t
 prefixes, a flag on the screen, a header to skip on) misses the next case that is added.
 
 Some older code here doesn't meet these rules yet. The
-[backend](../../docs/plans/2026-12-trips-mcp-security-hardening.md) and
-[frontend](../../docs/plans/2026-12-trips-frontend-privacy-and-reliability.md) hardening plans list it: don't copy it.
+[hardening plan](../../docs/plans/2026-12-trips-mcp-security-hardening.md) lists it: don't copy it.
 
 - **Previews and dry runs:** for someone ineligible, switched off or not a member, return zeroed or empty fields without
   running any location or recipient lookup. A count, an area's name or part of a licence plate is already a leak.

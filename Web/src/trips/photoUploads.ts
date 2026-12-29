@@ -1,9 +1,10 @@
 /**
  * Sequential picture-by-picture photo uploader backed by IndexedDB (`phoneStore.ts`).
- * Sends thumb first, then full JPEG via `PUT /api/trips/:id/photos/:photoId`, retrying transient failures
- * on weak signal and resuming on `online` / `visibilitychange`.
+ * Sends thumb first, then full JPEG via `PUT /api/trips/:id/photos/:photoId`. `TripKeeper` tries again on every page, so
+ * leaving the conversation doesn't stop one. Signed out, they wait for their user to sign in again.
  */
 import { useEffect, useState } from 'react';
+import { useUiStore } from '../state/ui';
 import {
   changePhotoUpload,
   dropPhotoUploads,
@@ -13,16 +14,19 @@ import {
   type PendingPhotoUpload,
 } from './phoneStore';
 
-const RETRY_WAIT_MS = 15_000;
 const REQUEST_TIMEOUT_MS = 45_000;
 
 type Listener = (items: readonly PendingPhotoUpload[]) => void;
 const listeners = new Set<Listener>();
+const uploadedListeners = new Set<(tripId: number) => void>();
 let activeRun: Promise<void> | null = null;
-let onCompleted: ((tripId: number) => void) | null = null;
 
-export function setPhotoUploadCompletedHandler(handler: ((tripId: number) => void) | null): void {
-  onCompleted = handler;
+/** Hears of every photo the site has whole now, by its trip. Returns how to stop. */
+export function onPhotoUploaded(listen: (tripId: number) => void): () => void {
+  uploadedListeners.add(listen);
+  return () => {
+    uploadedListeners.delete(listen);
+  };
 }
 
 async function notifyListeners(): Promise<void> {
@@ -30,7 +34,10 @@ async function notifyListeners(): Promise<void> {
   for (const listener of listeners) listener(items);
 }
 
-async function putBlob(url: string, blob: Blob): Promise<'ok' | 'retry' | 'stop' | { readonly refused: string }> {
+/** `signed-out`: nothing goes until someone signs in. `gone`: the message or the trip isn't there for this user any more. */
+type Answer = 'ok' | 'retry' | 'signed-out' | 'gone' | { readonly refused: string };
+
+async function putBlob(url: string, blob: Blob): Promise<Answer> {
   try {
     const res = await fetch(url, {
       method: 'PUT',
@@ -40,7 +47,8 @@ async function putBlob(url: string, blob: Blob): Promise<'ok' | 'retry' | 'stop'
     });
     if (res.ok) return 'ok';
     if (res.status === 408 || res.status === 429 || res.status >= 500) return 'retry';
-    if (res.status === 401 || res.status === 403 || res.status === 404) return 'stop';
+    if (res.status === 401) return 'signed-out';
+    if (res.status === 403 || res.status === 404) return 'gone';
     const body = (await res.json().catch(() => null)) as { readonly error?: { readonly message?: string } } | null;
     return { refused: body?.error?.message ?? 'Could not upload photo' };
   } catch {
@@ -64,8 +72,11 @@ export async function queuePhotoUpload(input: {
     full: input.full,
     attempts: 0,
     error: null,
+    at: new Date().toISOString(),
   };
   await keepPhotoUpload(item);
+  // Has every page keep trying (`TripKeeper`).
+  useUiStore.getState().setTripsOnPhone(true);
   await notifyListeners();
   void flushPhotoUploads(input.userId);
 }
@@ -82,52 +93,52 @@ export async function removePendingPhotoUpload(tripId: number, photoId: number):
   await notifyListeners();
 }
 
-export function flushPhotoUploads(userId?: string): Promise<void> {
-  if (activeRun) return activeRun;
-  activeRun = (async () => {
-    try {
-      if (typeof navigator !== 'undefined' && !navigator.onLine) return;
-      const items = (await pendingPhotoUploads()).filter(
-        (i) => i.error === null && (userId === undefined || i.userId === userId),
-      );
-      for (const item of items) {
-        const base = `/api/trips/${String(item.tripId)}/photos/${String(item.photoId)}`;
-        const thumbRes = await putBlob(`${base}?size=thumb`, item.thumb);
-        if (thumbRes === 'retry') {
-          await changePhotoUpload(item.key, (p) => ({ ...p, attempts: p.attempts + 1 }));
-          continue;
-        }
-        if (thumbRes === 'stop') {
-          await dropPhotoUploads([item.key]);
-          continue;
-        }
-        if (typeof thumbRes === 'object') {
-          await changePhotoUpload(item.key, (p) => ({ ...p, error: thumbRes.refused }));
-          continue;
-        }
-        const fullRes = await putBlob(base, item.full);
-        if (fullRes === 'ok') {
-          await dropPhotoUploads([item.key]);
-          onCompleted?.(item.tripId);
-        } else if (fullRes === 'stop') {
-          await dropPhotoUploads([item.key]);
-        } else if (typeof fullRes === 'object') {
-          await changePhotoUpload(item.key, (p) => ({ ...p, error: fullRes.refused }));
-        } else {
-          await changePhotoUpload(item.key, (p) => ({ ...p, attempts: p.attempts + 1 }));
-        }
-      }
-      await notifyListeners();
-    } finally {
-      activeRun = null;
-    }
-  })();
+/** Sends one photo, the small one first; false when nothing more can go for now. */
+async function sendPhoto(item: PendingPhotoUpload): Promise<boolean> {
+  const base = `/api/trips/${String(item.tripId)}/photos/${String(item.photoId)}`;
+  const thumb = await putBlob(`${base}?size=thumb`, item.thumb);
+  const answer = thumb === 'ok' ? await putBlob(base, item.full) : thumb;
+  if (answer === 'signed-out') return false;
+  if (answer === 'retry') await changePhotoUpload(item.key, (p) => ({ ...p, attempts: p.attempts + 1 }));
+  else if (typeof answer === 'object') await changePhotoUpload(item.key, (p) => ({ ...p, error: answer.refused }));
+  else await dropPhotoUploads([item.key]);
+  if (answer === 'ok') for (const listen of uploadedListeners) listen(item.tripId);
+  return true;
+}
+
+/** Each once, reading the list again after every one: a photo added meanwhile goes too. */
+async function sendAll(userId: string): Promise<void> {
+  const tried = new Set<string>();
+  for (;;) {
+    const next = (await pendingPhotoUploads()).find(
+      (i) => i.error === null && i.userId === userId && !tried.has(i.key),
+    );
+    if (!next) return;
+    tried.add(next.key);
+    const goOn = await sendPhoto(next);
+    await notifyListeners();
+    if (!goOn) return;
+  }
+}
+
+/** One page of this browser at a time: while another sends, this one leaves it to that. */
+async function alone(run: () => Promise<void>): Promise<void> {
+  if (typeof navigator.locks === 'undefined') await run();
+  else await navigator.locks.request('ga-hunts-photo-uploads', { ifAvailable: true }, (lock) => (lock ? run() : null));
+}
+
+/** Sends this user's waiting photos. */
+export function flushPhotoUploads(userId: string): Promise<void> {
+  if (!navigator.onLine) return Promise.resolve();
+  activeRun ??= alone(() => sendAll(userId)).finally(() => {
+    activeRun = null;
+  });
   return activeRun;
 }
 
+/** This user's photos of one trip that still wait, by photo. */
 export function usePendingPhotoUploads(tripId: number, userId: string): ReadonlyMap<number, PendingPhotoUpload> {
   const [items, setItems] = useState<readonly PendingPhotoUpload[]>([]);
-
   useEffect(() => {
     let active = true;
     const listener: Listener = (next) => {
@@ -135,21 +146,10 @@ export function usePendingPhotoUploads(tripId: number, userId: string): Readonly
     };
     listeners.add(listener);
     void pendingPhotoUploads().then(listener);
-
-    const kick = (): void => {
-      if (document.visibilityState === 'visible') void flushPhotoUploads(userId);
-    };
-    const timer = setInterval(kick, RETRY_WAIT_MS);
-    window.addEventListener('online', kick);
-    document.addEventListener('visibilitychange', kick);
     return () => {
       active = false;
       listeners.delete(listener);
-      clearInterval(timer);
-      window.removeEventListener('online', kick);
-      document.removeEventListener('visibilitychange', kick);
     };
   }, [tripId, userId]);
-
   return new Map(items.map((i) => [i.photoId, i]));
 }

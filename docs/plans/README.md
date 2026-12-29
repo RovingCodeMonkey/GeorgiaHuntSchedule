@@ -25,7 +25,6 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 | [What `/health` tells the public (the last of the security follow-ups)](2026-12-security-hygiene.md)                            | Todo        | Owner chooses: keep it (the default), or show less and build `chore/health-detail`                                                                                                                              | No      | Later: Opus, high   | Later: Neon, high          |
 | [Staff imports as background jobs](2026-12-staff-background-jobs.md)                                                            | Todo        | Build as `feat/staff-jobs` with the next free migration, before the August 2027 booklet                                                                                                                         | No      | Opus, high          | Neon, extra                |
 | [Trips, stage 5: a phone app that notices leaving, stopping and getting home](2026-12-trips-5-phone-app.md)                     | Todo        | After stages 1 to 4 and a season of real trips, try the home circle on two real phones, then build `feat/app-sign-in`                                                                                           | No      | Later: Opus, high   | Later: Neon, extra         |
-| [Trips frontend privacy, offline Messages, and live-sync reliability](2026-12-trips-frontend-privacy-and-reliability.md)        | Todo        | Build as `fix/trips-frontend-privacy-reliability` (no migration), before announcing Trips                                                                                                                       | No      | Opus, high          | Neon, high                 |
 | [Trips on real phones: the notification keys and one evening's try, before announcing trips](2026-12-trips-on-real-phones.md)   | Todo        | Once the site is live, the owner sets the three keys (runbook, "Notifications on phones"), then tries an evening with a real iPhone and a real Android phone                                                    | No      | No PR               | No PR                      |
 | [End-user UX, desktop/mobile layout, and map/bundle polish](2026-12-ux-layout-and-map-polish.md)                                | Todo        | Build as `fix/ux-layout-and-map-polish` (no migration), before July launch                                                                                                                                      | No      | Opus, medium        | Orchestrator (Neon)        |
 | [Corps hunting areas and rule checks](2026-12-corps-hunting-areas.md)                                                           | Parked      | Owner gets Allatoona's last 2 maps and W.F. George's 8th; then the rule check                                                                                                                                   | No      | Later: Opus, medium | Later: Orchestrator (Neon) |
@@ -66,19 +65,14 @@ deploy or announcing Trips**:
 
 1. [Security review skill, trust-boundary rules, and automated CI ratchets](2026-12-security-review-ratchets.md) (two PRs, no
    migration): PR 1 (`chore/security-review-gates`) is built, so its path-scoped `security-boundaries.md` rules,
-   `/security-review` skill, and updated `review-checklist` / `build-plan` / `ship-pr` gates protect items 2 and 3; build PR 2
-   (`chore/security-ratchet-guards`, `Opus, medium` / `Orchestrator (Neon)`) right after items 2 and 3 merge to lock in
+   `/security-review` skill, and updated `review-checklist` / `build-plan` / `ship-pr` gates protect item 2; build PR 2
+   (`chore/security-ratchet-guards`, `Opus, medium` / `Orchestrator (Neon)`) right after item 2 merges to lock in
    automated rate-limit, sign-out cleanup, Drizzle snapshot, ops-doc env, and abuse-matrix tests.
 2. [Trips, JPEG sanitizer, and MCP security & reliability hardening](2026-12-trips-mcp-security-hardening.md)
    (`fix/trips-mcp-security-hardening`, migration `0055`, `Opus, high` / `Neon, extra`): `SqliteNearbyStore.preview()` leak,
    Stage 4 auto-ask loop / closed-ask sightings / persisted reports, JPEG post-SOS & SOF decompression-bomb checks, `/mcp`
    pre-auth rate limit + `/mcp/plan-card` hardening, write-once photo uploads, WS `client_id` replay & lifecycle caps,
    Drizzle snapshots, `.tmp` sweep, 2 GB Lightsail memory headroom, and S3/IAM tightening.
-3. [Trips frontend privacy, offline Messages, and live-sync reliability](2026-12-trips-frontend-privacy-and-reliability.md)
-   (`fix/trips-frontend-privacy-reliability`, no migration, `Opus, high` / `Neon, high`): unconditional sign-out clearing of
-   `ga-hunts-trip-photos` / `ga-hunts-photo-uploads` / `['following']`, offline `MessagesTab` cache-key alignment, paired
-   photo+caption retry & global pending photo uploader, push/deep-link `?tab=messages&save=photos`, `AskSheet` refetch fix,
-   WS `4401` handling, `client_id` acks / `unread` dedup, and Stage 2 dead-code removal.
 
 ### Priority 2: pre-launch UX polish and Help page (before July 2027 public launch)
 

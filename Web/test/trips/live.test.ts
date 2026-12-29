@@ -94,7 +94,6 @@ describe('createTripLiveClient', () => {
   const makeClient = (random = () => 0.5) =>
     createTripLiveClient({
       url: 'ws://localhost/api/trips/5/live',
-      meId: 'u1',
       initialRev: 1,
       random,
       createSocket: () => {
@@ -249,7 +248,7 @@ describe('createTripLiveClient', () => {
     s.open();
 
     const p1 = client.sendMessage({ client_id: 'client-0001', text: 'Hello', at: '2026-12-27T19:00:00.000Z' });
-    s.receive({ type: 'message', event: msgEvent(1, 2, 'u1', 'Hello'), rev: 2 });
+    s.receive({ type: 'message', event: msgEvent(1, 2, 'u1', 'Hello'), rev: 2, client_id: 'client-0001' });
     expect(await p1).toBe('sent');
 
     const p2 = client.sendMessage({ client_id: 'client-0002', text: 'Fast', at: '2026-12-27T19:00:01.000Z' });
@@ -259,6 +258,23 @@ describe('createTripLiveClient', () => {
     const p3 = client.sendMessage({ client_id: 'client-0003', text: 'Lost', at: '2026-12-27T19:00:02.000Z' });
     vi.advanceTimersByTime(WS_SEND_FALLBACK_MS);
     expect(await p3).toBe('fallback');
+    client.stop();
+  });
+
+  it('takes a message for sent by its own id, never by its words', async () => {
+    const client = makeClient();
+    client.start();
+    const s = sock(0);
+    s.open();
+    const at = '2026-12-27T19:00:00.000Z';
+    const first = client.sendMessage({ client_id: 'client-0001', text: 'OK', at });
+    const second = client.sendMessage({ client_id: 'client-0002', text: 'OK', at });
+    // The same words, from this user's other device and then the second of these two.
+    s.receive({ type: 'message', event: msgEvent(1, 2, 'u1', 'OK'), rev: 2 });
+    s.receive({ type: 'message', event: msgEvent(2, 3, 'u1', 'OK'), rev: 3, client_id: 'client-0002' });
+    expect(await second).toBe('sent');
+    vi.advanceTimersByTime(WS_SEND_FALLBACK_MS);
+    expect(await first).toBe('fallback');
     client.stop();
   });
 });

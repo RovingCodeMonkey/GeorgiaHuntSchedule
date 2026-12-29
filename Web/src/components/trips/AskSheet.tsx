@@ -3,7 +3,7 @@ import type { NearbyAskCreateResponse, NearbyAskPreviewDto } from '@ga-hunts/api
 import { Alert, Button, Loader, Stack, Text } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { IconAlertCircle, IconBroadcast } from '@tabler/icons-react';
-import { useEffect, useState, type JSX } from 'react';
+import { useEffect, useEffectEvent, useState, type JSX } from 'react';
 import { ApiError } from '../../api/client';
 import { useTouch } from '../../trips/useTouch';
 import { TripSheet } from './TripSheet';
@@ -30,9 +30,11 @@ export function AskSheet({
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
 
+  // Asked once as the sheet opens: the page around it is drawn again every few seconds, with new functions each time.
+  const load = useEffectEvent(loadPreview);
   useEffect(() => {
     let active = true;
-    loadPreview()
+    load()
       .then((data) => {
         if (active) setPreview(data);
       })
@@ -43,7 +45,7 @@ export function AskSheet({
     return () => {
       active = false;
     };
-  }, [loadPreview]);
+  }, []);
 
   const submit = async (): Promise<void> => {
     setSending(true);

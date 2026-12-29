@@ -3,20 +3,14 @@
  * answers, dropped on sign-out (`dropPersonalQueries`); the trips that are on or near are kept on the phone in a store of
  * their own (`TripKeeper.tsx`). A change answers with the trip as
  * it is then, which replaces the cached one; a change someone else beat answers 409 `STALE` with the current trip,
- * which replaces it too, and the page says so. An open trip asks for others' changes by itself (`useTripLive`), so a form
+ * which replaces it too, and the page says so. An open trip hears of others' changes by itself (`useTripLive.ts`), so a form
  * keeps the `rev` it was opened on and only takes the newer one after a 409 (`onStale`): saving over a change nobody saw
  * is what `rev` is there to prevent.
  */
 import type { TripDto, TripEventDto, TripResponse, TripsResponse, TripStaleBody } from '@ga-hunts/api/rpc';
+import { DEFAULT_LOG_PAGE } from '@ga-hunts/api/trip-events';
 import { notifications } from '@mantine/notifications';
-import {
-  keepPreviousData,
-  useMutation,
-  useQuery,
-  useQueryClient,
-  type QueryClient,
-  type UseQueryResult,
-} from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient, type QueryClient, type UseQueryResult } from '@tanstack/react-query';
 import { useCallback } from 'react';
 import { api, ApiError, unwrap } from '../api/client';
 import { refreshMe, useMe } from '../auth/session';
@@ -27,9 +21,6 @@ export const TRIPS_KEY = ['trips'] as const;
 export const TRIP_KEY = ['trip'] as const;
 
 export type { TripDto, TripsResponse };
-
-/** How often an open trip asks for changes, while it is on screen. */
-const LIVE_MS = 30_000;
 
 export const cachedTrip = (queryClient: QueryClient, id: number): TripDto | undefined =>
   queryClient.getQueryData<TripDto>([...TRIP_KEY, id]);
@@ -85,55 +76,54 @@ export function useTrip(id: number, wanted = true): UseQueryResult<TripDto> {
   return useQuery({ ...tripQuery(useQueryClient(), id), enabled: signedIn && wanted });
 }
 
-/**
- * Keeps an open trip up to date: asks for its `rev` every 30 seconds while the page is on screen, and fetches the trip
- * again when it moved. Taken off it meanwhile, the trip's own query says so.
- */
-export function useTripLive(trip: Pick<TripDto, 'id' | 'rev'>): void {
-  const queryClient = useQueryClient();
-  const { id } = trip;
-  useQuery({
-    queryKey: [...TRIP_KEY, id, 'live'],
-    queryFn: async () => {
-      const again = (): void => {
-        void queryClient.invalidateQueries({ queryKey: [...TRIP_KEY, id], exact: true });
-      };
-      try {
-        const after = cachedTrip(queryClient, id)?.rev ?? trip.rev;
-        const { rev } = await unwrap(
-          api.trips[':tripId'].changes.$get({ param: { tripId: String(id) }, query: { after: String(after) } }),
-        );
-        if (rev > (cachedTrip(queryClient, id)?.rev ?? after)) again();
-        return rev;
-      } catch (error) {
-        if (error instanceof ApiError && error.status === 404) again();
-        throw error;
-      }
-    },
-    // The trip was just fetched: the first question comes after one interval, or on coming back to the page.
-    initialData: trip.rev,
-    staleTime: LIVE_MS / 2,
-    refetchInterval: LIVE_MS,
-    retry: false,
-  });
+/** The newest part of a trip's log, oldest line first. */
+export interface TripLog {
+  readonly events: readonly TripEventDto[];
+  /** Whether there are older lines. */
+  readonly has_more: boolean;
 }
 
-/** The trip's log as it is at the trip's `rev`, oldest first. */
-export const tripLogQuery = (trip: Pick<TripDto, 'id' | 'rev'>) =>
+const messagesKey = (tripId: number) => [...TRIP_KEY, tripId, 'messages'] as const;
+
+/** The trip's log as it is at the trip's `rev`: its newest page, with everything this user hasn't seen. */
+export const tripMessagesQuery = (trip: Pick<TripDto, 'id' | 'rev' | 'unread'>) =>
   ({
-    queryKey: [...TRIP_KEY, trip.id, 'log', trip.rev],
-    queryFn: async (): Promise<readonly TripEventDto[]> => {
-      const { events } = await unwrap(
-        api.trips[':tripId'].changes.$get({ param: { tripId: String(trip.id) }, query: { after: '0' } }),
+    queryKey: [...messagesKey(trip.id), trip.rev],
+    queryFn: async (): Promise<TripLog> => {
+      const limit = String(Math.max(DEFAULT_LOG_PAGE, trip.unread + 10));
+      const { events, has_more } = await unwrap(
+        api.trips[':tripId'].changes.$get({ param: { tripId: String(trip.id) }, query: { after: '0', limit } }),
       );
-      return events;
+      return { events, has_more };
     },
     staleTime: Infinity,
   }) as const;
 
-/** The trip's log. Asked again when the trip's `rev` moves; the lines so far stay meanwhile. */
-export function useTripLog(trip: Pick<TripDto, 'id' | 'rev'>): UseQueryResult<readonly TripEventDto[]> {
-  return useQuery({ ...tripLogQuery(trip), placeholderData: keepPreviousData });
+/** The newest log this page has of a trip, at whatever `rev`: what to show until the trip's own comes. */
+export function newestTripLog(queryClient: QueryClient, tripId: number): TripLog | undefined {
+  const revOf = (key: readonly unknown[]): number => Number(key.at(-1));
+  return queryClient
+    .getQueriesData<TripLog>({ queryKey: messagesKey(tripId) })
+    .filter(([, log]) => log !== undefined)
+    .sort(([a], [b]) => revOf(b) - revOf(a))[0]?.[1];
+}
+
+/** Puts in the trip that `userId` has seen it up to `rev`, as the site just said. */
+export function noteSeen(queryClient: QueryClient, tripId: number, userId: string, rev: number): void {
+  const known = cachedTrip(queryClient, tripId);
+  if (!known) return;
+  const mine = userId === known.me.user.id;
+  const all = rev >= known.rev;
+  queryClient.setQueryData<TripDto>([...TRIP_KEY, tripId], {
+    ...known,
+    unread: mine && all ? 0 : known.unread,
+    me: mine ? { ...known.me, seen_rev: Math.max(known.me.seen_rev, rev) } : known.me,
+    people: known.people.map((p) => (p.user.id === userId && rev > p.seen_rev ? { ...p, seen_rev: rev } : p)),
+  });
+  // Seen in part (on another device, before the newest came): only the site knows how many are left.
+  if (mine && !all && known.unread > 0 && rev > known.me.seen_rev) {
+    void queryClient.invalidateQueries({ queryKey: [...TRIP_KEY, tripId], exact: true });
+  }
 }
 
 /** The trip a 409 `STALE` answer carries (someone else changed it first), else undefined. */

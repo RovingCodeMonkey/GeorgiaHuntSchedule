@@ -36,6 +36,9 @@ export interface WaitingCheckIn {
   readonly refused: string | null;
 }
 
+/** Words for the others on the trip, not where someone is. */
+export const isMessage = (item: Pick<WaitingCheckIn, 'said'>): boolean => 'message' in item.said;
+
 /** One request: the end of its address under `/api/trips/<id>/`, and its body. */
 export interface WaitingRequest {
   readonly path: 'check-ins' | 'due' | 'messages';
@@ -73,5 +76,5 @@ export function secondTry(item: WaitingCheckIn, status: number): WaitingCheckIn 
 
 /** A waiting one is given up this long after its tap: the trip is over and nobody waits for it. */
 const GIVE_UP_MS = 30 * 24 * 60 * 60_000;
-export const waitedTooLong = (item: WaitingCheckIn, now: Date): boolean =>
+export const waitedTooLong = (item: Pick<WaitingCheckIn, 'at'>, now: Date): boolean =>
   now.getTime() - Date.parse(item.at) > GIVE_UP_MS;

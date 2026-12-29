@@ -93,19 +93,21 @@ export function AccountMenu(): JSX.Element | null {
   const waiting = requests + tripInvites;
 
   const signOut = async (): Promise<void> => {
-    const phone = useUiStore.getState().tripsOnPhone ? await import('../../trips/copies') : null;
-    if (phone && !(await phone.readyToSignOut(user.id))) {
+    // Always: a flag that says nothing is here can be wrong, and what is left would be the next person's to read.
+    const phone = await import('../../trips/copies');
+    if (!(await phone.readyToSignOut(user.id))) {
       notifications.show({
         color: 'yellow',
-        title: 'A check-in is still waiting for signal',
-        message: 'Signing out would lose it. It is on your trip’s page: sign out once it went.',
+        title: 'Something is still waiting for signal',
+        message:
+          'Signing out would lose a check-in or message that hasn’t gone. It is on your trip’s page: sign out once it went.',
       });
       return;
     }
     // Loaded on demand: public pages never download the auth client.
     const { authClient } = await import('../../auth/client');
     await authClient.signOut();
-    await phone?.emptyPhone(user.id);
+    await phone.emptyPhone(user.id);
     if (useUiStore.getState().pushFor !== null) await (await import('../../notify/browserPush')).forgetHere();
     await refreshMe(queryClient);
     // Drop anything fetched with the old session (admin data, account settings, marks, friends, personal searches).
