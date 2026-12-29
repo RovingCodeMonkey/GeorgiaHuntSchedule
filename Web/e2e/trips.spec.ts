@@ -333,9 +333,9 @@ test('checks in from the strip and the page, and the other sees it', async ({ pa
   // Longer than word of it takes to reach Kayla, as above.
   await page.waitForTimeout(1_500);
   await expect(kaylaLog.getByText(/^Seen by /)).toBeHidden();
-  await samLog.getByText('Bring 60').evaluate((line) => {
-    line.scrollIntoView({ block: 'end' });
-    window.scrollTo(0, document.documentElement.scrollHeight);
+  await samLog.evaluate((log) => {
+    // The mark at the end of the list, brought above the composer as the page does it.
+    log.lastElementChild?.scrollIntoView({ block: 'end' });
   });
   await expect(kaylaLog.getByText(/^Seen by /)).toBeVisible();
   await page.getByRole('tab', { name: 'Plan' }).click();
