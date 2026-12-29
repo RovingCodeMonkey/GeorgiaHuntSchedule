@@ -948,8 +948,8 @@ test('Stage 4 nearby opt-in settings persist and Seen/StopAsk routes render safe
 
   await allow.click();
   await receive.click();
-  await page.getByRole('button', { name: 'Save friend settings' }).click();
-  await expect(page.getByText('Friend settings saved')).toBeVisible();
+  await page.getByRole('button', { name: 'Save nearby settings' }).click();
+  await expect(page.getByText('Nearby settings saved')).toBeVisible();
 
   await page.reload();
   await expect(page.getByLabel(/Let others ask nearby groups if I’m overdue/i)).toBeChecked();

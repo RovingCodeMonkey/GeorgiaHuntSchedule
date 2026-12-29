@@ -59,7 +59,13 @@ export function AccountPage(): JSX.Element {
     );
   }
   const hasPassword = accounts.data?.some((a) => a.providerId === 'credential') ?? false;
-  return <AccountSections user={user} config={config} hasPassword={hasPassword} />;
+  // The page's frame stays in this component, so that the header is the same one as while loading: a menu opened then
+  // stays open.
+  return (
+    <PageShell>
+      <AccountSections user={user} config={config} hasPassword={hasPassword} />
+    </PageShell>
+  );
 }
 
 function AccountSections({
@@ -79,56 +85,54 @@ function AccountSections({
   const [authenticatorFirst] = useState(needsMfa);
 
   return (
-    <PageShell>
-      <Container size="sm" px={0}>
-        <Stack gap="lg" pb="xl">
-          <Title order={1} size="h2">
-            Account and security
-          </Title>
-          {needsMfa && (
-            <Alert
-              color={mfa === 'required' ? 'orange' : 'blue'}
-              icon={<IconShieldLock size={18} />}
-              title="One more step"
-            >
-              The admin area needs a second way to prove it’s you. Enter your password below, then set up an
-              authenticator app.
-            </Alert>
-          )}
-          {user.staff && user.mfaEnrolled && !user.mfaVerified && (
-            <ConfirmMfaSection
-              asked={mfa === 'verify'}
-              onConfirmed={() => {
-                if (mfa === 'verify') void navigate({ to: '/admin' });
-              }}
-            />
-          )}
-          {user.staff && user.mfaEnrolled && user.mfaVerified && (
-            <Group>
-              <ButtonLink to="/admin" leftSection={<IconShieldLock size={16} />}>
-                Go to the admin area
-              </ButtonLink>
-            </Group>
-          )}
-          {/* Staff without an app set it up first, right under the banner; everyone else's order is unchanged. */}
-          {authenticatorFirst && (
-            <AuthenticatorSection user={user} hasPassword={hasPassword} focusPassword={mfa === 'required'} />
-          )}
-          <ProfileSection user={user} />
-          <FriendSettingsSection />
-          <NotificationsSection />
-          <HomeShortcutSection />
-          <NearbyAsksSection />
-          <SearchSettingsSection user={user} />
-          {!authenticatorFirst && <AuthenticatorSection user={user} hasPassword={hasPassword} />}
-          <PasswordSection hasPassword={hasPassword} minLength={config.minPasswordLength} />
-          <LinkedAccountsSection config={config} />
-          <LinkedAssistantsSection />
-          <SessionsSection />
-          <DeleteAccountSection user={user} hasPassword={hasPassword} />
-        </Stack>
-      </Container>
-    </PageShell>
+    <Container size="sm" px={0}>
+      <Stack gap="lg" pb="xl">
+        <Title order={1} size="h2">
+          Account and security
+        </Title>
+        {needsMfa && (
+          <Alert
+            color={mfa === 'required' ? 'orange' : 'blue'}
+            icon={<IconShieldLock size={18} />}
+            title="One more step"
+          >
+            The admin area needs a second way to prove it’s you. Enter your password below, then set up an authenticator
+            app.
+          </Alert>
+        )}
+        {user.staff && user.mfaEnrolled && !user.mfaVerified && (
+          <ConfirmMfaSection
+            asked={mfa === 'verify'}
+            onConfirmed={() => {
+              if (mfa === 'verify') void navigate({ to: '/admin' });
+            }}
+          />
+        )}
+        {user.staff && user.mfaEnrolled && user.mfaVerified && (
+          <Group>
+            <ButtonLink to="/admin" leftSection={<IconShieldLock size={16} />}>
+              Go to the admin area
+            </ButtonLink>
+          </Group>
+        )}
+        {/* Staff without an app set it up first, right under the banner; everyone else's order is unchanged. */}
+        {authenticatorFirst && (
+          <AuthenticatorSection user={user} hasPassword={hasPassword} focusPassword={mfa === 'required'} />
+        )}
+        <ProfileSection user={user} />
+        <FriendSettingsSection />
+        <NotificationsSection />
+        <HomeShortcutSection />
+        <NearbyAsksSection />
+        <SearchSettingsSection user={user} />
+        {!authenticatorFirst && <AuthenticatorSection user={user} hasPassword={hasPassword} />}
+        <PasswordSection hasPassword={hasPassword} minLength={config.minPasswordLength} />
+        <LinkedAccountsSection config={config} />
+        <LinkedAssistantsSection />
+        <SessionsSection />
+        <DeleteAccountSection user={user} hasPassword={hasPassword} />
+      </Stack>
+    </Container>
   );
 }
 

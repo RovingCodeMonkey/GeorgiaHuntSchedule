@@ -105,6 +105,16 @@ function OwnPhoto({ blob }: { readonly blob: Blob }): JSX.Element {
   return <img ref={show} alt="" className={classes.stagedThumb} />;
 }
 
+/** Every photo there is to look at, oldest first. */
+const photosOf = (events: readonly TripEventDto[]): ShownPhoto[] =>
+  events
+    .filter((e) => e.kind === 'message' && !e.removed)
+    .flatMap((e) =>
+      e.photos
+        .filter((photo) => photo.ready)
+        .map((photo) => ({ photo, authorName: e.by?.name ?? e.about.name, at: e.at })),
+    );
+
 /** How often the site is told what was seen, until it has it. */
 const TELL_AGAIN_MS = 15_000;
 /** How long the log stays quiet after earlier messages were put at its top. */
@@ -137,7 +147,7 @@ export function MessagesTab({
   const { phone } = useTouch();
   /** The side of a small icon button: a finger's width on phones. */
   const small = phone ? 44 : 28;
-  const me =trip.me.user;
+  const me = trip.me.user;
   const maker = trip.me.role === 'maker';
   const [initialSeenRev] = useState(trip.me.seen_rev);
   const { text: draft, photos: staged, failed } = useUnsent(me.id, trip.id);
@@ -188,17 +198,7 @@ export function MessagesTab({
     [messages.events, waiting, me, initialSeenRev],
   );
 
-  const photos = useMemo<ShownPhoto[]>(
-    () =>
-      messages.events
-        .filter((e) => e.kind === 'message' && !e.removed)
-        .flatMap((e) =>
-          e.photos
-            .filter((photo) => photo.ready)
-            .map((photo) => ({ photo, authorName: e.by?.name ?? e.about.name, at: e.at })),
-        ),
-    [messages.events],
-  );
+  const photos = photosOf(messages.events);
 
   // A screen reader reads what is added to the log. Lines already there (the first load, "Earlier messages") come in at
   // the top and are not news, so the log is quiet until they are in.

@@ -1,6 +1,6 @@
 /**
  * Stage 4 ("Have you seen Sam?") UI tests:
- * - Account friend settings include explicit opt-in switches (`allow_nearby_asks`, `receive_nearby_asks`)
+ * - Account's "Asking nearby groups" card has explicit opt-in switches (`allow_nearby_asks`, `receive_nearby_asks`)
  * - MissingPanel shows "Ask other groups" when eligible and opens AskSheet with recipient count and privacy note
  * - SeenPage displays minimal info, submits sighting, and supports Report modal
  * - StopAskPage reads `#<key>` from hash and posts to `/api/nearby/stop`
@@ -16,6 +16,7 @@ import { App } from '../../src/app/App';
 import { createQueryClient } from '../../src/app/providers';
 import { createAppRouter } from '../../src/app/router';
 import {
+  accountHandlers,
   freeDaysHandlers,
   friendsHandler,
   INVITE_CONFIG,
@@ -53,7 +54,7 @@ function renderAt(url: string): ReturnType<typeof createQueryClient> {
 }
 
 describe('nearby asks UI', () => {
-  it('shows explicit opt-in switches (default off) on Account -> Friends', async () => {
+  it('shows explicit opt-in switches (default off) in a card of their own on the account page', async () => {
     let savedBody: Record<string, unknown> | null = null;
     server.use(
       meHandler({ config: INVITE_CONFIG, user: meUser({ id: SAM.id, role: 'user', staff: false, name: SAM.name }) }),
@@ -97,10 +98,68 @@ describe('nearby asks UI', () => {
 
     await user.click(allow);
     await user.click(receive);
-    await user.click(screen.getByRole('button', { name: 'Save friend settings' }));
+    await user.click(screen.getByRole('button', { name: 'Save nearby settings' }));
 
     await waitFor(() => {
       expect(savedBody).toMatchObject({ allow_nearby_asks: true, receive_nearby_asks: true });
+    });
+
+    // The Friends card is saved by itself, and leaves these as they were saved.
+    await user.click(screen.getByRole('switch', { name: /by name/i }));
+    await user.click(screen.getByRole('button', { name: 'Save friend settings' }));
+    await waitFor(() => {
+      expect(savedBody).toMatchObject({ findable_by_name: true, allow_nearby_asks: true, receive_nearby_asks: true });
+    });
+  });
+
+  it('leaves out of the nearby card’s save what is only typed in the Friends card', async () => {
+    let savedBody: Record<string, unknown> | null = null;
+    const user = meUser({ id: SAM.id, role: 'user', staff: false, name: SAM.name });
+    server.use(
+      http.put('*/api/me/profile', async ({ request }) => {
+        savedBody = (await request.json()) as Record<string, unknown>;
+        return HttpResponse.json(savedBody);
+      }),
+      http.get('*/api/me/profile', () =>
+        HttpResponse.json({
+          phone: null,
+          findable_by_name: false,
+          share_marks: true,
+          email_notices: true,
+          allow_nearby_asks: false,
+          receive_nearby_asks: false,
+        }),
+      ),
+      meHandler({ config: INVITE_CONFIG, user }),
+      ...accountHandlers(user),
+    );
+    renderAt('/account');
+    const clicker = userEvent.setup();
+    await clicker.click(await screen.findByRole('switch', { name: /by name/i }));
+    await clicker.click(screen.getByLabelText(/Let nearby groups ask me if someone is overdue/i));
+    await clicker.click(screen.getByRole('button', { name: 'Save nearby settings' }));
+    await waitFor(() => {
+      expect(savedBody).toMatchObject({ receive_nearby_asks: true, findable_by_name: false });
+    });
+  });
+
+  it('offers to try again when a request can’t be loaded', async () => {
+    let answers = false;
+    server.use(
+      meHandler({ config: INVITE_CONFIG, user: meUser({ id: 'will', role: 'user', staff: false, name: 'Will' }) }),
+      http.get('*/api/nearby/7', () =>
+        answers
+          ? HttpResponse.json({ error: { code: 'NOT_FOUND', message: 'Gone' } }, { status: 404 })
+          : HttpResponse.json({ error: { code: 'INTERNAL', message: 'Boom' } }, { status: 500 }),
+      ),
+    );
+    renderAt('/trips/seen/7');
+    const again = await screen.findByRole('button', { name: 'Try again' });
+    answers = true;
+    await userEvent.click(again);
+    // One that is gone stays gone: nothing to try.
+    await waitFor(() => {
+      expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument();
     });
   });
 

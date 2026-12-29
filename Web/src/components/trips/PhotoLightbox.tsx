@@ -1,6 +1,6 @@
 import { ActionIcon, Button, Center, Group, Loader, Modal, Stack, Text } from '@mantine/core';
 import { IconChevronLeft, IconChevronRight, IconDownload } from '@tabler/icons-react';
-import { useState, type JSX, type KeyboardEvent } from 'react';
+import { useRef, useState, type JSX, type KeyboardEvent } from 'react';
 import { tripClock } from '@ga-hunts/api/trip-events';
 import type { TripPhotoDto } from '@ga-hunts/api/rpc';
 import classes from './PhotoLightbox.module.css';
@@ -112,8 +112,14 @@ function Picture({ tripId, shown }: { readonly tripId: number; readonly shown: S
   const { photo, authorName, at } = shown;
   const [state, setState] = useState<'loading' | 'shown' | 'failed'>('loading');
   const [attempt, setAttempt] = useState(0);
+  const frame = useRef<HTMLDivElement>(null);
   return (
-    <div className={classes.frame} style={{ aspectRatio: `${String(photo.width)} / ${String(photo.height)}` }}>
+    <div
+      ref={frame}
+      tabIndex={-1}
+      className={classes.frame}
+      style={{ aspectRatio: `${String(photo.width)} / ${String(photo.height)}` }}
+    >
       {state !== 'failed' && (
         <img
           key={attempt}
@@ -141,6 +147,8 @@ function Picture({ tripId, shown }: { readonly tripId: number; readonly shown: S
               variant="default"
               mih={44}
               onClick={() => {
+                // This button goes away: without the focus on something here, the arrow keys would stop working.
+                frame.current?.focus();
                 setState('loading');
                 setAttempt((n) => n + 1);
               }}

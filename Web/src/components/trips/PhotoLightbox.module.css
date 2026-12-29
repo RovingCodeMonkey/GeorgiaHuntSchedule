@@ -7,6 +7,8 @@
   overflow: hidden;
   border-radius: var(--mantine-radius-md);
   background: var(--mantine-color-default-hover);
+  /* Takes the focus from "Try again" only so the arrow keys go on working. */
+  outline: none;
 }
 
 .photo {

@@ -114,8 +114,8 @@ export function HomeShortcutSection(): JSX.Element {
           >
             <Stack gap="md">
               <Text size="sm">
-                The key your phone has now stops working at once. Until you put the new one in the phone’s automation, the
-                phone can’t check you in as home safe.
+                The key your phone has now stops working at once. Until you put the new one in the phone’s automation,
+                the phone can’t check you in as home safe.
               </Text>
               <Group justify="flex-end" gap="xs">
                 <Button
