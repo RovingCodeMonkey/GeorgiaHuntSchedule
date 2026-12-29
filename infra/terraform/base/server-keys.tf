@@ -20,14 +20,15 @@ locals {
       { Effect = "Allow", Action = ["s3:GetObject", "s3:PutObject"], Resource = "${local.arns.sources}/*" },
     ]
 
-    # Trip photos: private, encrypted, unversioned. This key may read, write, list and delete only photos/ in this bucket.
+    # Trip photos: private, encrypted, unversioned. This key may read, write and delete only photos/ in this bucket.
     trip_photos = [
       {
         Effect   = "Allow"
         Action   = "s3:ListBucket"
         Resource = local.arns.trip_photos
         # "IfExists": reading a photo that isn't there names no prefix, and without this S3 answers "forbidden", not "not
-        # found" (as for the app's key above).
+        # found" (as for the app's key above). So a list that names no prefix is allowed too, and shows every name in the
+        # bucket: keep nothing but photos/ here.
         Condition = { StringLikeIfExists = { "s3:prefix" = ["photos/*"] } }
       },
       {

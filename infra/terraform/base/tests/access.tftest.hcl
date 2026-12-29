@@ -64,7 +64,7 @@ run "access" {
       for statement in jsondecode(aws_iam_user_policy.server["trip_photos"].policy).Statement :
       statement.Action == "s3:ListBucket" ? statement.Condition.StringLikeIfExists["s3:prefix"] == ["photos/*"] : endswith(statement.Resource, "/photos/*")
     ])
-    error_message = "The trip_photos key can open or list more than photos/."
+    error_message = "The trip_photos key can open files outside photos/, or list another prefix by name."
   }
 
   assert {
