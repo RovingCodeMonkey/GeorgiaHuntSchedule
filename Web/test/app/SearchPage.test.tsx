@@ -1761,6 +1761,25 @@ describe('SearchPage Availability', () => {
     notifications.clean();
   });
 
+  it('drops a first day that waits for its last when someone else is signed in by then', async () => {
+    const { free } = signedIn();
+    const user = userEvent.setup();
+    const queryClient = createQueryClient({ retry: false });
+    renderAt('/hunt/georgia?view=calendar&cal=availability&on=2026-12-24', queryClient);
+    await user.click(await screen.findByRole('button', { name: /^Thu 24 Dec:/ }));
+    expect(screen.getByText('Free from Thu, Dec 24. Now pick your last free day.')).toBeInTheDocument();
+
+    server.use(
+      meHandler({ config: INVITE_CONFIG, user: meUser({ id: 'u2', name: 'Dale', role: 'user', staff: false }) }),
+    );
+    await queryClient.invalidateQueries({ queryKey: ['me'] });
+    expect(await screen.findByText(/^Pick the first and last day you can hunt\./)).toBeInTheDocument();
+    // The next person's tap is a first day of their own.
+    await user.click(day('Sat 26 Dec'));
+    expect(screen.getByText('Free from Sat, Dec 26. Now pick your last free day.')).toBeInTheDocument();
+    expect(free.patches).toHaveLength(0);
+  });
+
   it('marks free days with two taps, counts their hunts, and opens the List on their dates', async () => {
     const { free, asked } = signedIn();
     const user = userEvent.setup();

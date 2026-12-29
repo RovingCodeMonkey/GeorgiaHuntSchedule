@@ -10,10 +10,12 @@ Status: **Done** (Dec 29, 2026), in two PRs without a migration: #270 (the rules
 ## How PR 2 differed
 
 - **The rate-limit test found a gap, closed in the same PR:** `/api/auth/*` had only Better Auth's limits, which count each path
-  apart. Someone who made up a new path every time was never refused, and left a row in the database with each. Those addresses
-  now have the public limit too, with a count of their own.
+  apart. Someone who made up a new path every time was never refused. Those addresses now have the public limit too, with a count
+  of their own. The PR's security review then found that Better Auth still keeps a row for each path, 33 KB for the longest, so
+  one address could write 14 GB a day: a path of over 200 characters now gets a 404 first.
 - **Staff addresses** (`/api/admin/*`) have no limit per address, as before: they refuse everyone but staff first, and staff changes
-  are counted per user. The test names that and the few public addresses without a limit, each with its reason.
+  are counted per user. The test asks each of them as a stranger, and names the few public addresses without a limit by method and
+  path, each with its reason.
 - **The sign-out test runs the real thing:** it fills every database and cache, signs out in the app's own menu, and gives the page's
   messages to the real service worker. It covers all of `Web/src`, not only the two folders the plan names.
 - **Migrations:** also that each snapshot was made from the one before, and that the journal's times go up, as a migration older than

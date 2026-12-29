@@ -5,26 +5,31 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import type { Hono } from 'hono';
+import { Hono } from 'hono';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { MCP_REQUESTS_PER_MINUTE } from '../../src/http/mcp/route.js';
 import type { AppEnv } from '../../src/http/types.js';
-import { authApp } from '../helpers/auth.js';
+import { APP_URL, authApp } from '../helpers/auth.js';
 
-/** Why an address needs no limit per visitor, by its path as the app declares it. */
+/**
+ * Why an address needs no limit per visitor, by its method and path as the app declares them. `/*` is excepted as a whole: what
+ * is answered inside it, such as a new public page, isn't seen here.
+ */
 const NOT_LIMITED: Readonly<Record<string, string>> = {
-  '/health': 'for the uptime check; one small query',
-  '/*': 'the site’s own files and pages (public ones are kept in the server cache), and what runs before every route',
-  '/': 'a redirect',
-  '/harvest': 'a redirect',
-  '/area/:area': 'a redirect; one name read by its id',
-  '/hunt/:state/area/:area': 'a redirect; one name read by its id',
-  '/assets/*': 'the site’s own files',
-  '/robots.txt': 'fixed text',
-  '/og/*': 'a 404; the pictures have addresses of their own, which are limited',
-  '/t': 'a fixed page',
+  'GET /health': 'for the uptime check; one small query',
+  'ALL /*': 'the site’s own files, and what runs before every route',
+  'GET /*': 'the site’s own pages (public ones are kept in the server cache)',
+  'GET /': 'a redirect',
+  'GET /harvest': 'a redirect',
+  'GET /area/:area': 'a redirect; one name read by its id',
+  'GET /hunt/:state/area/:area': 'a redirect; one name read by its id',
+  'ALL /assets/*': 'the site’s own files',
+  'GET /robots.txt': 'fixed text',
+  'ALL /og/*': 'a header for the pictures',
+  'GET /og/*': 'a 404; the pictures have addresses of their own, which are limited',
+  'GET /t': 'a fixed page',
 };
-/** Staff only: `requireStaff` refuses everyone else first (`admin-routes.test.ts`), and changes are counted per user. */
+/** Staff only: everyone else is refused first (tested below), and staff changes are counted per user. */
 const STAFF = /^\/api\/admin(?:\/|$)/;
 
 /** Limits of their own; every other address has `PUBLIC_REQUESTS_PER_MINUTE`, one here. */
@@ -43,10 +48,10 @@ interface Address {
   readonly path: string;
 }
 
-/** Every address `app` declares that needs a limit. Middleware counts too, so one that only middleware answers isn't missed. */
-function addressesOf(app: Hono<AppEnv>): Address[] {
+/** Every address `app` declares that isn't excepted: the staff's, or all others. Middleware counts too, as it can answer alone. */
+function addressesOf(app: Hono<AppEnv>, staff = false): Address[] {
   const all = app.routes
-    .filter(({ path }) => !(path in NOT_LIMITED) && !STAFF.test(path))
+    .filter(({ method, path }) => !(`${method} ${path}` in NOT_LIMITED) && STAFF.test(path) === staff)
     .flatMap(({ method, path: route }) => {
       const filled = route.replace(/:\w+(?:\{[^}]*\})?\??/g, '1');
       const paths = (BEHIND_WILDCARD[route] ?? ['made-up']).map((part) => filled.replace(/\*$/, part));
@@ -104,6 +109,16 @@ async function unlimited(app: Hono<AppEnv>, addresses: readonly Address[]): Prom
   return found;
 }
 
+/** The staff addresses that answer a stranger with anything but "sign in". */
+async function openToStrangers(app: Hono<AppEnv>): Promise<string[]> {
+  const found: string[] = [];
+  for (const { method, path } of addressesOf(app, true)) {
+    const { status } = await app.request(path, { method, headers: { Origin: APP_URL } }, CONNECTION);
+    if (status !== 401) found.push(`${method} ${path}: ${String(status)}`);
+  }
+  return found;
+}
+
 describe('the limit per address', () => {
   let dist = '';
   beforeAll(() => {
@@ -138,8 +153,29 @@ describe('the limit per address', () => {
   });
 
   it('names no exception that is gone', () => {
-    const routes = new Set(wholeApp().routes.map((r) => r.path));
+    const routes = new Set(wholeApp().routes.map((r) => `${r.method} ${r.path}`));
     expect(Object.keys(NOT_LIMITED).filter((route) => !routes.has(route))).toEqual([]);
+  });
+
+  it('is not needed for staff addresses, as every one refuses a stranger', async () => {
+    const app = wholeApp();
+    expect(addressesOf(app, true).length).toBeGreaterThan(20);
+    expect(await openToStrangers(app)).toEqual([]);
+  });
+
+  it('would find a staff address declared where nothing asks who it is', async () => {
+    // Before the staff router, whose check runs only for what comes after it.
+    const app = new Hono<AppEnv>();
+    app.get('/api/admin/stray', (c) => c.json({ ok: true }));
+    app.route('/', wholeApp());
+    expect(await openToStrangers(app)).toEqual(['GET /api/admin/stray: 200']);
+  });
+
+  it('would be missed on another method of an address that needs none', async () => {
+    const app = wholeApp();
+    app.post('/t', (c) => c.json({ ok: true }));
+    const added = addressesOf(app).filter((a) => a.route === '/t');
+    expect(await unlimited(app, added)).toContain('POST /t: 200 {"ok":true}');
   });
 
   it('would be missed here on a new address without one', async () => {

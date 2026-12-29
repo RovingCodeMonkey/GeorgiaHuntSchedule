@@ -24,6 +24,9 @@ import { mountWeb } from './http/web.js';
 /** Better Auth endpoints that check an authenticator code against the stored (encrypted) key. */
 const MFA_CODE_PATHS = new Set(['/api/auth/two-factor/verify-totp', '/api/auth/two-factor/verify-backup-code']);
 
+/** Far longer than any of Better Auth's own paths; what is long there goes in the query. */
+const MAX_AUTH_PATH_LENGTH = 200;
+
 /** Builds the Hono app around injected dependencies (no global state, easy to test). */
 export function createApp(deps: AppDeps): Hono<AppEnv> {
   const app = new Hono<AppEnv>();
@@ -72,9 +75,15 @@ export function createApp(deps: AppDeps): Hono<AppEnv> {
   // Public limits per client address (staff have theirs).
   const { requestsPerMinute, exportsPerMinute } = deps.config.publicLimits;
   app.use('/api/*', except(['/api/admin/*', '/api/auth/*'], publicRateLimit(requestsPerMinute)));
-  // An allowance of its own, on top of Better Auth's limits: those count each path apart, so a new made-up path every time
-  // was never refused, and each one left a row in the database.
+  // An allowance of its own, on top of Better Auth's limits: those count each path apart, so alone they never refuse someone
+  // who makes up a new path every time.
   app.use('/api/auth/*', publicRateLimit(requestsPerMinute));
+  // Better Auth also keeps a row in the database for each path asked for, made-up ones too, with the whole path in it: only
+  // short ones reach it, or a stranger could fill the disk with long ones. As sent, since `c.req.path` is decoded.
+  app.use('/api/auth/*', async (c, next) => {
+    if (new URL(c.req.url).pathname.length > MAX_AUTH_PATH_LENGTH) return c.notFound();
+    return next();
+  });
   app.use(
     '/api/hunts/export',
     rateLimit({
