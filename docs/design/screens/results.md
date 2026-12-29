@@ -9,7 +9,7 @@ Part of the [design brief](../../../DESIGN.md), which holds the product, the des
   The wide desktop table keeps a row for each hunt. Screenshots: `area-cards-phone.png`, `area-cards-desktop.png`.
   - The area's name (a link to its page), its badges (**Last season**, land flag, notices, type) and its distance with a location.
     On every card the badges stand at the right of a short name, and together on a line of their own under a long one.
-    **Area page** is there as well as the name: a name doesn't look like a link.
+    **Area page** is there as well as the name: it says where it leads.
   - A line for each animal or group: its icon, its name in bold, the weapons for one animal ("Archery") or up to three
     animals for a group ("Squirrel, Rabbit, Quail +5 more"), then the days. The header buttons' animals come first, in their
     order, then other groups, then animals in no group (alligator). An animal in two groups counts in the first.

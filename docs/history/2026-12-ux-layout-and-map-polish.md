@@ -9,7 +9,7 @@ Status: **Done** (Dec 29, 2026), in one PR (no migration).
 
 - **The legend starts closed on the hunt map only.** The Statewide county map's holds the choice of what the map shows, so
   it stays open on wide screens.
-- **An area card keeps both links** (its name and **Area page**): a name in bold doesn't look like a link.
+- **An area card keeps both links** (its name and **Area page**): the second says where it leads.
 - **Both to List still changes cards to a table.** It is meant: beside the map there is no room for the table's columns.
 - **`/hunt/georgia/areas` already answered 404**, so nothing was changed.
 - **Home button:** a phone's header has no room for it beside a page's own buttons, so there it is only in the ⋮ menu.
