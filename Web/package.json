@@ -16,6 +16,7 @@
     "test:watch": "node scripts/vitest.mjs",
     "test:e2e": "npm run build && playwright test",
     "test:e2e:run": "playwright test",
+    "help:shots": "npm run build && playwright test e2e/help-screenshots.spec.ts --project=phone",
     "check": "npm run typecheck && npm run lint && npm run test"
   },
   "dependencies": {

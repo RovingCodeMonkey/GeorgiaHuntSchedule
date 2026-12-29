@@ -22,7 +22,8 @@ design must keep. Each item needs its own plan, with its own questions answered,
 3. **Alerts when a season opens.** Favourite hunts are covered by hunt marks (`Interested` / `Going` / `Ignored`,
    signed in). Remembering the last search is built ([its record](../history/2026-12-saved-search.md)). Still
    open: telling people when a marked hunt's season, or a saved search's, opens.
-4. **Onboarding for first-time visitors.** Better explanations of the "When" and distance ideas.
+4. **Onboarding for first-time visitors.** The [help page](../design/screens/help.md) explains each part of the site, "When" and
+   distance included. Still open: something that greets a first visit, or leads there from the filters.
 5. **More states.** All Georgia-specific parsing is in one profile (`API/src/config/profiles/georgia.ts`), so other
    states' booklets could follow. The rule that keeps this possible stays in DESIGN.md ("Rules a design must keep"):
    don't name Georgia in more places than the title.

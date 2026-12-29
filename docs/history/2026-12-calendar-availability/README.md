@@ -200,7 +200,7 @@ Beside the calendar on desktop, and a **Calendar | My free dates** tab on phones
   and new pictures `calendar-availability-phone.png` and `calendar-availability-desktop.png`.
 - **`docs/architecture/`:** the tab in `web-features.md` ("Season calendar & My hunts"), the table and routes in
   `api-auth-and-social.md` ("Account data"), the count in `api-search-and-ranking.md` (beside the month rail).
-- **[Help page](../../plans/2026-12-help-page.md):** its Calendar and "With an account" sections gain the tab and "How do I find hunts
+- **[Help page](../2026-12-help-page.md):** its Calendar and "With an account" sections gain the tab and "How do I find hunts
   for the days I'm free?".
 - **[Launch readiness](../../plans/2026-12-launch-readiness.md):** the privacy page lists free dates among what an account stores.
 

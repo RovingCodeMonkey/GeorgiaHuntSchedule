@@ -17,6 +17,7 @@
     "start": "node scripts/with-ports.mjs --ports api -- npm run start -w API",
     "test:e2e": "node scripts/with-ports.mjs --ports e2ePublic,e2eAdmin -- npm run test:e2e -w Web",
     "test:e2e:run": "node scripts/with-ports.mjs --ports e2ePublic,e2eAdmin -- npm run test:e2e:run -w Web",
+    "help:shots": "node scripts/with-ports.mjs --ports e2ePublic,e2eAdmin -- npm run help:shots -w Web",
     "ports": "node scripts/ports.mjs",
     "stop": "node scripts/stop.mjs",
     "plans": "node scripts/plans-index.mjs",

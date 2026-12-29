@@ -184,7 +184,7 @@ and by keyboard.
   the sidebar).
 - `docs/architecture/web-features.md`: the `FilterPanel` order, `filterSummary.ts`, `filterSections`, `specialty_only`.
 - `docs/architecture/api-search-and-ranking.md`: `only_specialty`.
-- [The Help page plan](../../plans/2026-12-help-page.md): its Specialty hunts section should answer "How do I see only quota
+- [The Help page plan](../2026-12-help-page.md): its Specialty hunts section should answer "How do I see only quota
   hunts?". Correct it, or the page if it is built by then.
 
 ## Done when

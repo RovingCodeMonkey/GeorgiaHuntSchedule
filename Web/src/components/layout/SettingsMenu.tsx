@@ -18,6 +18,7 @@ import {
   IconCheck,
   IconDeviceDesktop,
   IconDotsVertical,
+  IconHelp,
   IconInfoCircle,
   IconMoon,
   IconSearch,
@@ -123,6 +124,9 @@ export function SettingsMenu({ share: shareKind = 'search' }: { readonly share?:
           Seasons
         </MenuItemLink>
         <AssistantItem />
+        <MenuItemLink to="/help" leftSection={<IconHelp size={16} />} closeMenuOnClick>
+          Help and FAQ
+        </MenuItemLink>
         <MenuItemLink to="/about" leftSection={<IconInfoCircle size={16} />} closeMenuOnClick>
           About, privacy and terms
         </MenuItemLink>

@@ -1,15 +1,21 @@
-# Plan: Help and FAQ page
+# Help and FAQ page
 
-<!-- plan
-index: Help and FAQ page
-status: Todo
-next: Build as `feat/help-page` (no migration; includes PAGE_ROUTES + SSR head/sitemap)
-mockups: no
-build: Opus, medium
-gemini: Orchestrator (Neon)
--->
+Status: **Done** (Dec 29, 2026), in one PR (no migration).
 
-Status: **Todo** (Dec 27, 2026 — refreshed after Dec 27 review). Claims no migration.
+> Historical record, kept for the reasoning. The current rules are in [the screen's file](../design/screens/help.md) and
+> [the Web's architecture](../architecture/web-features.md).
+
+## How the build differed
+
+- **The words are in `API/src/domain/help-page.ts`**, not in `Web/src/help/sections.tsx`: the server's HTML of a public page has to
+  say what the app shows, so both draw the same words, as the About page does. Links to a part of the page are checked by a test.
+- **No Trips section** until trips are announced. What it should say moved to
+  [Trips on real phones](../plans/2026-12-trips-on-real-phones.md).
+- **Added:** a section on the AI assistant, shown only where assistants are on, and "A date looks wrong", shown only where there is an
+  address to write to.
+- **The pictures** are taken with `npm run help:shots` from the root, which skips the spec in any other run without a setting of its
+  own. The area's page is cut off under its tabs and a little less sharp, as its map made the file too large.
+- **Opening a question puts it in the address**, so "Share this page" leads to it.
 
 ## Why
 
@@ -24,7 +30,7 @@ Many of the search page's features aren't obvious the first time someone uses th
 - the area page, marks and friends.
 
 DESIGN.md explains these to developers, but hunters have nothing to read. Open design question 4, "Onboarding for
-first-time visitors" ([2026-12-design-open-questions.md](2026-12-design-open-questions.md)), asks for the same thing.
+first-time visitors" ([2026-12-design-open-questions.md](../plans/2026-12-design-open-questions.md)), asks for the same thing.
 
 The owner decided (Dec 21, 2026):
 

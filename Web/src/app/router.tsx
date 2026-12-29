@@ -508,6 +508,13 @@ const termsRoute = createRoute({
   component: lazyRouteComponent(() => import('../pages/SitePages'), 'TermsPage'),
 });
 
+/** What each part of the site does, and common questions (lazy). The hash names a section or a question. */
+const helpRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/help',
+  component: lazyRouteComponent(() => import('../pages/HelpPage'), 'HelpPage'),
+});
+
 const routeTree = rootRoute.addChildren([
   homeRoute,
   stateRoute.addChildren([searchRoute, harvestRoute, seasonsRoute, seasonRoute, areaRoute]),
@@ -517,6 +524,7 @@ const routeTree = rootRoute.addChildren([
   aboutRoute,
   privacyRoute,
   termsRoute,
+  helpRoute,
   loginRoute,
   forgotPasswordRoute,
   resetPasswordRoute,
