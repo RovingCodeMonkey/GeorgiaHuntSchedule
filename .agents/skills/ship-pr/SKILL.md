@@ -49,7 +49,8 @@ branch still open, the sync command is always `npm run sync -- --onto origin/<br
 
 - Rename a `worktree-…` branch first (`git branch -m feat/…`), then `git push -u origin <branch>`.
 - `gh pr create`, with a summary, the reason, how it was verified, links to the plans of any follow-ups, and a line such as
-  `Built with: Claude Code, Opus, high (the plan asked for Opus, high). Strong enough: yes.` A "no" links to the lesson. A stacked PR takes
+  `Built with: Claude Code, Opus, high (the plan asked for Opus, high). Strong enough: yes.` (from Antigravity,
+  `Built with: Antigravity, Neon, high (the plan asked for Neon, high). Strong enough: yes.`) A "no" links to the lesson. A stacked PR takes
   the branch below as its base (`--base <branch below>`).
 - **Security review block.** When the diff touches a path listed at the top of
   [the security boundary rules](../../../.claude/rules/security-boundaries.md) (compare with `git diff --name-only origin/<base>...HEAD`),

@@ -4,7 +4,7 @@ A TypeScript REST API (Node 24, Hono, Zod 4) that extracts hunting seasons from 
 
 ## Read before changing
 
-- **Rules by path** (Claude Code loads them by itself; other tools must open them):
+- **Rules by path** (Claude Code and Antigravity load them by themselves; Gemini CLI and other tools must open them):
   - [`api-database.md`](../.claude/rules/api-database.md): SQLite, migrations, triggers, start-up seeding, backups.
   - [`booklet-import.md`](../.claude/rules/booklet-import.md): the parser, Gemini, verification, one row per animal, re-imports and staff rows.
   - [`api-http.md`](../.claude/rules/api-http.md): the RPC contract, the server cache, worker threads, staff access and MFA, limits, CSP, redirects.

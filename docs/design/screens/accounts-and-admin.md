@@ -24,8 +24,12 @@ setting (`SIGNUP_MODE`) can close registration, or have an admin approve each ne
     bottom right. A link that ran out leads to Sign in, which says so.
   - An account whose email is never confirmed is deleted after 7 days.
   - While accounts are invite-only, `/register` redirects to sign-in, which has no "New here?" line.
+- **Link an AI assistant** (`/link-assistant`, where an assistant sends its user to connect): the assistant is named by the host of its
+  verified address, never a name it gives itself, with an orange warning for an app on one's own computer. Two choices, neither
+  picked: **I review each plan on this site** (ends linking and shares nothing) or **I approve plans in the chat**, which lists what
+  the assistant can and cannot do. **Continue**.
 - **Account and security** (`/account`): stacked sections for profile, friends (see [Friends](marks-and-friends.md#friends-signed-in-users)), notifications, home safe from your phone, search, authenticator app (QR code, then backup
-  codes), password, linked Google/Microsoft accounts, signed-in devices, and delete account.
+  codes), password, linked Google/Microsoft accounts, linked assistants, signed-in devices, and delete account.
   - **Notifications** (about [trips](trips.md); not there on a site without its keys): this phone or computer by name ("Chrome on Android", "This phone · on since Dec 22") with
     **Turn on**, or **Send a test** and **Turn off**. Blocked or impossible, it says so and what to do. **Tell me about:** a **Check-ins** switch, and **Someone overdue**, always
     on. While they are on, check-ins come there and not by email; someone overdue comes both ways. Each device is turned on by itself, and signing it out turns it off.
@@ -33,6 +37,9 @@ setting (`SIGNUP_MODE`) can close registration, or have an admin approve each ne
     header name and the key with a **Copy** each, then numbered steps for **iPhone** (Shortcuts) or **Samsung or Android** (with the free app HTTP Shortcuts), open on the phone in hand.
     "Waiting for your phone…" turns into "Your phone last got through at 7:10 PM" by itself. Later only that line, **Make a new key** and **Turn off** are left. It says that this is a
     backup, that only the moment is sent and never where the phone is, and that it can be taken back for a day.
+  - **Linked assistants** (not there while assistants are off and none is linked): each by its host (a **Local** badge for one on one's
+    own computer), when it was linked and last used, **Unlink**, and its last change with **Undo**, which names any mark it left
+    because the hunter changed it since.
   - **Search:** a **Remember my last search** switch (turning it off also forgets the saved search) and **Forget my
     saved search** (disabled when there is none; toast "Saved search forgotten.").
   - MFA is required only for staff (anyone with admin-area access); for everyone else the authenticator app is
@@ -217,4 +224,5 @@ setting (`SIGNUP_MODE`) can close registration, or have an admin approve each ne
 | ------------- | ------------------------------------------------------------------- |
 | Sign-in pages | `Web/src/pages/auth/`, `Web/src/components/auth/`                   |
 | Account page  | `Web/src/pages/account/`                                            |
+| Assistants    | `Web/src/pages/LinkAssistantPage.tsx`, `LinkedAssistantsSection`    |
 | Admin area    | `Web/src/pages/admin/`, `Web/src/admin/` (queries, shared admin UI) |

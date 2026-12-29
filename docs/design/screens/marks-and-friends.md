@@ -102,7 +102,8 @@ Signed-in users find people they know and become friends. Like marks, this adds 
   menu (1 friend request, 1 hunt invite, 1 trip invite)".
 - **Account page, Friends section:** phone number (optional, unverified), "Let people find me by name" (off), "Share my
   Interested and Going marks with friends" (on), "Email me about friend requests, invitations and trips" (on; emails about
-  someone overdue on a trip always come).
+  someone overdue on a trip always come). Two more switches, off by default, are about [trips](trips.md): "Let others ask nearby
+  groups if I’m overdue" and "Let nearby groups ask me if someone is overdue" (at most 3 requests a day).
 - **Friend bubbles** on hunt cards (left of the mark controls), under the location in the desktop table, and on the area
   page's season rows: up to three small avatars and "+N" for friends **going**, then for friends **interested**, each
   group followed by its word (colour is never the only signal). Its accessible name lists them: "2 friends going: Ann,

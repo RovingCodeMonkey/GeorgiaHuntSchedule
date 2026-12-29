@@ -1,4 +1,4 @@
-# AI assistant guide (`/ai-assistant`)
+# AI assistant guide (`/ai-assistant`) and plan review (`/plan`)
 
 Public, lazy-loaded guide for connecting an AI assistant to `/mcp` and building a season-planning prompt. When
 `ASSISTANTS=off` (`assistantUrl` is `null`), nothing links here and the page shows only the spreadsheet route.
@@ -25,8 +25,25 @@ Public, lazy-loaded guide for connecting an AI assistant to `/mcp` and building 
   sees **My hunts** only when linked, with a link to `/privacy`).
 - Screenshots: `assistant-guide-phone.png`, `assistant-guide-desktop.png`.
 
+## Review a plan (`/plan?p=<code>`)
+
+The page an assistant's link opens. It works signed out, loads no sign-in code, and saves nothing until **Save**.
+
+- **Layout:** "Review your hunt plan", a line saying the dates, areas and rules come from this site, and a count ("3 hunts (1
+  Bonus), 6 days. No quota drawing needed."). Hunt cards on the left; on the right (under them on phones) the save button,
+  **Worth applying for** and where the rut and success figures come from. On phones the save button is fixed to the bottom.
+- **A hunt card:** the area (a link), dates and rules badges (**Bonus**, **Peak rut (est.)**, "+2 more days"), **Going** or
+  **Interested**, **Swap** to an alternative, and ✕ to leave it out (a dashed row with **Put back**). It warns of an overlap or "Not
+  one of your free days". A hunt already marked is "Left alone unless you replace it", with a **Replace** switch.
+- **Quota hunts** are ticks under **Worth applying for**, saved as Interested. A closed drawing is only named.
+- **Signed out:** the button reads **Sign in to save 3 hunts** and comes back here after sign-in.
+- **Saved:** "Your plan is on your calendar", with **Open My hunts**, **Make a trip**, **Export .ics** and **Undo**.
+- **Trouble:** a hunt changed since the plan was made is left out and named; a broken or too large link says "Could not open
+  this plan"; without signal, "This hunt plan isn’t saved offline".
+
 | Part                    | Where it lives                                        |
 | ----------------------- | ----------------------------------------------------- |
 | Guide page & CSS layout | `Web/src/pages/AssistantGuidePage.tsx`, `.module.css` |
+| Plan review             | `Web/src/pages/PlanPage.tsx`                          |
 | Connection tabs         | `Web/src/assistant/connect.tsx`                       |
 | Prompt builders & URLs  | `Web/src/assistant/prompts.ts`                        |

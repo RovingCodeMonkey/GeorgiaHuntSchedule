@@ -20,7 +20,6 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 | [Check that the leaner Claude Code setup works](2026-12-claude-setup-follow-up.md)                                              | Todo        | The owner compares `/usage` on January 6, 2027 (CI's short path passed on PR #197)                                                                                                                              | No      | No PR               | No PR                      |
 | [Help and FAQ page](2026-12-help-page.md)                                                                                       | Todo        | Build as `feat/help-page` (no migration; includes PAGE_ROUTES + SSR head/sitemap)                                                                                                                               | No      | Opus, medium        | Orchestrator (Neon)        |
 | [The load test on the real server](2026-12-load-test.md)                                                                        | Todo        | Run `scripts/load-test.mjs` once against the Lightsail server, before the site opens in July; nothing to build                                                                                                  | No      | No PR               | No PR                      |
-| [Ops, runbook, architecture, and design docs sync](2026-12-ops-and-architecture-docs-sync.md)                                   | Todo        | Build as `docs/ops-and-architecture-sync` before first AWS deploy (no migration)                                                                                                                                | No      | Sonnet, high        | Helium, high               |
 | [Places still without a map of their own](2026-12-places-without-maps.md)                                                       | Todo        | Staff add Hensen and Wayne State Farm VPAs as lands; owner checks the eight access points                                                                                                                       | No      | No PR               | No PR                      |
 | [What `/health` tells the public (the last of the security follow-ups)](2026-12-security-hygiene.md)                            | Todo        | Owner chooses: keep it (the default), or show less and build `chore/health-detail`                                                                                                                              | No      | Later: Opus, high   | Later: Neon, high          |
 | [Staff imports as background jobs](2026-12-staff-background-jobs.md)                                                            | Todo        | Build as `feat/staff-jobs` with the next free migration, before the August 2027 booklet                                                                                                                         | No      | Opus, high          | Neon, extra                |
@@ -60,27 +59,22 @@ Every plan with a migration takes the number after the last file in `API/drizzle
   [launch readiness](2026-12-launch-readiness.md)), **check trophy sort weights**, and **decide what `/health` shows the
   public** ([plan](2026-12-security-hygiene.md); the default keeps it as it is).
 
-### Priority 1: deploy docs, security, privacy, and Trips reliability (do first)
+### Priority 1: security, privacy, and Trips reliability (do first)
 
 Added Dec 27, 2026 from the full architecture, security, UX, and live Playwright review. Do these **before the first live
 deploy or announcing Trips**:
 
 1. [Security review skill, trust-boundary rules, and automated CI ratchets](2026-12-security-review-ratchets.md) (two PRs, no
    migration): PR 1 (`chore/security-review-gates`) is built, so its path-scoped `security-boundaries.md` rules,
-   `/security-review` skill, and updated `review-checklist` / `build-plan` / `ship-pr` gates protect items 2–4; build PR 2
-   (`chore/security-ratchet-guards`, `Opus, medium` / `Orchestrator (Neon)`) right after items 2–4 merge to lock in
+   `/security-review` skill, and updated `review-checklist` / `build-plan` / `ship-pr` gates protect items 2 and 3; build PR 2
+   (`chore/security-ratchet-guards`, `Opus, medium` / `Orchestrator (Neon)`) right after items 2 and 3 merge to lock in
    automated rate-limit, sign-out cleanup, Drizzle snapshot, ops-doc env, and abuse-matrix tests.
-2. [Ops, runbook, architecture, and design docs sync](2026-12-ops-and-architecture-docs-sync.md) (`docs/ops-and-architecture-sync`,
-   no migration, `Sonnet, high` / `Helium, high`): **deploy-blocking** `infra/terraform/README.md` fixes (4th `trip-photos`
-   bucket + `TRIP_PHOTOS_*` / `VAPID_*` secrets/vars), `runbook.md` rotation and feature switches (`ASSISTANTS`,
-   `NEARBY_ASKS`), `launch-checklist.md`, `trips.md` / `web-features.md` / `api-auth-and-social.md`, `DESIGN.md` missing
-   screen briefs, and `API/AGENTS.md` / dual-agent polish.
-3. [Trips, JPEG sanitizer, and MCP security & reliability hardening](2026-12-trips-mcp-security-hardening.md)
+2. [Trips, JPEG sanitizer, and MCP security & reliability hardening](2026-12-trips-mcp-security-hardening.md)
    (`fix/trips-mcp-security-hardening`, migration `0055`, `Opus, high` / `Neon, extra`): `SqliteNearbyStore.preview()` leak,
    Stage 4 auto-ask loop / closed-ask sightings / persisted reports, JPEG post-SOS & SOF decompression-bomb checks, `/mcp`
    pre-auth rate limit + `/mcp/plan-card` hardening, write-once photo uploads, WS `client_id` replay & lifecycle caps,
    Drizzle snapshots, `.tmp` sweep, 2 GB Lightsail memory headroom, and S3/IAM tightening.
-4. [Trips frontend privacy, offline Messages, and live-sync reliability](2026-12-trips-frontend-privacy-and-reliability.md)
+3. [Trips frontend privacy, offline Messages, and live-sync reliability](2026-12-trips-frontend-privacy-and-reliability.md)
    (`fix/trips-frontend-privacy-reliability`, no migration, `Opus, high` / `Neon, high`): unconditional sign-out clearing of
    `ga-hunts-trip-photos` / `ga-hunts-photo-uploads` / `['following']`, offline `MessagesTab` cache-key alignment, paired
    photo+caption retry & global pending photo uploader, push/deep-link `?tab=messages&save=photos`, `AskSheet` refetch fix,
