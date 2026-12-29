@@ -127,6 +127,11 @@ describe('the front page', () => {
       expect.stringMatching(/^Turkey.*Opens Apr 3, 2027.*93 areas$/),
     ]);
     expect(screen.queryByRole('link', { name: /regulations page/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'official regulations' })).toHaveAttribute(
+      'href',
+      'https://regulations.test/',
+    );
+    expect(screen.getByRole('link', { name: 'Seasons by animal' })).toHaveAttribute('href', '/hunt/georgia/seasons');
   });
 
   it('never shows the empty message while the filter options load', async () => {

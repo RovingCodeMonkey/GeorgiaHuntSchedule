@@ -72,9 +72,12 @@ export function fromSaved(saved: SavedSearch, today: string, offSeason = false):
   return kept.when === 'any' && !hasFilterParams(rest) ? rest : kept;
 }
 
-/** True when the URL asks for a search of its own: anything but the view (a bare `/hunt/georgia`, with or without `?view=map`, restores). */
+/** Not a search: the view, and what an email link says about itself. */
+const NOT_FILTERS: ReadonlySet<string> = new Set<keyof SearchState>(['view', 'notice', 'error']);
+
+/** True when the URL asks for a search of its own (a bare `/hunt/georgia`, with or without `?view=map`, restores). */
 export function hasFilterParams(search: SearchState): boolean {
-  return Object.entries(compactSearch(search)).some(([key]) => key !== 'view');
+  return Object.keys(compactSearch(search)).some((key) => !NOT_FILTERS.has(key));
 }
 
 /** Same saved search, whatever the key order. */

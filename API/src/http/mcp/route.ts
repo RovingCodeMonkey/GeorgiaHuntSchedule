@@ -1,17 +1,17 @@
 /**
  * Mounts the stateless `/mcp` HTTP endpoint with non-`/api` security, rate limits, Origin checking,
- * in-flight concurrency cap, OAuth Bearer gating for linked tools, and the standalone plan card.
+ * in-flight concurrency cap, and OAuth Bearer gating for linked tools. The plan card has no address of its own: hosts read
+ * it as the resource `ui://georgiahunts/plan-card` (`server.ts`).
  * Mounted in `app.ts` only when `ASSISTANTS=on`.
  */
 import { createMcpHandler } from '@modelcontextprotocol/server';
 import type { Hono } from 'hono';
 import { ASSISTANT_RESOURCE_SCOPES } from '../../domain/assistants.js';
 import { apiSecurityHeaders, PUBLIC_MAX_BODY_BYTES, publicBodyAndTimeout } from '../middleware/api-defaults.js';
-import { byAddress, rateLimit } from '../middleware/rate-limit.js';
+import { byAddress, rateLimit, slidingWindow } from '../middleware/rate-limit.js';
 import { ResponseCache } from '../response-cache.js';
 import type { AppDeps, AppEnv } from '../types.js';
 import { siteOriginOf } from './links.js';
-import { PLAN_CARD_CSP, renderPlanCardHtml } from './plan-card.js';
 import { createMcpServer, LINKED_TOOL_SCOPES, type McpLinkedCaller } from './server.js';
 
 /** Assistant servers share a few IP addresses, so `/mcp` gets a higher per-address allowance than `/api`. */
@@ -28,27 +28,26 @@ export interface McpMountOptions {
   readonly allowedWriteHosts?: ReadonlySet<string>;
 }
 
-interface ParsedToolCall {
+interface InspectedBody {
+  /** An array of messages: one request that would do the work of many, past every limit and the scope check. */
+  readonly batch: boolean;
   readonly toolName: string | null;
 }
 
-function inspectJsonRpcToolCall(rawBody: string): ParsedToolCall {
-  if (!rawBody) return { toolName: null };
+function inspectJsonRpc(rawBody: string): InspectedBody {
+  const nothing = { batch: false, toolName: null };
   try {
-    const parsed: unknown = JSON.parse(rawBody);
-    const messages = Array.isArray(parsed) ? parsed : [parsed];
-    for (const msg of messages) {
-      if (!msg || typeof msg !== 'object') continue;
-      const rec = msg as { method?: unknown; params?: unknown };
-      if (rec.method === 'tools/call' && rec.params && typeof rec.params === 'object') {
-        const name = (rec.params as { name?: unknown }).name;
-        if (typeof name === 'string') return { toolName: name };
-      }
-    }
+    const msg: unknown = JSON.parse(rawBody);
+    if (Array.isArray(msg)) return { batch: true, toolName: null };
+    if (!msg || typeof msg !== 'object') return nothing;
+    const { method, params } = msg as { method?: unknown; params?: unknown };
+    if (method !== 'tools/call' || !params || typeof params !== 'object') return nothing;
+    const { name } = params as { name?: unknown };
+    return { batch: false, toolName: typeof name === 'string' ? name : null };
   } catch {
     // Malformed JSON falls through to the MCP SDK parser.
+    return nothing;
   }
-  return { toolName: null };
 }
 
 function challengeResponse(status: 401 | 403, wwwAuthenticate: string, message: string): Response {
@@ -69,23 +68,6 @@ function challengeResponse(status: 401 | 403, wwwAuthenticate: string, message: 
   );
 }
 
-/** Simple sliding-window per-user rate limiter for linked `/mcp` calls. */
-function createUserRateLimiter(max: number, windowMs = 60_000): (userId: string) => boolean {
-  const buckets = new Map<string, number[]>();
-  return (userId: string): boolean => {
-    const now = Date.now();
-    const cutoff = now - windowMs;
-    const hits = (buckets.get(userId) ?? []).filter((t) => t > cutoff);
-    if (hits.length >= max) {
-      buckets.set(userId, hits);
-      return false;
-    }
-    hits.push(now);
-    buckets.set(userId, hits);
-    return true;
-  };
-}
-
 export function mountMcp(app: Hono<AppEnv>, deps: AppDeps, options: McpMountOptions = {}): void {
   const maxRpm = options.requestsPerMinute ?? MCP_REQUESTS_PER_MINUTE;
   const linkedMaxRpm = options.linkedRequestsPerMinute ?? MCP_LINKED_REQUESTS_PER_MINUTE;
@@ -100,13 +82,18 @@ export function mountMcp(app: Hono<AppEnv>, deps: AppDeps, options: McpMountOpti
   if (deps.config.siteUrl) trustedOrigins.add(deps.config.siteUrl);
   const configuredOrigin = siteOriginOf(deps.config);
 
-  const allowLinkedUser = createUserRateLimiter(linkedMaxRpm);
-  const publicMcpRateLimit = rateLimit({
-    max: maxRpm,
-    windowMs: 60_000,
-    key: byAddress,
-    message: 'Too many assistant requests in a short time. Wait a moment and try again.',
-  });
+  const linkedUserWait = slidingWindow({ max: linkedMaxRpm, windowMs: 60_000 });
+  const addressLimit = (): ReturnType<typeof rateLimit> =>
+    rateLimit({
+      max: maxRpm,
+      windowMs: 60_000,
+      key: byAddress,
+      message: 'Too many assistant requests in a short time. Wait a moment and try again.',
+    });
+  const anonymousLimit = addressLimit();
+  // Counted before the token is checked, or a made-up one would skip every limit. On its own, so made-up tokens and
+  // anonymous calls from an address many people share can't use up each other's allowance.
+  const withTokenLimit = addressLimit();
 
   const makeHandler = (caller: McpLinkedCaller | null): ReturnType<typeof createMcpHandler> =>
     createMcpHandler(
@@ -132,20 +119,6 @@ export function mountMcp(app: Hono<AppEnv>, deps: AppDeps, options: McpMountOpti
   const anonymousHandler = makeHandler(null);
   let inFlight = 0;
 
-  // Standalone MCP App plan card (frame-compatible CSP, no external loads).
-  const cardHtml = renderPlanCardHtml();
-  app.get('/mcp/plan-card', () => {
-    return new Response(cardHtml, {
-      status: 200,
-      headers: {
-        'Content-Type': 'text/html; charset=utf-8',
-        'Content-Security-Policy': PLAN_CARD_CSP,
-        'Cache-Control': 'no-store',
-        'X-Content-Type-Options': 'nosniff',
-      },
-    });
-  });
-
   app.use('/mcp', async (c, next) => {
     c.header('Cache-Control', 'no-store');
     await next();
@@ -153,13 +126,12 @@ export function mountMcp(app: Hono<AppEnv>, deps: AppDeps, options: McpMountOpti
   });
   app.use('/mcp', apiSecurityHeaders());
   app.use('/mcp', publicBodyAndTimeout());
-  app.use('/mcp', async (c, next) => {
-    // Only apply per-address limit to unauthenticated calls; linked calls are limited per user.
-    if (!c.req.header('authorization')) {
-      return publicMcpRateLimit(c as Parameters<typeof publicMcpRateLimit>[0], next);
-    }
-    await next();
-  });
+  app.use('/mcp', (c, next) =>
+    (c.req.header('authorization') === undefined ? anonymousLimit : withTokenLimit)(
+      c as Parameters<typeof anonymousLimit>[0],
+      next,
+    ),
+  );
   app.use('/mcp', async (c, next) => {
     const origin = c.req.header('origin');
     if (origin !== undefined) {
@@ -195,8 +167,9 @@ export function mountMcp(app: Hono<AppEnv>, deps: AppDeps, options: McpMountOpti
           'Access token is invalid, expired, or revoked.',
         );
       }
-      if (!allowLinkedUser(caller.userId)) {
-        c.header('Retry-After', '60');
+      const wait = linkedUserWait(caller.userId);
+      if (wait > 0) {
+        c.header('Retry-After', String(Math.ceil(wait / 1000)));
         c.header('Cache-Control', 'no-store');
         return c.json({ error: 'Too many assistant requests for this account. Wait a minute and try again.' }, 429);
       }
@@ -206,7 +179,14 @@ export function mountMcp(app: Hono<AppEnv>, deps: AppDeps, options: McpMountOpti
     let requestToForward = c.req.raw;
     if (c.req.method === 'POST') {
       const rawBody = await c.req.raw.text();
-      const { toolName } = inspectJsonRpcToolCall(rawBody);
+      const { batch, toolName } = inspectJsonRpc(rawBody);
+      if (batch) {
+        // Only one old version of the protocol (2025-03-26) had them; the ones after it took them out.
+        return c.json(
+          { jsonrpc: '2.0', error: { code: -32600, message: 'Send one message per request, not a batch.' }, id: null },
+          400,
+        );
+      }
       const requiredScope = toolName !== null ? LINKED_TOOL_SCOPES[toolName] : undefined;
 
       if (requiredScope !== undefined) {

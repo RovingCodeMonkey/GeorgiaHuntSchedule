@@ -70,9 +70,10 @@ services:
     # Named one by one, not env_file: the app must not hold the key to the database copies. A new setting that production
     # changes is added here too. Blank means unset.
     environment:
-      # Node sizes its heap by the container's limit, and half of 1200 MB is too little for importing a booklet.
+      # Leaves over 400 MB of mem_limit for what isn't heap: SQLite, a booklet's PDF and pictures, sockets, export threads.
+      # Reading the 2026 booklet and drawing its pages took 330 MB of heap and 670 MB in all (Dec 28, 2026).
       # It would count for every thread, so export threads get a smaller limit of their own (export-pool.ts).
-      NODE_OPTIONS: --max-old-space-size=1024
+      NODE_OPTIONS: --max-old-space-size=768
       DATABASE_URL: sqlite:/data/hunts.db
       REQUIRE_EXISTING_DB: ${REQUIRE_EXISTING_DB:-true}
       BACKUP_DIR: /data/backups

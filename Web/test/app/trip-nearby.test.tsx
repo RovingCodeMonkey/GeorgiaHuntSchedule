@@ -1,6 +1,6 @@
 /**
  * Stage 4 ("Have you seen Sam?") UI tests:
- * - Account friend settings include explicit opt-in switches (`allow_nearby_asks`, `receive_nearby_asks`)
+ * - Account's "Asking nearby groups" card has explicit opt-in switches (`allow_nearby_asks`, `receive_nearby_asks`)
  * - MissingPanel shows "Ask other groups" when eligible and opens AskSheet with recipient count and privacy note
  * - SeenPage displays minimal info, submits sighting, and supports Report modal
  * - StopAskPage reads `#<key>` from hash and posts to `/api/nearby/stop`
@@ -16,6 +16,7 @@ import { App } from '../../src/app/App';
 import { createQueryClient } from '../../src/app/providers';
 import { createAppRouter } from '../../src/app/router';
 import {
+  accountHandlers,
   freeDaysHandlers,
   friendsHandler,
   INVITE_CONFIG,
@@ -53,40 +54,46 @@ function renderAt(url: string): ReturnType<typeof createQueryClient> {
 }
 
 describe('nearby asks UI', () => {
-  it('shows explicit opt-in switches (default off) on Account -> Friends', async () => {
-    let savedBody: Record<string, unknown> | null = null;
+  /** The site's record of the settings: a change names what it changes, and the answer has all of them. */
+  function profileOnSite(over: Record<string, unknown> = {}) {
+    const site = {
+      record: {
+        phone: null,
+        findable_by_name: false,
+        share_marks: true,
+        email_notices: true,
+        allow_nearby_asks: false,
+        receive_nearby_asks: false,
+        ...over,
+      } as Record<string, unknown>,
+      puts: [] as Record<string, unknown>[],
+      /** Each waits for these before it is answered, in turn. */
+      holds: [] as Promise<void>[],
+    };
+    const user = meUser({ id: SAM.id, role: 'user', staff: false, name: SAM.name });
     server.use(
-      meHandler({ config: INVITE_CONFIG, user: meUser({ id: SAM.id, role: 'user', staff: false, name: SAM.name }) }),
-      http.get('*/api/me/profile', () =>
-        HttpResponse.json({
-          phone: null,
-          findable_by_name: false,
-          share_marks: true,
-          email_notices: true,
-          allow_nearby_asks: false,
-          receive_nearby_asks: false,
-        }),
-      ),
+      meHandler({ config: INVITE_CONFIG, user }),
+      http.get('*/api/me/profile', () => HttpResponse.json(site.record)),
       http.put('*/api/me/profile', async ({ request }) => {
-        savedBody = (await request.json()) as Record<string, unknown>;
-        return HttpResponse.json(savedBody);
+        const body = (await request.json()) as Record<string, unknown>;
+        site.puts.push(body);
+        site.record = { ...site.record, ...body };
+        const answer = site.record;
+        await site.holds.shift();
+        return HttpResponse.json(answer);
       }),
-      http.get('*/api/auth/list-accounts', () => HttpResponse.json([])),
-      http.get('*/api/auth/list-sessions', () => HttpResponse.json([])),
-      http.get('*/api/hunts/filters', () =>
-        HttpResponse.json({ seasons: [2026], animals: [], weapons: [], locations: [], counties: [], specs: [] }),
-      ),
-      http.get('*/api/me/notifications', () =>
-        HttpResponse.json({ key: null, on: false, check_ins: true, devices: 0 }),
-      ),
-      http.get('*/api/me/home-shortcut', () => HttpResponse.json({ shortcut: null })),
-      http.get('*/api/me/assistants', () => HttpResponse.json({ assistants: [] })),
+      ...accountHandlers(user),
       ...marksHandlers().handlers,
       ...freeDaysHandlers().handlers,
       ...invitesHandlers().handlers,
       friendsHandler(),
     );
+    return site;
+  }
+  const ALLOW = /^Let others ask nearby groups if I’m overdue/;
 
+  it('shows explicit opt-in switches (default off) in a card of their own on the account page', async () => {
+    const site = profileOnSite();
     const user = userEvent.setup();
     renderAt('/account');
 
@@ -97,10 +104,135 @@ describe('nearby asks UI', () => {
 
     await user.click(allow);
     await user.click(receive);
-    await user.click(screen.getByRole('button', { name: 'Save friend settings' }));
+    await user.click(screen.getByRole('button', { name: 'Save nearby settings' }));
 
     await waitFor(() => {
-      expect(savedBody).toMatchObject({ allow_nearby_asks: true, receive_nearby_asks: true });
+      expect(site.puts).toEqual([{ allow_nearby_asks: true, receive_nearby_asks: true }]);
+    });
+
+    // The Friends card is saved by itself, and says nothing about these.
+    await user.click(screen.getByRole('switch', { name: /by name/i }));
+    await user.click(screen.getByRole('button', { name: 'Save friend settings' }));
+    await waitFor(() => {
+      expect(site.puts[1]).toEqual({ findable_by_name: true });
+    });
+  });
+
+  it('stays off when it was switched off on a trip after Account was loaded', async () => {
+    const site = profileOnSite({ allow_nearby_asks: true });
+    const trip = () => samTrip({ allow_nearby_asks: site.record.allow_nearby_asks === true });
+    server.use(
+      ...tripHandlers(trip, sent, {
+        answer: (route) => {
+          if (route === 'PUT me') site.record = { ...site.record, allow_nearby_asks: false };
+          return undefined;
+        },
+      }),
+      http.get('*/api/public-lands/:id', () => HttpResponse.json(null)),
+    );
+    const user = userEvent.setup();
+    const router = createAppRouter('/account');
+    render(<App router={router} queryClient={createQueryClient({ retry: false })} />);
+    expect(await screen.findByRole('switch', { name: ALLOW })).toBeChecked();
+
+    await act(() => router.navigate({ to: '/trips/$tripId', params: { tripId: '5' } }));
+    await user.click(await screen.findByRole('tab', { name: 'People' }));
+    await user.click(await screen.findByRole('button', { name: /^Change what the others see/ }));
+    const sheet = within(await screen.findByRole('dialog', { name: 'If you’re overdue' }));
+    await user.click(sheet.getByRole('switch', { name: ALLOW }));
+    await user.click(sheet.getByRole('button', { name: 'Save' }));
+    await waitFor(() => {
+      expect(sent[0]?.body).toMatchObject({ allow_nearby_asks: false });
+    });
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog', { name: 'If you’re overdue' })).not.toBeInTheDocument();
+    });
+
+    await act(() => router.navigate({ to: '/account' }));
+    expect(await screen.findByRole('switch', { name: ALLOW })).not.toBeChecked();
+    await user.click(screen.getByRole('switch', { name: /by name/i }));
+    await user.click(screen.getByRole('button', { name: 'Save friend settings' }));
+    await waitFor(() => {
+      expect(site.puts).toEqual([{ findable_by_name: true }]);
+    });
+    expect(site.record.allow_nearby_asks).toBe(false);
+  });
+
+  it('stays off when the Friends card is saved before the answer to switching it off', async () => {
+    const site = profileOnSite({ allow_nearby_asks: true });
+    let answer: () => void = () => undefined;
+    site.holds.push(
+      new Promise((resolve) => {
+        answer = resolve;
+      }),
+    );
+    const user = userEvent.setup();
+    renderAt('/account');
+    await user.click(await screen.findByRole('switch', { name: ALLOW }));
+    await user.click(screen.getByRole('button', { name: 'Save nearby settings' }));
+    await waitFor(() => {
+      expect(site.puts).toHaveLength(1);
+    });
+    await user.click(screen.getByRole('switch', { name: /by name/i }));
+    await user.click(screen.getByRole('button', { name: 'Save friend settings' }));
+    expect(await screen.findByText('Friend settings saved')).toBeInTheDocument();
+    // The first save is answered last, with the record as it was before the second.
+    act(answer);
+    expect(await screen.findByText('Nearby settings saved')).toBeInTheDocument();
+    expect(site.puts).toEqual([{ allow_nearby_asks: false }, { findable_by_name: true }]);
+    expect(site.record).toMatchObject({ allow_nearby_asks: false, findable_by_name: true });
+    expect(screen.getByRole('switch', { name: ALLOW })).not.toBeChecked();
+    expect(screen.getByRole('switch', { name: /by name/i })).toBeChecked();
+  });
+
+  it('sends only what was switched here, when another device switched the other off meanwhile', async () => {
+    const site = profileOnSite({ allow_nearby_asks: true });
+    const user = userEvent.setup();
+    renderAt('/account');
+    expect(await screen.findByRole('switch', { name: ALLOW })).toBeChecked();
+    site.record = { ...site.record, allow_nearby_asks: false };
+    await user.click(screen.getByRole('switch', { name: /^Let nearby groups ask me/ }));
+    await user.click(screen.getByRole('button', { name: 'Save nearby settings' }));
+    await waitFor(() => {
+      expect(site.puts).toEqual([{ receive_nearby_asks: true }]);
+    });
+    // And the card shows it as it is.
+    await waitFor(() => {
+      expect(screen.getByRole('switch', { name: ALLOW })).not.toBeChecked();
+    });
+  });
+
+  it('leaves out of the nearby card’s save what is only typed in the Friends card', async () => {
+    const site = profileOnSite();
+    renderAt('/account');
+    const clicker = userEvent.setup();
+    await clicker.click(await screen.findByRole('switch', { name: /by name/i }));
+    await clicker.click(screen.getByLabelText(/Let nearby groups ask me if someone is overdue/i));
+    await clicker.click(screen.getByRole('button', { name: 'Save nearby settings' }));
+    await waitFor(() => {
+      expect(site.puts).toEqual([{ receive_nearby_asks: true }]);
+    });
+    // What was typed there is still there.
+    expect(screen.getByRole('switch', { name: /by name/i })).toBeChecked();
+  });
+
+  it('offers to try again when a request can’t be loaded', async () => {
+    let answers = false;
+    server.use(
+      meHandler({ config: INVITE_CONFIG, user: meUser({ id: 'will', role: 'user', staff: false, name: 'Will' }) }),
+      http.get('*/api/nearby/7', () =>
+        answers
+          ? HttpResponse.json({ error: { code: 'NOT_FOUND', message: 'Gone' } }, { status: 404 })
+          : HttpResponse.json({ error: { code: 'INTERNAL', message: 'Boom' } }, { status: 500 }),
+      ),
+    );
+    renderAt('/trips/seen/7');
+    const again = await screen.findByRole('button', { name: 'Try again' });
+    answers = true;
+    await userEvent.click(again);
+    // One that is gone stays gone: nothing to try.
+    await waitFor(() => {
+      expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument();
     });
   });
 
@@ -262,6 +394,9 @@ describe('nearby asks UI', () => {
     await waitFor(() => {
       expect(reportedReason).toBe('Spam');
     });
+    // One report each: the button gives way to the fact.
+    expect(await screen.findByText('You reported this request.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Report this request' })).not.toBeInTheDocument();
   });
 
   it('stops a request on StopAskPage using the signed key in the URL hash', async () => {

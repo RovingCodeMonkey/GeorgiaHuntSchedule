@@ -52,10 +52,37 @@ const userOrAddress = (c: Context<AppEnv>): string => {
   return session ? `user:${session.user.id}` : byAddress(c);
 };
 
-interface Counter {
+/**
+ * A sliding window counted in memory, for at most `maxKeys` callers: past that, the one seen longest ago is forgotten,
+ * so someone changing address for every request can't fill the memory. Answers 0 when `key` may go on (and counts it),
+ * else how many milliseconds to wait.
+ */
+export function slidingWindow(
+  { max, windowMs }: RateLimitRule,
+  maxKeys = MAX_COUNTED_KEYS,
+): (key: string, at?: number) => number {
   /** In the order the keys were last seen. */
-  readonly hits: Map<string, number[]>;
-  lastSweep: number;
+  const hits = new Map<string, number[]>();
+  let lastSweep = 0;
+  return (key, at = Date.now()) => {
+    const since = at - windowMs;
+    if (at - lastSweep > windowMs) {
+      // Forget idle keys so the map stays as small as the callers of the last window.
+      for (const [k, times] of hits) if ((times.at(-1) ?? 0) <= since) hits.delete(k);
+      lastSweep = at;
+    }
+    const recent = (hits.get(key) ?? []).filter((t) => t > since);
+    // Taken out and put back at the end, so the first key is always the one seen longest ago.
+    hits.delete(key);
+    if (hits.size >= maxKeys) {
+      const idlest = hits.keys().next();
+      if (!idlest.done) hits.delete(idlest.value);
+    }
+    hits.set(key, recent);
+    if (recent.length >= max) return (recent[0] ?? at) + windowMs - at;
+    recent.push(at);
+    return 0;
+  };
 }
 
 /**
@@ -67,7 +94,7 @@ interface Counter {
  *   (`stores.limits`), so restarts and deploys don't reset them.
  */
 export function rateLimit(options: RateLimitOptions): MiddlewareHandler<AppEnv> {
-  const counters = new WeakMap<object, Counter>();
+  const counters = new WeakMap<object, ReturnType<typeof slidingWindow>>();
   const now = options.now ?? Date.now;
   const keyOf = options.key ?? userOrAddress;
   const message = options.message ?? 'Too many changes in a short time. Wait a moment and try again.';
@@ -90,32 +117,11 @@ export function rateLimit(options: RateLimitOptions): MiddlewareHandler<AppEnv> 
     }
     let counter = counters.get(c.var.deps);
     if (!counter) {
-      counter = { hits: new Map(), lastSweep: 0 };
+      counter = slidingWindow(options, maxKeys);
       counters.set(c.var.deps, counter);
     }
-    const { hits } = counter;
-    const at = now();
-    const since = at - options.windowMs;
-    if (at - counter.lastSweep > options.windowMs) {
-      // Forget idle keys so the map stays as small as the active staff.
-      for (const [k, times] of hits) if ((times.at(-1) ?? 0) <= since) hits.delete(k);
-      counter.lastSweep = at;
-    }
-    const key = keyOf(c);
-    const recent = (hits.get(key) ?? []).filter((t) => t > since);
-    // Taken out and put back at the end, so the first key is always the one seen longest ago.
-    hits.delete(key);
-    if (hits.size >= maxKeys) {
-      // Someone changing address for every request must not fill the memory within one window.
-      const idlest = hits.keys().next();
-      if (!idlest.done) hits.delete(idlest.value);
-    }
-    hits.set(key, recent);
-    if (recent.length >= options.max) {
-      const oldest = recent[0] ?? at;
-      throw new RateLimitedError(message, (oldest + options.windowMs - at) / 1000);
-    }
-    recent.push(at);
+    const wait = counter(keyOf(c), now());
+    if (wait > 0) throw new RateLimitedError(message, wait / 1000);
     await next();
   };
 }

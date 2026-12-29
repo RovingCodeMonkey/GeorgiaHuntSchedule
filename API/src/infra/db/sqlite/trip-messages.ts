@@ -4,37 +4,36 @@
  */
 import { and, eq, gte, ne, sql } from 'drizzle-orm';
 import { ConflictError, ForbiddenError, NotFoundError } from '../../../domain/errors.js';
-import type { TripPhotoState } from '../../../domain/photos.js';
-import type { MessageInput } from '../../../domain/stores.js';
-import { MESSAGE_NOTICE_HOLD_MS, tappedAt } from '../../../domain/trip-events.js';
+import type { MessageInput, SaidMessage } from '../../../domain/stores.js';
+import { MESSAGE_NOTICE_HOLD_MS, tappedAt, type TripEventState } from '../../../domain/trip-events.js';
 import { isMaker, type TripState } from '../../../domain/trips.js';
 import type { SqliteTx } from './lookups.js';
 import { tripEvents, tripMembers, trips } from './schema.js';
 import { enqueue } from './trip-due.js';
-import { NO_PLACE } from './trip-log.js';
-import { enqueueEventPhotosTx, insertPhotoSlotsTx, loadEventPhotos } from './trip-photos.js';
+import { loadTripEvents, NO_PLACE } from './trip-log.js';
+import { enqueueEventPhotosTx, insertPhotoSlotsTx } from './trip-photos.js';
 import { goingOrForbidden, missing } from './trip-state.js';
+
+function storedMessage(tx: SqliteTx, tripId: number, eventId: number): TripEventState {
+  const event = loadTripEvents(tx, tripId, [eventId])[0];
+  if (!event) throw new NotFoundError('No such message');
+  return event;
+}
 
 /**
  * Adds a message (and optional pending photo slots) to the trip's conversation (idempotent on `by_id` + `client_id`).
  * Never bumps `planRev` or `infoRev`, and never calls `settleEnd` or `settleDue`.
  */
-export function sayTx(
-  tx: SqliteTx,
-  state: TripState,
-  userId: string,
-  input: MessageInput,
-): { readonly id: number; readonly rev: number; readonly photos: readonly TripPhotoState[] } {
+export function sayTx(tx: SqliteTx, state: TripState, userId: string, input: MessageInput): SaidMessage {
   goingOrForbidden(state, userId);
   const existing = tx
-    .select({ id: tripEvents.id, tripId: tripEvents.tripId, rev: tripEvents.rev })
+    .select({ id: tripEvents.id, tripId: tripEvents.tripId })
     .from(tripEvents)
     .where(and(eq(tripEvents.byId, userId), eq(tripEvents.clientId, input.clientId)))
     .get();
   if (existing) {
     if (existing.tripId !== state.id) throw new ConflictError('This message was sent for another trip');
-    const photos = loadEventPhotos(tx, [existing.id]).get(existing.id) ?? [];
-    return { id: existing.id, rev: existing.rev, photos };
+    return { event: storedMessage(tx, state.id, existing.id), created: false };
   }
 
   const received = new Date();
@@ -63,7 +62,7 @@ export function sayTx(
     .returning({ id: tripEvents.id })
     .get().id;
 
-  const photos = insertPhotoSlotsTx(tx, state.id, id, userId, input.photos ?? [], now);
+  insertPhotoSlotsTx(tx, state.id, id, userId, input.photos ?? [], now);
 
   tx.update(trips).set({ rev }).where(eq(trips.id, state.id)).run();
   // The sender has seen their own message, but not what others wrote meanwhile: one that waited on the phone can go while
@@ -90,14 +89,19 @@ export function sayTx(
       })),
   );
 
-  return { id, rev, photos };
+  return { event: storedMessage(tx, state.id, id), created: true };
 }
 
 /**
  * Removes a message in place: clears `note`, sets `removed_at`, and bumps `trips.rev` so open pages update.
- * Allowed for the message author and the trip maker; idempotent if already removed.
+ * Allowed for the message author and the trip maker. Gives the row as it is then, or null when it was removed already.
  */
-export function removeMessageTx(tx: SqliteTx, state: TripState, eventId: number, userId: string): void {
+export function removeMessageTx(
+  tx: SqliteTx,
+  state: TripState,
+  eventId: number,
+  userId: string,
+): TripEventState | null {
   const me = goingOrForbidden(state, userId);
   const row = tx
     .select({ id: tripEvents.id, byId: tripEvents.byId, removedAt: tripEvents.removedAt })
@@ -106,13 +110,14 @@ export function removeMessageTx(tx: SqliteTx, state: TripState, eventId: number,
     .get();
   if (!row) throw new NotFoundError('No such message');
   if (row.byId !== userId && !isMaker(me)) throw new ForbiddenError('Only the author or trip maker removes a message');
-  if (row.removedAt !== null) return;
+  if (row.removedAt !== null) return null;
 
   const rev = state.rev + 1;
   const now = new Date().toISOString();
   enqueueEventPhotosTx(tx, row.id);
   tx.update(tripEvents).set({ note: '', removedAt: now, rev }).where(eq(tripEvents.id, row.id)).run();
   tx.update(trips).set({ rev }).where(eq(trips.id, state.id)).run();
+  return storedMessage(tx, state.id, row.id);
 }
 
 /**

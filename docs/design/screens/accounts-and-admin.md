@@ -23,19 +23,28 @@ setting (`SIGNUP_MODE`) can close registration, or have an admin approve each ne
   - **The emailed link** lands signed in on the hunt search, with the toast "**Email confirmed.** You’re signed in." at the
     bottom right. A link that ran out leads to Sign in, which says so.
   - An account whose email is never confirmed is deleted after 7 days.
-  - While accounts are invite-only, `/register` redirects to sign-in, which has no "New here?" line.
+  - Whoever comes from a page that needs an account gets back to it, also by way of **Create an account** and back. An address outside
+    the site is never followed.
+  - While accounts are invite-only, `/register` leads on to sign-in, which has no "New here?" line. Until it is known, the page shows it
+    is loading, and without signal it says so.
 - **Link an AI assistant** (`/link-assistant`, where an assistant sends its user to connect): the assistant is named by the host of its
   verified address, never a name it gives itself, with an orange warning for an app on one's own computer. Two choices, neither
   picked: **I review each plan on this site** (ends linking and shares nothing) or **I approve plans in the chat**, which lists what
   the assistant can and cannot do. **Continue**.
-- **Account and security** (`/account`): stacked sections for profile, friends (see [Friends](marks-and-friends.md#friends-signed-in-users)), notifications, home safe from your phone, search, authenticator app (QR code, then backup
+  - A link that lacks its signed part, or a request that ran out, shows no name and no choices: "This link is incomplete, so there is
+    nothing to approve here." or "This request to link has expired.", to start again from the assistant, and a link to the guide.
+- **Account and security** (`/account`): stacked sections for profile, friends (see [Friends](marks-and-friends.md#friends-signed-in-users)), notifications, home safe from your phone, asking nearby groups, search, authenticator app (QR code, then backup
   codes), password, linked Google/Microsoft accounts, linked assistants, signed-in devices, and delete account.
   - **Notifications** (about [trips](trips.md); not there on a site without its keys): this phone or computer by name ("Chrome on Android", "This phone · on since Dec 22") with
-    **Turn on**, or **Send a test** and **Turn off**. Blocked or impossible, it says so and what to do. **Tell me about:** a **Check-ins** switch, and **Someone overdue**, always
-    on. While they are on, check-ins come there and not by email; someone overdue comes both ways. Each device is turned on by itself, and signing it out turns it off.
+    **Turn on**, or **Send a test** and **Turn off**. Blocked or impossible, it says so and what to do. **Tell me about:** a **Check-ins** switch, and **Someone overdue**, with
+    the badge "Always on" and no switch. While they are on, check-ins come there and not by email; someone overdue comes both ways. Each device is turned on by itself, and signing it out turns it off.
+  - **Asking nearby groups** (about [trips](trips.md)): "Let others ask nearby groups if I’m overdue" and "Let nearby groups ask me if
+    someone is overdue" (at most 3 requests a day), both off to start with. A card of its own, as these are strangers and not friends,
+    with **Save nearby settings**.
   - **Home safe from your phone** (about [trips](trips.md)): the phone checks its owner in by itself when it gets home. **Set it up** makes a key and shows, this once, the address, the
     header name and the key with a **Copy** each, then numbered steps for **iPhone** (Shortcuts) or **Samsung or Android** (with the free app HTTP Shortcuts), open on the phone in hand.
-    "Waiting for your phone…" turns into "Your phone last got through at 7:10 PM" by itself. Later only that line, **Make a new key** and **Turn off** are left. It says that this is a
+    "Waiting for your phone…" turns into "Your phone last got through at 7:10 PM" by itself. Later only that line, **Make a new key** and **Turn off** are left.
+    **Make a new key** asks first, as the old one stops working at once: **Keep the old key** or **Replace the key**. It says that this is a
     backup, that only the moment is sent and never where the phone is, and that it can be taken back for a day.
   - **Linked assistants** (not there while assistants are off and none is linked): each by its host (a **Local** badge for one on one's
     own computer), when it was linked and last used, **Unlink**, and its last change with **Undo**, which names any mark it left
@@ -215,6 +224,8 @@ setting (`SIGNUP_MODE`) can close registration, or have an admin approve each ne
   - **Reported messages** (`/admin/reports`): shows only reported trip messages, their attached photo(s), the reporter,
     author, and reason — never the trip's name, dates, plans, check-ins, other messages, or members. Filter by status
     (Open, All, Removed, Dismissed). Actions: **Dismiss** and **Remove** (clears text and deletes attached photos).
+    Below them, **Reported nearby requests** shows each reported "Have you seen Sam?": who reported it and why, whom it is
+    about, who asked, the area and whether it is still open, with **Dismiss**. Hidden under the Removed filter.
     Opening or acting on a report is written to the change history (`report.view`, `report.remove`, `report.dismiss`).
   - **Change history** (`/admin/audit`): every staff change, filterable by kind, with before/after details.
 

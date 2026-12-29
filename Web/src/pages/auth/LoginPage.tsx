@@ -14,7 +14,7 @@ import {
 } from '@mantine/core';
 import { schemaResolver, useForm } from '@mantine/form';
 import { IconAlertCircle, IconInfoCircle } from '@tabler/icons-react';
-import { getRouteApi, Link, useNavigate } from '@tanstack/react-router';
+import { getRouteApi, useNavigate } from '@tanstack/react-router';
 import { useEffect, useState, type JSX } from 'react';
 import { z } from 'zod';
 import { authClient } from '../../auth/client';
@@ -22,6 +22,7 @@ import { authErrorMessage, oauthErrorMessage } from '../../auth/messages';
 import { CONFIRMED_PATH, safeRedirect } from '../../auth/redirect';
 import { useMe, useRefreshMe } from '../../auth/session';
 import { isPausedWithoutData } from '../../api/queryState';
+import { AnchorLink } from '../../components/AnchorLink';
 import { SocialButtons } from '../../components/auth/SocialButtons';
 import { OfflineUnavailableState } from '../../components/OfflineUnavailableState';
 import { QueryErrorAlert } from '../../components/QueryErrorAlert';
@@ -265,9 +266,9 @@ export function LoginPage(): JSX.Element {
             {...passwordForm.getInputProps('password')}
           />
           <Group justify="flex-end">
-            <Anchor component={Link} to="/forgot-password" size="sm">
+            <AnchorLink to="/forgot-password" size="sm">
               Forgot your password?
-            </Anchor>
+            </AnchorLink>
           </Group>
           <Button type="submit" loading={busy}>
             Sign in
@@ -278,9 +279,9 @@ export function LoginPage(): JSX.Element {
       {config.signupMode !== 'invite' && (
         <Text size="sm" ta="center">
           New here?{' '}
-          <Anchor component={Link} to="/register" underline="always">
+          <AnchorLink to="/register" search={{ redirect: search.redirect }} underline="always">
             Create an account
-          </Anchor>
+          </AnchorLink>
         </Text>
       )}
     </AuthLayout>

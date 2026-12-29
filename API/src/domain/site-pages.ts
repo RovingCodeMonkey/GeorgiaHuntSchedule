@@ -53,6 +53,16 @@ export interface SitePage {
 export const SITE_PAGE_PATHS = [ABOUT_PATH, PRIVACY_PATH, TERMS_PATH] as const;
 export type SitePagePath = (typeof SITE_PAGE_PATHS)[number];
 
+const SITE_PAGE_LINKS: readonly { readonly path: SitePagePath; readonly label: string }[] = [
+  { path: ABOUT_PATH, label: 'About this site' },
+  { path: PRIVACY_PATH, label: 'Privacy' },
+  { path: TERMS_PATH, label: 'Terms' },
+];
+
+/** The other two pages, linked at the foot of this one. */
+export const otherSitePages = (path: SitePagePath): typeof SITE_PAGE_LINKS =>
+  SITE_PAGE_LINKS.filter((page) => page.path !== path);
+
 export function sitePage(path: SitePagePath, facts: SiteFacts): SitePage {
   return path === ABOUT_PATH ? aboutPage(facts) : path === PRIVACY_PATH ? privacyPage(facts) : termsPage(facts);
 }
@@ -184,11 +194,11 @@ function privacyPage(facts: SiteFacts): SitePage {
           'The name and email address you give for a follower are kept until then. Every email to them has a way to stop them all.',
           'An email about someone overdue holds their name, last place, vehicle, phone number and county. It never holds the exact spot or the plate. You can’t turn these off while you are on a trip.',
           'If you turn on notifications, your browser gives us an address for that device at the company that makes it: Google, Apple, Mozilla or Microsoft. We keep it until you turn them off or sign out there. Each message passes through that company encrypted, so it can’t read it, but the names and places in it can show on a locked screen. You can turn off the ones about check-ins; those about someone overdue stop only when you turn off all of them.',
-          'Your phone or computer keeps a copy of your trips that are on or near, with their messages, and any check-in (with where the phone was), message or photo still waiting for a signal. The copy goes when you sign out, or a week after the trip. Anyone who can use the unlocked device can read it.',
+          'Your phone or computer keeps a copy of your trips that are on or near, with their messages, and any check-in (with where the phone was), message or photo still waiting for a signal. The copy goes when you sign out, or a week after the trip. A check-in that couldn’t be sent stays on it for up to 30 days, so that word that you’re safe isn’t lost. Anyone who can use the unlocked device can read it.',
           'Messages and photos: only people on the trip can see them (followers never do). Photos are shrunk on your device and stripped of hidden metadata, including location, before they are stored privately. Cached photo thumbnails are cleared from your device when you sign out. Messages and photos are deleted with the message, the trip, your account, or 90 days after everyone is home safe; we send one reminder email a week before then to save photos.',
           'Online status: others on the trip see when you have the trip open on your screen. The time you were last online is saved only when your connection closes, shown to nobody unless you are 3 hours overdue, and deleted with phone places an hour after everyone is home safe.',
-          'The people who help run the site have no page that shows trips, except that when someone reports a message, staff can read that message, its photo and the reason it was reported. Opening or acting on a report is written to the change history. The site’s owner can still read the database trips are in.',
-          'Asking other groups nearby (off by default on both sides): only if you turn it on, your group (with at least 2 confirmed members on the trip) or the site at 24 hours overdue can ask other opted-in hunters on the same public land or within 10 miles of your last saved phone check-in. Nearby hunters receive only your first name, general area, how long you are overdue, and a short vehicle description (never your last name, phone number, full license plate, trip name, other members, or exact coordinates). You are emailed right away with a link to stop the request, and recipients can report a request to notify you. Sightings are added to the trip log and never end the overdue alarm.',
+          'The people who help run the site have no page that shows trips, with two exceptions. When someone reports a message, staff can read that message, its photo and the reason it was reported. When someone reports a request to look for a person who is overdue, staff can read who it was about, who asked, the area it named, who reported it and why. Opening or acting on a report is written to the change history. The site’s owner can still read the database trips are in.',
+          'Asking other groups nearby (off by default on both sides): only if you turn it on, your group (with at least 2 confirmed members on the trip) or the site at 24 hours overdue can ask other opted-in hunters on the same public land or within 10 miles of your last saved phone check-in. Nearby hunters receive only your first name, general area, how long you are overdue, and a short vehicle description (never your last name, phone number, full license plate, trip name, other members, or exact coordinates). You are emailed right away with a link to stop the request, and recipients can report a request, which emails you a link to stop it and shows the request to staff. Sightings are added to the trip log and never end the overdue alarm.',
           'Check-ins, vehicles, phone numbers and times are deleted 90 days after everyone is home safe. If someone never says they are home, they stay. The trip and its plans stay until it is deleted.',
         ],
       },

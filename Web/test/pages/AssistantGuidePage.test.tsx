@@ -77,7 +77,9 @@ describe('AssistantGuidePage', () => {
     expect(parsed.searchParams.get('connectorName')).toBe('Georgia Hunting Seasons');
     expect(parsed.searchParams.get('connectorUrl')).toBe(ASSISTANT_URL);
 
-    expect(screen.getByText(/If you link your account, you can press Approve in the chat instead\./)).toBeInTheDocument();
+    expect(
+      screen.getByText(/If you link your account, you can press Approve in the chat instead\./),
+    ).toBeInTheDocument();
     expect(screen.getByText(/It sees My hunts only if you link your account\./)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'privacy page' })).toHaveAttribute('href', '/privacy');
 
@@ -136,6 +138,44 @@ describe('AssistantGuidePage', () => {
     await user.click(await screen.findByRole('button', { name: 'Copy prompt' }));
     expect(await screen.findByRole('alert')).toHaveTextContent("couldn't be copied");
     expect(window.getSelection()?.toString()).toContain('Use Georgia Hunting Seasons');
+  });
+
+  it('opens Claude with a real link, which no browser blocks, and copies the prompt', async () => {
+    server.use(http.get('*/api/hunts/filters', () => HttpResponse.json(filtersOf(ASSISTANT_URL))));
+    const user = userEvent.setup();
+    render(
+      <InRouter>
+        <AssistantGuidePage />
+      </InRouter>,
+    );
+    const link = await screen.findByRole('link', { name: 'Copy and open Claude' });
+    expect(link).toHaveAttribute('href', expect.stringMatching(/^https:\/\/claude\.ai\//));
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    await user.click(link);
+    expect(await navigator.clipboard.readText()).toContain('Use Georgia Hunting Seasons');
+  });
+
+  it('offers to try again when the site doesn’t answer, instead of the spreadsheet guide', async () => {
+    let answers = false;
+    server.use(
+      http.get('*/api/hunts/filters', () =>
+        answers
+          ? HttpResponse.json(filtersOf(ASSISTANT_URL))
+          : HttpResponse.json({ error: { code: 'INTERNAL', message: 'Boom' } }, { status: 500 }),
+      ),
+    );
+    const user = userEvent.setup();
+    render(
+      <InRouter>
+        <AssistantGuidePage />
+      </InRouter>,
+    );
+    const again = await screen.findByRole('button', { name: 'Try again' });
+    expect(screen.queryByRole('heading', { name: 'Use a spreadsheet with any assistant' })).toBeNull();
+    answers = true;
+    await user.click(again);
+    expect(await screen.findByRole('heading', { name: '1. Connect it once' })).toBeInTheDocument();
   });
 
   it('shows only the spreadsheet route when assistantUrl is null', async () => {

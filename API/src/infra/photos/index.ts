@@ -13,4 +13,9 @@ export function createPhotoStore(config: Pick<AppConfig, 'tripPhotosDir' | 'trip
 
 export { folderPhotoStore } from './folder-photo-store.js';
 export { s3PhotoStore } from './s3-photo-store.js';
-export { sanitizeUploadToTempFile, type SanitizedTempFile } from './stream-sanitize.js';
+export {
+  clearLeftUploads,
+  sanitizeUploadToTempFile,
+  uploadTempDir,
+  type SanitizedTempFile,
+} from './stream-sanitize.js';

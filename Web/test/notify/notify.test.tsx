@@ -205,8 +205,10 @@ describe('on the account page', () => {
     await waitFor(() => {
       expect(s.getByRole('switch', { name: /^Check-ins/ })).not.toBeChecked();
     });
-    expect(s.getByRole('switch', { name: /^Someone overdue/ })).toBeDisabled();
-    expect(s.getByRole('switch', { name: /^Someone overdue/ })).toBeChecked();
+    // No switch that nobody can turn.
+    expect(s.getByText('Someone overdue')).toBeInTheDocument();
+    expect(s.getByText('Always on')).toBeInTheDocument();
+    expect(s.queryByRole('switch', { name: /^Someone overdue/ })).not.toBeInTheDocument();
     await userEvent.click(s.getByRole('button', { name: 'Turn off' }));
     expect(await s.findByRole('button', { name: 'Turn on' })).toBeInTheDocument();
     expect(site.sent.map((c) => c.route)).toEqual(['PUT device', 'POST test', 'PUT choices', 'DELETE device']);
@@ -311,5 +313,7 @@ describe('staying on', () => {
     });
     expect(browser.shown).toBe(0);
     expect(useUiStore.getState().pushFor).toBeNull();
+    // The end of it: a test that stops before leaves the router going on without a page.
+    expect(await screen.findByText(/signed out/i)).toBeInTheDocument();
   });
 });

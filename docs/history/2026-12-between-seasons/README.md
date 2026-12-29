@@ -192,7 +192,7 @@ layout and is not code to keep.
 - e2e: one spec with `page.clock.setFixedTime` in July and one in August, phone and desktop, front page and calendar, with the
   accessibility check.
 - **Docs:** `docs/design/screens/header-and-layout.md`, `results.md`, `calendar.md` and `map.md` with new screenshots,
-  `docs/architecture/web-features.md` and `api-search-and-ranking.md`, and the [help page](../../plans/2026-12-help-page.md)'s "When" section.
+  `docs/architecture/web-features.md` and `api-search-and-ranking.md`, and the [help page](../2026-12-help-page.md)'s "When" section.
 
 ## PR 2: one card for each area (`feat/area-cards`)
 

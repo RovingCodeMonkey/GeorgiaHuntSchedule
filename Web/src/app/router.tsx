@@ -11,8 +11,8 @@ import {
 } from '@tanstack/react-router';
 import { areaPath, harvestPath, searchPath } from '@ga-hunts/api/addresses';
 import { z } from 'zod';
-import { LAND_HOG_STATUSES } from '../admin/feral-hogs';
-import { OUTLINE_STATES } from '../admin/outline';
+import type { LAND_HOG_STATUSES } from '../admin/feral-hogs';
+import type { OutlineState } from '../admin/outline';
 import { meQuery, type MeUser } from '../auth/session';
 import { areaSearchSchema } from '../area/schema';
 import { harvestSchema } from '../harvest/schema';
@@ -170,14 +170,12 @@ const acceptInviteRoute = createRoute({
   component: lazyRouteComponent(() => import('../pages/auth/SetPasswordPage'), 'AcceptInvitePage'),
 });
 
-/** Self-registration exists, but only opens when the server's SIGNUP_MODE allows it. */
+/** Self-registration: the page itself leads to sign-in when the server's SIGNUP_MODE doesn't allow it. */
 const registerRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/register',
-  beforeLoad: async ({ context }) => {
-    const me = await context.queryClient.query(meQuery);
-    if (!me.config.enabled || me.config.signupMode === 'invite') throw redirect({ to: '/login' });
-  },
+  /** As at `/login`: the path to return to (checked by `safeRedirect`). */
+  validateSearch: z.object({ redirect: optionalText }),
   component: lazyRouteComponent(() => import('../pages/auth/RegisterPage'), 'RegisterPage'),
 });
 
@@ -382,13 +380,28 @@ const adminLookupsRoute = createRoute({
   component: lazyRouteComponent(() => import('../pages/admin/LookupsPage'), 'LookupsPage'),
 });
 
+// The lands list's filters by name, so that a visitor's first load holds none of `admin/`. A missing or extra name
+// doesn't compile.
+const OUTLINES = {
+  published: 'published',
+  guessed: 'guessed',
+  derived: 'derived',
+  staff: 'staff',
+  none: 'none',
+} as const satisfies {
+  [K in OutlineState]: K;
+};
+const HOGS = { yes: 'yes', evidence: 'evidence', no: 'no', unknown: 'unknown' } as const satisfies {
+  [K in (typeof LAND_HOG_STATUSES)[number]]: K;
+};
+
 const adminLandsRoute = createRoute({
   getParentRoute: () => adminRoute,
   path: '/public-lands',
   validateSearch: z.object({
     q: z.string().max(200).optional().catch(undefined),
-    outline: z.enum(OUTLINE_STATES).optional().catch(undefined),
-    hogs: z.enum(LAND_HOG_STATUSES).optional().catch(undefined),
+    outline: z.enum(OUTLINES).optional().catch(undefined),
+    hogs: z.enum(HOGS).optional().catch(undefined),
   }),
   component: lazyRouteComponent(() => import('../pages/admin/lands/PublicLandsPage'), 'PublicLandsPage'),
 });
@@ -495,6 +508,13 @@ const termsRoute = createRoute({
   component: lazyRouteComponent(() => import('../pages/SitePages'), 'TermsPage'),
 });
 
+/** What each part of the site does, and common questions (lazy). The hash names a section or a question. */
+const helpRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/help',
+  component: lazyRouteComponent(() => import('../pages/HelpPage'), 'HelpPage'),
+});
+
 const routeTree = rootRoute.addChildren([
   homeRoute,
   stateRoute.addChildren([searchRoute, harvestRoute, seasonsRoute, seasonRoute, areaRoute]),
@@ -504,6 +524,7 @@ const routeTree = rootRoute.addChildren([
   aboutRoute,
   privacyRoute,
   termsRoute,
+  helpRoute,
   loginRoute,
   forgotPasswordRoute,
   resetPasswordRoute,

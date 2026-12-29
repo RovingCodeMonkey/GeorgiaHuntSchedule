@@ -9,9 +9,12 @@ import classes from './Calendar.module.css';
  */
 export function WeaponLegend({
   weapons,
+  period,
   free = false,
 }: {
   readonly weapons: readonly LegendWeapon[];
+  /** What the calendar shows. A month's bars are cut at each of its weeks, so there a ‹ or › can lead to the next row. */
+  readonly period: 'week' | 'month';
   readonly free?: boolean;
 }): JSX.Element {
   return (
@@ -29,7 +32,7 @@ export function WeaponLegend({
         </Group>
       ))}
       <Text size="xs" c="dimmed">
-        ‹ › open before or after this week
+        {period === 'month' ? '‹ › go on in the week before or after' : '‹ › open before or after this week'}
       </Text>
     </Group>
   );

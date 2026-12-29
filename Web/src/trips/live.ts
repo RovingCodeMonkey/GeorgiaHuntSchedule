@@ -60,6 +60,7 @@ export interface TripLiveClient {
     readonly text: string;
     readonly at: string;
     readonly sent_at?: string | null;
+    readonly user_id: string;
   }): Promise<SendLiveResult>;
   sendSeen(rev: number): void;
   sendTyping(): void;
@@ -382,6 +383,7 @@ export function createTripLiveClient(options: TripLiveClientOptions): TripLiveCl
         client_id: input.client_id,
         text: input.text,
         at: input.at,
+        user_id: input.user_id,
         ...(input.sent_at ? { sent_at: input.sent_at } : {}),
       });
       if (!sent) return Promise.resolve('fallback');

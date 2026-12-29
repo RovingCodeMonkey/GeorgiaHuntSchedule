@@ -14,7 +14,8 @@ export function safeRedirect(target: unknown, fallback = SEARCH_PATH): string {
   }
   try {
     const url = new URL(target, 'https://same-origin.invalid');
-    if (url.origin !== 'https://same-origin.invalid') return fallback;
+    // Looked at once more when tidied up: "/.//host" has become "//host".
+    if (url.origin !== 'https://same-origin.invalid' || url.pathname.startsWith('//')) return fallback;
     return `${url.pathname}${url.search}${url.hash}`;
   } catch {
     return fallback;

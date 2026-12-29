@@ -5,7 +5,7 @@ import { fetchClientMetadataResource } from '@better-auth/cimd/node';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { ASSISTANT_CHANGE_RETENTION_DAYS } from '../../src/domain/assistants.js';
 import type { MyAssistantsResponse, UndoAssistantChangeResponse } from '../../src/http/rpc.js';
-import { PLAN_CARD_CSP, renderPlanCardHtml } from '../../src/http/mcp/plan-card.js';
+import { renderPlanCardHtml } from '../../src/http/mcp/plan-card.js';
 import { openDatabase } from '../../src/infra/db/index.js';
 import {
   assistantChanges,
@@ -320,13 +320,15 @@ describe('MCP OAuth 2.1 linking, free dates, plan card, and undo', () => {
     expect(dcr.status).toBeGreaterThanOrEqual(400);
   });
 
-  it('serves the standalone plan card with frame-compatible CSP and no external URLs', async () => {
-    const res = await ctx.app.request('/mcp/plan-card');
+  it('limits the discovery addresses and gives them the headers of data answers', async () => {
+    const res = await ctx.app.request('/.well-known/oauth-authorization-server');
     expect(res.status).toBe(200);
-    expect(res.headers.get('content-type')).toContain('text/html');
-    const csp = res.headers.get('content-security-policy');
-    expect(csp).toBe(PLAN_CARD_CSP);
-    expect(csp).not.toContain('frame-ancestors');
+    expect(res.headers.get('content-security-policy')).toBe("default-src 'none'; frame-ancestors 'none'");
+  });
+
+  it('gives the plan card no address on the site, and loads nothing from others', async () => {
+    const res = await ctx.app.request('/mcp/plan-card');
+    expect(res.status).toBe(404);
     const html = renderPlanCardHtml();
     expect(html).not.toMatch(/https?:\/\//i);
     expect(html).toContain('prefers-color-scheme: dark');

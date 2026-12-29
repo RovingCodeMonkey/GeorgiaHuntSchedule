@@ -5,7 +5,7 @@
 import { randomUUID } from 'node:crypto';
 import { and, count, desc, eq, inArray, isNotNull, isNull, lt, ne, sql, type SQL } from 'drizzle-orm';
 import { ConflictError, NotFoundError, ValidationError } from '../../../domain/errors.js';
-import { phoneHomeMove, type PhoneHomeMove } from '../../../domain/home-shortcut.js';
+import { phoneHomeMove, type PhoneHomeEffect } from '../../../domain/home-shortcut.js';
 import type {
   CheckInInput,
   DueAnswerInput,
@@ -398,9 +398,9 @@ export function undoTx(tx: SqliteTx, state: TripState, eventId: number, by: Saye
 
 /**
  * Someone's phone got home by itself: what that means on each trip they are out on, or overdue on (`phoneHomeMove`). Gives
- * the moves made, for the log.
+ * what it did on each.
  */
-export function phoneHomeTx(tx: SqliteTx, userId: string, now: Date): PhoneHomeMove[] {
+export function phoneHomeTx(tx: SqliteTx, userId: string, now: Date): PhoneHomeEffect[] {
   const theirs = tx
     .select({ id: tripMembers.tripId, joinedAt: tripMembers.joinedAt })
     .from(tripMembers)
@@ -437,7 +437,9 @@ export function phoneHomeTx(tx: SqliteTx, userId: string, now: Date): PhoneHomeM
       } as const;
       checkInTx(tx, state, userId, { ...said, clientId: `phone-home-${randomUUID()}` }, { byPhone: true });
     }
-    return move ?? [];
+    if (move === null) return [];
+    const rev = tx.select({ rev: trips.rev }).from(trips).where(eq(trips.id, id)).get()?.rev ?? state.rev;
+    return { tripId: id, move, rev };
   });
 }
 

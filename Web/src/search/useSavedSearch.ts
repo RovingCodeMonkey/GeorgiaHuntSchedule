@@ -56,6 +56,7 @@ export function useRememberedSearch(search: SearchState): void {
       restoreChecked = true;
       return;
     }
+    if (search.notice !== undefined) return; // `useEmailConfirmed` takes it out of the address first
     if (me === undefined) return; // still asking: the default search shows meanwhile
     const saved = me.user?.remember_search ? me.user.saved_search : null;
     if (saved && phase === null) return; // what "Open now" becomes depends on it

@@ -1,19 +1,29 @@
 /** Sending the photos that wait on the phone: whose, in what order, and what keeps or drops one. */
+import { TRIP_USER_HEADER } from '@ga-hunts/api/trip-user';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { useUiStore } from '../../src/state/ui';
 import { keepPhotoUpload, pendingPhotoUploads, type PendingPhotoUpload } from '../../src/trips/phoneStore';
-import { flushPhotoUploads, onPhotoUploaded, queuePhotoUpload } from '../../src/trips/photoUploads';
+import { dropCopies } from '../../src/trips/copies';
+import {
+  flushPhotoUploads,
+  onPhotoUploaded,
+  queuePhotoUpload,
+  removePendingPhotoUpload,
+} from '../../src/trips/photoUploads';
 import { DALE, SAM } from '../msw/trips';
 
 const puts: string[] = [];
+/** Whose each was said to be. */
+const named: (string | null)[] = [];
 /** What the site answers for a photo's address, by default that it has it. */
 let answer: (photo: string) => Response | undefined = () => undefined;
 const server = setupServer(
   http.put('*/api/trips/5/photos/:photo', ({ params, request }) => {
     const photo = String(params.photo);
     puts.push(`${photo}${new URL(request.url).search}`);
+    named.push(request.headers.get(TRIP_USER_HEADER));
     return answer(photo) ?? HttpResponse.json({ photo: null });
   }),
 );
@@ -23,6 +33,7 @@ beforeAll(() => {
 });
 afterEach(() => {
   puts.length = 0;
+  named.length = 0;
   answer = () => undefined;
 });
 afterAll(() => {
@@ -45,6 +56,18 @@ const photo = (photoId: number, over: Partial<PendingPhotoUpload> = {}): Pending
 const left = async (): Promise<number[]> => (await pendingPhotoUploads()).map((i) => i.photoId);
 
 describe('photos that wait', () => {
+  it('go with their trip’s copy, also when it is over before the month in which one is given up', async () => {
+    const hours = (n: number): string => new Date(Date.now() + n * 3_600_000).toISOString();
+    await keepPhotoUpload(photo(1, { until: hours(-1) }));
+    await keepPhotoUpload(photo(2, { until: hours(1) }));
+    // Kept by an older release.
+    await keepPhotoUpload(photo(3));
+    await dropCopies('over');
+    expect(await left()).toEqual([2, 3]);
+    await removePendingPhotoUpload(5, 2);
+    await removePendingPhotoUpload(5, 3);
+  });
+
   it('go one after another, the small one first, and only this user’s', async () => {
     await keepPhotoUpload(photo(1));
     await keepPhotoUpload(photo(2, { userId: DALE.id }));
@@ -54,6 +77,8 @@ describe('photos that wait', () => {
     await flushPhotoUploads(SAM.id);
     stop();
     expect(puts).toEqual(['1?size=thumb', '1', '3?size=thumb', '3']);
+    // The browser may have someone else's sign-in by now: the site refuses the photo then, and it stays here.
+    expect(named).toEqual([SAM.id, SAM.id, SAM.id, SAM.id]);
     expect(await left()).toEqual([2]);
     expect(uploaded.mock.calls).toEqual([[5], [5]]);
   });
@@ -92,11 +117,38 @@ describe('photos that wait', () => {
     expect(puts).toEqual(['1?size=thumb']);
   });
 
+  it('one whose answer was lost is there already: its other size still goes, and it counts as sent', async () => {
+    for (const id of [1, 2]) await keepPhotoUpload(photo(id));
+    const there = () =>
+      HttpResponse.json(
+        { error: { code: 'ALREADY_UPLOADED', message: 'This photo is already there' } },
+        { status: 409 },
+      );
+    // The first got only its small size through, the second both.
+    answer = (id) => (id === '2' || puts.length === 1 ? there() : undefined);
+    const uploaded = vi.fn();
+    const stop = onPhotoUploaded(uploaded);
+    await flushPhotoUploads(SAM.id);
+    stop();
+    expect(puts).toEqual(['1?size=thumb', '1', '2?size=thumb', '2']);
+    expect(await left()).toEqual([]);
+    expect(uploaded.mock.calls).toEqual([[5], [5]]);
+  });
+
+  it('one refused with another conflict waits, and says why', async () => {
+    await keepPhotoUpload(photo(1));
+    answer = () =>
+      HttpResponse.json({ error: { code: 'CONFLICT', message: 'This message was reported' } }, { status: 409 });
+    await flushPhotoUploads(SAM.id);
+    expect(await pendingPhotoUploads()).toMatchObject([{ photoId: 1, error: 'This message was reported' }]);
+  });
+
   it('one added while others go is sent in the same run, and has every page keep trying', async () => {
     await keepPhotoUpload(photo(1));
     answer = (id) => {
       if (id === '1' && puts.length === 1) {
-        void queuePhotoUpload({ userId: SAM.id, tripId: 5, photoId: 2, thumb: blob, full: blob });
+        const until = new Date(Date.now() + 60_000).toISOString();
+        void queuePhotoUpload({ userId: SAM.id, tripId: 5, photoId: 2, thumb: blob, full: blob, until });
       }
       return undefined;
     };

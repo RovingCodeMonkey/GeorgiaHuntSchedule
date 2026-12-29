@@ -93,6 +93,10 @@ describe('the About, Privacy and Terms pages', () => {
     await userEvent.setup().click(await screen.findByRole('link', { name: 'privacy page' }));
     expect(await screen.findByRole('heading', { level: 1, name: 'Privacy' })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/privacy');
+    // Privacy's own words name neither of the others: its foot does, with the way to the hunts.
+    const more = within(await screen.findByRole('navigation', { name: 'More about this site' }));
+    expect(more.getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(['/about', '/terms', '/hunt/georgia']);
+    expect(screen.getByRole('link', { name: 'Hunt search' })).toHaveAttribute('href', '/hunt/georgia');
   });
 
   it('are linked from the menu', async () => {

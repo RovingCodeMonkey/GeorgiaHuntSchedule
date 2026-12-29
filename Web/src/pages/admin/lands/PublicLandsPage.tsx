@@ -1,6 +1,6 @@
-import { Badge, Button, Group, Select, Stack, Table, Text, TextInput } from '@mantine/core';
+import { Badge, Group, Select, Stack, Table, Text, TextInput } from '@mantine/core';
 import { IconPlus, IconSearch } from '@tabler/icons-react';
-import { getRouteApi, Link } from '@tanstack/react-router';
+import { getRouteApi } from '@tanstack/react-router';
 import type { JSX } from 'react';
 import { usePublicLands } from '../../../admin/api';
 import { LAND_HOG_COLORS, LAND_HOG_LABELS, LAND_HOG_STATUSES } from '../../../admin/feral-hogs';
@@ -8,6 +8,7 @@ import { OUTLINE_STATE_LABELS, OUTLINE_STATES, outlineState, type OutlineState }
 import { AdminPageHeader, QueryView } from '../../../admin/ui';
 import { can, useMe } from '../../../auth/session';
 import { AnchorLink } from '../../../components/AnchorLink';
+import { ButtonLink } from '../../../components/ButtonLink';
 
 const route = getRouteApi('/signed-in/admin/public-lands');
 
@@ -33,9 +34,9 @@ export function PublicLandsPage(): JSX.Element {
         description="Hunts link to these for the map and distance search. A land without a point or shape isn’t on the map."
         actions={
           can(user, { publicLand: ['create'] }) && (
-            <Button component={Link} to="/admin/public-lands/new" leftSection={<IconPlus size={16} />}>
+            <ButtonLink to="/admin/public-lands/new" leftSection={<IconPlus size={16} />}>
               Add a public land
-            </Button>
+            </ButtonLink>
           )
         }
       />

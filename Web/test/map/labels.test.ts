@@ -10,6 +10,7 @@ import {
   EDGE_LABELS_SOURCE,
   edgeLabelFeatures,
   edgeLabelLayer,
+  edgeRuns,
   EMPHASIS_BARE_LABEL_LAYER,
   EMPHASIS_LABEL_LAYER,
   emphasisOf,
@@ -312,7 +313,7 @@ describe('names along the edges', () => {
       properties: { public_land_id: 9, location_type: 'WMA', labels: [] },
     };
     const fc = edgeLabelFeatures(
-      [landOne, landTwo, omitted],
+      edgeRuns([landOne, landTwo, omitted]),
       new Map([
         [1, point(1, 'Lake Seminole WMA (Outside of WMAS)', 'WMA')],
         [2, point(2, 'Savannah NWR', 'Federal Land')],
@@ -322,6 +323,35 @@ describe('names along the edges', () => {
     expect(fc.features.slice(0, 4).every((f) => f.properties.name === 'Lake Seminole WMA')).toBe(true);
     expect(fc.features.slice(4).every((f) => f.properties.location_type === 'Federal Land')).toBe(true);
     expect(fc.features.some((f) => f.properties.public_land_id === 9)).toBe(false);
+  });
+
+  it('puts a name on the land’s own side of its edge, whichever way the outline goes round', () => {
+    const square = (west: number, south: number, size: number): [number, number][] => [
+      [west, south],
+      [west + size, south],
+      [west + size, south + size],
+      [west, south + size],
+      [west, south],
+    ];
+    const outer = square(-84, 33, 0.1);
+    const hole = square(-83.96, 33.04, 0.02);
+    /** The latitude of each level side, and whether the land is below it. */
+    const sides = (rings: [number, number][][]): Record<string, boolean> => {
+      const land: LandMapFeature = {
+        type: 'Feature',
+        id: 1,
+        geometry: { type: 'MultiPolygon', coordinates: [rings] },
+        properties: { public_land_id: 1, location_type: 'WMA', labels: [] },
+      };
+      return Object.fromEntries(
+        (edgeRuns([land]).get(1) ?? [])
+          .filter(({ coordinates: [a, b] }) => a?.[1] === b?.[1])
+          .map(({ coordinates, insideBelow }) => [(coordinates[0]?.[1] ?? 0).toFixed(2), insideBelow]),
+      );
+    };
+    const expected = { '33.00': false, '33.10': true, '33.04': true, '33.06': false };
+    expect(sides([outer, hole.toReversed()])).toEqual(expected);
+    expect(sides([outer.toReversed(), hole])).toEqual(expected);
   });
 });
 

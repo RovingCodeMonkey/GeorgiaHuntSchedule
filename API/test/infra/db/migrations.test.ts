@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -35,6 +35,18 @@ describe('the committed migration journal', () => {
       .map((f) => f.slice(0, -'.sql'.length))
       .sort();
     expect(journal.map((m) => m.tag).sort()).toEqual(files);
+  });
+
+  it('has a snapshot for every migration, each naming the one before', () => {
+    // `db:generate` compares the schema with the newest one: a missing snapshot makes it write old tables again.
+    let before = '00000000-0000-0000-0000-000000000000';
+    for (const { tag } of journal) {
+      const file = join(MIGRATIONS, 'meta', `${tag.slice(0, 4)}_snapshot.json`);
+      expect(existsSync(file), `${tag} has a snapshot`).toBe(true);
+      const snapshot = JSON.parse(readFileSync(file, 'utf8')) as { id: string; prevId: string };
+      expect(snapshot.prevId, tag).toBe(before);
+      before = snapshot.id;
+    }
   });
 });
 

@@ -38,7 +38,8 @@ export function HarvestTable({ rows, animal, sort, onSort, hasBooklet }: Harvest
   );
 
   return (
-    <Table.ScrollContainer type="native" tabIndex={0} minWidth={deer ? 960 : 800}>
+    // Fits beside the filters from the width where they stand beside it (1200 px).
+    <Table.ScrollContainer type="native" tabIndex={0} minWidth={deer ? 820 : 700}>
       <Table striped highlightOnHover stickyHeader verticalSpacing="xs" fz="sm">
         <Table.Thead>
           <Table.Tr>

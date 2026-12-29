@@ -25,7 +25,9 @@ scrolling row (48 px, scrolls sideways with a subtle right-edge fade) at the top
     what the header button does and moves focus to it.
   - Screen readers hear "Filters" in every state, with the count as its description ("3 active"); "Hide" is "Hide
     filters".
-- Title.
+- Title. Pages under the search (an area, the season pages, trips, About and the like) have Back instead, and beside it a home button,
+  **Hunt search**: whoever came by a link has nothing to go back to. On phones a page with buttons of its own in the header
+  leaves it out, and the ⋮ menu has **Hunt search** on every page but the search.
 - **Quick filters** (search and harvest pages): Deer, Bear, Feral hog, Turkey, Migratory birds, Small game (the API's
   profile lists them), each a pill with its animal icon and name. On desktop they sit after Filters, lined up from the
   left; their names show only when there is room for all of them, else icons with tooltips (as at 1200 px). On phones
@@ -47,7 +49,7 @@ scrolling row (48 px, scrolls sideways with a subtle right-edge fade) at the top
   visitor back to the page they pressed it on.
   - It is the only sign-in entry (rule 8). A site whose accounts are invite-only (`SIGNUP_MODE=invite`), or with sign-in off,
     doesn't show it; staff go to `/admin` or `/login` there.
-- **⋮ menu**, containing **Seasons** ([Season pages](seasons.md)), **Plan with an AI assistant** (when `ASSISTANTS=on`), **About, privacy and terms** ([pages](about-pages.md)), the share item, Light/Dark/System, and accent colour swatches. The share item reads "Share
+- **⋮ menu**, containing **Seasons** ([Season pages](seasons.md)), **Plan with an AI assistant** (when `ASSISTANTS=on`), **Help and FAQ** ([page](help.md)), **About, privacy and terms** ([pages](about-pages.md)), the share item, Light/Dark/System, and accent colour swatches. The share item reads "Share
   this search" on the search page and "Share this page" on the harvest results, area, and AI assistant guide pages. Account, friends,
   sign-in and admin pages leave it out, and the button is named "Settings" there: their links help no one else, and
   invitation and reset links carry one-time tokens.

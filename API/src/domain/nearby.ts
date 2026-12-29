@@ -31,6 +31,9 @@ export type NearbySaw = (typeof NEARBY_SAW_VALUES)[number];
 export const NEARBY_ASK_STATUSES = ['open', 'cleared', 'stopped'] as const;
 export type NearbyAskStatus = (typeof NEARBY_ASK_STATUSES)[number];
 
+export const NEARBY_REPORT_STATUSES = ['open', 'dismissed'] as const;
+export type NearbyReportStatus = (typeof NEARBY_REPORT_STATUSES)[number];
+
 export const NEARBY_REQUESTED_BY_KINDS = ['member', 'follower', 'auto'] as const;
 export type NearbyRequestedByKind = (typeof NEARBY_REQUESTED_BY_KINDS)[number];
 
@@ -135,6 +138,8 @@ export interface NearbyEligibilityFacts {
   readonly accountAgeMs: number;
   readonly hasOwnPhonePlaceInArea: boolean;
   readonly askedWithin24h: boolean;
+  /** Any ask, also one that was stopped, for the time they are overdue about now. */
+  readonly askedForThisOverdue: boolean;
 }
 
 export type NearbyEligibilityResult =
@@ -179,6 +184,10 @@ export function checkNearbyEligibility(facts: NearbyEligibilityFacts): NearbyEli
       code: 'NO_PHONE_PLACE',
       message: 'There is no saved check-in location from their own phone for this trip.',
     };
+  }
+  // Once for each time someone is overdue: nobody is asked again day after day, and a stopped request stays stopped.
+  if (facts.askedForThisOverdue) {
+    return { ok: false, code: 'ALREADY_ASKED', message: 'Other groups were already asked about them.' };
   }
   if (facts.askedWithin24h) {
     return {

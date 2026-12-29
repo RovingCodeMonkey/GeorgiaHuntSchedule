@@ -36,26 +36,16 @@ deploy or announcing Trips**:
 
 1. [Security review skill, trust-boundary rules, and automated CI ratchets](2026-12-security-review-ratchets.md) (two PRs, no
    migration): PR 1 (`chore/security-review-gates`) is built, so its path-scoped `security-boundaries.md` rules,
-   `/security-review` skill, and updated `review-checklist` / `build-plan` / `ship-pr` gates protect item 2; build PR 2
-   (`chore/security-ratchet-guards`, `Opus, medium` / `Orchestrator (Neon)`) right after item 2 merges to lock in
-   automated rate-limit, sign-out cleanup, Drizzle snapshot, ops-doc env, and abuse-matrix tests.
-2. [Trips, JPEG sanitizer, and MCP security & reliability hardening](2026-12-trips-mcp-security-hardening.md)
-   (`fix/trips-mcp-security-hardening`, migration `0055`, `Opus, high` / `Neon, extra`): `SqliteNearbyStore.preview()` leak,
-   Stage 4 auto-ask loop / closed-ask sightings / persisted reports, JPEG post-SOS & SOF decompression-bomb checks, `/mcp`
-   pre-auth rate limit + `/mcp/plan-card` hardening, write-once photo uploads, WS `client_id` replay & lifecycle caps,
-   Drizzle snapshots, `.tmp` sweep, 2 GB Lightsail memory headroom, and S3/IAM tightening.
+   `/security-review` skill, and updated `review-checklist` / `build-plan` / `ship-pr` gates are in place; build PR 2
+   (`chore/security-ratchet-guards`, `Opus, medium` / `Orchestrator (Neon)`) next, now that the hardening it waited for is
+   done, to lock in automated rate-limit, sign-out cleanup, Drizzle snapshot, ops-doc env, and abuse-matrix tests.
+2. [Every trip request that changes something names its user](2026-12-trip-requests-name-their-user.md)
+   (`fix/trip-requests-name-user`, no migration, `Opus, high` / `Neon, high`): on a shared computer, a tap on a page left open
+   goes out as whoever is signed in by then.
 
 ### Priority 2: pre-launch UX polish and Help page (before July 2027 public launch)
 
-1. [End-user UX, desktop/mobile layout, and map/bundle polish](2026-12-ux-layout-and-map-polish.md)
-   (`fix/ux-layout-and-map-polish`, no migration, `Opus, medium` / `Orchestrator (Neon)`): fix `1280×800` clipping on
-   Search (`Export or ask AI`) and Harvest (`Success`), `seasons/deer` badge truncation & repeated multi-tract names, open
-   desktop Map Legend, misleading `"Someone overdue"` switch, bottom-pinned mobile Messages composer, small touch targets,
-   `BackShell` Home link & `/privacy` cross-links, `HuntMap` `straightRuns()` memoization, and JS bundle headroom
-   (lazy-load `MessagesTab`, slim `SettingsMenu` / `router.tsx`).
-2. [Help and FAQ page](2026-12-help-page.md) (`feat/help-page`, no migration, `Opus, medium` / `Orchestrator (Neon)`):
-   public `/help` route (with `PAGE_ROUTES`, SSR head, `sitemap.xml`, `useCountPage`, `Accordion.layer.css`, and
-   `MenuItemLink`), updated for Trophy sorts, Area cards, Between-seasons, Season pages, AI Assistant, and Report a problem.
+Built: the layout and map polish and the [Help and FAQ page](../history/2026-12-help-page.md).
 
 ### Priority 3: first live deploy, real-world drills, and feature gates (owner ops)
 

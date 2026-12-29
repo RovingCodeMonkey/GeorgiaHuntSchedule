@@ -1,11 +1,11 @@
 import '@mantine/core/styles/PasswordInput.layer.css';
-import { Anchor, Button, PasswordInput, Stack, Text } from '@mantine/core';
+import { Button, PasswordInput, Stack, Text } from '@mantine/core';
 import { schemaResolver, useForm } from '@mantine/form';
-import { Link } from '@tanstack/react-router';
 import { useMemo, useState, type JSX } from 'react';
 import { z } from 'zod';
 import { authClient } from '../../auth/client';
 import { newPasswordSchema } from '../../auth/password';
+import { AnchorLink } from '../../components/AnchorLink';
 import { NewPasswordFields } from '../../components/auth/NewPasswordFields';
 import { runAction } from './account-data';
 import { ErrorText, Section } from './shared';
@@ -34,10 +34,7 @@ export function PasswordSection({
       <Section title="Password">
         <Text size="sm">
           You sign in with Google or Microsoft, so you have no password here. To add one, use{' '}
-          <Anchor component={Link} to="/forgot-password">
-            Forgot your password
-          </Anchor>{' '}
-          with your email address.
+          <AnchorLink to="/forgot-password">Forgot your password</AnchorLink> with your email address.
         </Text>
       </Section>
     );

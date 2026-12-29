@@ -271,6 +271,8 @@ export interface EdgeLabelProperties {
   readonly public_land_id: number;
   readonly name: string;
   readonly location_type: string | null;
+  /** Which side of the edge the name goes on (`EdgeRun`). */
+  readonly inside_below: boolean;
 }
 
 export interface StraightRunOptions {
@@ -376,34 +378,70 @@ export function straightRuns(ring: readonly Position[], options: StraightRunOpti
   return runs;
 }
 
+interface EdgeRun {
+  readonly coordinates: Position[];
+  /** Whether the land lies below the run, as a name along it is read. */
+  readonly insideBelow: boolean;
+}
+
+/** Whether a ring goes round against the clock, so what it encloses is on its left. */
+function isAnticlockwise(ring: readonly Position[]): boolean {
+  let area = 0;
+  for (let i = 0; i < ring.length; i++) {
+    const a = ring[i];
+    const b = ring[(i + 1) % ring.length];
+    area += (a?.[0] ?? 0) * (b?.[1] ?? 0) - (b?.[0] ?? 0) * (a?.[1] ?? 0);
+  }
+  return area > 0;
+}
+
 /**
- * The straight outline runs of the lands in the results, for `EDGE_LABELS_SOURCE`. Only matching
- * results are included, so the layer needs no filter and the API's outlines stay untouched.
+ * Every land's straight outline runs, by its id. Each corner of every outline is measured, so the map works them out
+ * once for the outlines, not again for each search.
+ */
+export function edgeRuns(outlines: readonly LandMapFeature[]): ReadonlyMap<number, readonly EdgeRun[]> {
+  return new Map(
+    outlines.map((outline) => [
+      outline.id,
+      outline.geometry.coordinates.flatMap((rings) =>
+        rings.flatMap((ring, i) => {
+          // After the first ring come the holes, with the land outside them.
+          const landOnLeft = isAnticlockwise(ring) === (i === 0);
+          return straightRuns(ring).map((coordinates) => {
+            // A name is turned to read from west to east, whichever way its run goes.
+            const eastward = (coordinates.at(-1)?.[0] ?? 0) >= (coordinates[0]?.[0] ?? 0);
+            return { coordinates, insideBelow: eastward !== landOnLeft };
+          });
+        }),
+      ),
+    ]),
+  );
+}
+
+/**
+ * The runs of the lands in the results, for `EDGE_LABELS_SOURCE`. Only matching results are included,
+ * so the layer needs no filter.
  */
 export function edgeLabelFeatures(
-  outlines: readonly LandMapFeature[],
+  runs: ReturnType<typeof edgeRuns>,
   results: ReadonlyMap<number, HuntLocationFeature>,
 ): FeatureCollection<LineString, EdgeLabelProperties> {
   const features: Feature<LineString, EdgeLabelProperties>[] = [];
-  for (const outline of outlines) {
-    const land = results.get(outline.id);
+  for (const [id, own] of runs) {
+    const land = results.get(id);
     if (!land) continue;
     const name = labelName(land.properties.name);
-    const properties: EdgeLabelProperties = {
-      public_land_id: outline.id,
-      name,
-      location_type: land.properties.location_type,
-    };
-    for (const rings of outline.geometry.coordinates) {
-      for (const ring of rings) {
-        for (const coordinates of straightRuns(ring)) {
-          features.push({
-            type: 'Feature',
-            geometry: { type: 'LineString', coordinates },
-            properties,
-          });
-        }
-      }
+    for (const { coordinates, insideBelow } of own) {
+      features.push({
+        type: 'Feature',
+        geometry: { type: 'LineString', coordinates },
+        properties: {
+          public_land_id: id,
+          name,
+          location_type: land.properties.location_type,
+          inside_below: insideBelow,
+        },
+      });
     }
   }
   return { type: 'FeatureCollection', features };
@@ -424,8 +462,9 @@ export function edgeLabelLayer(scheme: ColorScheme, basemap: Basemap): LayerProp
       'text-font': LABEL_FONT_BOLD,
       'text-size': 11,
       'text-max-angle': MAX_RUN_ANGLE_DEG,
-      // Beside the edge, which would otherwise run through the letters.
-      'text-offset': [0, 0.9],
+      // Beside the edge, which would otherwise run through the letters, on the land's own side of it: across the edge the
+      // name would stand on the neighbour. (A map turned south up has them outside.)
+      'text-offset': ['case', ['get', 'inside_below'], ['literal', [0, 0.9]], ['literal', [0, -0.9]]],
       'text-letter-spacing': 0.02,
       'text-padding': 4,
     },

@@ -1,6 +1,6 @@
 /** The About, Privacy and Terms pages as HTML. Their words are `domain/site-pages.ts`, which the Web shows too. */
 import { searchPath } from '../../domain/addresses.js';
-import { sitePage, type SiteFacts, type SitePagePath, type SiteText } from '../../domain/site-pages.js';
+import { otherSitePages, sitePage, type SiteFacts, type SitePagePath, type SiteText } from '../../domain/site-pages.js';
 import { breadcrumbs, link, page, paragraph, SITE_PICTURE, type StateNames } from './content.js';
 import { escapeHtml, type PageContent } from './html.js';
 
@@ -19,7 +19,10 @@ export function siteContent(state: StateNames, path: SitePagePath, facts: SiteFa
         ...text.map(block),
         ...(list ? [`<ul>${list.map((item) => `<li>${words(item)}</li>`).join('')}</ul>`] : []),
       ]),
-      `<p>${link(searchPath(state.webName), `${state.stateName} hunting seasons`)}</p>`,
+      `<p>${[
+        ...otherSitePages(path).map((other) => link(other.path, other.label)),
+        link(searchPath(state.webName), `${state.stateName} hunting seasons`),
+      ].join(' · ')}</p>`,
     ),
     data: (siteUrl) => breadcrumbs(siteUrl, state, [[heading, path]]),
   };

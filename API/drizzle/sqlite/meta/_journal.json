@@ -386,6 +386,13 @@
       "when": 1798258800000,
       "tag": "0054_nearby_asks",
       "breakpoints": true
+    },
+    {
+      "idx": 55,
+      "version": "6",
+      "when": 1798513463262,
+      "tag": "0055_trips_hardening",
+      "breakpoints": true
     }
   ]
 }

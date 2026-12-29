@@ -23,8 +23,11 @@ export const WS_NEWS_JITTER_MIN_MS = 100;
 export const WS_NEWS_JITTER_MAX_MS = 500;
 export const WS_MAX_PER_USER = 5;
 export const WS_MAX_TOTAL = 2_000;
-export const WS_MAX_OTHER_PER_MIN = 120;
+/** Everything one connection sends, sense or not. A busy page sends about 85: beats, typing, seen and 30 messages. */
+export const WS_MAX_FRAMES_PER_MIN = 120;
 export const WS_MAX_BUFFERED_BYTES = 256 * 1024;
+/** How long the other side has to answer a goodbye before the socket is cut. */
+export const WS_GOODBYE_MS = 2_000;
 
 export const WS_CLOSE = {
   restart: 1012,
@@ -72,6 +75,8 @@ export const ClientLiveFrameSchema = z.discriminatedUnion('type', [
       photos: z.array(TripPhotoSlotSchema).max(MAX_PHOTOS_PER_MESSAGE).optional(),
       at: MessageBodySchema.shape.at,
       sent_at: MessageBodySchema.shape.sent_at,
+      /** Who the page is open as: the connection may have been made with someone else's sign-in since. */
+      user_id: z.string().optional(),
     })
     .refine((b) => b.text.length > 0 || (b.photos !== undefined && b.photos.length > 0), {
       error: 'Write a message or add a photo',

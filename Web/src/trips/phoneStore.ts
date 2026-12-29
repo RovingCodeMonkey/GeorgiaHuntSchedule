@@ -81,6 +81,8 @@ export interface PendingPhotoUpload {
   readonly error: string | null;
   /** When it was sent (ISO). Missing in one kept by an older release. */
   readonly at?: string;
+  /** When it is given up at the latest (ISO, `messageKeptUntil`). Missing in one kept by an older release. */
+  readonly until?: string;
 }
 
 const photoUploads = new Records<PendingPhotoUpload>('ga-hunts-photo-uploads');

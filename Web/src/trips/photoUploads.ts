@@ -3,6 +3,7 @@
  * Sends thumb first, then full JPEG via `PUT /api/trips/:id/photos/:photoId`. `TripKeeper` tries again on every page, so
  * leaving the conversation doesn't stop one. Signed out, they wait for their user to sign in again.
  */
+import { TRIP_USER_HEADER } from '@ga-hunts/api/trip-user';
 import { useEffect, useState } from 'react';
 import { useUiStore } from '../state/ui';
 import {
@@ -34,14 +35,15 @@ async function notifyListeners(): Promise<void> {
   for (const listener of listeners) listener(items);
 }
 
-/** `signed-out`: nothing goes until someone signs in. `gone`: the message or the trip isn't there for this user any more. */
+/** `signed-out`: nothing goes until its user signs in; someone else may have. `gone`: the message or the trip isn't there for this user any more. */
 type Answer = 'ok' | 'retry' | 'signed-out' | 'gone' | { readonly refused: string };
 
-async function putBlob(url: string, blob: Blob): Promise<Answer> {
+/** `userId`: whose photo it is, for the site to refuse when someone else is signed in here by now. */
+async function putBlob(url: string, userId: string, blob: Blob): Promise<Answer> {
   try {
     const res = await fetch(url, {
       method: 'PUT',
-      headers: { 'Content-Type': 'image/jpeg' },
+      headers: { 'Content-Type': 'image/jpeg', [TRIP_USER_HEADER]: userId },
       body: blob,
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
@@ -49,7 +51,11 @@ async function putBlob(url: string, blob: Blob): Promise<Answer> {
     if (res.status === 408 || res.status === 429 || res.status >= 500) return 'retry';
     if (res.status === 401) return 'signed-out';
     if (res.status === 403 || res.status === 404) return 'gone';
-    const body = (await res.json().catch(() => null)) as { readonly error?: { readonly message?: string } } | null;
+    const body = (await res.json().catch(() => null)) as {
+      readonly error?: { readonly code?: string; readonly message?: string };
+    } | null;
+    // Sent before, and only the answer was lost: the site keeps the first one.
+    if (body?.error?.code === 'ALREADY_UPLOADED') return 'ok';
     return { refused: body?.error?.message ?? 'Could not upload photo' };
   } catch {
     return 'retry';
@@ -62,6 +68,7 @@ export async function queuePhotoUpload(input: {
   readonly photoId: number;
   readonly thumb: Blob;
   readonly full: Blob;
+  readonly until: string;
 }): Promise<void> {
   const item: PendingPhotoUpload = {
     key: photoUploadKey(input.tripId, input.photoId),
@@ -73,6 +80,7 @@ export async function queuePhotoUpload(input: {
     attempts: 0,
     error: null,
     at: new Date().toISOString(),
+    until: input.until,
   };
   await keepPhotoUpload(item);
   // Has every page keep trying (`TripKeeper`).
@@ -96,8 +104,8 @@ export async function removePendingPhotoUpload(tripId: number, photoId: number):
 /** Sends one photo, the small one first; false when nothing more can go for now. */
 async function sendPhoto(item: PendingPhotoUpload): Promise<boolean> {
   const base = `/api/trips/${String(item.tripId)}/photos/${String(item.photoId)}`;
-  const thumb = await putBlob(`${base}?size=thumb`, item.thumb);
-  const answer = thumb === 'ok' ? await putBlob(base, item.full) : thumb;
+  const thumb = await putBlob(`${base}?size=thumb`, item.userId, item.thumb);
+  const answer = thumb === 'ok' ? await putBlob(base, item.userId, item.full) : thumb;
   if (answer === 'signed-out') return false;
   if (answer === 'retry') await changePhotoUpload(item.key, (p) => ({ ...p, attempts: p.attempts + 1 }));
   else if (typeof answer === 'object') await changePhotoUpload(item.key, (p) => ({ ...p, error: answer.refused }));

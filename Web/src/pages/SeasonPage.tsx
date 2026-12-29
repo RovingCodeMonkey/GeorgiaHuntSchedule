@@ -2,6 +2,7 @@ import { seasonPath } from '@ga-hunts/api/addresses';
 import { GEORGIA_SEASON_ANIMALS } from '@ga-hunts/api/season-animals';
 import { endedText, seasonHeading, seasonName, seasonTitle } from '@ga-hunts/api/season-words';
 import { Anchor, Container, Group, Paper, Skeleton, Stack, Text, Title } from '@mantine/core';
+import { notifications } from '@mantine/notifications';
 import { IconCurrentLocation, IconExternalLink, IconMap2 } from '@tabler/icons-react';
 import { getRouteApi } from '@tanstack/react-router';
 import type { JSX } from 'react';
@@ -101,6 +102,11 @@ function AnimalSeason({ animal }: { readonly animal: SeasonAnimal }): JSX.Elemen
   );
 }
 
+/** "Hunts near me" has opened the search by the time the phone answers, so a message of this page's would never show. */
+const sayNoLocation = (message: string): void => {
+  notifications.show({ color: 'yellow', title: 'Hunts aren’t sorted by distance', message });
+};
+
 function Content({
   animal,
   page,
@@ -112,7 +118,7 @@ function Content({
 }): JSX.Element {
   const phase = useSeasonPhase();
   const options = useAllFilterOptions().data;
-  const { locate } = useGeolocation();
+  const { locate } = useGeolocation(sayNoLocation);
   const older = latest !== null && page.season < latest;
   const ended = !older && phase === 'ended';
   const year = seasonLabelShort(page.season);

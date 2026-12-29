@@ -115,6 +115,20 @@ describe('/api/me friends', () => {
     expect((await setProfile('ann', { phone: '555-1234' })).status).toBe(400);
   });
 
+  it('leaves every friend setting that a change doesn’t name as it is', async () => {
+    const put = async (json: object): Promise<unknown> =>
+      (await as('ann', '/api/me/profile', { method: 'PUT', json })).json();
+    const before = (await (await as('ann', '/api/me/profile')).json()) as MyProfileResponse;
+    expect(before).toMatchObject({ phone: '+14045551234', findable_by_name: true });
+    const on = { ...before, allow_nearby_asks: true };
+    expect(await put({ allow_nearby_asks: true })).toEqual(on);
+    expect(await put({ share_marks: false })).toEqual({ ...on, share_marks: false });
+    expect(await put({})).toEqual({ ...on, share_marks: false });
+    // Two at the same moment, each about its own.
+    await Promise.all([put({ allow_nearby_asks: false }), put({ share_marks: true })]);
+    expect(await (await as('ann', '/api/me/profile')).json()).toEqual(before);
+  });
+
   it('finds people by exact email or phone, and by name only when they opted in, never showing contact details', async () => {
     const byEmail = await search('bob', 'ANN@example.org');
     expect(byEmail.query_kind).toBe('email');

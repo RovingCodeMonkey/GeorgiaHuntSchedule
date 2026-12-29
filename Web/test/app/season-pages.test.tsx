@@ -1,5 +1,5 @@
 /** The season pages in the app: `/hunt/georgia/seasons` and one animal's. */
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
@@ -10,7 +10,7 @@ import { createQueryClient } from '../../src/app/providers';
 import { createAppRouter } from '../../src/app/router';
 import { nextCountyMapChoice } from '../../src/state/countyMap';
 import { meHandler } from '../msw/auth';
-import { animalGroupsOf } from '../msw/hunts';
+import { animalGroupsOf, ANY_SEARCH, huntPage, searchAnswer } from '../msw/hunts';
 import { QUICK_FILTERS, quickFiltersHandler } from '../msw/quickFilters';
 import { SEASON_2026 } from '../msw/season';
 
@@ -144,6 +144,70 @@ describe('an animal’s season page', () => {
     expect(map.get('animal')).toBe('["Deer"]');
     expect(map.get('when')).toBe('any');
     expect(searchOf(screen.getByRole('link', { name: 'Hunts near me' })).get('animal')).toBe('["Deer"]');
+  });
+
+  it('says why "Hunts near me" found no place, though the search has taken this page’s place by then', async () => {
+    server.use(
+      http.post(ANY_SEARCH, ({ request }) => HttpResponse.json(searchAnswer(request, huntPage([], { limit: 25 })))),
+    );
+    let refuse = (): void => undefined;
+    const geolocation = {
+      getCurrentPosition: (_found: unknown, failed: (error: unknown) => void) => {
+        refuse = () => {
+          failed({ code: 1, PERMISSION_DENIED: 1, TIMEOUT: 3 });
+        };
+      },
+    };
+    Object.defineProperty(navigator, 'geolocation', { value: geolocation, configurable: true });
+    try {
+      const router = renderAt('/hunt/georgia/seasons/deer');
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime.bind(vi) });
+      await user.click(await screen.findByRole('link', { name: 'Hunts near me' }));
+      await waitFor(() => {
+        expect(router.state.location.pathname).toBe('/hunt/georgia');
+      });
+      await waitFor(() => {
+        expect(screen.queryByRole('link', { name: 'Hunts near me' })).not.toBeInTheDocument();
+      });
+      act(refuse);
+      expect(await screen.findByText(/^Location permission was denied/)).toBeInTheDocument();
+      // Never in the address, whatever the phone says.
+      expect(router.state.location.href).not.toMatch(/near|lat/);
+    } finally {
+      Reflect.deleteProperty(navigator, 'geolocation');
+    }
+  });
+
+  it('names a tract once over its weapons, and not at all when it is the area itself', async () => {
+    const line = (weapon: string, place: string): SeasonArea['lines'][number] => ({
+      animal: 'Deer',
+      weapon,
+      place,
+      days: [days('2026-11-01', '2026-11-05')],
+      notes: [],
+    });
+    const swamp = 'Buffalo Swamp Tract';
+    server.use(
+      http.get('*/api/seasons/:animal', () =>
+        HttpResponse.json({
+          page: {
+            ...DEER,
+            areas: [
+              {
+                ...area(9, 'Altamaha WMA', []),
+                lines: [line('Archery', 'Altamaha WMA'), line('Archery', swamp), line('Firearms', swamp)],
+              },
+            ],
+          },
+        }),
+      ),
+    );
+    renderAt('/hunt/georgia/seasons/deer');
+    const areas = within(await screen.findByRole('region', { name: 'Dates by area' }));
+    expect(areas.getAllByText(swamp)).toHaveLength(1);
+    expect(areas.getAllByText('Altamaha WMA')).toHaveLength(1);
+    expect(areas.getAllByText(/Archery/)).toHaveLength(2);
+    expect(areas.getAllByText(/Firearms/)).toHaveLength(1);
   });
 
   it('opens the county map on the rut', async () => {

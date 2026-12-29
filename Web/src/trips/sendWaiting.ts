@@ -4,7 +4,15 @@
  * phone's list before the site has answered for it. No React and no `window` here.
  */
 import type { MeResponse, TripCheckInResponse, TripMessageResponse } from '@ga-hunts/api/rpc';
-import { isMessage, requestFor, secondTry, waitedTooLong, type PhoneSpot, type WaitingCheckIn } from './core/waitingItem';
+import { TRIP_USER_HEADER } from '@ga-hunts/api/trip-user';
+import {
+  isMessage,
+  requestFor,
+  secondTry,
+  waitedTooLong,
+  type PhoneSpot,
+  type WaitingCheckIn,
+} from './core/waitingItem';
 import { changeCheckIn, dropCheckIns, waitingCheckIns } from './phoneStore';
 
 /** The browser calls the service worker with this name when there is signal again (Background Sync). */
@@ -12,7 +20,10 @@ export const SYNC_TAG = 'trip-check-ins';
 
 /** A weak signal can hold a request for ever. */
 const REQUEST_MS = 20_000;
-/** Refusals that say nothing about the check-in: signed out, too many requests. The site being down is the same. */
+/**
+ * Refusals that say nothing about the check-in: signed out, or someone else signed in here since (401), too many requests. The
+ * site being down is the same.
+ */
 const TRY_LATER = new Set([401, 408, 429]);
 
 /** What became of a waiting check-in. */
@@ -75,9 +86,10 @@ async function ask(path: string, init?: RequestInit): Promise<{ status: number; 
   }
 }
 
-const withBody = (method: 'POST' | 'PUT', body: object): RequestInit => ({
+/** `userId`: whose it is. The browser sends whoever's sign-in it has, which can be another's by now: the site refuses it then. */
+const withBody = (method: 'POST' | 'PUT', userId: string, body: object): RequestInit => ({
   method,
-  headers: { 'Content-Type': 'application/json' },
+  headers: { 'Content-Type': 'application/json', [TRIP_USER_HEADER]: userId },
   body: JSON.stringify(body),
 });
 
@@ -86,7 +98,7 @@ const tripPath = (tripId: number, rest: string): string => `/api/trips/${String(
 /** Sends one; null when it has to wait on. */
 async function sendOne(item: WaitingCheckIn, again = true): Promise<Outcome | null> {
   const { path, body } = requestFor(item, new Date());
-  const answer = await ask(tripPath(item.trip_id, path), withBody('POST', body));
+  const answer = await ask(tripPath(item.trip_id, path), withBody('POST', item.user_id, body));
   if (!answer || answer.status >= 500 || TRY_LATER.has(answer.status)) return null;
   const given = answer.body as Partial<TripCheckInResponse> &
     Partial<TripMessageResponse> & { readonly error?: { readonly message?: string } };
@@ -177,11 +189,12 @@ async function finish(outcome: Outcome): Promise<void> {
 }
 
 /** Those sent from this browser since the page opened, without where the phone was. */
-const wentWithout = new Map<string, { readonly trip_id: number; readonly event_id: number }>();
+const wentWithout = new Map<string, Pick<WaitingCheckIn, 'user_id' | 'trip_id'> & { readonly event_id: number }>();
 
 function noteSent(outcome: News): void {
   if (outcome?.kind !== 'sent' || outcome.item.phone || isMessage(outcome.item)) return;
-  wentWithout.set(outcome.item.client_id, { trip_id: outcome.item.trip_id, event_id: outcome.event_id });
+  const { client_id: clientId, user_id, trip_id } = outcome.item;
+  wentWithout.set(clientId, { user_id, trip_id, event_id: outcome.event_id });
 }
 
 /** Where the phone was, once it knows: with the check-in while that waits, else after it. */
@@ -190,7 +203,8 @@ export async function addPhone(clientId: string, phone: PhoneSpot): Promise<void
   if (gone) {
     wentWithout.delete(clientId);
     // Nothing depends on it now, and the check-in stands without it: a failure isn't worth a message.
-    void ask(tripPath(gone.trip_id, `check-ins/${String(gone.event_id)}/place`), withBody('PUT', phone));
+    const path = tripPath(gone.trip_id, `check-ins/${String(gone.event_id)}/place`);
+    void ask(path, withBody('PUT', gone.user_id, phone));
     return;
   }
   await changeCheckIn(clientId, (i) => ({ ...i, phone }));

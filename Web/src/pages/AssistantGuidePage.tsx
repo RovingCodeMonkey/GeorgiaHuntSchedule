@@ -17,6 +17,7 @@ import {
 import { IconCheck, IconCopy, IconExternalLink } from '@tabler/icons-react';
 import { useId, useMemo, useRef, useState, type JSX } from 'react';
 import { useAllFilterOptions } from '../api/queries';
+import { isPausedWithoutData } from '../api/queryState';
 import { SEARCH_LINK } from '../app/addresses';
 import { ConnectSection } from '../assistant/connect';
 import {
@@ -38,6 +39,8 @@ import { bookedDays, openFreeDays } from '../calendar/free';
 import { AnchorLink } from '../components/AnchorLink';
 import { ButtonLink } from '../components/ButtonLink';
 import { PageShell } from '../components/layout/PageShell';
+import { OfflineUnavailableState } from '../components/OfflineUnavailableState';
+import { QueryErrorAlert } from '../components/QueryErrorAlert';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useToday } from '../hooks/useToday';
 import { useFreeDays } from '../marks/useFreeDays';
@@ -169,9 +172,8 @@ export function AssistantGuidePage(): JSX.Element {
     }
   };
 
-  const copyAndOpenClaude = async (): Promise<void> => {
-    const ok = await copyText('prompt', prompt, true);
-    if (ok) window.open(CLAUDE_NEW_CHAT_URL, '_blank', 'noopener,noreferrer');
+  const retry = (): void => {
+    void filters.refetch();
   };
 
   return (
@@ -181,19 +183,27 @@ export function AssistantGuidePage(): JSX.Element {
           <Stack gap="xs">
             <Title order={1}>Plan your season with an AI assistant</Title>
             <Text size="md" maw={640}>
-              {assistantUrl !== null
-                ? 'Claude, ChatGPT and others can search the hunts on this site and build a plan around the days you have. You check the plan here before it goes on your calendar.'
-                : 'You can download any search from this site as a spreadsheet and attach it to Claude, ChatGPT or any other assistant that reads files.'}
+              {filters.data === undefined
+                ? 'Claude, ChatGPT and others can help you choose hunts that fit the days you have.'
+                : assistantUrl !== null
+                  ? 'Claude, ChatGPT and others can search the hunts on this site and build a plan around the days you have. You check the plan here before it goes on your calendar.'
+                  : 'You can download any search from this site as a spreadsheet and attach it to Claude, ChatGPT or any other assistant that reads files.'}
             </Text>
           </Stack>
 
-          {filters.isPending && assistantUrl === null && (
-            <Group justify="center" py="xl">
-              <Loader role="status" aria-label="Loading guide" />
-            </Group>
-          )}
+          {/* Which guide holds here is the site's to say: without its answer, neither shows. */}
+          {filters.data === undefined &&
+            (isPausedWithoutData(filters) ? (
+              <OfflineUnavailableState onRetry={retry} />
+            ) : filters.error ? (
+              <QueryErrorAlert title="Could not load this guide" error={filters.error} onRetry={retry} />
+            ) : (
+              <Group justify="center" py="xl">
+                <Loader role="status" aria-label="Loading guide" />
+              </Group>
+            ))}
 
-          {!filters.isPending && assistantUrl === null && (
+          {filters.data !== undefined && assistantUrl === null && (
             <Paper withBorder radius="md" p="md" maw={640}>
               <Stack gap="sm">
                 <Title order={2} size="h3">
@@ -393,12 +403,17 @@ export function AssistantGuidePage(): JSX.Element {
                       >
                         {copiedId === 'prompt' ? 'Copied. Paste it in your chat' : 'Copy prompt'}
                       </Button>
+                      {/* A real link: Safari blocks a window opened once the copy is done. */}
                       <Button
+                        component="a"
+                        href={CLAUDE_NEW_CHAT_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
                         variant="default"
                         mih={44}
                         rightSection={<IconExternalLink size={16} />}
                         onClick={() => {
-                          void copyAndOpenClaude();
+                          void copyText('prompt', prompt, true);
                         }}
                       >
                         Copy and open Claude

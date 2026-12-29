@@ -1,6 +1,6 @@
 import '@mantine/core/styles/Burger.layer.css';
 import '@mantine/core/styles/NavLink.layer.css';
-import { Badge, Burger, NavLink, Stack } from '@mantine/core';
+import { Badge, Burger, NavLink, Stack, type NavLinkProps } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import {
   IconCalendarEvent,
@@ -15,16 +15,22 @@ import {
   IconUsers,
 } from '@tabler/icons-react';
 import type { Permissions } from '@ga-hunts/api/permissions';
-import { Link, Outlet, useRouterState } from '@tanstack/react-router';
-import type { JSX } from 'react';
+import { createLink, Outlet, useRouterState, type LinkProps } from '@tanstack/react-router';
+import { forwardRef, type ComponentPropsWithoutRef, type JSX } from 'react';
 import { useDataSources, useLandChanges, useReportCount } from '../../admin/api';
 import { sourcesToReview } from '../../admin/data';
 import { can, useMe } from '../../auth/session';
 import { PageShell } from '../../components/layout/PageShell';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 
+const NavAnchor = forwardRef<HTMLAnchorElement, NavLinkProps & Omit<ComponentPropsWithoutRef<'a'>, keyof NavLinkProps>>(
+  (props, ref) => <NavLink component="a" ref={ref} {...props} />,
+);
+NavAnchor.displayName = 'NavAnchor';
+const SectionLink = createLink(NavAnchor);
+
 interface NavItem {
-  readonly to: string;
+  readonly to: NonNullable<LinkProps['to']>;
   readonly label: string;
   readonly icon: JSX.Element;
   /** Shown only to users whose roles grant this (the server checks again). */
@@ -104,9 +110,8 @@ export function AdminLayout(): JSX.Element {
       navbar={
         <Stack gap={2} component="nav" aria-label="Admin sections">
           {items.map((item) => (
-            <NavLink
+            <SectionLink
               key={item.to}
-              component={Link}
               to={item.to}
               // The router marks every parent path as current (aria-current, which Mantine styles):
               // only the exact page; `active` below decides the highlight.

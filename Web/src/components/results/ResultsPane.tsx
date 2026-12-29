@@ -209,7 +209,7 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
             </Text>
           )}
         </Text>
-        <Group gap="xs" wrap="nowrap" style={{ flex: '1 1 auto', justifyContent: 'flex-end' }}>
+        <Group gap="xs" wrap="nowrap" miw={0} style={{ flex: '1 1 auto', justifyContent: 'flex-end' }}>
           <SortControl
             rules={sort}
             hasLocation={hasLocation}

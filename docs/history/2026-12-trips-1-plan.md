@@ -305,7 +305,7 @@ What the last PR did differently from sections 7 and 8, and why:
 - **`CLAUDE.md`** (state and privacy): trips are personal; `visibleTrip` is the only way a trip leaves the API.
 - **[Launch readiness](../plans/2026-12-launch-readiness.md):** the privacy page lists trips, pins and who sees them. If that
   page is built, change the page.
-- **[Help page](../plans/2026-12-help-page.md):** "Plan a trip".
+- **[Help page](2026-12-help-page.md):** "Plan a trip".
 
 ## Done when
 

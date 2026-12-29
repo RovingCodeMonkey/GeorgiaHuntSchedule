@@ -147,6 +147,12 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await expectNoSeriousProblems(page);
     });
 
+    test('Help, with a question open', async ({ page }) => {
+      await page.goto('/help#faq-quota-hunts');
+      await expect(page.getByText('They are hidden unless you ask for them.')).toBeVisible();
+      await expectNoSeriousProblems(page);
+    });
+
     test('About, Privacy and Terms', async ({ page }) => {
       for (const [path, name] of [
         ['/about', 'About this site'],

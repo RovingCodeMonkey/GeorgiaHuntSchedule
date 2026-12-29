@@ -56,6 +56,7 @@ import { typeBadgeProps } from '../../map/typeBadge';
 import {
   EDGE_LABELS_SOURCE,
   edgeLabelFeatures,
+  edgeRuns,
   emphasisOf,
   LABEL_LAYER_IDS,
   labelFeatures,
@@ -174,8 +175,8 @@ export default function HuntMap({
   const mapRef = useRef<MapRef>(null);
   const isWide = useMediaQuery('(min-width: 62em)', true, { getInitialValueInEffect: false });
   const { root: cornerRoot, track: trackCorner } = useCornerInset();
-  const [legendOverride, setLegendOverride] = useState<boolean | null>(null);
-  const legendOpen = legendOverride ?? isWide;
+  /** Closed at first: open, it covers southeast Georgia, and the pins' popups and the cards name the types too. */
+  const [legendOpen, setLegendOpen] = useState(false);
   // Dark streets and a dimmed topo map in dark mode.
   const scheme = useComputedColorScheme('light');
   const { basemap, onError, resetFallback } = useBasemapFallback(mapRef);
@@ -236,7 +237,8 @@ export default function HuntMap({
     () => (outlines ? { type: 'FeatureCollection' as const, features: [...outlines.features] } : null),
     [outlines],
   );
-  const edgeLabels = useMemo(() => edgeLabelFeatures(outlines?.features ?? [], byId), [outlines, byId]);
+  const runs = useMemo(() => edgeRuns(outlines?.features ?? []), [outlines]);
+  const edgeLabels = useMemo(() => edgeLabelFeatures(runs, byId), [runs, byId]);
   const ring = useMemo(
     () => (searchPoint && radiusMiles !== undefined ? radiusRing(searchPoint, radiusMiles) : null),
     [searchPoint, radiusMiles],
@@ -517,6 +519,8 @@ export default function HuntMap({
             offset={12}
             onClose={() => {
               setSelection(null);
+              // A finger leaves the pointer where it tapped: without this the area stays marked with nothing on it.
+              if (byTouch.current) point(null, true);
             }}
             closeOnClick={false}
             maxWidth="280px"
@@ -679,7 +683,7 @@ export default function HuntMap({
                 size="compact-xs"
                 aria-expanded={legendOpen}
                 onClick={() => {
-                  setLegendOverride(!legendOpen);
+                  setLegendOpen(!legendOpen);
                 }}
               >
                 {legendOpen ? 'Hide legend' : 'Legend'}

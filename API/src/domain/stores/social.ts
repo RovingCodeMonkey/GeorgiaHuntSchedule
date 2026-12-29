@@ -215,7 +215,11 @@ export interface FriendStore {
   /** Where to email this user about friends: their address, or null when they turned emails off or can't sign in. */
   noticeEmail(userId: string): Promise<string | null>;
   getProfile(userId: string): Promise<FriendProfile>;
-  setProfile(userId: string, profile: FriendProfile): Promise<FriendProfile>;
+  /** Changes only the settings that are given (not undefined); answers with all of them. */
+  setProfile(
+    userId: string,
+    changes: { readonly [K in keyof FriendProfile]?: FriendProfile[K] | undefined },
+  ): Promise<FriendProfile>;
 }
 
 // ---------------------------------------------------------------------------

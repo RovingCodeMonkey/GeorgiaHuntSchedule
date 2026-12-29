@@ -1,7 +1,7 @@
 <!-- plan
 index: Security review skill, trust-boundary rules, and automated CI ratchets
 status: In progress
-next: PR 1 is built; build PR 2 (`chore/security-ratchet-guards`) after the Priority 1 ops-docs PR and the two hardening PRs merge
+next: PR 1 is built; build PR 2 (`chore/security-ratchet-guards`), as the ops-docs and both hardening PRs it waited for are done
 mockups: no
 build: Opus, medium
 gemini: Orchestrator (Neon)

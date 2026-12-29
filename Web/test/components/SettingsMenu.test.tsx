@@ -7,10 +7,10 @@ import {
   RouterProvider,
   type AnyRouter,
 } from '@tanstack/react-router';
-import { act, render, screen, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useMemo, useState } from 'react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { buildTheme } from '../../src/app/themes';
 import { SettingsMenu, type ShareKind } from '../../src/components/layout/SettingsMenu';
 import { useUiStore } from '../../src/state/ui';
@@ -57,6 +57,23 @@ describe('SettingsMenu', () => {
   afterEach(() => {
     useUiStore.setState({ accent: 'forest' });
     document.documentElement.removeAttribute('data-mantine-color-scheme');
+  });
+
+  it('asks for the filter options, which name the assistants’ address, only once it opens', async () => {
+    const asked = vi.spyOn(globalThis, 'fetch').mockImplementation(() => new Promise(() => undefined));
+    const filters = () =>
+      asked.mock.calls.filter(([input]) => (input instanceof Request ? input.url : String(input)).includes('/filters'));
+    try {
+      render(<Harness />);
+      const target = await screen.findByRole('button', { name: 'Share and settings' });
+      expect(filters()).toHaveLength(0);
+      await userEvent.setup().click(target);
+      await waitFor(() => {
+        expect(filters()).toHaveLength(1);
+      });
+    } finally {
+      asked.mockRestore();
+    }
   });
 
   it('switches to dark mode and remembers it', async () => {

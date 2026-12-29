@@ -38,7 +38,8 @@ test('the menu leads to About, and About to Privacy and Terms', async ({ page })
   await picture(page, 'privacy');
 
   await page.goBack();
-  await page.locator('#main-content').getByRole('link', { name: 'terms' }).click();
+  // In About's own words; the links at the foot of each page name the other two again.
+  await page.locator('#main-content').getByRole('link', { name: 'terms', exact: true }).click();
   await expect(heading(page, 'Terms')).toBeVisible();
   await expect(page.getByText('If you think someone is in danger, call 911.')).toBeVisible();
   await picture(page, 'terms');

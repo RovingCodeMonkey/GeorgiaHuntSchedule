@@ -266,7 +266,7 @@ function Availability(
           }}
         />
       )}
-      <WeaponLegend weapons={legend} free />
+      <WeaponLegend weapons={legend} period={period} free />
       <Text size="sm" className={classes.availabilityHint}>
         {first === null
           ? 'Pick the first and last day you can hunt. Pick a free day again to take it off.'

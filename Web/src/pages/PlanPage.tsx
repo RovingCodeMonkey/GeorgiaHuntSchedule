@@ -1,5 +1,4 @@
 import '@mantine/core/styles/Grid.layer.css';
-import { areaParam, areaPath } from '@ga-hunts/api/addresses';
 import { daysWithin, huntDays, intersectDays, normalizeDays, type DayRange } from '@ga-hunts/api/days';
 import { decodePlanLink } from '@ga-hunts/api/plan-link';
 import type { BulkMarksResponse, PlanApplicationDto, PlanResolveResponse, PreviousMarkDto } from '@ga-hunts/api/rpc';
@@ -33,15 +32,16 @@ import {
   IconX,
 } from '@tabler/icons-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { getRouteApi, Link, useNavigate } from '@tanstack/react-router';
+import { getRouteApi, useNavigate } from '@tanstack/react-router';
 import { useMemo, useState, type JSX } from 'react';
 import { api, unwrap } from '../api/client';
 import { saveBlob } from '../api/download';
 import { isPausedWithoutData } from '../api/queryState';
-import { SEARCH_PATH, STATE } from '../app/addresses';
+import { areaPageLink, SEARCH_LINK } from '../app/addresses';
 import { useMe } from '../auth/session';
 import { overlaps, overlapText } from '../calendar/conflicts';
 import { buildCalendar, goingEvents, icsFileName } from '../calendar/ics';
+import { AnchorLink } from '../components/AnchorLink';
 import { ButtonLink } from '../components/ButtonLink';
 import { CorpsLine } from '../components/corps/CorpsProject';
 import { EmptyState } from '../components/EmptyState';
@@ -183,7 +183,7 @@ export function PlanPage(): JSX.Element {
           <EmptyState
             icon={<IconMapPin size={36} aria-hidden />}
             title="Could not open this plan"
-            action={<ButtonLink to={SEARCH_PATH}>Browse hunting seasons</ButtonLink>}
+            action={<ButtonLink {...SEARCH_LINK}>Browse hunting seasons</ButtonLink>}
           >
             {message}
           </EmptyState>
@@ -227,7 +227,7 @@ export function PlanPage(): JSX.Element {
               onRetry={() => void resolveQuery.refetch()}
             />
             <Group>
-              <ButtonLink to={SEARCH_PATH} variant="default">
+              <ButtonLink {...SEARCH_LINK} variant="default">
                 Browse hunting seasons
               </ButtonLink>
             </Group>
@@ -435,7 +435,7 @@ export function PlanPage(): JSX.Element {
                   {saveError}
                 </Alert>
               )}
-              <ButtonLink to={SEARCH_PATH} search={{ view: 'calendar', cal: 'mine' }} fullWidth size="md">
+              <ButtonLink {...SEARCH_LINK} search={{ view: 'calendar', cal: 'mine' }} fullWidth size="md">
                 Open My hunts
               </ButtonLink>
               {savedGoingIds.length > 0 && (
@@ -524,11 +524,6 @@ export function PlanPage(): JSX.Element {
                     signedIn && mark === 'going' && pickedDayList.length > 0
                       ? overlapText(overlaps(marks, excludeSet, pickedDayList))
                       : null;
-                  const areaHref =
-                    hunt.public_land_id !== null
-                      ? areaPath(STATE, areaParam(hunt.public_land_id, hunt.location_name))
-                      : null;
-
                   if (isOut) {
                     return (
                       <Paper key={`${idx}-${hunt.id}`} withBorder p="sm" radius="md" style={{ borderStyle: 'dashed' }}>
@@ -566,10 +561,14 @@ export function PlanPage(): JSX.Element {
                               )}
                             </Group>
                             <Group gap="xs" wrap="wrap" align="center">
-                              {areaHref ? (
-                                <Anchor component={Link} to={areaHref} fw={700} underline="always">
+                              {hunt.public_land_id !== null ? (
+                                <AnchorLink
+                                  {...areaPageLink(hunt.public_land_id, hunt.location_name)}
+                                  fw={700}
+                                  underline="always"
+                                >
                                   {hunt.location_name}
-                                </Anchor>
+                                </AnchorLink>
                               ) : (
                                 <Text fw={700}>{hunt.location_name}</Text>
                               )}

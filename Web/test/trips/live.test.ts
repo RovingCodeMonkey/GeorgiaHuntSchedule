@@ -44,6 +44,9 @@ class MockSocket implements SocketLike {
   }
 }
 
+/** Who wrote what this page sends. */
+const mine = { user_id: 'u1' };
+
 const msgEvent = (id: number, rev: number, byId: string, text: string) => ({
   id,
   kind: 'message',
@@ -247,15 +250,17 @@ describe('createTripLiveClient', () => {
     const s = sock(0);
     s.open();
 
-    const p1 = client.sendMessage({ client_id: 'client-0001', text: 'Hello', at: '2026-12-27T19:00:00.000Z' });
+    const p1 = client.sendMessage({ ...mine, client_id: 'client-0001', text: 'Hello', at: '2026-12-27T19:00:00.000Z' });
     s.receive({ type: 'message', event: msgEvent(1, 2, 'u1', 'Hello'), rev: 2, client_id: 'client-0001' });
     expect(await p1).toBe('sent');
+    // For the site to refuse when the connection is someone else's.
+    expect(JSON.parse(s.sent.at(-1) ?? '')).toMatchObject({ type: 'say', user_id: 'u1' });
 
-    const p2 = client.sendMessage({ client_id: 'client-0002', text: 'Fast', at: '2026-12-27T19:00:01.000Z' });
+    const p2 = client.sendMessage({ ...mine, client_id: 'client-0002', text: 'Fast', at: '2026-12-27T19:00:01.000Z' });
     s.receive({ type: 'no', client_id: 'client-0002', code: 'RATE_LIMITED', message: 'Too fast.' });
     expect(await p2).toEqual({ refused: 'Too fast.' });
 
-    const p3 = client.sendMessage({ client_id: 'client-0003', text: 'Lost', at: '2026-12-27T19:00:02.000Z' });
+    const p3 = client.sendMessage({ ...mine, client_id: 'client-0003', text: 'Lost', at: '2026-12-27T19:00:02.000Z' });
     vi.advanceTimersByTime(WS_SEND_FALLBACK_MS);
     expect(await p3).toBe('fallback');
     client.stop();
@@ -267,8 +272,8 @@ describe('createTripLiveClient', () => {
     const s = sock(0);
     s.open();
     const at = '2026-12-27T19:00:00.000Z';
-    const first = client.sendMessage({ client_id: 'client-0001', text: 'OK', at });
-    const second = client.sendMessage({ client_id: 'client-0002', text: 'OK', at });
+    const first = client.sendMessage({ ...mine, client_id: 'client-0001', text: 'OK', at });
+    const second = client.sendMessage({ ...mine, client_id: 'client-0002', text: 'OK', at });
     // The same words, from this user's other device and then the second of these two.
     s.receive({ type: 'message', event: msgEvent(1, 2, 'u1', 'OK'), rev: 2 });
     s.receive({ type: 'message', event: msgEvent(2, 3, 'u1', 'OK'), rev: 3, client_id: 'client-0002' });

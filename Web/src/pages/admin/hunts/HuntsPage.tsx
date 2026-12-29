@@ -1,6 +1,5 @@
 import {
   Badge,
-  Button,
   Checkbox,
   Group,
   Pagination,
@@ -13,8 +12,9 @@ import {
 } from '@mantine/core';
 import { useDebouncedCallback } from '@mantine/hooks';
 import { IconPlus, IconSearch } from '@tabler/icons-react';
-import { getRouteApi, Link } from '@tanstack/react-router';
+import { getRouteApi } from '@tanstack/react-router';
 import { AnchorLink } from '../../../components/AnchorLink';
+import { ButtonLink } from '../../../components/ButtonLink';
 import { useState, type JSX } from 'react';
 import { useAdminHunts, type AdminHuntSearchBody } from '../../../admin/api';
 import { datesLabel } from '../../../admin/format';
@@ -59,9 +59,9 @@ export function HuntsPage(): JSX.Element {
         description="Edited rows are kept when a booklet is imported again."
         actions={
           can(me.data?.user, { hunt: ['create'] }) && (
-            <Button component={Link} to="/admin/hunts/new" leftSection={<IconPlus size={16} />}>
+            <ButtonLink to="/admin/hunts/new" leftSection={<IconPlus size={16} />}>
               Add a hunt
-            </Button>
+            </ButtonLink>
           )
         }
       />

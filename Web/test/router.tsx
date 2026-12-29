@@ -29,15 +29,18 @@ export function InRouter({
   children,
   me = { config: INVITE_CONFIG, user: null },
   queryClient,
+  url = '/',
 }: {
   readonly children: ReactNode;
+  /** The address the page finds, for one that reads its query. */
+  readonly url?: string;
   readonly me?: MeResponse;
   readonly queryClient?: QueryClient;
 }): JSX.Element {
   const [router] = useState<AnyRouter>(() =>
     createRouter({
       routeTree: createRootRoute({ component: Children }),
-      history: createMemoryHistory({ initialEntries: ['/'] }),
+      history: createMemoryHistory({ initialEntries: [url] }),
     }),
   );
   const [client] = useState(() => {

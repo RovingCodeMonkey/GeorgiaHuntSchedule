@@ -1,4 +1,4 @@
-import { Button } from '@mantine/core';
+import { Button, Group } from '@mantine/core';
 import { IconDirections, IconMap } from '@tabler/icons-react';
 import type { JSX } from 'react';
 import { googleMapsUrl, onxUrl, type LandMapTarget } from '../../map/quicklinks';
@@ -13,7 +13,8 @@ import { countUse } from '../../stats/count';
 export function MapLinks({ target }: { readonly target: LandMapTarget | null }): JSX.Element | null {
   if (!target) return null;
   return (
-    <>
+    // Together: where the row is full, both go to the next one.
+    <Group gap={4} wrap="nowrap">
       <Button
         component="a"
         href={googleMapsUrl(target)}
@@ -41,6 +42,6 @@ export function MapLinks({ target }: { readonly target: LandMapTarget | null }):
       >
         onX
       </Button>
-    </>
+    </Group>
   );
 }

@@ -345,6 +345,7 @@ describe('robots.txt and sitemap.xml', () => {
     );
     expect(paths.map((p) => p.replace(/\d+/, 'N')).sort()).toEqual([
       '/about',
+      '/help',
       '/hunt/georgia',
       '/hunt/georgia/area/N-far-wma',
       '/hunt/georgia/area/N-near-wma',
@@ -375,6 +376,31 @@ describe('robots.txt and sitemap.xml', () => {
   );
 });
 
+describe('the Help and FAQ page', () => {
+  it('has its own title, address and one heading, and an id at every question for a link to it', async () => {
+    const { html } = await site();
+    const help = await html('/help');
+    expect(headOf(help)).toMatchObject({
+      title: 'Help and FAQ · Georgia Hunting Seasons',
+      canonical: `${SITE}/help`,
+      h1: 'Help and FAQ',
+    });
+    expect(help).toContain('<a href="#specialty">');
+    expect(help).toContain('<h2 id="specialty">');
+    expect(help).toContain('<h3 id="faq-quota-hunts">Why don’t I see quota hunts?</h3>');
+  });
+
+  it('tells of assistants and of reporting a wrong date only where the site has them', async () => {
+    const bare = await (await site()).html('/help');
+    expect(bare).not.toMatch(/id="assistant"|id="faq-report"|\/ai-assistant/);
+    const full = await (
+      await site({ APP_URL: SITE, ASSISTANTS: 'on', CONTACT_EMAIL: 'help@hunts.example.org' })
+    ).html('/help');
+    expect(full).toContain('<h2 id="assistant">');
+    expect(full).toContain('<h3 id="faq-report">');
+  });
+});
+
 describe('the About, Privacy and Terms pages', () => {
   it('have their own title, address and one heading, and link to each other', async () => {
     const { html } = await site();
@@ -383,7 +409,10 @@ describe('the About, Privacy and Terms pages', () => {
       canonical: `${SITE}/about`,
       h1: 'About this site',
     });
-    expect(headOf(await html('/privacy'))).toMatchObject({ canonical: `${SITE}/privacy`, h1: 'Privacy' });
+    const privacy = await html('/privacy');
+    expect(headOf(privacy)).toMatchObject({ canonical: `${SITE}/privacy`, h1: 'Privacy' });
+    expect(privacy).toContain('<a href="/about">About this site</a>');
+    expect(privacy).toContain('<a href="/terms">Terms</a>');
     const terms = await html('/terms');
     expect(headOf(terms)).toMatchObject({ canonical: `${SITE}/terms`, h1: 'Terms' });
     expect(terms).toContain('<a href="/privacy">privacy page</a>');

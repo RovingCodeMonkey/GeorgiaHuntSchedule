@@ -181,6 +181,33 @@ describe('creating an account', () => {
     await register('Win at evil.com');
     expect(await screen.findByText('Leave web addresses out of your name')).toBeInTheDocument();
   });
+
+  it.each([
+    ['the page they came from', '/trips?hunt=7', '/trips?hunt=7'],
+    ['never another site', 'https://evil.example/x', '/account'],
+    ['never another site without its scheme', '//evil.example', '/account'],
+  ])('leads people who use Google to %s', async (_where, redirect, callbackURL) => {
+    const asked: unknown[] = [];
+    server.use(
+      signedOut({ ...OPEN, providers: ['email', 'google'] }),
+      http.post('*/api/auth/sign-in/social', async ({ request }) => {
+        asked.push(await request.json());
+        return HttpResponse.json({ message: 'no' }, { status: 429 });
+      }),
+    );
+    // From the sign-in page: its link keeps the address to return to.
+    renderAt(`/login?redirect=${encodeURIComponent(redirect)}`);
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('link', { name: 'Create an account' }));
+    await screen.findByRole('heading', { name: 'Create an account' });
+    expect(screen.getByText('or with your email')).toBeInTheDocument();
+    const back = new URL(screen.getByRole('link', { name: 'Sign in' }).getAttribute('href') ?? '', 'http://x');
+    expect(back.searchParams.get('redirect')).toBe(redirect);
+    await user.click(screen.getByRole('button', { name: 'Continue with Google' }));
+    await waitFor(() => {
+      expect(asked).toEqual([expect.objectContaining({ provider: 'google', callbackURL })]);
+    });
+  });
 });
 
 describe('opening the link in the email', () => {
@@ -191,6 +218,20 @@ describe('opening the link in the email', () => {
     expect(screen.getAllByText(/You’re signed in\./)).toHaveLength(1);
     await waitFor(() => {
       expect(router.state.location.href).toBe('/hunt/georgia');
+    });
+  });
+
+  it('then opens the search the account remembers', async () => {
+    server.use(
+      meHandler({
+        config: OPEN,
+        user: meUser({ role: 'user', staff: false, saved_search: { animal: ['Deer'], when: 'any' } }),
+      }),
+    );
+    const router = renderAt('/hunt/georgia?notice=verified');
+    expect(await screen.findByText('Email confirmed.')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(router.state.location.search).toEqual({ animal: ['Deer'], when: 'any' });
     });
   });
 

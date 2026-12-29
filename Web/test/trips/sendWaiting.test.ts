@@ -1,4 +1,5 @@
 /** Sending the check-ins that wait on the phone: their order, what stops them, and what is left when the site answers. */
+import { TRIP_USER_HEADER } from '@ga-hunts/api/trip-user';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -38,6 +39,7 @@ beforeAll(() => {
 afterEach(() => {
   server.resetHandlers();
   posts.length = 0;
+  named.length = 0;
   answers = {};
   vi.restoreAllMocks();
 });
@@ -69,6 +71,12 @@ function useSite(): void {
   );
 }
 
+/** Whom each request that came said it was for, in order. */
+const named: (string | null)[] = [];
+server.events.on('request:start', ({ request }) => {
+  if (request.method !== 'GET') named.push(request.headers.get(TRIP_USER_HEADER));
+});
+
 const refuse =
   (status: number, message = 'No.') =>
   (): Response =>
@@ -91,6 +99,19 @@ it('sends them in the order they were tapped, and tells every page', async () =>
   ]);
   expect(news).toEqual(['first sent', 'second sent']);
   expect(await waitingCheckIns()).toEqual([]);
+});
+
+it('says whose each one is, also where the phone was, whoever’s sign-in the browser has by then', async () => {
+  useSite();
+  await keepCheckIn(waiting('dues', 10, { said: { answer: 'back', home: false } }));
+  await keepCheckIn(waiting('tap', 20));
+  await keepCheckIn(waiting('words', 30, { said: { message: 'At the truck' } }));
+  expect(await sendWaiting(SAM.id)).toBe(0);
+  await addPhone('tap', PHONE);
+  await vi.waitFor(() => {
+    expect(posts.at(-1)?.path).toMatch(/place$/);
+  });
+  expect(named).toEqual([SAM.id, SAM.id, SAM.id, SAM.id]);
 });
 
 describe('stops at the first that can’t go, so none overtakes another', () => {

@@ -70,7 +70,10 @@ export const FriendInviteBodySchema = z.object({
     .optional(),
 });
 
-/** The account's friend settings (phone null = none given). */
+/**
+ * Changes to the account's friend settings (phone null = none given). One left out stays as it is: several places
+ * change these, and none may send what it doesn't show, as that can be old.
+ */
 export const FriendProfileBodySchema = z.object({
   phone: z
     .string()
@@ -85,10 +88,11 @@ export const FriendProfileBodySchema = z.object({
         return z.NEVER;
       }
       return phone;
-    }),
-  findable_by_name: z.boolean(),
-  share_marks: z.boolean(),
-  email_notices: z.boolean(),
+    })
+    .optional(),
+  findable_by_name: z.boolean().optional(),
+  share_marks: z.boolean().optional(),
+  email_notices: z.boolean().optional(),
   allow_nearby_asks: z.boolean().optional(),
   receive_nearby_asks: z.boolean().optional(),
 });

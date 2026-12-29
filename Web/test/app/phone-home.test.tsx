@@ -106,7 +106,12 @@ describe('setting it up on the account page', () => {
     expect(await screen.findByRole('status')).toHaveTextContent('Made on Dec 1. Your phone hasn’t used it yet.');
     // The key itself never comes back.
     expect(screen.queryByText(/^Bearer/)).not.toBeInTheDocument();
+    // The old key stops at once, so it asks first.
     await user.click(await button('Make a new key'));
+    await user.click(await button('Keep the old key'));
+    expect(state.asked).toEqual([]);
+    await user.click(await button('Make a new key'));
+    await user.click(await button('Replace the key'));
     expect(await screen.findByText('Bearer gahome_key1')).toBeInTheDocument();
     await user.click(await button('Turn off'));
     expect(await button('Set it up')).toBeInTheDocument();

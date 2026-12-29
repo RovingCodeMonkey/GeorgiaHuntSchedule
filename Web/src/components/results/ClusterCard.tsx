@@ -1,16 +1,14 @@
-import { Badge, Button, Card, Collapse, Divider, Group, Stack, Text } from '@mantine/core';
+import { Button, Card, Collapse, Divider, Group, Stack, Text } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { IconCalendarEvent, IconChartBar, IconMapPin, IconTarget } from '@tabler/icons-react';
 import { Fragment, type JSX } from 'react';
 import { areaPageLink } from '../../app/addresses';
 import type { HuntDto } from '../../api/client';
-import { typeBadgeProps } from '../../map/typeBadge';
 import { useMarkLookup } from '../../marks/useMarks';
 import { noticePlaceOf } from '../../notices/notices';
 import { clusterTitle, sharedValue } from '../../search/clusters';
 import { dateRangeLabel, milesLabel } from '../../search/format';
 import type { DateWindow } from '../../search/when';
-import { AnchorLink } from '../AnchorLink';
 import { ButtonLink } from '../ButtonLink';
 import { BookletButton } from '../booklet/BookletButton';
 import { FriendBubbles } from '../friends/FriendBubbles';
@@ -19,6 +17,7 @@ import { MarkButton } from '../marks/MarkButton';
 import { AcornsLine } from '../mast/Acorns';
 import { NearbyHarvestLine } from '../nearby/NearbyHarvest';
 import { NoticeBadges } from '../notices/NoticeBadges';
+import { CardTop } from './CardTop';
 import { LandChangeBadge } from './LandChangeBadge';
 import { MapLinks } from './MapLinks';
 import { HuntRutLine } from '../rut/RutTags';
@@ -79,31 +78,16 @@ export function ClusterCard({
       }
     >
       <Stack gap={6}>
-        <Group justify="space-between" align="flex-start" wrap="nowrap" gap="xs">
-          {first.public_land_id !== null ? (
-            <AnchorLink
-              {...areaPageLink(first.public_land_id, first.location_name)}
-              search={{ season: first.season_start_year }}
-              fw={600}
-              size="sm"
-              lh={1.3}
-            >
-              {first.location_name}
-            </AnchorLink>
-          ) : (
-            <Text fw={600} size="sm" lh={1.3}>
-              {first.location_name}
-            </Text>
-          )}
-          <Group gap={4} justify="flex-end" style={{ flex: '0 1 auto' }} maw="65%">
-            <AntlerBadge antlers={hunts.find((h) => h.antlers)?.antlers ?? null} />
-            <LandChangeBadge change={first.land_change} />
-            <NoticeBadges notices={notices} place={noticePlaceOf(first.location_type)} />
-            <Badge size="sm" {...typeBadgeProps(first.location_type)}>
-              {first.location_type}
-            </Badge>
-          </Group>
-        </Group>
+        <CardTop
+          name={first.location_name}
+          landId={first.public_land_id}
+          season={first.season_start_year}
+          type={first.location_type}
+        >
+          <AntlerBadge antlers={hunts.find((h) => h.antlers)?.antlers ?? null} />
+          <LandChangeBadge change={first.land_change} />
+          <NoticeBadges notices={notices} place={noticePlaceOf(first.location_type)} />
+        </CardTop>
         <Group gap="xs">
           <Group gap={4} wrap="nowrap" align="flex-start">
             <IconTarget size={15} aria-hidden style={{ flexShrink: 0, marginTop: 3 }} />
@@ -134,7 +118,8 @@ export function ClusterCard({
           </Group>
         )}
         <TagBadges tags={first.specifications} />
-        <Group gap="xs" wrap="wrap">
+        {/* The buttons bring space of their own. */}
+        <Group gap={4} wrap="wrap">
           <Button variant="subtle" size="compact-sm" onClick={toggle} aria-expanded={opened}>
             {opened ? 'Hide details' : 'Details'}
           </Button>

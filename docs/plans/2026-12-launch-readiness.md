@@ -47,7 +47,7 @@ email addresses, phone numbers, hunting plans and friendships from strangers. To
 ## What to build
 
 1. **`/about`, `/privacy` and `/terms`**, lazy public pages linked from the ⋮ menu, the register page and the
-   [help page](2026-12-help-page.md).
+   [help page](../history/2026-12-help-page.md).
    - **About:** who runs it, that it is **not a Georgia DNR site**, where each kind of data comes from and how old it is.
    - **Privacy:** what an account stores (marks, free days on the calendar's Availability, settings), what friends see
      (never free days), that a search sends the location rounded to about 0.6 miles
@@ -65,7 +65,7 @@ email addresses, phone numbers, hunting plans and friendships from strangers. To
        the others on the trip only while the user is 3 hours overdue. It is deleted an hour after everyone is home safe;
      - the phone number, vehicle and tag under "If you're overdue" are shown the same way, and the last ones are kept on the account to fill in the next trip;
      - the user's own phone or computer keeps a copy of their trips that are on or near (people, plans, check-ins) and any check-in that waits for a signal, with where the
-       phone was. It goes when they sign out, or a week after the trip. Anyone who can use the unlocked device can read it;
+       phone was. It goes when they sign out, or a week after the trip; a check-in that couldn't be sent, after up to 30 days. Anyone who can use the unlocked device can read it;
      - check-ins, vehicles and times are deleted 90 days after everyone is home safe. A trip where someone never says so keeps them;
      - an email about someone overdue holds their name, last place, vehicle, phone number and county, never coordinates or the tag, and can't
        be turned off while on a trip;
