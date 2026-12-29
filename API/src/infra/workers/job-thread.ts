@@ -11,7 +11,7 @@ import type { JobWorkerConfig, JobWorkerData, JobWorkerReply } from './job-worke
 
 /** From a task's start. A booklet takes one to three minutes; the AI's slow free tier can add several. */
 export const JOB_TIMEOUT_MS = 30 * 60_000;
-/** A person waits for this one. DNR's summary takes about a second. */
+/** A person waits for this one. A small file takes about 2 seconds, starting the thread included. */
 export const PDF_TEXT_TIMEOUT_MS = 30_000;
 const timeoutOf = (task: JobTask): number => (task.type === 'pdf-text' ? PDF_TEXT_TIMEOUT_MS : JOB_TIMEOUT_MS);
 
