@@ -97,6 +97,11 @@ describe('LinkAssistantPage', () => {
       'a client beside the signed part',
       '/?client_id=https%3A%2F%2Fclaude.ai%2Foauth.json&sig=abc&ba_param=scope&scope=x',
     ],
+    [
+      'another client in front of the signed one',
+      '/?client_id=https%3A%2F%2Fclaude.ai%2Foauth.json&client_id=https%3A%2F%2Fevil.example.org%2Fc.json&sig=abc&ba_param=client_id',
+    ],
+    ['two times it runs out', `${CLAUDE}&exp=99999999999&exp=99999999998&ba_param=exp`],
   ])('has no form for an address with %s', async (_what, url) => {
     open(url);
     expect(await screen.findByText(/This link is incomplete/)).toBeInTheDocument();
