@@ -1,15 +1,21 @@
-# Plan: every trip request that changes something names its user
+# Every trip request that changes something names its user
 
-<!-- plan
-index: Every trip request that changes something names its user
-status: Todo
-next: Build as `fix/trip-requests-name-user` (no migration), before announcing Trips
-mockups: no
-build: Opus, high
-gemini: Neon, high
--->
+Status: **Done** (Dec 29, 2026), in PR #PRNUMBER (no migration). Finding 5 (Low) of the security review of #275.
 
-Status: **Todo** (Dec 29, 2026). Finding 5 (Low) of the security review of #275.
+> Historical record, kept for the reasoning. The current rules are in
+> [Trips, "Whose page it is"](../architecture/trips.md#whose-page-it-is-apisrcdomaintrip-userts-websrcapipageuserts).
+
+## How the build differed
+
+- **Sign out asks nothing first.** The request to sign out names its user and the server refuses it for anyone else, so nobody can sign in
+  between the question and the sign-out, and an ordinary sign-out costs no extra request. The page asks `/api/me` only when something
+  waits on the phone, or when the sign-out failed.
+- **The live connection's frames** name their user, not its `hello`. The server checks every frame but the heartbeat in one place.
+- **The old user's data leaves the page together with the answer that names the new one.** Before, the page drew once with the new
+  user's name over the old user's trip.
+- **Server and page went out together**, as the site isn't deployed yet: a page from before would have been refused.
+- **Left as it is:** changes outside `/api/trips` (a sighting for another group, marks, friends, account settings) name nobody. They
+  change what belongs to whoever is signed in, which the page shows once it is looked at again.
 
 ## Why
 

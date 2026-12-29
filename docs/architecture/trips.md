@@ -254,6 +254,8 @@ Shutdown closes all sockets first with code `1012`. `documentCsp` includes same-
 Client (`live.ts`, pure TypeScript) reconnects with 1–60 s backoff (0–5 s after `1012`), 40 s silence timeout, 30 s background close,
 5 s `say` fallback to stage 2's offline queue using the same `client_id`, and a stop on `4401`/`4404`.
 The author's own sockets get their message with its `client_id`, which settles the send; the others' frames leave it out.
+`say`, `seen` and `typing` each carry the page's user (`user_id`): on a connection opened with someone else's sign-in the server does
+nothing with them and closes with `4401`.
 After `4401` the page asks `/api/me`: nobody signed in shows "You're signed out" (`TripPage`), and the same user still signed in
 (with a new session, as after changing the password) connects again.
 `MessagesTab` and `PeopleTab` show green dots paired with text (`"Online"`), and typing dots stand still under reduced motion.
@@ -442,9 +444,8 @@ The one place personal data is kept offline: `trips/phoneStore.ts`, three Indexe
     closed by someone else (409), it goes once more in words (`secondTry`).
   - The user can't sign out while a check-in, message or photo waits (`stillWaiting`): that would lose it. A message or photo that can't go has **Remove**. If the session
     ends by itself it stays, and goes once the same user signs in.
-  - **Whose it is** goes with every request (`X-Trip-User`, `user_id` in the socket's `say`), as a page left open can belong to someone who signed out since: the browser
-    sends the new user's sign-in. The server answers 401 (`requireNamedUser`) or closes the socket with `4401`, and the phone keeps the item.
-    Not covered yet: a tap that goes at once, as joining, "I've heard from Sam" or signing out ([plan](../plans/2026-12-trip-requests-name-their-user.md)).
+  - **Whose it is** goes with what is sent, never whoever is signed in by then ([Whose page it is](#whose-page-it-is-apisrcdomaintrip-userts-websrcapipageuserts)). The server refuses it for anyone else, and the phone
+    keeps the item.
   - **How long** (`waitedTooLong`): a check-in waits up to 30 days. A message or photo goes with its trip's copy, a week after the trip (`messageKeptUntil`, kept with it as
     `until`); one written later has a day, or a week while its user is still out. Never more than 30 days, however far off the trip is. The Privacy page says so.
 - **What the page shows** (`trips/core/waiting.ts`): `withWaiting` puts the user where they last said, on their own page only. `WaitingPanel` says what the
@@ -454,6 +455,21 @@ The one place personal data is kept offline: `trips/phoneStore.ts`, three Indexe
   installs only once it has them all. `/trips` then opens from the phone, also on a weak signal.
 - **The map** draws its borders and pins without a picture of the ground: `useBasemapFallback({ drawAnyway: true })` takes the topo style, which is part of the
   site, when the street style doesn't come.
+
+## Whose page it is (`API/src/domain/trip-user.ts`, `Web/src/api/pageUser.ts`)
+
+A page left open can belong to someone who signed out since, on a shared computer. The browser sends whoever's sign-in it has now, so a tap would go out as theirs.
+
+- **Every trip request that changes something names its user** in `X-Trip-User`. `requireNamedUser` (on `tripRoutes` and `tripFollowerRoutes`) answers 401 for another
+  user's id ("Someone else is signed in here now. Sign in again to go on.") and 400 for none, before any work. A `GET` may leave it out, as a picture or a download can't send
+  one; with another's id it is refused too. The name only ever refuses: the session decides who asks.
+- **In the Web** `tripFetch` (`api/client.ts`) adds it to whatever goes to `/api/trips`: the user `/api/me` said, else the one whose copies the phone opened from (`pageUserId`).
+  What was kept names its own user, and that stays. The live connection's frames carry `user_id`.
+- **On a 401** the page asks `/api/me` (`askWhoIsIn`). When that names someone else, `useMarksOwner` drops the old user's personal queries in the same step, before
+  React draws, so nothing of theirs shows under the new user's name.
+- **Signing out** (`endSession` in `AccountMenu`) names its user as well, and the server (`app.ts`, before the auth library) refuses it with 401 when someone else is
+  signed in. The page then takes its own user's things off the phone, says that the other stays signed in, and opens the search.
+- Outside `/api/trips` nothing names its user: a sighting for another group (`/api/nearby`), marks, friends and account settings.
 
 ## Photos (`API/src/domain/photos.ts`, `API/src/infra/photos/`, `Web/src/trips/shrink.ts`, `photoZip.ts`)
 
@@ -508,6 +524,8 @@ The one place personal data is kept offline: `trips/phoneStore.ts`, three Indexe
   what is refused, whose they are, opening from the phone, the copies kept and dropped, and signing out. jsdom has no IndexedDB: the e2e test uses the real one.
 - `Web/test/app/trip-messages.test.tsx`, `trip-live.test.tsx`, `trip-photo-sending.test.tsx` and `Web/test/trips/photoUploads.test.ts`: what counts as seen and unread, what is
   kept until it is sent, a connection closed as signed out, and photos sent from any page. `Web/test/serviceWorker.ts` stands in for the worker.
+- `API/test/http/trip-named-user.test.ts` goes over every route of the two trip routers that isn't a `GET`, so a new one is covered by itself, and signing out.
+  `Web/test/app/trip-page-user.test.tsx`: the page's side. The fake API (`test/msw/trips.ts`) refuses a change without a name in every other test too.
 - `Web/test/trips/plan.test.ts` and `helpers.test.ts`: stops, gaps, own plans, words, New trip's picks and dates, point
   in polygon, sunrise, the `.ics` (no places), own dates and extra days, who is there and who is leaving.
 - `Web/test/app/trips.test.tsx` (MSW: `test/msw/trips.ts`; the map and placer are stand-ins): the list, the account
