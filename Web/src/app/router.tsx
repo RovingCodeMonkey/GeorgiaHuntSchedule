@@ -10,11 +10,10 @@ import {
   redirect,
 } from '@tanstack/react-router';
 import { areaPath, harvestPath, searchPath } from '@ga-hunts/api/addresses';
-import { Fragment, type JSX } from 'react';
 import { z } from 'zod';
 import type { LAND_HOG_STATUSES } from '../admin/feral-hogs';
 import type { OutlineState } from '../admin/outline';
-import { meQuery, usePageUserId, type MeUser } from '../auth/session';
+import { meQuery, type MeUser } from '../auth/session';
 import { areaSearchSchema } from '../area/schema';
 import { harvestSchema } from '../harvest/schema';
 import { RESULTS_LIST_ID, SearchPage } from '../pages/SearchPage';
@@ -24,6 +23,7 @@ import { SEARCH_LINK, STATE } from './addresses';
 import { ErrorScreen } from './ErrorScreen';
 import { Root } from './Root';
 import { NotFoundScreen, PendingScreen } from './RouteFallbacks';
+import { SignedInPages } from './SignedInPages';
 
 /** Given to every route's `beforeLoad` (set by `App` on the RouterProvider). */
 export interface RouterContext {
@@ -236,18 +236,6 @@ async function openTripWithoutSession(
     // Its file is gone after a release: the page opens as it does with signal.
     return null;
   }
-}
-
-/**
- * What is typed, ticked or open on a signed-in page is one user's: the page starts anew when it becomes someone else's. Not
- * when the site confirms the user whose copies on the phone it opened from.
- */
-function SignedInPages(): JSX.Element {
-  return (
-    <Fragment key={usePageUserId()}>
-      <Outlet />
-    </Fragment>
-  );
 }
 
 /** Pathless layout: everything under it needs a session (else → /login?redirect=…). */

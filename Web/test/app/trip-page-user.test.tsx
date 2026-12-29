@@ -72,15 +72,19 @@ describe('the API client', () => {
       named: who,
     }));
 
-  it('names the signed-in user on every trip request, and on no other', async () => {
+  it('names the signed-in user on every request, but the one that asks who is signed in', async () => {
     createQueryClient().setQueryData(['me'], me(SAM));
     await trips();
     await api['auth-config'].$get();
+    await api.me.$get();
     await api.me.friends.$get();
+    await api.admin.audit.$get({ query: {} });
     expect(asked).toEqual([
       ...named(SAM.id),
-      { url: 'GET /api/auth-config', named: null },
-      { url: 'GET /api/me/friends', named: null },
+      { url: 'GET /api/auth-config', named: SAM.id },
+      { url: 'GET /api/me', named: null },
+      { url: 'GET /api/me/friends', named: SAM.id },
+      { url: 'GET /api/admin/audit', named: SAM.id },
     ]);
   });
 

@@ -123,7 +123,7 @@ describe('a page left open by Sam, with Dale signed in', () => {
       .prepare<[], { name: string }>("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name")
       .all();
     return Object.fromEntries(
-      tables.map(({ name }) => [name, disk.sqlite.prepare<[], unknown>(`SELECT * FROM "${name}"`).all()]),
+      tables.map(({ name }) => [name, disk.sqlite.prepare<[]>(`SELECT * FROM "${name}"`).all()]),
     );
   };
 

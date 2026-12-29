@@ -1,6 +1,6 @@
 import { encodePlanLink } from '@ga-hunts/api/plan-link';
 import type { BulkMarksResponse, HuntDto, PlanResolveResponse } from '@ga-hunts/api/rpc';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
@@ -254,6 +254,39 @@ describe('PlanPage (/plan?p=...)', () => {
         { hunt_id: 201, status: null, days: null, mode: 'replace' },
       ],
     });
+  });
+
+  it('offers nobody else the Undo: it would write the first user’s earlier marks to them', async () => {
+    const person = (id: string) => meUser({ id, role: 'user', staff: false });
+    server.use(
+      meHandler({ config: OPEN_CONFIG, user: person('u1') }),
+      ...marksHandlers().handlers,
+      ...freeDaysHandlers().handlers,
+      http.post('/api/plans/resolve', () => HttpResponse.json(baseResolved)),
+      http.put('/api/me/marks', () =>
+        HttpResponse.json({
+          marks: [huntMark({ hunt_id: 101 })],
+          previous: [{ hunt_id: 101, status: 'ignored', days: null }],
+          skipped: [],
+        } satisfies BulkMarksResponse),
+      ),
+    );
+    const queryClient = createQueryClient({ retry: false });
+    render(<App router={createAppRouter(`/plan?p=${encodeURIComponent(validCode)}`)} queryClient={queryClient} />);
+    const [save] = await screen.findAllByRole('button', { name: 'Save 2 hunts' });
+    if (!save) throw new Error('expected save button');
+    await userEvent.click(save);
+    expect(await screen.findByRole('button', { name: 'Undo' })).toBeInTheDocument();
+
+    const next = { config: OPEN_CONFIG, user: person('u2') };
+    server.use(meHandler(next));
+    act(() => {
+      queryClient.setQueryData(['me'], next);
+    });
+    await waitFor(() => {
+      expect(screen.queryByRole('button', { name: 'Undo' })).not.toBeInTheDocument();
+    });
+    expect((await screen.findAllByRole('button', { name: 'Save 2 hunts' })).length).toBeGreaterThan(0);
   });
 
   it('excludes closed quota hunts from counts and saves', async () => {
