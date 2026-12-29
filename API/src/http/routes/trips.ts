@@ -1,4 +1,3 @@
-import { join } from 'node:path';
 import { upgradeWebSocket } from '@hono/node-server';
 import { zValidator } from '@hono/zod-validator';
 import { Hono, type Context, type MiddlewareHandler, type TypedResponse } from 'hono';
@@ -55,7 +54,7 @@ import {
   type VisibleTrip,
 } from '../../domain/trips.js';
 import { cachedCountyShapes } from '../../infra/data/zone-map-files.js';
-import { createPhotoStore, sanitizeUploadToTempFile } from '../../infra/photos/index.js';
+import { createPhotoStore, sanitizeUploadToTempFile, uploadTempDir } from '../../infra/photos/index.js';
 import { georgiaToday } from '../../lib/georgia-today.js';
 import { placeOf, type PinPlace } from '../../services/trips/place.js';
 import { createMessageRateLimiter } from '../../services/trips/message-limit.js';
@@ -313,6 +312,25 @@ const photoThumbLimit = rateLimit({
   windowMs: 60 * 60_000,
   message: 'You have uploaded many photos lately. Try again later.',
 });
+/** The pictures being stored right now, per set of stores (one server, so its memory is enough). */
+const uploading = new WeakMap<object, Set<string>>();
+
+/**
+ * Runs `store` unless the same picture is on its way already: both would pass the "not there yet" check, and write one key.
+ * The phone tries again after the wait, and then hears that the picture is there.
+ */
+async function onePhotoAtATime<T>(stores: object, key: string, store: () => Promise<T>): Promise<T> {
+  const busy = uploading.get(stores) ?? new Set();
+  uploading.set(stores, busy);
+  if (busy.has(key)) throw new RateLimitedError('This photo is still being uploaded', 5);
+  busy.add(key);
+  try {
+    return await store();
+  } finally {
+    busy.delete(key);
+  }
+}
+
 const photoUploadLimit: MiddlewareHandler<AppEnv> = async (c, next) => {
   const isThumb = c.req.query('size') === 'thumb';
   return (isThumb ? photoThumbLimit : photoFullLimit)(c, next);
@@ -749,28 +767,26 @@ export const tripRoutes = new Hono<AppEnv>()
       if (!contentType.startsWith('image/jpeg')) {
         throw new ValidationError('Only JPEG photos can be uploaded');
       }
-      const slot = await c.var.deps.stores.trips.preparePhotoUpload(tripId, photoId, userId);
-      const photoStore = c.var.deps.photoStore ?? createPhotoStore(c.var.deps.config);
-      const maxBytes = size === 'thumb' ? MAX_THUMB_BYTES : MAX_PHOTO_BYTES;
-      const tempDir = join(c.var.deps.config.tripPhotosDir, '.tmp');
-      const sanitized = await sanitizeUploadToTempFile(c.req.raw.body, maxBytes, tempDir);
-      const objectKey = size === 'thumb' ? thumbKey(slot.storageKey) : slot.storageKey;
-      try {
-        await photoStore.putFromFile(objectKey, sanitized.filePath, sanitized.bytes, sanitized.sha256);
-      } finally {
-        await sanitized.cleanup();
-      }
-      const completed = await c.var.deps.stores.trips.completePhotoUpload(
-        tripId,
-        photoId,
-        userId,
-        size,
-        sanitized.bytes,
-      );
-      if (!completed) {
-        await photoStore.deleteObject(objectKey).catch(() => undefined);
-        throw new NotFoundError('No such photo');
-      }
+      const { config, stores } = c.var.deps;
+      const completed = await onePhotoAtATime(stores, `${String(photoId)}:${size}`, async () => {
+        const slot = await stores.trips.preparePhotoUpload(tripId, photoId, userId, size);
+        const photoStore = c.var.deps.photoStore ?? createPhotoStore(config);
+        const maxBytes = size === 'thumb' ? MAX_THUMB_BYTES : MAX_PHOTO_BYTES;
+        const sanitized = await sanitizeUploadToTempFile(c.req.raw.body, maxBytes, uploadTempDir(config.tripPhotosDir));
+        const objectKey = size === 'thumb' ? thumbKey(slot.storageKey) : slot.storageKey;
+        try {
+          await photoStore.putFromFile(objectKey, sanitized.filePath, sanitized.bytes, sanitized.sha256);
+        } finally {
+          await sanitized.cleanup();
+        }
+        const done = await stores.trips.completePhotoUpload(tripId, photoId, userId, size, sanitized.bytes);
+        if (!done) {
+          // The message went while the picture was on its way. Never reached for a picture others can see.
+          await photoStore.deleteObject(objectKey).catch(() => undefined);
+          throw new NotFoundError('No such photo');
+        }
+        return done;
+      });
       if (size === 'full') {
         const hub = c.var.deps.tripLive;
         if (hub) {

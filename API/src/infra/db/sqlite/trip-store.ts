@@ -26,7 +26,7 @@ import type {
   UploadedPhotoItem,
 } from '../../../domain/stores.js';
 import type { TripEventState } from '../../../domain/trip-events.js';
-import type { TripPhotoState } from '../../../domain/photos.js';
+import type { PhotoSize, TripPhotoState } from '../../../domain/photos.js';
 import {
   canAddItem,
   canChangeItem,
@@ -76,6 +76,7 @@ import {
   enqueueTripPhotosTx,
   getPhotoForReadTx,
   listUploadedPhotosDb,
+  assertNotUploaded,
   preparePhotoUploadTx,
 } from './trip-photos.js';
 import {
@@ -714,15 +715,16 @@ export class SqliteTripStore implements TripStore {
     tripId: number,
     photoId: number,
     userId: string,
-  ): Promise<{ readonly storageKey: string; readonly uploadedAt: string | null; readonly thumbBytes: number | null }> {
-    return settle(() => this.db.transaction((tx) => preparePhotoUploadTx(tx, tripId, photoId, userId)));
+    kind: PhotoSize,
+  ): Promise<{ readonly storageKey: string }> {
+    return settle(() => this.db.transaction((tx) => preparePhotoUploadTx(tx, tripId, photoId, userId, kind)));
   }
 
   completePhotoUpload(
     tripId: number,
     photoId: number,
     userId: string,
-    kind: 'full' | 'thumb',
+    kind: PhotoSize,
     bytes: number,
   ): Promise<{ readonly photo: TripPhotoState; readonly event: TripEventState; readonly rev: number } | null> {
     return settle(() =>
@@ -740,6 +742,7 @@ export class SqliteTripStore implements TripStore {
             alt: tripPhotos.alt,
             bytes: tripPhotos.bytes,
             uploadedAt: tripPhotos.uploadedAt,
+            thumbBytes: tripPhotos.thumbBytes,
             removedAt: tripEvents.removedAt,
           })
           .from(tripPhotos)
@@ -747,13 +750,14 @@ export class SqliteTripStore implements TripStore {
           .where(and(eq(tripPhotos.tripId, tripId), eq(tripPhotos.id, photoId)))
           .get();
         if (row?.byId !== userId || row.removedAt !== null) return null;
+        assertNotUploaded(row, kind);
 
         let rev = state.rev;
         let nextBytes = row.bytes;
         let ready = row.uploadedAt !== null;
         if (kind === 'thumb') {
           tx.update(tripPhotos).set({ thumbBytes: bytes }).where(eq(tripPhotos.id, photoId)).run();
-        } else if (row.uploadedAt === null) {
+        } else {
           const now = new Date().toISOString();
           rev = state.rev + 1;
           nextBytes = bytes;
@@ -761,10 +765,6 @@ export class SqliteTripStore implements TripStore {
           tx.update(tripPhotos).set({ bytes, uploadedAt: now }).where(eq(tripPhotos.id, photoId)).run();
           tx.update(tripEvents).set({ rev }).where(eq(tripEvents.id, row.eventId)).run();
           tx.update(trips).set({ rev }).where(eq(trips.id, tripId)).run();
-        } else {
-          // Idempotent re-upload: update byte count without bumping trip rev again.
-          nextBytes = bytes;
-          tx.update(tripPhotos).set({ bytes }).where(eq(tripPhotos.id, photoId)).run();
         }
 
         const event = loadTripEvents(tx, tripId, [row.eventId])[0];

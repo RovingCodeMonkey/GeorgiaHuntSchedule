@@ -13,6 +13,7 @@ export type ErrorCode =
   | 'SESSION_EXPIRED'
   | 'NOT_FOUND'
   | 'CONFLICT'
+  | 'ALREADY_UPLOADED'
   | 'RATE_LIMITED'
   | 'EXPORT_STOPPED'
   | 'PDF_INVALID'
@@ -87,6 +88,12 @@ export class ConflictError extends AppError {
  * 409 with the current version, so the page shows it before anything is saved over it.
  */
 export class StaleChangeError extends ConflictError {}
+
+/** A trip photo is stored once and never replaced. To whoever sent it twice, this is good news: it is there. */
+export class AlreadyUploadedError extends AppError {
+  readonly code = 'ALREADY_UPLOADED';
+  readonly status = 409;
+}
 
 /** Too many requests from one user in a short time; try again after `retryAfterSeconds`. */
 export class RateLimitedError extends AppError {

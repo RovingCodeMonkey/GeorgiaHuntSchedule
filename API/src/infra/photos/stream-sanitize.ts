@@ -3,9 +3,7 @@
  * SHA-256 and output byte size on the fly so photo uploads never buffer the whole image in RAM.
  */
 import { createHash, randomUUID } from 'node:crypto';
-import { createWriteStream } from 'node:fs';
-import { mkdir, unlink } from 'node:fs/promises';
-import { once } from 'node:events';
+import { mkdir, open, readdir, stat, unlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createJpegSanitizer, InvalidPhotoError } from '../../domain/photos.js';
 
@@ -16,6 +14,37 @@ export interface SanitizedTempFile {
   cleanup(): Promise<void>;
 }
 
+/** Where uploads wait on the server's disk while they are cleaned. */
+export const uploadTempDir = (tripPhotosDir: string): string => join(tripPhotosDir, '.tmp');
+
+const UPLOAD_FILE_RE = /^\.upload-[0-9a-f-]+\.jpg$/;
+/** No upload takes this long (`PHOTO_UPLOAD_TIMEOUT_MS`): an older file was left by a server that stopped mid-upload. */
+export const LEFT_UPLOAD_MS = 60 * 60_000;
+
+/** Deletes the files that uploads left behind. Answers how many. */
+export async function clearLeftUploads(tempDir: string, now: Date, signal?: AbortSignal): Promise<number> {
+  const names = await readdir(tempDir).catch((err: unknown) => {
+    // Nobody has uploaded a photo yet.
+    if ((err as NodeJS.ErrnoException).code === 'ENOENT') return [];
+    throw err;
+  });
+  let deleted = 0;
+  for (const name of names) {
+    if (signal?.aborted) break;
+    if (!UPLOAD_FILE_RE.test(name)) continue;
+    const path = join(tempDir, name);
+    try {
+      if ((await stat(path)).mtimeMs > now.getTime() - LEFT_UPLOAD_MS) continue;
+      await unlink(path);
+      deleted += 1;
+    } catch (err) {
+      // Its own upload just ended.
+      if ((err as NodeJS.ErrnoException).code !== 'ENOENT') throw err;
+    }
+  }
+  return deleted;
+}
+
 export async function sanitizeUploadToTempFile(
   body: ReadableStream<Uint8Array> | null,
   maxBytes: number,
@@ -24,7 +53,8 @@ export async function sanitizeUploadToTempFile(
   if (!body) throw new InvalidPhotoError('No photo was sent');
   await mkdir(tempDir, { recursive: true });
   const filePath = join(tempDir, `.upload-${randomUUID()}.jpg`);
-  const out = createWriteStream(filePath, { flags: 'wx' });
+  // Not a write stream: one that is given up before its file is open makes the file afterwards, and nobody deletes it.
+  const out = await open(filePath, 'wx');
   const hash = createHash('sha256');
   const sanitizer = createJpegSanitizer(maxBytes);
   const reader = body.getReader();
@@ -34,7 +64,7 @@ export async function sanitizeUploadToTempFile(
     if (chunk.length === 0) return;
     hash.update(chunk);
     bytes += chunk.length;
-    if (!out.write(chunk)) await once(out, 'drain');
+    await out.writeFile(chunk);
   };
 
   const cleanup = async (): Promise<void> => {
@@ -52,11 +82,10 @@ export async function sanitizeUploadToTempFile(
     for (const piece of sanitizer.finish()) {
       await writeChunk(piece);
     }
-    out.end();
-    await once(out, 'finish');
+    await out.close();
     return { filePath, bytes, sha256: hash.digest('hex'), cleanup };
   } catch (err) {
-    out.destroy();
+    await out.close().catch(() => undefined);
     await reader.cancel().catch(() => undefined);
     await cleanup();
     throw err;

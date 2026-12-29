@@ -3,7 +3,7 @@
  */
 import type { DayRange } from '../mark-days.js';
 import type { NearbyAskStatus, NearbyReportStatus, NearbyRequestedByKind } from '../nearby.js';
-import type { TripPhotoState } from '../photos.js';
+import type { PhotoSize, TripPhotoState } from '../photos.js';
 import type { CheckInWhat, DueAnswer, TripEventState } from '../trip-events.js';
 import type { FollowedMore } from '../trip-followers.js';
 import type { NoticeFacts } from '../trip-notices.js';
@@ -403,18 +403,25 @@ export interface TripStore {
   markSeen(tripId: number, userId: string, rev: number): Promise<{ readonly seenRev: number }>;
   /** Records when a member's last live socket closed without bumping `trips.rev`. */
   setLastOnline(tripId: number, userId: string, at: string): Promise<void>;
-  /** Checks upload permission for a pending photo slot and returns its random storage key. */
+  /**
+   * Checks upload permission for a pending photo slot and returns its random storage key. `AlreadyUploadedError` once that
+   * size is there, `ConflictError` while the message has an open report.
+   */
   preparePhotoUpload(
     tripId: number,
     photoId: number,
     userId: string,
-  ): Promise<{ readonly storageKey: string; readonly uploadedAt: string | null; readonly thumbBytes: number | null }>;
-  /** Records a completed full or thumbnail upload; returns null if the photo/message was removed during upload. */
+    kind: PhotoSize,
+  ): Promise<{ readonly storageKey: string }>;
+  /**
+   * Records a completed full or thumbnail upload; null if the photo/message was removed during upload.
+   * `AlreadyUploadedError` when that size was there already: the stored picture then stays.
+   */
   completePhotoUpload(
     tripId: number,
     photoId: number,
     userId: string,
-    kind: 'full' | 'thumb',
+    kind: PhotoSize,
     bytes: number,
   ): Promise<{ readonly photo: TripPhotoState; readonly event: TripEventState; readonly rev: number } | null>;
   /** Checks read permission for an uploaded photo on the trip; null for non-member, invited, or missing. */

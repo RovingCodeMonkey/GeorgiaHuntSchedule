@@ -52,6 +52,9 @@ export interface TripPhotoState {
   readonly bytes: number | null;
 }
 
+/** The picture itself, and the small one shown in the messages. */
+export type PhotoSize = 'full' | 'thumb';
+
 /** Storage key format: random hex id under `photos/`, optionally `.thumb`. Never exposed to browsers. */
 const PHOTO_KEY_RE = /^photos\/[0-9a-f]{32}(?:\.thumb)?$/;
 export const isPhotoKey = (key: string): boolean => PHOTO_KEY_RE.test(key);
