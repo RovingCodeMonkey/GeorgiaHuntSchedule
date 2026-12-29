@@ -160,7 +160,7 @@ export default function AreaMap({
         )}
         {bounds && land.access && (
           <Marker longitude={land.access.lon} latitude={land.access.lat} anchor="bottom">
-            <IconMapPinFilled size={30} color={color} aria-label={`${land.name} access point`} />
+            <IconMapPinFilled size={30} color={color} role="img" aria-label={`${land.name} access point`} />
           </Marker>
         )}
         {!bounds && center && (
@@ -168,6 +168,7 @@ export default function AreaMap({
             <IconMapPinFilled
               size={34}
               color={color}
+              role="img"
               aria-label={land.point ? land.name : `${land.name} access point`}
             />
           </Marker>
@@ -178,7 +179,7 @@ export default function AreaMap({
         {onToggleExpand && (
           <ActionIcon
             variant="default"
-            size="md"
+            size={isWide ? 'md' : 44}
             aria-label={expanded ? 'Exit full-screen map' : 'Expand map'}
             data-map-expand
             onClick={onToggleExpand}

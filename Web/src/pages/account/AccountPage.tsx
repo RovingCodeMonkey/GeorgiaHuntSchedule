@@ -1,10 +1,11 @@
 import '@mantine/core/styles/PasswordInput.layer.css';
 import { Alert, Button, Container, Group, Loader, PasswordInput, Stack, Text, Title } from '@mantine/core';
 import { IconShieldLock } from '@tabler/icons-react';
-import { getRouteApi, Link, useNavigate } from '@tanstack/react-router';
+import { getRouteApi, useNavigate } from '@tanstack/react-router';
 import { useRef, useState, type JSX } from 'react';
 import { authClient } from '../../auth/client';
-import { useMe, type MeUser } from '../../auth/session';
+import { useMe, type MeResponse, type MeUser } from '../../auth/session';
+import { ButtonLink } from '../../components/ButtonLink';
 import { PageShell } from '../../components/layout/PageShell';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { QueryErrorAlert } from '../../components/QueryErrorAlert';
@@ -15,6 +16,7 @@ import { HomeShortcutSection } from './HomeShortcutSection';
 import { LinkedAssistantsSection } from './LinkedAssistantsSection';
 import { useLinkedAccounts } from './account-data';
 import { LinkedAccountsSection, SessionsSection } from './ConnectionsSection';
+import { NearbyAsksSection } from './NearbyAsksSection';
 import { NotificationsSection } from './NotificationsSection';
 import { PasswordSection } from './PasswordSection';
 import { ProfileSection } from './ProfileSection';
@@ -28,14 +30,9 @@ const route = getRouteApi('/signed-in/account');
 export function AccountPage(): JSX.Element {
   const me = useMe();
   const accounts = useLinkedAccounts();
-  const { mfa } = route.useSearch();
-  const navigate = useNavigate();
   const user = me.data?.user;
   const config = me.data?.config;
   const loadError = me.error ?? accounts.error;
-  // Once the authenticator step is shown first, it stays there for this visit: moving it when set-up
-  // finishes would remount it and lose the backup codes it is about to show.
-  const [authenticatorFirst, setAuthenticatorFirst] = useState(false);
   useDocumentTitle('Account and security');
 
   if (loadError) {
@@ -62,8 +59,24 @@ export function AccountPage(): JSX.Element {
     );
   }
   const hasPassword = accounts.data?.some((a) => a.providerId === 'credential') ?? false;
+  return <AccountSections user={user} config={config} hasPassword={hasPassword} />;
+}
+
+function AccountSections({
+  user,
+  config,
+  hasPassword,
+}: {
+  readonly user: MeUser;
+  readonly config: MeResponse['config'];
+  readonly hasPassword: boolean;
+}): JSX.Element {
+  const { mfa } = route.useSearch();
+  const navigate = useNavigate();
   const needsMfa = user.staff && !user.mfaEnrolled;
-  if (needsMfa && !authenticatorFirst) setAuthenticatorFirst(true);
+  // Decided once for the visit: moving the authenticator step when set-up finishes would remount it and lose the backup
+  // codes it is about to show.
+  const [authenticatorFirst] = useState(needsMfa);
 
   return (
     <PageShell>
@@ -92,21 +105,22 @@ export function AccountPage(): JSX.Element {
           )}
           {user.staff && user.mfaEnrolled && user.mfaVerified && (
             <Group>
-              <Button component={Link} to="/admin" leftSection={<IconShieldLock size={16} />}>
+              <ButtonLink to="/admin" leftSection={<IconShieldLock size={16} />}>
                 Go to the admin area
-              </Button>
+              </ButtonLink>
             </Group>
           )}
           {/* Staff without an app set it up first, right under the banner; everyone else's order is unchanged. */}
-          {(needsMfa || authenticatorFirst) && (
+          {authenticatorFirst && (
             <AuthenticatorSection user={user} hasPassword={hasPassword} focusPassword={mfa === 'required'} />
           )}
           <ProfileSection user={user} />
           <FriendSettingsSection />
           <NotificationsSection />
           <HomeShortcutSection />
+          <NearbyAsksSection />
           <SearchSettingsSection user={user} />
-          {!(needsMfa || authenticatorFirst) && <AuthenticatorSection user={user} hasPassword={hasPassword} />}
+          {!authenticatorFirst && <AuthenticatorSection user={user} hasPassword={hasPassword} />}
           <PasswordSection hasPassword={hasPassword} minLength={config.minPasswordLength} />
           <LinkedAccountsSection config={config} />
           <LinkedAssistantsSection />

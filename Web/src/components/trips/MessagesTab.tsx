@@ -42,7 +42,7 @@ import {
   type JSX,
   type KeyboardEvent,
 } from 'react';
-import type { TripEventDto, TripPhotoDto } from '@ga-hunts/api/rpc';
+import type { TripEventDto } from '@ga-hunts/api/rpc';
 import type { TripDto } from '../../trips/core/plan';
 import { listNames } from '../../trips/core/plan';
 import { buildTimeline, linkifyParts, seenByLabel } from '../../trips/core/messages';
@@ -59,6 +59,7 @@ import {
   useTripMessages,
 } from '../../trips/useMessages';
 import { useOnScreen } from '../../trips/useOnScreen';
+import { useTouch } from '../../trips/useTouch';
 import type { TripLiveState } from '../../trips/useTripLive';
 import { forgetCheckIns } from '../../trips/useWaiting';
 import { useBreakpoints } from '../layout/useBreakpoints';
@@ -66,7 +67,7 @@ import { QueryErrorAlert } from '../QueryErrorAlert';
 import { LineIcon } from './CheckInLines';
 import { Faces } from './Faces';
 import { QuestionPanel } from './LatePanels';
-import { PhotoLightbox } from './PhotoLightbox';
+import { PhotoLightbox, type ShownPhoto } from './PhotoLightbox';
 import { SavePhotosModal } from './SavePhotosModal';
 import lateClasses from './LatePanels.module.css';
 import classes from './MessagesTab.module.css';
@@ -106,6 +107,8 @@ function OwnPhoto({ blob }: { readonly blob: Blob }): JSX.Element {
 
 /** How often the site is told what was seen, until it has it. */
 const TELL_AGAIN_MS = 15_000;
+/** How long the log stays quiet after earlier messages were put at its top. */
+const SETTLE_MS = 1_000;
 
 /**
  * The trip's conversation (trips, stage 3): messages, inline check-ins, overdue notices, read receipts, mute, and composer.
@@ -131,7 +134,10 @@ export function MessagesTab({
   readonly onPhotosSaved?: () => void;
 }): JSX.Element {
   const { isDesktop } = useBreakpoints();
-  const me = trip.me.user;
+  const { phone } = useTouch();
+  /** The side of a small icon button: a finger's width on phones. */
+  const small = phone ? 44 : 28;
+  const me =trip.me.user;
   const maker = trip.me.role === 'maker';
   const [initialSeenRev] = useState(trip.me.seen_rev);
   const { text: draft, photos: staged, failed } = useUnsent(me.id, trip.id);
@@ -143,11 +149,8 @@ export function MessagesTab({
   };
   const [photoError, setPhotoError] = useState<string | null>(null);
   const [shrinking, setShrinking] = useState(false);
-  const [lightbox, setLightbox] = useState<{
-    readonly photo: TripPhotoDto;
-    readonly authorName: string;
-    readonly at: string;
-  } | null>(null);
+  /** The id of the photo that is open large. */
+  const [lightbox, setLightbox] = useState<number | null>(null);
   const [saveOpen, setSaveOpen] = useState(false);
   const [reportTarget, setReportTarget] = useState<TripEventDto | null>(null);
   const [reportReason, setReportReason] = useState('');
@@ -184,6 +187,32 @@ export function MessagesTab({
     () => buildTimeline(messages.events, waiting, me, initialSeenRev),
     [messages.events, waiting, me, initialSeenRev],
   );
+
+  const photos = useMemo<ShownPhoto[]>(
+    () =>
+      messages.events
+        .filter((e) => e.kind === 'message' && !e.removed)
+        .flatMap((e) =>
+          e.photos
+            .filter((photo) => photo.ready)
+            .map((photo) => ({ photo, authorName: e.by?.name ?? e.about.name, at: e.at })),
+        ),
+    [messages.events],
+  );
+
+  // A screen reader reads what is added to the log. Lines already there (the first load, "Earlier messages") come in at
+  // the top and are not news, so the log is quiet until they are in.
+  const oldest = messages.events[0]?.id;
+  const [settled, setSettled] = useState(oldest);
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setSettled(oldest);
+    }, SETTLE_MS);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [oldest]);
+  const quiet = settled !== undefined && settled !== oldest;
 
   // Latest own non-removed message `rev` (for "Seen by …").
   const lastOwnMessage = useMemo<TripEventDto | null>(() => {
@@ -371,7 +400,7 @@ export function MessagesTab({
           onRetry={messages.refetch}
         />
       ) : (
-        <div role="log" aria-label="Messages" aria-live="polite" className={classes.log}>
+        <div role="log" aria-label="Messages" aria-live={quiet ? 'off' : 'polite'} className={classes.log}>
           {notHere ? (
             <Text size="sm" c="dimmed" ta="center" py="md">
               This trip’s messages aren’t on your phone. They show once there is signal.
@@ -519,7 +548,7 @@ export function MessagesTab({
                           {entry.own && canRemove && !noSignal && (
                             <Menu position="bottom-end" withinPortal>
                               <Menu.Target>
-                                <ActionIcon variant="subtle" color="gray" size={28} aria-label="Message options">
+                                <ActionIcon variant="subtle" color="gray" size={small} aria-label="Message options">
                                   <IconDotsVertical size={14} />
                                 </ActionIcon>
                               </Menu.Target>
@@ -597,7 +626,7 @@ export function MessagesTab({
                                           className={classes.photoButton}
                                           aria-label={`Open ${entry.authorName}’s photo`}
                                           onClick={() => {
-                                            setLightbox({ photo, authorName: entry.authorName, at: event.at });
+                                            setLightbox(photo.id);
                                           }}
                                         >
                                           <img
@@ -630,7 +659,7 @@ export function MessagesTab({
                           {!entry.own && !event.removed && !noSignal && (
                             <Menu position="bottom-start" withinPortal>
                               <Menu.Target>
-                                <ActionIcon variant="subtle" color="gray" size={28} aria-label="Message options">
+                                <ActionIcon variant="subtle" color="gray" size={small} aria-label="Message options">
                                   <IconDotsVertical size={14} />
                                 </ActionIcon>
                               </Menu.Target>
@@ -779,19 +808,6 @@ export function MessagesTab({
               <div key={item.localId} className={classes.stagedItem}>
                 <div className={classes.stagedThumbWrap}>
                   <OwnPhoto blob={item.thumb} />
-                  <ActionIcon
-                    size={22}
-                    radius="xl"
-                    variant="filled"
-                    color="dark"
-                    aria-label="Take this photo off"
-                    className={classes.stagedRemove}
-                    onClick={() => {
-                      removeStaged(item.localId);
-                    }}
-                  >
-                    <IconX size={12} />
-                  </ActionIcon>
                 </div>
                 <TextInput
                   style={{ flex: 1 }}
@@ -805,6 +821,18 @@ export function MessagesTab({
                     setStaged((prev) => prev.map((p) => (p.localId === item.localId ? { ...p, alt } : p)));
                   }}
                 />
+                {/* Beside the photo, not on it: a finger-sized button would cover it. */}
+                <ActionIcon
+                  size={small}
+                  variant="subtle"
+                  color="gray"
+                  aria-label="Take this photo off"
+                  onClick={() => {
+                    removeStaged(item.localId);
+                  }}
+                >
+                  <IconX size={16} />
+                </ActionIcon>
               </div>
             ))}
             <Text size="xs" c="dimmed">
@@ -873,9 +901,9 @@ export function MessagesTab({
 
       <PhotoLightbox
         tripId={trip.id}
-        photo={lightbox?.photo ?? null}
-        authorName={lightbox?.authorName ?? ''}
-        at={lightbox?.at ?? ''}
+        photos={photos}
+        photoId={lightbox}
+        onPhoto={setLightbox}
         onClose={() => {
           setLightbox(null);
         }}

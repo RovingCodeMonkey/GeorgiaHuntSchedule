@@ -288,7 +288,7 @@ function Plans({
 
   return (
     <>
-      {legend.length > 0 && <WeaponLegend weapons={legend} />}
+      {legend.length > 0 && <WeaponLegend weapons={legend} period={period} />}
       {note !== null && (
         <Text size="xs" c="dimmed">
           {note}

@@ -17,6 +17,8 @@ export function SavePhotosModal({
 }): JSX.Element {
   const [photos, setPhotos] = useState<readonly TripPhotoListItemDto[] | null>(null);
   const [loading, setLoading] = useState(false);
+  /** Goes up with each "Try again", which loads the list once more. */
+  const [attempt, setAttempt] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [downloadingPart, setDownloadingPart] = useState<number | null>(null);
   const [progress, setProgress] = useState<{ readonly done: number; readonly total: number } | null>(null);
@@ -51,7 +53,7 @@ export function SavePhotosModal({
       controller.abort();
       abortRef.current?.abort();
     };
-  }, [opened, tripId]);
+  }, [opened, tripId, attempt]);
 
   const chunks = useMemo(() => {
     if (!photos) return [];
@@ -103,7 +105,20 @@ export function SavePhotosModal({
         </Text>
         {error && (
           <Alert color="red" variant="light">
-            {error}
+            <Stack gap="xs" align="flex-start">
+              <Text size="sm">{error}</Text>
+              {photos === null && !loading && (
+                <Button
+                  variant="default"
+                  mih={44}
+                  onClick={() => {
+                    setAttempt((n) => n + 1);
+                  }}
+                >
+                  Try again
+                </Button>
+              )}
+            </Stack>
           </Alert>
         )}
         {loading && (
