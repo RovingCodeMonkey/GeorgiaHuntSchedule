@@ -1,6 +1,6 @@
 # Every trip request that changes something names its user
 
-Status: **Done** (Dec 29, 2026), in PR #PRNUMBER (no migration). Finding 5 (Low) of the security review of #275.
+Status: **Done** (Dec 29, 2026), in PR #279 (no migration). Finding 5 (Low) of the security review of #275.
 
 > Historical record, kept for the reasoning. The current rules are in
 > [Trips, "Whose page it is"](../architecture/trips.md#whose-page-it-is-apisrcdomaintrip-userts-websrcapipageuserts).
