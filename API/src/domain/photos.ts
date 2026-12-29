@@ -23,7 +23,6 @@ export const PHOTO_FULL_MAX_PX = 1600;
 export const PHOTO_THUMB_MAX_PX = 320;
 export const SAVE_PHOTOS_NOTICE_DAYS = 7;
 export const PHOTO_ZIP_CHUNK_SIZE = 50;
-export const PHOTO_CACHE_SECONDS = 86_400;
 export const PHOTO_UPLOAD_TIMEOUT_MS = 60_000;
 
 export class InvalidPhotoError extends AppError {

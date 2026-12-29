@@ -26,6 +26,8 @@ export interface TripLiveState {
     readonly text: string;
     readonly at: string;
     readonly sent_at?: string | null;
+    /** Who wrote it: the site refuses it when the connection is someone else's. */
+    readonly user_id: string;
   }) => Promise<SendLiveResult>;
   readonly sendSeen: (rev: number) => boolean;
   readonly sendTyping: () => void;
@@ -190,6 +192,7 @@ export function useTripLiveConnection(trip: Pick<TripDto, 'id' | 'rev' | 'me'>):
       readonly text: string;
       readonly at: string;
       readonly sent_at?: string | null;
+      readonly user_id: string;
     }): Promise<SendLiveResult> => {
       const client = clientRef.current;
       if (!client?.isConnected()) return 'fallback';

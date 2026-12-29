@@ -7,12 +7,14 @@ import type {
   FollowResponse,
   MeResponse,
   TripChangesResponse,
+  TripCheckInResponse,
   TripDto,
   TripFollowerAddedResponse,
   TripMessageResponse,
   TripResponse,
   TripSeenResponse,
 } from '../../src/http/rpc.js';
+import { TRIP_USER_HEADER } from '../../src/domain/trip-user.js';
 import { noticeLinks, tripNoticeEmail } from '../../src/infra/mail/trip-notices.js';
 import { noticeTexts } from '../../src/infra/push/notice-texts.js';
 import { createLogger } from '../../src/lib/logger.js';
@@ -327,6 +329,40 @@ describe('trip conversation messages', () => {
     const page3 = await changes(sam, `after=0&limit=2&before=${String(ids[1])}`);
     expect(page3.has_more).toBe(false);
     expect(page3.events.map((e) => e.text)).toEqual(['m1']);
+  });
+
+  it('refuses what a page sends for someone who isn’t the one signed in, and stores none of it (401)', async () => {
+    const now = new Date().toISOString();
+    // Dale's own, whose place the last request would fill in.
+    const out = await as(dale, `${path()}/check-ins`, {
+      json: { client_id: 'dale-out-0001', what: 'arrived', where: { words: 'the ridge' }, at: now },
+    });
+    const own = ((await out.json()) as TripCheckInResponse).check_in?.id ?? 0;
+    const before = await changes(sam);
+
+    const requests: readonly [string, string, unknown][] = [
+      ['POST', 'check-ins', { client_id: 'sam-waits-001', what: 'home', at: now }],
+      ['POST', 'due', { client_id: 'sam-waits-002', answer: 'back', at: now }],
+      ['POST', 'messages', { client_id: 'sam-waits-003', text: 'I am at the truck', at: now }],
+      ['PUT', `check-ins/${String(own)}/place`, { lat: 33.5, lon: -84.5 }],
+    ];
+    // Sam's page was left open, and Dale has signed in since.
+    const fromSamsPage = (method: string, rest: string, json: unknown, named: string) =>
+      ctx.request(`${path()}/${rest}`, {
+        method,
+        json,
+        cookie: dale.cookie,
+        headers: { [TRIP_USER_HEADER]: named },
+      });
+    for (const [method, rest, json] of requests) {
+      const res = await fromSamsPage(method, rest, json, sam.userId);
+      expect(res.status, rest).toBe(401);
+      expect(await res.text()).not.toContain(dale.userId);
+    }
+    expect(await changes(sam)).toEqual(before);
+
+    // In Dale's own name the same goes.
+    expect((await fromSamsPage('POST', 'messages', requests[2]?.[2], dale.userId)).status).toBe(200);
   });
 
   it('rate limits messages to 30 per minute per person', async () => {

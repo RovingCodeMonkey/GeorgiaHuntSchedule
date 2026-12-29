@@ -5,6 +5,7 @@ import { noSignalWords } from '../../src/trips/core/checkIn';
 import { followNow } from '../../src/trips/core/follow';
 import {
   copyIsOver,
+  messageKeptUntil,
   poorSignal,
   savedList,
   shownFor,
@@ -107,6 +108,20 @@ describe('when the site refuses one that waited', () => {
   it('is given up a month after its tap', () => {
     expect(waitedTooLong(item(), NOW)).toBe(false);
     expect(waitedTooLong(item(), new Date('2027-01-27T23:12:00Z'))).toBe(true);
+  });
+
+  it('a message goes with its trip’s copy, a week after the trip; a check-in waits on', () => {
+    // The trip's last day is Dec 30.
+    const until = messageKeptUntil(trip(), NOW);
+    expect(until).toBe('2027-01-07T00:00:00.000Z');
+    const message = item({ said: { message: 'At the truck' }, until });
+    expect(waitedTooLong(message, new Date('2027-01-06T17:00:00Z'))).toBe(false);
+    expect(waitedTooLong(message, new Date('2027-01-07T17:00:00Z'))).toBe(true);
+    expect(waitedTooLong(item(), new Date('2027-01-07T17:00:00Z'))).toBe(false);
+    // Written after that it has a day; a week for someone still out.
+    const late = new Date('2027-01-20T12:00:00Z');
+    expect(messageKeptUntil(trip(), late)).toBe('2027-01-21T12:00:00.000Z');
+    expect(messageKeptUntil(trip({ now: [status(SAM)] }), late)).toBe('2027-01-27T12:00:00.000Z');
   });
 });
 

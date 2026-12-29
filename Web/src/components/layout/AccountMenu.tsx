@@ -67,6 +67,17 @@ function SignInButton(): JSX.Element {
   );
 }
 
+/** Ends this browser's sign-in; false when the site didn't say that it did. */
+async function endSession(): Promise<boolean> {
+  try {
+    // Loaded on demand: public pages never download the auth client.
+    const { authClient } = await import('../../auth/client');
+    return (await authClient.signOut()).error === null;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Signed in: avatar menu ("My marks" choice, Going hunts as an `.ics`, trips, friends, account, admin
  * area for staff, sign out).
@@ -95,18 +106,27 @@ export function AccountMenu(): JSX.Element | null {
   const signOut = async (): Promise<void> => {
     // Always: a flag that says nothing is here can be wrong, and what is left would be the next person's to read.
     const phone = await import('../../trips/copies');
-    if (!(await phone.readyToSignOut(user.id))) {
+    const waits = await phone.stillWaiting(user.id);
+    if (waits !== null) {
       notifications.show({
         color: 'yellow',
-        title: 'Something is still waiting for signal',
+        title: `A ${waits} is still waiting for signal`,
         message:
-          'Signing out would lose a check-in or message that hasn’t gone. It is on your trip’s page: sign out once it went.',
+          waits === 'photo'
+            ? 'Signing out would lose it. Sign out once it went, or remove it in your trip’s messages.'
+            : 'Signing out would lose it. It is on your trip’s page: sign out once it went.',
       });
       return;
     }
-    // Loaded on demand: public pages never download the auth client.
-    const { authClient } = await import('../../auth/client');
-    await authClient.signOut();
+    // Before anything here goes: emptied, the phone would look signed out to them while the site still knows them.
+    if (!(await endSession())) {
+      notifications.show({
+        color: 'red',
+        title: 'You’re still signed in',
+        message: 'The site didn’t answer, so nothing changed here. Try again when you have signal.',
+      });
+      return;
+    }
     await phone.emptyPhone(user.id);
     if (useUiStore.getState().pushFor !== null) await (await import('../../notify/browserPush')).forgetHere();
     await refreshMe(queryClient);

@@ -346,12 +346,12 @@ export function useMarksOwner(): void {
   useEffect(() => {
     if (userId === undefined) return;
     const changed = previous.current !== undefined && previous.current !== userId;
-    const { wasSignedIn, setWasSignedIn } = useUiStore.getState();
+    const { wasSignedIn, signedInAs, setSignedInAs } = useUiStore.getState();
     if (changed) dropPersonalQueries(queryClient);
-    // Signed out elsewhere, or since the last visit, counts too.
-    if (changed || (userId === null && wasSignedIn)) dropTripPhotos();
+    // Signed out elsewhere, or someone else signed in, since the last visit counts too.
+    if (changed || (wasSignedIn && (userId === null || userId !== signedInAs))) dropTripPhotos();
     previous.current = userId;
-    setWasSignedIn(userId !== null);
+    setSignedInAs(userId);
   }, [queryClient, userId]);
 }
 

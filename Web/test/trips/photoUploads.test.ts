@@ -1,4 +1,5 @@
 /** Sending the photos that wait on the phone: whose, in what order, and what keeps or drops one. */
+import { TRIP_USER_HEADER } from '@ga-hunts/api/trip-user';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -8,12 +9,15 @@ import { flushPhotoUploads, onPhotoUploaded, queuePhotoUpload } from '../../src/
 import { DALE, SAM } from '../msw/trips';
 
 const puts: string[] = [];
+/** Whose each was said to be. */
+const named: (string | null)[] = [];
 /** What the site answers for a photo's address, by default that it has it. */
 let answer: (photo: string) => Response | undefined = () => undefined;
 const server = setupServer(
   http.put('*/api/trips/5/photos/:photo', ({ params, request }) => {
     const photo = String(params.photo);
     puts.push(`${photo}${new URL(request.url).search}`);
+    named.push(request.headers.get(TRIP_USER_HEADER));
     return answer(photo) ?? HttpResponse.json({ photo: null });
   }),
 );
@@ -23,6 +27,7 @@ beforeAll(() => {
 });
 afterEach(() => {
   puts.length = 0;
+  named.length = 0;
   answer = () => undefined;
 });
 afterAll(() => {
@@ -54,6 +59,8 @@ describe('photos that wait', () => {
     await flushPhotoUploads(SAM.id);
     stop();
     expect(puts).toEqual(['1?size=thumb', '1', '3?size=thumb', '3']);
+    // The browser may have someone else's sign-in by now: the site refuses the photo then, and it stays here.
+    expect(named).toEqual([SAM.id, SAM.id, SAM.id, SAM.id]);
     expect(await left()).toEqual([2]);
     expect(uploaded.mock.calls).toEqual([[5], [5]]);
   });
@@ -122,7 +129,8 @@ describe('photos that wait', () => {
     await keepPhotoUpload(photo(1));
     answer = (id) => {
       if (id === '1' && puts.length === 1) {
-        void queuePhotoUpload({ userId: SAM.id, tripId: 5, photoId: 2, thumb: blob, full: blob });
+        const until = new Date(Date.now() + 60_000).toISOString();
+        void queuePhotoUpload({ userId: SAM.id, tripId: 5, photoId: 2, thumb: blob, full: blob, until });
       }
       return undefined;
     };
