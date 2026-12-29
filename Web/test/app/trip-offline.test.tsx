@@ -437,6 +437,24 @@ describe('signing out', () => {
     expect(screen.queryByText('You’re still signed in')).not.toBeInTheDocument();
   });
 
+  it('is done, and says so, when the site stops answering right after', async () => {
+    useTripServer(() => onTrip(), sam({ phone_trips: [{ id: 5, rev: 3 }] }));
+    server.use(
+      http.post('*/api/auth/sign-out', () => {
+        server.use(http.get('*/api/me', () => HttpResponse.error()));
+        return HttpResponse.json({ success: true });
+      }),
+    );
+    const user = userEvent.setup();
+    const queryClient = renderAt('/trips/5');
+    await screen.findByRole('tab', { name: 'People' });
+    await signOut(user);
+    expect(await screen.findByText(/signed out/i)).toBeInTheDocument();
+    expect(screen.queryByRole('tab', { name: 'People' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Account menu/ })).not.toBeInTheDocument();
+    expect(queryClient.getQueryData(['trip', 5])).toBeUndefined();
+  });
+
   it('waits for a check-in tapped while the photos went', async () => {
     const blob = new Blob(['jpeg']);
     const photo = { userId: SAM.id, tripId: 5, photoId: 8, thumb: blob, full: blob, attempts: 0, error: null };
@@ -515,6 +533,27 @@ describe('signing out', () => {
       // The page is Dale's now.
       await user.click(await screen.findByRole('button', { name: /^Account menu/ }));
       expect(await screen.findByText(DALE.name)).toBeInTheDocument();
+    });
+
+    it('leaves nothing of Sam’s on the page when the site stops answering right after', async () => {
+      useTripServer(() => onTrip(), sam({ phone_trips: [{ id: 5, rev: 3 }] }));
+      const user = userEvent.setup();
+      const queryClient = renderAt('/trips/5');
+      await screen.findByRole('tab', { name: 'People' });
+      daleSignsIn();
+      // It says once who is in, which the page asks when the sign-out was refused.
+      const dale = { config: INVITE_CONFIG, user: sam({ id: DALE.id, name: DALE.name }) };
+      server.use(
+        http.get('*/api/me', () => HttpResponse.json(dale), { once: true }),
+        http.get('*/api/me', () => HttpResponse.error()),
+      );
+      await signOut(user);
+      expect(await screen.findByText('Someone else is signed in here now. They stay signed in.')).toBeInTheDocument();
+      await waitFor(() => {
+        expect(screen.queryByRole('tab', { name: 'People' })).not.toBeInTheDocument();
+      });
+      expect(screen.queryByRole('button', { name: /^Account menu/ })).not.toBeInTheDocument();
+      expect(queryClient.getQueryData(['trip', 5])).toBeUndefined();
     });
 
     it('doesn’t wait for what can’t go: a check-in stays for its user, a message goes, and both are said', async () => {

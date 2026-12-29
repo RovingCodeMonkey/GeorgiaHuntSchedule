@@ -5,16 +5,18 @@
 import type { MeResponse, MeUser, TripDto } from '@ga-hunts/api/rpc';
 import { TRIP_USER_HEADER } from '@ga-hunts/api/trip-user';
 import { notifications } from '@mantine/notifications';
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { act, render, renderHook, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { api } from '../../src/api/client';
+import { api, ApiError } from '../../src/api/client';
 import { PHONE_USER_KEY } from '../../src/api/pageUser';
 import { App } from '../../src/app/App';
 import { createQueryClient } from '../../src/app/providers';
 import { createAppRouter } from '../../src/app/router';
+import { useCreateTrip, useTripChange } from '../../src/trips/useTrips';
 import {
   freeDaysHandlers,
   friendsHandler,
@@ -170,5 +172,90 @@ describe('a trip’s page, with someone else signed in here since', () => {
     expect(
       await screen.findByRole('heading', { name: `${NAME}, as ${DALE.name} sees it`, level: 2 }),
     ).toBeInTheDocument();
+  });
+
+  describe('an answer to Sam that comes once the page is Dale’s', () => {
+    /** Runs what Sam tapped, with Dale signed in by the time the answer comes. */
+    const late = <T,>(use: () => T): { readonly now: T; readonly dale: () => void; readonly cached: () => unknown } => {
+      const queryClient = createQueryClient({ retry: false });
+      queryClient.setQueryData(['me'], me(SAM));
+      const { result } = renderHook(use, {
+        wrapper: ({ children }) => <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>,
+      });
+      return {
+        now: result.current,
+        dale: () => queryClient.setQueryData(['me'], me(DALE)),
+        cached: () => queryClient.getQueryData(['trip', 5]),
+      };
+    };
+
+    beforeEach(() => {
+      signIn(SAM);
+    });
+
+    it('doesn’t bring Sam’s trip back', async () => {
+      const { now: change, dale, cached } = late(() => useTripChange(5));
+      expect(await change(() => Promise.resolve({ trip: tripOf(SAM) }))).toBeDefined();
+      expect(cached()).toEqual(tripOf(SAM));
+
+      const other = late(() => useTripChange(5));
+      const answer = other.now(() => {
+        other.dale();
+        return Promise.resolve({ trip: tripOf(SAM) });
+      });
+      expect(await answer).toBeUndefined();
+      expect(other.cached()).toBeUndefined();
+      dale();
+    });
+
+    it('nor with a change that someone else beat', async () => {
+      const { now: change, dale, cached } = late(() => useTripChange(5));
+      const onStale = vi.fn();
+      const answer = change(
+        () => {
+          dale();
+          return Promise.reject(new ApiError('Changed', 409, 'STALE', null, { trip: tripOf(SAM) }));
+        },
+        { onStale },
+      );
+      expect(await answer).toBeUndefined();
+      expect(cached()).toBeUndefined();
+      expect(onStale).not.toHaveBeenCalled();
+    });
+
+    it('nor with a new trip, which it doesn’t open', async () => {
+      const { now, dale, cached } = late(useCreateTrip);
+      server.use(
+        http.post('*/api/trips', () => {
+          dale();
+          return HttpResponse.json({ trip: tripOf(SAM) });
+        }),
+      );
+      let id: number | null = 0;
+      await act(async () => {
+        id = await now.create({ name: 'Lake', from: '2026-12-26', to: '2026-12-29', hunts: [] });
+      });
+      expect(id).toBeNull();
+      expect(cached()).toBeUndefined();
+    });
+  });
+
+  it('starts New trip afresh: what Sam typed and ticked isn’t Dale’s to send', async () => {
+    signIn(SAM);
+    const taps = userEvent.setup();
+    const queryClient = createQueryClient({ retry: false });
+    render(<App router={createAppRouter('/trips/new')} queryClient={queryClient} />);
+    await taps.click(await screen.findByRole('checkbox', { name: /Add a place/ }));
+    const name = screen.getByRole('textbox', { name: 'Name' });
+    await taps.clear(name);
+    await taps.type(name, 'Secret honey hole');
+    signIn(DALE);
+    act(() => {
+      queryClient.setQueryData(['me'], me(DALE));
+    });
+    await waitFor(() => {
+      expect(screen.getByRole('textbox', { name: 'Name' })).not.toHaveValue('Secret honey hole');
+    });
+    expect(await screen.findByRole('checkbox', { name: /Add a place/ })).not.toBeChecked();
   });
 });

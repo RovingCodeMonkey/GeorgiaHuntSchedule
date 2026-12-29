@@ -431,6 +431,10 @@ describe('the trip’s page while it is on', () => {
     expect(within(log).getByText('Sam has arrived at Food plot stand.')).toBeInTheDocument();
     expect(within(log).getByText('“Wind is good.”')).toBeInTheDocument();
     expect(within(log).getByText('Dale says Sam is OK.')).toBeInTheDocument();
+    // Else it can arrive during the next test, among what that one sent.
+    await waitFor(() => {
+      expect(sent.map((s) => s.route)).toEqual(['PUT seen']);
+    });
   });
 
   it('a new pin can be “My vehicle”: where it is, who sees it, and nothing about days', async () => {
