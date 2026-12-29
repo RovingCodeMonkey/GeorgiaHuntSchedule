@@ -114,12 +114,12 @@ describe('staff background jobs over HTTP', () => {
     const visitor = (await signedInUser(ctx, { email: 'hunter@example.org', role: 'user' })).cookie;
     lost.add('import');
     // Without a length, a body can only be measured by reading it: that is for staff alone.
-    const senders = [
-      { Cookie: '', status: 401 },
-      { Cookie: visitor, status: 403 },
-      { Cookie: cookie, 'Content-Length': '1000', status: 403 },
+    const senders: readonly { headers: Record<string, string>; status: number }[] = [
+      { headers: { Cookie: '' }, status: 401 },
+      { headers: { Cookie: visitor }, status: 403 },
+      { headers: { Cookie: cookie, 'Content-Length': '1000' }, status: 403 },
     ];
-    for (const { status, ...headers } of senders) {
+    for (const { status, headers } of senders) {
       const { res, reads } = await sendCounted(headers);
       expect(res.status).toBe(status);
       expect(reads).toBe(0);

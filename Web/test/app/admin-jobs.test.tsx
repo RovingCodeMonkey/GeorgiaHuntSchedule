@@ -191,7 +191,7 @@ describe('booklet import jobs', () => {
     let answer = (): void => undefined;
     const sent = vi.spyOn(adminWrites, write).mockImplementation(
       () =>
-        new Promise((resolve) => {
+        new Promise<Job>((resolve) => {
           answer = () => {
             resolve(staffJob(kind));
           };
@@ -208,9 +208,9 @@ describe('booklet import jobs', () => {
     });
     const next = { config: INVITE_CONFIG, user: meUser({ id: 'next' }) };
     server.use(meHandler(next));
-    const kept: unknown[] = [];
-    const stop = queryClient.getQueryCache().subscribe(({ query }) => {
-      if (query.queryKey[1] === 'jobs') kept.push(...((query.state.data as readonly Job[] | undefined) ?? []));
+    const kept: Job[] = [];
+    const stop = queryClient.getQueryCache().subscribe(() => {
+      kept.push(...(queryClient.getQueryData<readonly Job[]>(['admin', 'jobs']) ?? []));
     });
     act(() => {
       queryClient.setQueryData(['me'], next);
