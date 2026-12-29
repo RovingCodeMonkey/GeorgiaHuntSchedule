@@ -1,5 +1,5 @@
 import { zValidator } from '@hono/zod-validator';
-import { Hono, type Context } from 'hono';
+import { Hono, type MiddlewareHandler } from 'hono';
 import { AuditQuerySchema } from '../../../domain/admin.js';
 import type { AuditEntry, SeasonStats } from '../../../domain/stores.js';
 import { bodyAndTimeout } from '../../middleware/api-defaults.js';
@@ -34,6 +34,12 @@ export interface AuditPage {
 /** Staff changes per user: generous for real work, a brake on a runaway script or stolen session. */
 export const ADMIN_WRITE_LIMIT = { max: 120, windowMs: 60_000 } as const;
 
+/** Room for booklet PDFs and area shapes, and time for a throttled fetch from DNR. */
+const staffBodyAndTimeout: MiddlewareHandler<AppEnv> = (c, next) => {
+  const { maxUploadBytes, requestTimeoutMs } = c.var.deps.config;
+  return bodyAndTimeout(maxUploadBytes, requestTimeoutMs)(c, next);
+};
+
 /**
  * Everything under /api/admin. `requireStaff` guards the whole router (signed in, admin-area
  * access, MFA, sign-in under 12 hours) and `rateLimit` caps changes per user; each route then names its own permission with `allow`.
@@ -47,12 +53,7 @@ export const adminRoutes = new Hono<AppEnv>()
   })
   .use('*', requireStaff)
   .use('*', rateLimit({ ...ADMIN_WRITE_LIMIT, skip: isRead }))
-  // Room for booklet PDFs and area shapes, and time for a throttled fetch from DNR. After `requireStaff`: a body sent without
-  // its length is read into memory here.
-  .use('*', (c: Context<AppEnv>, next) => {
-    const { maxUploadBytes, requestTimeoutMs } = c.var.deps.config;
-    return bodyAndTimeout(maxUploadBytes, requestTimeoutMs)(c, next);
-  })
+  .use('*', staffBodyAndTimeout) // after `requireStaff`: a body sent without its length is read into memory here
   .get('/overview', allow({ hunt: ['read'] }), async (c) => {
     const { stores } = c.var.deps;
     const [seasons, lands, imports] = await Promise.all([
