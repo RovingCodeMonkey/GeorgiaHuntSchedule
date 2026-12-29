@@ -91,6 +91,8 @@ export default defineConfig(({ mode }) => {
         injectManifest: {
           // `mjs`: the map's worker, for the trips' pages only (`sortPrecache`).
           globPatterns: ['**/*.{js,mjs,css,html,svg,png,ico,webmanifest}'],
+          // The help page's pictures: without a signal its words are enough.
+          globIgnores: ['help/**'],
           manifestTransforms: [precache.manifestTransform],
           maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
           rollupFormat: 'iife',

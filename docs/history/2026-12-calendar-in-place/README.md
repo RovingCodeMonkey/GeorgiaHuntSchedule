@@ -184,7 +184,7 @@ changing days from the bar. Run both sizes, and check by eye at 320 px, in dark 
 - `DESIGN.md`, "Calendar": bars in All hunts, the drawer (days only), My hunts' two targets, My season. Replace
   `calendar-drawer-phone.png` with a picture of an open bar, and refresh the other calendar pictures that change.
 - `docs/architecture/web-features.md`, "Season calendar & My hunts": the new components, `calendarOpen.ts`, `usePlanForm`.
-- [The Help page plan](../../plans/2026-12-help-page.md) describes the drawer and what a bar means; correct it, or the page if it is
+- [The Help page plan](../2026-12-help-page.md) describes the drawer and what a bar means; correct it, or the page if it is
   built by then.
 
 ## Done when

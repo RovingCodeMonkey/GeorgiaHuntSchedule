@@ -405,7 +405,7 @@ Sources: [Claude](https://claude.com/docs/connectors/custom/remote-mcp.md),
   season. The address comes from `APP_URL`, never from the code.
 - **To list it in the directories (optional):** the owner expects mostly friends at first, and they can add the connection
   by its address where their assistant allows it. A listing needs a privacy page and a support
-  contact (both from [launch readiness](../2026-12-launch-readiness.md)), a public how-to page, an icon and a test account. Claude's directory also needs a paid Claude plan to submit. The [help page](../2026-12-help-page.md) can hold
+  contact (both from [launch readiness](../2026-12-launch-readiness.md)), a public how-to page, an icon and a test account. Claude's directory also needs a paid Claude plan to submit. The [help page](../../history/2026-12-help-page.md) can hold
   the how-to.
 
 The owner plans to launch the site by about July 2027. Announce this soon after, so hunters can use the "Worth applying

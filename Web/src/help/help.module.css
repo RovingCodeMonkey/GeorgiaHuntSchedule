@@ -1,0 +1,47 @@
+/* An icon never ends a line without its word. */
+.withIcon {
+  white-space: nowrap;
+}
+
+/* Beside its word, on the same line. */
+.icon {
+  display: inline-flex;
+  margin-right: 0.25em;
+  vertical-align: -0.15em;
+}
+
+/* Reached by the address's hash: clear of the fixed header. */
+.target {
+  scroll-margin-top: calc(var(--app-shell-header-height, 60px) + var(--mantine-spacing-sm));
+}
+
+/* Focused by a link, so a screen reader reads on from here; it does nothing by itself. */
+.heading:focus {
+  outline: none;
+}
+
+.contents {
+  columns: 16rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contents li {
+  break-inside: avoid;
+}
+
+/* A line of its own for a thumb. */
+.contents a {
+  display: block;
+  padding-block: 10px;
+}
+
+.picture {
+  display: block;
+  width: 100%;
+  max-width: 390px;
+  height: auto;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+}

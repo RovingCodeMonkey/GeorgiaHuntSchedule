@@ -93,6 +93,8 @@ Every change goes through a pull request; the owner reviews and merges.
     follows (`followedTrip`, `API/src/domain/trip-followers.ts`), and a plan a viewer may not see is left out of the answer, never sent with a flag.
   - A change to what the site stores about people, shows to others or sends to another server also changes the Privacy page's words
     (`API/src/domain/site-pages.ts`) in the same PR, and says so in the PR: the owner approves them.
+- **Help page:** a change to what a hunter sees or does also changes the words of `/help` (`API/src/domain/help-page.ts`) in the same PR, and
+  retakes a picture there that shows the changed screen (`npm run help:shots`; [Help and FAQ](docs/design/screens/help.md)).
 - **Secrets:** NEVER read or commit `.env` (`.env.example` is fine), Terraform state or `*.tfvars`, or a `ga-hunts-*` key.
 - **AWS:** NEVER run `terraform apply` or `terraform destroy` from a session: nearly any change to `infra/terraform/box` replaces the
   server.

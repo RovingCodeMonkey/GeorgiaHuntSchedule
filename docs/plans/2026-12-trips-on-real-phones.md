@@ -54,4 +54,11 @@ the push services and for a phone in a pocket. They can't tell what a locked pho
    - [ ] Once cleared or stopped, confirm the ask no longer accepts answers.
 8. Look a week later whether the iPhone still has the trip and the permission. iPhones clear what a site keeps when it isn't used.
 
+## When trips are announced
+
+The [help page](../design/screens/help.md) says nothing of trips until then. The pull request that announces them adds a "Plan a trip" section
+to `API/src/domain/help-page.ts`: New trip from Going hunts and free days, the plan by stops, pins (exact spot or general area, and who sees
+one), and inviting friends. Its questions: "Can people see exactly where my stand is?" and "Why does a day say 'Open day'?" The test that
+keeps trips out of the page (`API/test/domain/help-page.test.ts`) goes with it.
+
 Anything that goes wrong gets a plan of its own here.

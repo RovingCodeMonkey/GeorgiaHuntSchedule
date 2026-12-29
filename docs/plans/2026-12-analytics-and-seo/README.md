@@ -336,9 +336,8 @@ Most of this is the owner's to do. A new site has no links to it, and search eng
 - Don't buy links or publish filler. Google treats
   [large numbers of low-value pages](https://developers.google.com/search/docs/essentials/spam-policies) as spam.
 
-Also helping search, in their own plans: the [Help and FAQ page](../2026-12-help-page.md), whose questions match what
-people ask, and [faster first load](../../history/2026-12-web-first-load.md) (done). When `/help` ships, add it to the sitemap and the
-page builder.
+Also helping search, in their own plans: the [Help and FAQ page](../../history/2026-12-help-page.md) (done), whose questions match what
+people ask, and [faster first load](../../history/2026-12-web-first-load.md) (done).
 
 **Money, later.** Nothing here stands in its way. The least intrusive routes are a donation link or affiliate links to gear;
 both work without ad trackers. Look again after a full fall season of numbers, and check first what each data source

@@ -18,7 +18,6 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 | [Public launch readiness (privacy, terms, contact, email health)](2026-12-launch-readiness.md)                                  | In progress | Built (Dec 25). Re-approve Dec 26–27 `site-pages.ts` additions (Trips Stages 3–4, AI assistants), set up contact mail, apply `base`, and check trophy sort order                                                | No      | No PR               | No PR                      |
 | [Security review skill, trust-boundary rules, and automated CI ratchets](2026-12-security-review-ratchets.md)                   | In progress | PR 1 is built; build PR 2 (`chore/security-ratchet-guards`), as the ops-docs and both hardening PRs it waited for are done                                                                                      | No      | Opus, medium        | Orchestrator (Neon)        |
 | [Check that the leaner Claude Code setup works](2026-12-claude-setup-follow-up.md)                                              | Todo        | The owner compares `/usage` on January 6, 2027 (CI's short path passed on PR #197)                                                                                                                              | No      | No PR               | No PR                      |
-| [Help and FAQ page](2026-12-help-page.md)                                                                                       | Todo        | Build as `feat/help-page` (no migration; includes PAGE_ROUTES + SSR head/sitemap)                                                                                                                               | No      | Opus, medium        | Orchestrator (Neon)        |
 | [The load test on the real server](2026-12-load-test.md)                                                                        | Todo        | Run `scripts/load-test.mjs` once against the Lightsail server, before the site opens in July; nothing to build                                                                                                  | No      | No PR               | No PR                      |
 | [Places still without a map of their own](2026-12-places-without-maps.md)                                                       | Todo        | Staff add Hensen and Wayne State Farm VPAs as lands; owner checks the eight access points                                                                                                                       | No      | No PR               | No PR                      |
 | [What `/health` tells the public (the last of the security follow-ups)](2026-12-security-hygiene.md)                            | Todo        | Owner chooses: keep it (the default), or show less and build `chore/health-detail`                                                                                                                              | No      | Later: Opus, high   | Later: Neon, high          |
@@ -73,9 +72,7 @@ deploy or announcing Trips**:
 
 ### Priority 2: pre-launch UX polish and Help page (before July 2027 public launch)
 
-1. [Help and FAQ page](2026-12-help-page.md) (`feat/help-page`, no migration, `Opus, medium` / `Orchestrator (Neon)`):
-   public `/help` route (with `PAGE_ROUTES`, SSR head, `sitemap.xml`, `useCountPage`, `Accordion.layer.css`, and
-   `MenuItemLink`), updated for Trophy sorts, Area cards, Between-seasons, Season pages, AI Assistant, and Report a problem.
+Built: the layout and map polish and the [Help and FAQ page](../history/2026-12-help-page.md).
 
 ### Priority 3: first live deploy, real-world drills, and feature gates (owner ops)
 

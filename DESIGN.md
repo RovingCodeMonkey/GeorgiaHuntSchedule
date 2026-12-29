@@ -50,6 +50,7 @@ new file there and a row here.
 | [Area page](docs/design/screens/area-page.md)                            | `/hunt/georgia/area/<number>-<name>`                                                                                              |
 | [Season pages](docs/design/screens/seasons.md)                           | `/hunt/georgia/seasons` and one for each animal                                                                                   |
 | [About, privacy and terms](docs/design/screens/about-pages.md)           | `/about`, `/privacy`, `/terms`, the line under dates, Report a problem                                                            |
+| [Help and FAQ](docs/design/screens/help.md)                              | `/help`                                                                                                                           |
 | [Hunt marks and friends](docs/design/screens/marks-and-friends.md)       | Marks, the plan sheet, My marks, friends and invites                                                                              |
 | [Trips](docs/design/screens/trips.md)                                    | The trips list, New trip, the trip page and its pins, checking in, following from home, messages and photos, asking nearby groups |
 | [Accounts and the admin area](docs/design/screens/accounts-and-admin.md) | Sign-in, linking an assistant, account page, staff screens                                                                        |
@@ -184,6 +185,8 @@ new file there and a row here.
     text may say "Georgia" freely (owner, Dec 22, 2026), but the name comes from the profile, so another state needs no
     text changes. Public hunt pages live under `/hunt/georgia` (the profile's `webName`), which leaves room for other
     states and other kinds of trip.
+12. **The help page stays true.** A change to what a hunter sees or does also changes the words of `/help`
+    (`API/src/domain/help-page.ts`), and retakes a [picture there](docs/design/screens/help.md#the-pictures) that shows the changed screen.
 
 ## Where it's going
 

@@ -13,6 +13,7 @@ import {
   areaParam,
   areaPath,
   harvestPath,
+  HELP_PATH,
   parseLandId,
   searchPath,
   seasonPath,
@@ -41,6 +42,7 @@ import {
   sitePictureText,
   type SeasonNotice,
 } from './content.js';
+import { helpContent } from './help-content.js';
 import { fillPage, type PageContent } from './html.js';
 import { seasonContent, seasonPictureText, seasonsContent } from './season-content.js';
 import { siteContent } from './site-content.js';
@@ -66,6 +68,17 @@ export async function publicPage(c: Context<AppEnv>, template: string, match: Pa
   switch (match.route) {
     case '/ai-assistant':
       return kept('assistant-guide', async () => assistantGuideContent(profile, await latestSeason(stores)));
+    case '/help':
+      return kept('help', () =>
+        Promise.resolve(
+          helpContent(profile, {
+            stateName: profile.stateName,
+            regulationsUrl: profile.regulations.url,
+            contact: config.contactEmail !== null,
+            assistants: config.assistants,
+          }),
+        ),
+      );
     case '/about':
     case '/privacy':
     case '/terms':
@@ -179,6 +192,7 @@ export function mountSiteFiles(app: Hono<AppEnv>, limit: MiddlewareHandler<AppEn
         seasonsPath(state),
         ...profile.seasonAnimals.map((a) => seasonPath(state, a.key)),
         ...(config.assistants ? [ASSISTANT_GUIDE_PATH] : []),
+        HELP_PATH,
         ...SITE_PAGE_PATHS,
         ...areas.map(({ id, name }) => areaPath(state, areaParam(id, name))),
       ];

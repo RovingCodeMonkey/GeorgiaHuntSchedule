@@ -169,7 +169,7 @@ links to the privacy page from [launch readiness](../2026-12-launch-readiness.md
 - A link at the foot of the search panel from PR 1, which now also asks whether the assistant is connected.
 - **Plan these days with an AI assistant**, a link under the last set of dates in **My free dates** on the Availability tab,
   while any free day is left. This page then opens with those days filled in.
-- The [help page](../2026-12-help-page.md) gets one question that links here and doesn't repeat the steps.
+- The [help page](../../history/2026-12-help-page.md) gets one question that links here and doesn't repeat the steps.
 - When the analytics plan's [server-written pages](../2026-12-analytics-and-seo/README.md) exist, give this page its title
   and description and add it to the sitemap. Its visit counts gain three fixed names: guide prompt copied, search prompt
   copied, Add to Claude pressed. The prompt's text is never sent.

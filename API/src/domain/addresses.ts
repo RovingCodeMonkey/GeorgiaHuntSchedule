@@ -39,6 +39,8 @@ export const ASSISTANT_GUIDE_PATH = '/ai-assistant';
 export const ABOUT_PATH = '/about';
 export const PRIVACY_PATH = '/privacy';
 export const TERMS_PATH = '/terms';
+/** What each part of the site does, and common questions: its words are `help-page.ts`. */
+export const HELP_PATH = '/help';
 
 // ----- Titles -----------------------------------------------------------------------------------
 
@@ -79,6 +81,7 @@ export const PAGE_ROUTES = {
   '/about': 'public',
   '/privacy': 'public',
   '/terms': 'public',
+  '/help': 'public',
   '/': 'old',
   '/harvest': 'old',
   '/area/$area': 'old',
