@@ -5,6 +5,7 @@ import { Button, Checkbox, Container, Group, Loader, Stack, Text, TextInput, Tit
 import { DatePickerInput } from '@mantine/dates';
 import { getRouteApi, useNavigate } from '@tanstack/react-router';
 import { useMemo, useState, type JSX } from 'react';
+import { useMe } from '../../auth/session';
 import { PageShell } from '../../components/layout/PageShell';
 import { QueryErrorAlert } from '../../components/QueryErrorAlert';
 import { Section } from '../../components/Section';
@@ -32,12 +33,17 @@ import { useCreateTrip } from '../../trips/useTrips';
 
 const route = getRouteApi('/signed-in/trips/new');
 
+/** Starts empty when someone else signs in here: what was typed and ticked is the last user's. */
+export function NewTripPage(): JSX.Element {
+  return <NewTrip key={useMe().data?.user?.id} />;
+}
+
 /**
  * New trip, on one page: tick Going hunts and free days (what is ticked is for everyone), or a place without a
  * hunt; the name and dates follow what is ticked until the user changes them. Friends ticked get an invite when the
  * trip is made.
  */
-export function NewTripPage(): JSX.Element {
+function NewTrip(): JSX.Element {
   useDocumentTitle('New trip');
   const { hunt: openedFrom } = route.useSearch();
   const navigate = useNavigate();

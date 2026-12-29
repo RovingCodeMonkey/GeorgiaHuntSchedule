@@ -15,10 +15,10 @@ import { useLocation, useNavigate } from '@tanstack/react-router';
 import type { JSX } from 'react';
 import { api, unwrap } from '../../api/client';
 import { SEARCH_LINK } from '../../app/addresses';
-import { refreshMe, useMe } from '../../auth/session';
+import { meQuery, useMe } from '../../auth/session';
 import { showMarksLabel } from '../../marks/marks';
 import { useGoingCalendar } from '../../marks/useGoingCalendar';
-import { dropPersonalQueries, useShowMarks } from '../../marks/useMarks';
+import { useShowMarks } from '../../marks/useMarks';
 import { useUiStore } from '../../state/ui';
 import { ActionIconLink } from '../ActionIconLink';
 import { ButtonLink } from '../ButtonLink';
@@ -167,9 +167,12 @@ export function AccountMenu(): JSX.Element | null {
         message: 'You signed out before it went, so it was removed from this phone.',
       });
     }
+    // Nobody's from here on, whether or not the site answers again: that drops all that was this user's (`useMarksOwner`).
+    queryClient.setQueryData(meQuery.queryKey, (me) => me && { ...me, user: null });
+    // Then what the site says. It fails without a word: the page is nobody's until it is looked at again.
+    void queryClient.invalidateQueries({ queryKey: meQuery.queryKey });
     if (signIn === 'other') {
-      // What is on the page now is theirs, and so are the notifications here (`PushKeeper` sees to those).
-      await refreshMe(queryClient);
+      // Their notifications here are `PushKeeper`'s to see to.
       notifications.show({
         title: 'You’re signed out',
         message: 'Someone else is signed in here now. They stay signed in.',
@@ -177,11 +180,8 @@ export function AccountMenu(): JSX.Element | null {
       await navigate(SEARCH_LINK);
       return;
     }
-    if (useUiStore.getState().pushFor !== null) await (await import('../../notify/browserPush')).forgetHere();
-    await refreshMe(queryClient);
-    // Drop anything fetched with the old session (admin data, account settings, marks, friends, personal searches).
-    dropPersonalQueries(queryClient);
     await navigate({ to: '/login', search: { notice: 'signed-out' } });
+    if (useUiStore.getState().pushFor !== null) await (await import('../../notify/browserPush')).forgetHere();
   };
 
   return (
