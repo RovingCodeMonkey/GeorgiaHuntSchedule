@@ -1,19 +1,9 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import {
-  END,
-  PLANS_DIR,
-  START,
-  builtIndex,
-  conflictsOnlyInTable,
-  parsePlan,
-  renderTable,
-  replaceBlock,
-  withoutTableConflicts,
-} from './plans-index.mjs';
-import { ontoRef, selfResolvable, strategy } from './sync-main.mjs';
+import { PLANS_DIR, parsePlan, readPlans, renderList } from './plans-index.mjs';
 
 const plan = (block, rest = '') => `# Plan: x\n\n<!-- plan\n${block}\n-->\n\n${rest}`;
 const BLOCK =
@@ -109,76 +99,62 @@ test('the plan block says the same as the build order for the PR that comes next
   assert.equal(parsePlan(plan(BLOCK, order('API only')), 'a.md').build, 'Opus, medium');
 });
 
-test('the table lists plans in progress first, then todo, then parked, each by file name', () => {
+test('the list has plans in progress first, then todo, then parked, each by file name', () => {
   const row = (path, status) => ({
     path,
-    index: path,
+    index: `Plan ${path}`,
     status,
-    next: 'n | m',
+    next: 'Build as `feat/x`',
     mockups: status === 'Parked',
     build: status === 'Parked' ? 'none' : 'Opus, high',
     gemini: status === 'Parked' ? 'none' : 'Neon, extra',
   });
-  const table = renderTable([
+  const list = renderList([
     row('b.md', 'Todo'),
     row('p.md', 'Parked'),
     { ...row('q.md', 'Parked'), build: 'later: Opus, high', gemini: 'later: Neon, high' },
     row('a.md', 'Todo'),
-    row('i.md', 'In progress'),
+    row('i/README.md', 'In progress'),
   ]);
-  assert.deepEqual(table.split('\n'), [
-    '| Plan | Status | Next step | Mockups | Claude | Antigravity (Gemini) |',
-    '| --- | --- | --- | --- | --- | --- |',
-    '| [i.md](i.md) | In progress | n \\| m | No | Opus, high | Neon, extra |',
-    '| [a.md](a.md) | Todo | n \\| m | No | Opus, high | Neon, extra |',
-    '| [b.md](b.md) | Todo | n \\| m | No | Opus, high | Neon, extra |',
-    '| [p.md](p.md) | Parked | n \\| m | Yes | No PR | No PR |',
-    '| [q.md](q.md) | Parked | n \\| m | Yes | Later: Opus, high | Later: Neon, high |',
+  const next = '  Next: Build as `feat/x`';
+  const now = '  Claude: Opus, high | Antigravity: Neon, extra | Mockups: no';
+  assert.deepEqual(list.split('\n\n'), [
+    'In progress (1)',
+    `- Plan i/README.md (docs/plans/i/README.md)\n${next}\n${now}`,
+    'Todo (2)',
+    `- Plan a.md (docs/plans/a.md)\n${next}\n${now}`,
+    `- Plan b.md (docs/plans/b.md)\n${next}\n${now}`,
+    'Parked (2)',
+    `- Plan p.md (docs/plans/p.md)\n${next}\n  Claude: no PR | Antigravity: no PR | Mockups: yes`,
+    `- Plan q.md (docs/plans/q.md)\n${next}\n  Claude: later: Opus, high | Antigravity: later: Neon, high | Mockups: yes`,
   ]);
+  assert.equal(renderList([row('a.md', 'Todo')]).startsWith('Todo (1)'), true);
 });
 
-test('the table replaces only what lies between the markers', () => {
-  const readme = `# Plans\n\nIntro.\n\n${START}\n\nold\n\n${END}\n\n## Status\n`;
-  assert.equal(replaceBlock(readme, 'new'), `# Plans\n\nIntro.\n\n${START}\n\nnew\n\n${END}\n\n## Status\n`);
-  assert.throws(() => replaceBlock('# Plans\n', 'new'), /markers are missing/);
+test('plans are read from files and folders, and every wrong block is named at once', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'plans-'));
+  try {
+    mkdirSync(join(dir, 'folder'));
+    writeFileSync(join(dir, 'README.md'), '# Plans\n');
+    writeFileSync(join(dir, 'folder', 'README.md'), plan(BLOCK));
+    writeFileSync(join(dir, 'a.md'), plan(BLOCK));
+    assert.deepEqual(
+      readPlans(dir).map((p) => p.path),
+      ['a.md', 'folder/README.md'],
+    );
+    writeFileSync(join(dir, 'b.md'), '# No block\n');
+    writeFileSync(join(dir, 'c.md'), plan(BLOCK.replace('todo', 'Done')));
+    assert.throws(() => readPlans(dir), /plans\/b\.md: no <!-- plan[^]*plans\/c\.md: status "Done"/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
-test('only conflicts inside the table can be fixed by regenerating it', () => {
-  const conflict = '<<<<<<< HEAD\n| a |\n=======\n| b |\n>>>>>>> origin/main';
-  const inTable = `${START}\n\n${conflict}\n\n${END}\n\n## Status\n`;
-  const outside = `${START}\n\n| a |\n\n${END}\n\n${conflict}\n`;
-  assert.equal(conflictsOnlyInTable(inTable), true);
-  assert.equal(conflictsOnlyInTable(outside), false);
-  assert.equal(conflictsOnlyInTable(`${START}\n\n| a |\n\n${END}\n`), false);
-  // One side's last row next to the end marker pulls the marker into the conflict (as on PR #91).
-  const pastEnd = `${START}\n\n| x |\n<<<<<<< HEAD\n| a |\n\n${END}\n=======\n| b |\n| c |\n>>>>>>> origin/main\n\n## Status\n`;
-  assert.equal(conflictsOnlyInTable(pastEnd), true);
-  assert.equal(withoutTableConflicts(pastEnd), `${START}\n\n| x |\n${END}\n\n## Status\n`);
-  assert.equal(replaceBlock(withoutTableConflicts(pastEnd) ?? '', 'new'), `${START}\n\nnew\n\n${END}\n\n## Status\n`);
-  // Prose inside a conflict is never thrown away.
-  assert.equal(withoutTableConflicts(`${START}\n<<<<<<< HEAD\n| a |\n=======\nSome prose\n>>>>>>> x\n${END}\n`), null);
-  assert.equal(withoutTableConflicts(`<<<<<<< HEAD\n| a |\n=======\n| b |\n>>>>>>> x\n${START}\n\n${END}\n`), null);
-  assert.equal(
-    selfResolvable(['docs/plans/README.md'], () => inTable),
-    true,
-  );
-  assert.equal(
-    selfResolvable(['docs/plans/README.md', 'CLAUDE.md'], () => inTable),
-    false,
-  );
+test("every plan's block is right", () => {
+  assert.ok(readPlans().length > 0);
 });
 
-test('a branch never pushed rebases onto main; a pushed one merges main in (pushes are never forced)', () => {
-  assert.equal(strategy({ pushed: false }), 'rebase');
-  assert.equal(strategy({ pushed: true }), 'merge');
-});
-
-test('sync goes onto origin/main unless --onto names another branch', () => {
-  assert.equal(ontoRef([]), 'origin/main');
-  assert.equal(ontoRef(['--onto', 'origin/feat/x']), 'origin/feat/x');
-  assert.throws(() => ontoRef(['--onto']), /needs a branch/);
-});
-
-test('the committed plans table is up to date', async () => {
-  assert.equal(await builtIndex(), readFileSync(join(PLANS_DIR, 'README.md'), 'utf8'), 'run `npm run plans`');
+test('docs/plans/README.md holds no saved list: it made nearly every open PR conflict', () => {
+  const readme = readFileSync(join(PLANS_DIR, 'README.md'), 'utf8');
+  assert.doesNotMatch(readme, /plans-index:(start|end)|^\| Plan +\|/m, 'take the table out: `npm run plans` prints it');
 });

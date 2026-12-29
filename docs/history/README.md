@@ -8,6 +8,9 @@ record" banner saying what it predates.
 
 Plans still to do are in [`docs/plans/`](../plans/README.md).
 
+The table stops at Dec 29, 2026, because every new row made the other open pull requests conflict. **Never add a row:** a newer
+record is found by its file name, title and first paragraph (`git grep "^# " docs/history` lists every title).
+
 | Record                                                                                                                  | What                                                                                                                                                                                                                                                                                                                                                         | Merged                                          |
 | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------- |
 | [Trips on the phone: privacy, offline messages, live updates](2026-12-trips-frontend-privacy-and-reliability.md)        | Check-ins before messages, what counts as seen, drafts and photos kept until sent, sign-out emptying the phone, offline messages                                                                                                                                                                                                                             |
