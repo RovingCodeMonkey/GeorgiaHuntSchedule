@@ -558,31 +558,32 @@ export function MessagesTab({
                                           >
                                             <Text size="xs">{pending?.error ?? 'Photo on its way'}</Text>
                                             {/* Waiting for signal it can be taken back too: its user can't sign out until it went. */}
-                                            {pending && (pending.error || pending.attempts > 0 || noSignal) && (
-                                              <Group gap={6}>
-                                                {pending.error && (
+                                            {pending &&
+                                              (pending.error !== null || pending.attempts > 0 || noSignal) && (
+                                                <Group gap={6}>
+                                                  {pending.error && (
+                                                    <Button
+                                                      variant="default"
+                                                      size="compact-xs"
+                                                      onClick={() => {
+                                                        void retryPhotoUpload(trip.id, photo.id, me.id);
+                                                      }}
+                                                    >
+                                                      Try again
+                                                    </Button>
+                                                  )}
                                                   <Button
-                                                    variant="default"
+                                                    variant="subtle"
+                                                    color="gray"
                                                     size="compact-xs"
                                                     onClick={() => {
-                                                      void retryPhotoUpload(trip.id, photo.id, me.id);
+                                                      void removePendingPhotoUpload(trip.id, photo.id);
                                                     }}
                                                   >
-                                                    Try again
+                                                    Remove
                                                   </Button>
-                                                )}
-                                                <Button
-                                                  variant="subtle"
-                                                  color="gray"
-                                                  size="compact-xs"
-                                                  onClick={() => {
-                                                    void removePendingPhotoUpload(trip.id, photo.id);
-                                                  }}
-                                                >
-                                                  Remove
-                                                </Button>
-                                              </Group>
-                                            )}
+                                                </Group>
+                                              )}
                                           </div>
                                         );
                                       }

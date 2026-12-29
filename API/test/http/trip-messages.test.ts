@@ -337,7 +337,7 @@ describe('trip conversation messages', () => {
     const out = await as(dale, `${path()}/check-ins`, {
       json: { client_id: 'dale-out-0001', what: 'arrived', where: { words: 'the ridge' }, at: now },
     });
-    const own = ((await out.json()) as TripCheckInResponse).check_in?.id ?? 0;
+    const own = ((await out.json()) as TripCheckInResponse).check_in.id;
     const before = await changes(sam);
 
     const requests: readonly [string, string, unknown][] = [

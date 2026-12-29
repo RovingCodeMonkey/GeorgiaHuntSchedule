@@ -5,7 +5,13 @@ import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { useUiStore } from '../../src/state/ui';
 import { keepPhotoUpload, pendingPhotoUploads, type PendingPhotoUpload } from '../../src/trips/phoneStore';
-import { flushPhotoUploads, onPhotoUploaded, queuePhotoUpload } from '../../src/trips/photoUploads';
+import { dropCopies } from '../../src/trips/copies';
+import {
+  flushPhotoUploads,
+  onPhotoUploaded,
+  queuePhotoUpload,
+  removePendingPhotoUpload,
+} from '../../src/trips/photoUploads';
 import { DALE, SAM } from '../msw/trips';
 
 const puts: string[] = [];
@@ -50,6 +56,18 @@ const photo = (photoId: number, over: Partial<PendingPhotoUpload> = {}): Pending
 const left = async (): Promise<number[]> => (await pendingPhotoUploads()).map((i) => i.photoId);
 
 describe('photos that wait', () => {
+  it('go with their trip’s copy, also when it is over before the month in which one is given up', async () => {
+    const hours = (n: number): string => new Date(Date.now() + n * 3_600_000).toISOString();
+    await keepPhotoUpload(photo(1, { until: hours(-1) }));
+    await keepPhotoUpload(photo(2, { until: hours(1) }));
+    // Kept by an older release.
+    await keepPhotoUpload(photo(3));
+    await dropCopies('over');
+    expect(await left()).toEqual([2, 3]);
+    await removePendingPhotoUpload(5, 2);
+    await removePendingPhotoUpload(5, 3);
+  });
+
   it('go one after another, the small one first, and only this user’s', async () => {
     await keepPhotoUpload(photo(1));
     await keepPhotoUpload(photo(2, { userId: DALE.id }));
