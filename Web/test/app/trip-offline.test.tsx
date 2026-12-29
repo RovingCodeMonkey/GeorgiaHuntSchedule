@@ -217,6 +217,53 @@ describe('with signal', () => {
   });
 });
 
+describe('a message that waits', () => {
+  const at = '2026-12-27T18:00:00.000Z';
+  const LATE: WaitingCheckIn = {
+    ...HOME_SAFE,
+    client_id: 'said-0001',
+    at,
+    said: { message: 'Running late' },
+    shown: { state: null, place: null, back_by: null },
+  };
+  const asked: MeUser['trip_now'] = {
+    id: 5,
+    name: 'Seminole and Silver Lake',
+    from: '2026-12-26',
+    to: '2026-12-30',
+    state: 'leaving',
+    place: null,
+    back_by: at,
+    question: { what: 'back', at, place: 'Camp', step: 1 },
+  };
+
+  it('never stands in the strip as a check-in: the question is still asked', async () => {
+    await onPhone(copy(onTrip()));
+    await keepCheckIn(LATE);
+    useTripServer(() => onTrip(), sam({ phone_trips: [{ id: 5, rev: 3 }], trip_now: asked }));
+    server.use(http.post('*/api/trips/:id/messages', () => HttpResponse.error()));
+    renderAt('/trips');
+    const strip = await screen.findByRole('region', { name: 'Your trip now' });
+    await waitFor(async () => {
+      expect((await waitingCheckIns())[0]?.tried).toBe(true);
+    });
+    expect(within(strip).getByRole('link', { name: 'Answer' })).toBeInTheDocument();
+    expect(strip).not.toHaveTextContent('Waiting for signal');
+  });
+
+  it('goes without a word that a check-in went', async () => {
+    await onPhone(copy(onTrip()));
+    await keepCheckIn(LATE);
+    useTripServer(() => onTrip(), sam({ phone_trips: [{ id: 5, rev: 3 }] }));
+    renderAt('/trips');
+    await waitFor(async () => {
+      expect(sent.map((s) => s.route)).toEqual(['POST message']);
+      expect(await waitingCheckIns()).toEqual([]);
+    });
+    expect(screen.queryByText('Your check-in went out')).not.toBeInTheDocument();
+  });
+});
+
 describe('signing out', () => {
   const signOut = async (user: ReturnType<typeof userEvent.setup>): Promise<void> => {
     await user.click(await screen.findByRole('button', { name: /^Account menu/ }));
@@ -255,7 +302,7 @@ describe('signing out', () => {
     renderAt('/trips');
     await signOut(user);
     // No request to sign out went: it would be an unhandled one here.
-    expect(await screen.findByText('A check-in is still waiting for signal')).toBeInTheDocument();
+    expect(await screen.findByText('Something is still waiting for signal')).toBeInTheDocument();
     expect(await waitingCheckIns()).toHaveLength(1);
   });
 });

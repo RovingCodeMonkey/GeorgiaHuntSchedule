@@ -241,6 +241,15 @@ describe('a check-in that waited for a signal', () => {
     ]);
   });
 
+  it('never calls a message a check-in: one that went is silent, a refused one opens the conversation', async () => {
+    const { sw, shown } = worker();
+    const said = outcomes.map((o) => ({ ...o, item: { ...o.item, said: { message: 'Running late' } } }));
+    await tellOutcomes(sw, said);
+    expect(shown).toMatchObject([
+      { title: 'Your message didn’t go', body: 'You left this trip.', data: { path: '/trips/5?tab=messages' } },
+    ]);
+  });
+
   it('is left to a page that is in front, and to nobody without notifications', async () => {
     const open = worker({ pages: [{ path: '/trips', visible: true }] });
     await tellOutcomes(open.sw, outcomes);

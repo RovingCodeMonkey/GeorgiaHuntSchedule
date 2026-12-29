@@ -55,6 +55,12 @@ function useSite(): void {
   server.use(
     http.post('*/api/trips/:id/check-ins', take),
     http.post('*/api/trips/:id/due', take),
+    http.post('*/api/trips/:id/messages', async ({ request }) => {
+      const body = (await request.json()) as Record<string, unknown>;
+      posts.push({ path: new URL(request.url).pathname, body });
+      const given = answers[String(body.client_id)]?.();
+      return given ?? HttpResponse.json({ trip: samTrip(), message: { id: 60 + posts.length, rev: 4, photos: [] } });
+    }),
     http.put('*/api/trips/:id/check-ins/:event/place', async ({ request }) => {
       const body = (await request.json()) as Record<string, unknown>;
       posts.push({ path: new URL(request.url).pathname, body });
@@ -109,6 +115,45 @@ describe('stops at the first that can’t go, so none overtakes another', () => 
       expect(await sendWaiting(SAM.id)).toBe(1);
     }
     expect((await waitingCheckIns())[0]?.refused).toBeNull();
+  });
+});
+
+describe('a check-in never waits for a message', () => {
+  const message = (id: string, minute: number): WaitingCheckIn =>
+    waiting(id, minute, { said: { message: `Words of ${id}` }, shown: { state: null, place: null, back_by: null } });
+
+  it.each([429, 500])('goes although an earlier message is answered %i', async (status) => {
+    useSite();
+    answers.chat = refuse(status);
+    await keepCheckIn(message('chat', 10));
+    await keepCheckIn(waiting('home-safe', 20, { said: { draft: { what: 'home' } } }));
+    expect(await sendWaiting(SAM.id)).toBe(1);
+    expect(sentIds()).toEqual(['home-safe', 'chat']);
+    expect((await waitingCheckIns()).map((i) => i.client_id)).toEqual(['chat']);
+  });
+
+  it('goes next when it is tapped while messages are being sent, also after one that has to wait', async () => {
+    useSite();
+    answers.first = () => {
+      void keepCheckIn(waiting('tapped-now', 30));
+      return HttpResponse.json({ trip: samTrip(), message: { id: 61, rev: 4, photos: [] } });
+    };
+    answers.second = () => {
+      void keepCheckIn(waiting('tapped-later', 40));
+      return refuse(429)();
+    };
+    for (const [i, id] of ['first', 'second', 'third'].entries()) await keepCheckIn(message(id, 10 + i));
+    expect(await sendWaiting(SAM.id)).toBe(2);
+    expect(sentIds()).toEqual(['first', 'tapped-now', 'second', 'tapped-later']);
+  });
+
+  it('and no message goes past a check-in that has to wait', async () => {
+    useSite();
+    answers['home-safe'] = refuse(503);
+    await keepCheckIn(message('chat', 10));
+    await keepCheckIn(waiting('home-safe', 20));
+    expect(await sendWaiting(SAM.id)).toBe(2);
+    expect(sentIds()).toEqual(['home-safe']);
   });
 });
 

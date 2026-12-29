@@ -1,8 +1,9 @@
 /**
  * Notifications in the service worker: showing what the site sends, opening its page, and answering "Are you back?" from the
- * button on it. Only types are imported: every visitor downloads the worker.
+ * button on it. Only types and the smallest helpers are imported: every visitor downloads the worker.
  */
 import type { AnswerSavedResponse, PushPayload } from '@ga-hunts/api/rpc';
+import { isMessage } from '../trips/core/waitingItem';
 import type { Outcome } from '../trips/sendWaiting';
 
 /** A weak signal can hold a request for ever. */
@@ -144,7 +145,7 @@ export function addNoticeListeners(sw: NoticeWorker): void {
 }
 
 /**
- * What became of a check-in that waited for a signal, when no page of the site is in front to say it. Only for someone who
+ * What became of a check-in or message that waited for a signal, when no page of the site is in front to say it. Only for someone who
  * gets notifications here.
  */
 export async function tellOutcomes(sw: NoticeWorker, outcomes: readonly Outcome[]): Promise<void> {
@@ -154,11 +155,14 @@ export async function tellOutcomes(sw: NoticeWorker, outcomes: readonly Outcome[
   for (const outcome of outcomes) {
     const { item } = outcome;
     const sent = outcome.kind === 'sent';
+    const message = isMessage(item);
+    // That a message went can wait until someone looks; that a check-in did is what they put the phone away for.
+    if (message && sent) continue;
     await show(sw, {
-      title: sent ? 'Your check-in went out' : 'Your check-in didn’t go',
+      title: sent ? 'Your check-in went out' : `Your ${message ? 'message' : 'check-in'} didn’t go`,
       body: sent ? `The one you tapped at ${timeOf(item.at)}.` : outcome.message,
       tag: `check-in-${item.client_id}`,
-      path: `/trips/${String(item.trip_id)}`,
+      path: `/trips/${String(item.trip_id)}${message ? '?tab=messages' : ''}`,
     });
   }
 }

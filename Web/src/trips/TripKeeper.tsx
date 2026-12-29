@@ -8,6 +8,7 @@ import { dropPersonalQueries } from '../marks/useMarks';
 import { useUiStore } from '../state/ui';
 import { dropCopies, keepCopies } from './copies';
 import { waitingLine } from './core/waiting';
+import { isMessage } from './core/waitingItem';
 import { waitingCheckIns } from './phoneStore';
 import { onCheckInNews, sendWaiting, type Outcome } from './sendWaiting';
 import { applyTrip, PHONE_USER_KEY, TRIP_KEY, usePhoneUser } from './useTrips';
@@ -117,9 +118,12 @@ function tell(news: Outcome): void {
   // By the check-in's own id: two tabs, or a second try, never say it twice.
   const id = `check-in-${item.client_id}`;
   if (news.kind === 'refused') {
-    notifications.show({ id, color: 'red', autoClose: false, title: 'Your check-in didn’t go', message: news.message });
+    const title = `Your ${isMessage(item) ? 'message' : 'check-in'} didn’t go`;
+    notifications.show({ id, color: 'red', autoClose: false, title, message: news.message });
     return;
   }
+  // That a message went shows where it stands. "Your check-in went out" is only ever said of one.
+  if (isMessage(item)) return;
   const others = news.trip?.people.filter((p) => p.status === 'going' && p.user.id !== item.user_id) ?? [];
   const [first, ...rest] = others.map((p) => firstName(p.user.name));
   const seen = first === undefined ? '' : ` ${rest.length === 0 ? first : 'The others'} can see it now.`;

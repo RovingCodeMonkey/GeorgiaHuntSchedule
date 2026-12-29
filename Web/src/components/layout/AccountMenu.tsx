@@ -97,8 +97,9 @@ export function AccountMenu(): JSX.Element | null {
     if (phone && !(await phone.readyToSignOut(user.id))) {
       notifications.show({
         color: 'yellow',
-        title: 'A check-in is still waiting for signal',
-        message: 'Signing out would lose it. It is on your trip’s page: sign out once it went.',
+        title: 'Something is still waiting for signal',
+        message:
+          'Signing out would lose a check-in or message that hasn’t gone. It is on your trip’s page: sign out once it went.',
       });
       return;
     }

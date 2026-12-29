@@ -36,6 +36,9 @@ export interface WaitingCheckIn {
   readonly refused: string | null;
 }
 
+/** Words for the others on the trip, not where someone is. */
+export const isMessage = (item: Pick<WaitingCheckIn, 'said'>): boolean => 'message' in item.said;
+
 /** One request: the end of its address under `/api/trips/<id>/`, and its body. */
 export interface WaitingRequest {
   readonly path: 'check-ins' | 'due' | 'messages';
