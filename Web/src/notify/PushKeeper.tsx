@@ -16,7 +16,7 @@ export default function PushKeeper(): null {
     if (id === undefined || key === undefined) return;
     void keepOn(id, { key, on }).then(
       (now) => {
-        if (now !== on) setPushOn(queryClient, now);
+        if (now !== on) setPushOn(queryClient, id, now);
       },
       // No signal, or a browser that won't just now: the next page looks again.
       () => undefined,

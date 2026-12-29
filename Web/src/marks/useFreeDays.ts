@@ -6,7 +6,8 @@ import { changeFreeDays } from '@ga-hunts/api/free-days';
 import { notifications } from '@mantine/notifications';
 import { useQuery, useQueryClient, type QueryClient, type UseQueryResult } from '@tanstack/react-query';
 import { useCallback } from 'react';
-import { api, ApiError, unwrap } from '../api/client';
+import { api, ApiError, errorText, unwrap } from '../api/client';
+import { samePageUser } from '../api/pageUser';
 import { useMe } from '../auth/session';
 import type { FreeDaysChange } from '../calendar/free';
 import { todayIso } from '../search/when';
@@ -61,26 +62,33 @@ export function useChangeFreeDays(): (change: FreeDaysChange) => Promise<boolean
         notifications.show({ color: 'red', message: err instanceof Error ? err.message : 'Could not save that.' });
         return false;
       }
+      const stillTheirs = samePageUser();
       await queryClient.cancelQueries({ queryKey: FREE_DAYS_KEY });
+      if (!stillTheirs()) return false;
       queryClient.setQueryData<readonly DayRange[]>(FREE_DAYS_KEY, next);
       waiting += 1;
-      const sent = queue.then(() => unwrap(api.me['free-days'].$patch({ json: patch })));
+      const sent = queue.then(() => {
+        // It waited for the change before it: someone else can have signed in meanwhile, and it isn't theirs.
+        if (!stillTheirs()) throw new ApiError('Someone else is signed in here now.', 401, 'UNAUTHORIZED', null);
+        return unwrap(api.me['free-days'].$patch({ json: patch }));
+      });
       queue = sent.catch(() => undefined);
       try {
         const saved = await sent;
         waiting -= 1;
         // Later changes are still on their way: their screen state stays until the last one answers.
-        if (waiting === 0) queryClient.setQueryData<readonly DayRange[]>(FREE_DAYS_KEY, saved.days);
+        if (waiting === 0 && stillTheirs()) {
+          queryClient.setQueryData<readonly DayRange[]>(FREE_DAYS_KEY, saved.days);
+        }
         return true;
       } catch (err) {
         waiting -= 1;
-        if (waiting === 0) queryClient.setQueryData(FREE_DAYS_KEY, before);
+        if (waiting === 0 && stillTheirs()) queryClient.setQueryData(FREE_DAYS_KEY, before);
         void queryClient.invalidateQueries({ queryKey: FREE_DAYS_KEY });
-        const message =
-          err instanceof ApiError && (err.code === 'NETWORK' || err.code === 'VALIDATION_FAILED')
-            ? err.message
-            : 'Could not save your free days. Try again.';
-        notifications.show({ color: 'red', message });
+        notifications.show({
+          color: 'red',
+          message: errorText(err, 'Could not save your free days. Try again.', 'VALIDATION_FAILED'),
+        });
         return false;
       }
     },

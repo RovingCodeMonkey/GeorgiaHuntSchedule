@@ -14,7 +14,7 @@ import type {
   TripResponse,
   TripSeenResponse,
 } from '../../src/http/rpc.js';
-import { TRIP_USER_HEADER } from '../../src/domain/trip-user.js';
+import { PAGE_USER_HEADER } from '../../src/domain/page-user.js';
 import { noticeLinks, tripNoticeEmail } from '../../src/infra/mail/trip-notices.js';
 import { noticeTexts } from '../../src/infra/push/notice-texts.js';
 import { createLogger } from '../../src/lib/logger.js';
@@ -352,7 +352,7 @@ describe('trip conversation messages', () => {
         method,
         json,
         cookie: dale.cookie,
-        headers: { [TRIP_USER_HEADER]: named },
+        headers: { [PAGE_USER_HEADER]: named },
       });
     for (const [method, rest, json] of requests) {
       const res = await fromSamsPage(method, rest, json, sam.userId);

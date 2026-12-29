@@ -1,4 +1,4 @@
-import { TRIP_USER_HEADER } from '@ga-hunts/api/trip-user';
+import { PAGE_USER_HEADER } from '@ga-hunts/api/page-user';
 import { Badge, Box, Indicator, Menu, Text, Tooltip, UnstyledButton, VisuallyHidden } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import {
@@ -86,14 +86,17 @@ async function signInOf(userId: string): Promise<'theirs' | 'over' | 'other' | n
 
 /**
  * Ends this user's sign-in in this browser, and never someone else's: the request names them, and the site refuses it when
- * another is signed in here by now. Says how that sign-in stands then (`signInOf`).
+ * another is signed in here by now. Named here, not by `pageFetch`: the page can have become the next user's while signing
+ * out waited, and would name them. Says how that sign-in stands then (`signInOf`).
  */
 async function endSession(userId: string): ReturnType<typeof signInOf> {
   try {
     // Loaded on demand: public pages never download the auth client.
     const { authClient } = await import('../../auth/client');
-    const { error } = await authClient.signOut({ fetchOptions: { headers: { [TRIP_USER_HEADER]: userId } } });
+    const { error } = await authClient.signOut({ fetchOptions: { headers: { [PAGE_USER_HEADER]: userId } } });
     if (error === null) return 'over';
+    // Only ever for someone else's sign-in: without one, signing out works.
+    if (error.status === 401) return 'other';
   } catch {
     // Maybe only the answer was lost.
   }

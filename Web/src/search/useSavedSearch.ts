@@ -1,11 +1,11 @@
-import type { MeResponse, SavedSearch } from '@ga-hunts/api/rpc';
+import type { SavedSearch } from '@ga-hunts/api/rpc';
 import { isOffSeason } from '@ga-hunts/api/season-phase';
 import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { getRouteApi } from '@tanstack/react-router';
 import { useEffect, useRef } from 'react';
 import { SEARCH_LINK } from '../app/addresses';
 import { api, unwrap } from '../api/client';
-import { meQuery, useMe } from '../auth/session';
+import { meQuery, patchMe, useMe } from '../auth/session';
 import { fromSaved, hasFilterParams, sameSearch, toSaved } from './saved';
 import type { SearchState } from './schema';
 import { useSeasonPhase } from './useSeasonPhase';
@@ -46,7 +46,7 @@ export function useRememberedSearch(search: SearchState): void {
   const me = useMe().data;
   const user = me?.user ?? null;
   const phase = useSeasonPhase();
-  const pending = useRef<SavedSearch | null>(null);
+  const pending = useRef<Pending | null>(null);
   const timer = useRef<number | undefined>(undefined);
 
   // Restore.
@@ -66,18 +66,18 @@ export function useRememberedSearch(search: SearchState): void {
   }, [me, search, navigate, phase]);
 
   // Save.
-  const remember = user?.remember_search === true;
+  const userId = user?.remember_search === true ? user.id : null;
   useEffect(() => {
     if (!userChanged) return;
     userChanged = false;
     restoreChecked = true;
-    if (!remember) return;
-    pending.current = toSaved(search);
+    if (userId === null) return;
+    pending.current = { userId, search: toSaved(search) };
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => {
       flush(queryClient, pending);
     }, SAVE_DELAY_MS);
-  }, [search, remember, queryClient]);
+  }, [search, userId, queryClient]);
 
   // Leaving the page or the tab: save what is waiting now (keepalive outlives the page).
   useEffect(() => {
@@ -96,14 +96,20 @@ export function useRememberedSearch(search: SearchState): void {
   }, [queryClient]);
 }
 
-function flush(queryClient: QueryClient, pending: { current: SavedSearch | null }): void {
-  const search = pending.current;
+/** A search waiting to be saved, and whose it is: someone else can sign in while it waits. */
+interface Pending {
+  readonly userId: string;
+  readonly search: SavedSearch;
+}
+
+function flush(queryClient: QueryClient, pending: { current: Pending | null }): void {
+  const waiting = pending.current;
   pending.current = null;
-  if (!search) return;
-  const before = queryClient.getQueryData<MeResponse>(meQuery.queryKey);
-  const user = before?.user;
-  if (!before || !user?.remember_search || sameSearch(user.saved_search, search)) return;
-  queryClient.setQueryData<MeResponse>(meQuery.queryKey, { ...before, user: { ...user, saved_search: search } });
+  if (!waiting) return;
+  const { userId, search } = waiting;
+  const user = queryClient.getQueryData(meQuery.queryKey)?.user;
+  if (user?.id !== userId || !user.remember_search || sameSearch(user.saved_search, search)) return;
+  patchMe(queryClient, userId, { saved_search: search });
   // Remembering is a convenience: a failure is not worth a message for every filter tick.
   unwrap(
     api.me.searches[':page'].$put({ param: { page: 'search' }, json: { search } }, { init: { keepalive: true } }),

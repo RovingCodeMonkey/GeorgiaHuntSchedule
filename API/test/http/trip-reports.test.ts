@@ -27,7 +27,7 @@ import type {
   TripMessageResponse,
   TripReportResponse,
 } from '../../src/http/rpc.js';
-import { TRIP_USER_HEADER } from '../../src/domain/trip-user.js';
+import { PAGE_USER_HEADER } from '../../src/domain/page-user.js';
 import { openDatabase } from '../../src/infra/db/index.js';
 import { openSqlite } from '../../src/infra/db/sqlite/client.js';
 import { outbox, tripDue, tripPhotos } from '../../src/infra/db/sqlite/schema.js';
@@ -68,7 +68,7 @@ describe('trip message reports and moderation', () => {
   const rawReq = (who: Person, url: string, init: RequestInit) => {
     const headers = new Headers(init.headers);
     headers.set('cookie', who.cookie);
-    if (!headers.has(TRIP_USER_HEADER)) headers.set(TRIP_USER_HEADER, who.userId);
+    if (!headers.has(PAGE_USER_HEADER)) headers.set(PAGE_USER_HEADER, who.userId);
     return ctx.app.request(`http://localhost:3000${url}`, { ...init, headers });
   };
   const sendMsg = async (

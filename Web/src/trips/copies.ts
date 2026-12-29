@@ -140,6 +140,8 @@ export async function keepCopies(
     try {
       const trip =
         cached?.rev === newest ? cached : await queryClient.query({ ...tripQuery(queryClient, id), staleTime: 0 });
+      // Someone else is signed in by now, and is on it too: theirs is never kept under this user's name.
+      if (trip.me.user.id !== user.id) break;
       await saveTrip(await withParts(queryClient, user, trip));
     } catch {
       // No signal, or no longer on it: the next answer of `/api/me` settles it.

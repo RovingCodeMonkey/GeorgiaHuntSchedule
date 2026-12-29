@@ -5,9 +5,9 @@
 import { notifications } from '@mantine/notifications';
 import { useQuery, useQueryClient, type Query, type QueryClient, type UseQueryResult } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
-import { api, ApiError, unwrap, type AnimalIconKey } from '../api/client';
-import { ME_KEY } from '../api/pageUser';
-import { meQuery, useMe, type MeResponse } from '../auth/session';
+import { api, errorText, unwrap, type AnimalIconKey } from '../api/client';
+import { ME_KEY, samePageUser } from '../api/pageUser';
+import { meQuery, patchMe, useMe, type MeResponse } from '../auth/session';
 import { dropFriendQueries, HUNT_INVITES_KEY } from '../friends/useFriends';
 import { resetCalendarFriends } from '../state/calendarFriends';
 import { useUiStore } from '../state/ui';
@@ -247,7 +247,9 @@ async function writeMarks(
   writes: readonly MarkWrite[],
   undoable: boolean,
 ): Promise<boolean> {
+  const stillTheirs = samePageUser();
   await queryClient.cancelQueries({ queryKey: MARKS_KEY });
+  if (!stillTheirs()) return false;
   const before = queryClient.getQueryData<readonly HuntMarkDto[]>(MARKS_KEY);
   const ids = new Set(writes.map((w) => w.hunt.id));
   const previous = new Map((before ?? []).filter((m) => ids.has(m.hunt_id)).map((m) => [m.hunt_id, m]));
@@ -274,6 +276,8 @@ async function writeMarks(
         return unwrap(api.me.marks[':huntId'].$put({ param, json }));
       }),
     );
+    // Saved for them; the marks on the page are someone else's by now.
+    if (!stillTheirs()) return true;
     const stored = saved.filter((m): m is HuntMarkDto => m !== null);
     queryClient.setQueryData<readonly HuntMarkDto[]>(MARKS_KEY, (now) => [
       ...stored,
@@ -299,6 +303,8 @@ async function writeMarks(
     );
     if (undoable && hidden.length > 0) {
       showIgnoredToast(hidden.length, () => {
+        // The toast outlives the user: these marks are never the next one's to get back.
+        if (!stillTheirs()) return;
         const back = hidden.map((w) => {
           const was = previous.get(w.hunt.id) ?? null;
           return { hunt: w.hunt, status: was?.status ?? null, days: markDays(was) };
@@ -308,9 +314,11 @@ async function writeMarks(
     }
     return true;
   } catch (err) {
-    queryClient.setQueryData(MARKS_KEY, before);
-    if (writes.length > 1) void queryClient.invalidateQueries({ queryKey: MARKS_KEY });
-    notifications.show({ color: 'red', message: errorText(err, 'Could not save your mark. Try again.') });
+    if (stillTheirs()) {
+      queryClient.setQueryData(MARKS_KEY, before);
+      if (writes.length > 1) void queryClient.invalidateQueries({ queryKey: MARKS_KEY });
+    }
+    notifications.show({ color: 'red', message: errorText(err, 'Could not save your mark. Try again.', 'CONFLICT') });
     return false;
   }
 }
@@ -320,15 +328,14 @@ export function useSetShowMarks(): (show: readonly MarkView[]) => Promise<void> 
   const queryClient = useQueryClient();
   return useCallback(
     async (show) => {
-      const before = queryClient.getQueryData<MeResponse>(meQuery.queryKey);
-      const user = before?.user;
-      if (!before || !user) return;
+      const user = queryClient.getQueryData(meQuery.queryKey)?.user;
+      if (!user) return;
       const next = sortShowMarks(show);
-      queryClient.setQueryData<MeResponse>(meQuery.queryKey, { ...before, user: { ...user, show_marks: next } });
+      patchMe(queryClient, user.id, { show_marks: next });
       try {
         await unwrap(api.me.settings.$put({ json: { show_marks: next } }));
       } catch (err) {
-        queryClient.setQueryData(meQuery.queryKey, before);
+        patchMe(queryClient, user.id, { show_marks: user.show_marks });
         notifications.show({ color: 'red', message: errorText(err, 'Could not save that choice. Try again.') });
       }
     },
@@ -393,9 +400,4 @@ function optimisticMark(
     start_date: hunt.start_date,
     end_date: hunt.end_date,
   };
-}
-
-/** Our own plain messages for a lost connection or the marks cap; a fixed sentence otherwise. */
-function errorText(err: unknown, fallback: string): string {
-  return err instanceof ApiError && (err.code === 'NETWORK' || err.code === 'CONFLICT') ? err.message : fallback;
 }

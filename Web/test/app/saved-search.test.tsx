@@ -1,5 +1,5 @@
 import type { MeUser, SavedSearch } from '@ga-hunts/api/rpc';
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
@@ -169,6 +169,20 @@ describe('remembering the search', () => {
     await waitFor(() => {
       expect(saves).toEqual([{ search: { animal: ['Bear'] } }]);
     });
+  });
+
+  it('never saves it for someone who signs in while it waits', async () => {
+    const sam = signedIn();
+    const queryClient = createQueryClient({ retry: false });
+    render(<App router={createAppRouter('/hunt/georgia')} queryClient={queryClient} />);
+    await pickAnimal('Bear');
+    const next = signedIn({ ...sam, id: 'u2' });
+    act(() => {
+      queryClient.setQueryData(['me'], { config: INVITE_CONFIG, user: next });
+    });
+    await pause(SAVE_DELAY_MS + 300);
+    expect(saves).toEqual([]);
+    expect(queryClient.getQueryData(['me'])).toMatchObject({ user: { id: 'u2', saved_search: null } });
   });
 
   it('never saves a link only opened', async () => {

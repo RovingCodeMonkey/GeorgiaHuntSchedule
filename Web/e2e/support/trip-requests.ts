@@ -1,5 +1,5 @@
 import type { APIRequestContext, APIResponse, Page } from '@playwright/test';
-import { TRIP_USER_HEADER } from '@ga-hunts/api/trip-user';
+import { PAGE_USER_HEADER } from '@ga-hunts/api/page-user';
 
 type Options = NonNullable<Parameters<APIRequestContext['post']>[1]>;
 type Send = (path: string, options?: Options) => Promise<APIResponse>;
@@ -26,7 +26,7 @@ export function tripRequest(page: Page): Record<'post' | 'put' | 'patch' | 'dele
       users.set(page, user);
       return page.request[method](path, {
         ...options,
-        headers: { ...options.headers, [TRIP_USER_HEADER]: await user },
+        headers: { ...options.headers, [PAGE_USER_HEADER]: await user },
       });
     };
   return { post: send('post'), put: send('put'), patch: send('patch'), delete: send('delete') };

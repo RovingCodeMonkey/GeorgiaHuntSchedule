@@ -3,7 +3,7 @@ import { IconDownload } from '@tabler/icons-react';
 import { useEffect, useMemo, useRef, useState, type JSX } from 'react';
 import { PHOTO_ZIP_CHUNK_SIZE } from '@ga-hunts/api/photos';
 import type { TripPhotoListItemDto, TripPhotosResponse } from '@ga-hunts/api/rpc';
-import { tripFetch } from '../../api/client';
+import { pageFetch } from '../../api/client';
 
 export function SavePhotosModal({
   tripId,
@@ -34,7 +34,7 @@ export function SavePhotosModal({
       setLoading(true);
       setError(null);
     });
-    void tripFetch(`/api/trips/${String(tripId)}/photos`, { signal: controller.signal })
+    void pageFetch(`/api/trips/${String(tripId)}/photos`, { signal: controller.signal })
       .then(async (res) => {
         if (!res.ok) throw new Error('Could not load photos');
         return (await res.json()) as TripPhotosResponse;

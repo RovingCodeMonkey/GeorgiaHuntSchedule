@@ -44,10 +44,24 @@ export interface AuthErrorLike {
   readonly code?: string | undefined;
   readonly message?: string | undefined;
   readonly status?: number | undefined;
+  /** Our own refusals come as every other answer of the site's does (`ErrorBody`), not as Better Auth's. */
+  readonly error?: unknown;
 }
 
-export function authErrorMessage(error: AuthErrorLike | null | undefined): string {
-  if (!error) return FALLBACK;
+/** The code and message of an error, whichever of the two shapes it has. */
+function flat(error: AuthErrorLike): AuthErrorLike {
+  const own = error.error;
+  if (typeof own !== 'object' || own === null) return error;
+  const text = (key: 'code' | 'message'): string | undefined => {
+    const value = (own as Readonly<Record<string, unknown>>)[key];
+    return typeof value === 'string' ? value : undefined;
+  };
+  return { code: text('code'), message: text('message'), status: error.status };
+}
+
+export function authErrorMessage(answer: AuthErrorLike | null | undefined): string {
+  if (!answer) return FALLBACK;
+  const error = flat(answer);
   // 429s whose own message says more than "wait a minute".
   if (error.code === 'TOO_MANY_CODES' || error.code === 'ACCOUNT_TEMPORARILY_LOCKED') {
     return MESSAGES[error.code] ?? RATE_LIMITED;
