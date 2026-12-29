@@ -1,5 +1,5 @@
 import { zValidator } from '@hono/zod-validator';
-import { Hono } from 'hono';
+import { Hono, type Context } from 'hono';
 import { AuditQuerySchema } from '../../../domain/admin.js';
 import type { AuditEntry, SeasonStats } from '../../../domain/stores.js';
 import { bodyAndTimeout } from '../../middleware/api-defaults.js';
@@ -49,7 +49,7 @@ export const adminRoutes = new Hono<AppEnv>()
   .use('*', rateLimit({ ...ADMIN_WRITE_LIMIT, skip: isRead }))
   // Room for booklet PDFs and area shapes, and time for a throttled fetch from DNR. After `requireStaff`: a body sent without
   // its length is read into memory here.
-  .use('*', (c, next) => {
+  .use('*', (c: Context<AppEnv>, next) => {
     const { maxUploadBytes, requestTimeoutMs } = c.var.deps.config;
     return bodyAndTimeout(maxUploadBytes, requestTimeoutMs)(c, next);
   })

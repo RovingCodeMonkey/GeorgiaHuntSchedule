@@ -908,10 +908,10 @@ function importSeasonTx(tx: SqliteTx, input: SeasonImport): ImportSummary {
       huntId = before.id;
       // An open staff edit form must see the change (409), so the version moves only with the values.
       const version = sameValues(changeOf(before), change) ? before.version : before.version + 1;
-      write.update.run({ ...row, version, id: huntId });
+      write.update(huntId, { ...row, version });
       rowsUpdated++;
     } else {
-      huntId = write.insert.get({ ...row, version: 1 }).id;
+      huntId = write.insert({ ...row, version: 1 });
       rowsInserted++;
     }
     links.push({ huntId, change, ids });
@@ -934,8 +934,13 @@ function importSeasonTx(tx: SqliteTx, input: SeasonImport): ImportSummary {
   return { importId, seasonStartYear, rowsInserted, rowsReplaced, rowsUpdated, rowsKept };
 }
 
+type ImportedRow = HuntColumns & Pick<typeof hunts.$inferSelect, 'importId' | 'seasonStartYear' | 'origin' | 'version'>;
+
 /** The statements an import repeats for each of its thousands of rows, built and compiled once. */
-function importWriter(tx: SqliteTx) {
+function importWriter(tx: SqliteTx): {
+  readonly insert: (row: ImportedRow) => number;
+  readonly update: (id: number, row: ImportedRow) => void;
+} {
   const given = (name: string): SQL => sql`${sql.placeholder(name)}`;
   const row = {
     importId: given('importId'),
@@ -953,14 +958,18 @@ function importWriter(tx: SqliteTx) {
     sourceText: given('sourceText'),
     origin: given('origin'),
     version: given('version'),
-  } satisfies Record<keyof HuntColumns | 'importId' | 'seasonStartYear' | 'origin' | 'version', SQL>;
+  } satisfies Record<keyof ImportedRow, SQL>;
+  const insert = tx.insert(hunts).values(row).returning({ id: hunts.id }).prepare();
+  const update = tx
+    .update(hunts)
+    .set(row)
+    .where(eq(hunts.id, given('id')))
+    .prepare();
   return {
-    insert: tx.insert(hunts).values(row).returning({ id: hunts.id }).prepare(),
-    update: tx
-      .update(hunts)
-      .set(row)
-      .where(eq(hunts.id, given('id')))
-      .prepare(),
+    insert: (values) => insert.get({ ...values }).id,
+    update: (id, values) => {
+      update.run({ ...values, id });
+    },
   };
 }
 

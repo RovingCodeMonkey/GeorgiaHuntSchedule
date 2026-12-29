@@ -49,7 +49,7 @@ test('staff import a booklet in the background: refused by the checks, then forc
   // One small area is no whole booklet, so nothing is stored. A job starts a thread of its own, which takes seconds.
   const jobs = page.getByRole('article', { name: `Import of ${file}` });
   await expect(jobs.getByText('Verification failed, so the booklet was not imported')).toBeVisible({ timeout: 45_000 });
-  await expect(page.getByRole('cell', { name: file })).toHaveCount(0);
+  await expect(page.getByRole('cell', { name: file, exact: true })).toHaveCount(0);
 
   await page.getByRole('checkbox', { name: /^Import even if verification fails/ }).check();
   await page.getByRole('button', { name: 'Import', exact: true }).click();
@@ -58,7 +58,7 @@ test('staff import a booklet in the background: refused by the checks, then forc
   await page.goto('/admin/audit');
   await page.goto('/admin/imports');
   await expect(jobs.getByText(`Booklet ${String(year)}–${String(year + 1)} imported`)).toBeVisible({ timeout: 45_000 });
-  await expect(page.getByRole('cell', { name: file })).toBeVisible(); // the history
+  await expect(page.getByRole('cell', { name: file, exact: true })).toBeVisible(); // the history
   if (!phone) await page.screenshot({ path: 'test-results/admin-imports-desktop.png', fullPage: true });
 
   const link = await jobs.getByRole('link', { name: 'Download the rows (CSV)' }).getAttribute('href');
