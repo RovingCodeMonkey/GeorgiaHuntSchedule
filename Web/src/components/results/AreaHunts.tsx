@@ -8,6 +8,7 @@ import { useMarkLookup } from '../../marks/useMarks';
 import { areaHuntsBody } from '../../search/areas';
 import { dateRangeLabel, huntTitle } from '../../search/format';
 import type { ApiSearchBody } from '../../search/request';
+import { BookletButton } from '../booklet/BookletButton';
 import { CorpsLine } from '../corps/CorpsProject';
 import { FriendBubbles } from '../friends/FriendBubbles';
 import { MarkButton } from '../marks/MarkButton';
@@ -87,6 +88,8 @@ function HuntRow({ hunt, areaName }: { readonly hunt: HuntDto; readonly areaName
         </Text>
         <TagBadges tags={hunt.specifications} />
         {permit && <CorpsLine corps={permit} />}
+        {/* The listing, and "Report a problem" under it, as on a hunt's own card. */}
+        <BookletButton hunt={hunt} variant="link" />
       </Stack>
       {marks.canMark && (
         <Group gap="xs" wrap="nowrap" className={classes.actions}>

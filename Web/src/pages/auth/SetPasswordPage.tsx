@@ -1,12 +1,13 @@
-import { Alert, Anchor, Button, Divider, Group, Loader, Stack, Text } from '@mantine/core';
+import { Alert, Button, Divider, Group, Loader, Stack, Text } from '@mantine/core';
 import { schemaResolver, useForm } from '@mantine/form';
 import { IconAlertCircle } from '@tabler/icons-react';
-import { getRouteApi, Link, useNavigate } from '@tanstack/react-router';
+import { getRouteApi, useNavigate } from '@tanstack/react-router';
 import { useMemo, useState, type JSX } from 'react';
 import { authClient } from '../../auth/client';
 import { authErrorMessage } from '../../auth/messages';
 import { useMe } from '../../auth/session';
 import { newPasswordSchema, type NewPasswordValues } from '../../auth/password';
+import { AnchorLink } from '../../components/AnchorLink';
 import { NewPasswordFields } from '../../components/auth/NewPasswordFields';
 import { SocialButtons } from '../../components/auth/SocialButtons';
 import { QueryErrorAlert } from '../../components/QueryErrorAlert';
@@ -47,7 +48,14 @@ function SetPassword({ token, invite }: { readonly token: string | undefined; re
       <AuthLayout title={title}>
         <Alert color="red" icon={<IconAlertCircle size={18} />}>
           This link is incomplete. Open it again from your email, or{' '}
-          {invite ? 'ask an administrator for a new invitation' : <Link to="/forgot-password">ask for a new one</Link>}.
+          {invite ? (
+            'ask an administrator for a new invitation'
+          ) : (
+            <AnchorLink to="/forgot-password" inherit underline="always">
+              ask for a new one
+            </AnchorLink>
+          )}
+          .
         </Alert>
       </AuthLayout>
     );
@@ -100,9 +108,9 @@ function SetPassword({ token, invite }: { readonly token: string | undefined; re
         <Alert color="red" icon={<IconAlertCircle size={18} />} role="alert">
           {error}{' '}
           {!invite && (
-            <Anchor component={Link} to="/forgot-password" inherit underline="always">
+            <AnchorLink to="/forgot-password" inherit underline="always">
               Ask for a new link
-            </Anchor>
+            </AnchorLink>
           )}
         </Alert>
       )}

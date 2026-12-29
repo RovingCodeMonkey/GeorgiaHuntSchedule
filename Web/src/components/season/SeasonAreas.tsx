@@ -165,10 +165,7 @@ function LineName({
   readonly line: SeasonLine;
   readonly severalAnimals: boolean;
 }): JSX.Element | null {
-  const name = [
-    ...(severalAnimals ? [line.animal] : []),
-    ...(line.weapon === null ? [] : [line.weapon]),
-  ].join(' · ');
+  const name = [...(severalAnimals ? [line.animal] : []), ...(line.weapon === null ? [] : [line.weapon])].join(' · ');
   if (name === '') return null;
   return (
     <Text size="xs" c="dimmed">

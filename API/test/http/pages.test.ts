@@ -383,7 +383,10 @@ describe('the About, Privacy and Terms pages', () => {
       canonical: `${SITE}/about`,
       h1: 'About this site',
     });
-    expect(headOf(await html('/privacy'))).toMatchObject({ canonical: `${SITE}/privacy`, h1: 'Privacy' });
+    const privacy = await html('/privacy');
+    expect(headOf(privacy)).toMatchObject({ canonical: `${SITE}/privacy`, h1: 'Privacy' });
+    expect(privacy).toContain('<a href="/about">About this site</a>');
+    expect(privacy).toContain('<a href="/terms">Terms</a>');
     const terms = await html('/terms');
     expect(headOf(terms)).toMatchObject({ canonical: `${SITE}/terms`, h1: 'Terms' });
     expect(terms).toContain('<a href="/privacy">privacy page</a>');

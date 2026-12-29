@@ -1,38 +1,79 @@
-import { Alert, Anchor, Button, Stack, Text, TextInput } from '@mantine/core';
+import type { AuthPublicConfig } from '@ga-hunts/api/rpc';
+import { Alert, Anchor, Button, Divider, Group, Loader, Stack, Text, TextInput } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { schemaResolver, useForm } from '@mantine/form';
 import { IconAlertCircle, IconMailCheck } from '@tabler/icons-react';
-import { Link } from '@tanstack/react-router';
+import { getRouteApi, Navigate } from '@tanstack/react-router';
 import { useMemo, useState, type JSX } from 'react';
 import { z } from 'zod';
+import { isPausedWithoutData } from '../../api/queryState';
 import { authClient } from '../../auth/client';
 import { AnchorLink } from '../../components/AnchorLink';
 import { authErrorMessage } from '../../auth/messages';
-import { CONFIRMED_PATH } from '../../auth/redirect';
+import { CONFIRMED_PATH, safeRedirect } from '../../auth/redirect';
 import { useMe } from '../../auth/session';
 import { userNameSchema } from '../../auth/userName';
 import { newPasswordSchema } from '../../auth/password';
 import { NewPasswordFields } from '../../components/auth/NewPasswordFields';
 import { SocialButtons } from '../../components/auth/SocialButtons';
+import { OfflineUnavailableState } from '../../components/OfflineUnavailableState';
 import { QueryErrorAlert } from '../../components/QueryErrorAlert';
 import { countUse } from '../../stats/count';
 import { useStatsUrl } from '../../stats/useCountPage';
 import { AuthLayout } from './AuthLayout';
 
+const route = getRouteApi('/register');
+
 /**
- * Self-registration. The route only opens when the server's SIGNUP_MODE is "open" or "approval";
- * the server refuses sign-ups in invite mode whatever this page does.
+ * Self-registration, while the server's SIGNUP_MODE is "open" or "approval"; else it leads to sign-in. The server
+ * refuses sign-ups in invite mode whatever this page does.
  */
 export function RegisterPage(): JSX.Element {
   const me = useMe();
   useStatsUrl();
+  const { redirect } = route.useSearch();
+  const retry = (): void => {
+    void me.refetch();
+  };
+  if (isPausedWithoutData(me)) {
+    return (
+      <AuthLayout title="Create an account">
+        <OfflineUnavailableState onRetry={retry} />
+      </AuthLayout>
+    );
+  }
+  if (me.error) {
+    return (
+      <AuthLayout title="Create an account">
+        <QueryErrorAlert title="Could not check sign-in status" error={me.error} onRetry={retry} />
+      </AuthLayout>
+    );
+  }
   const config = me.data?.config;
-  const minLength = config?.minPasswordLength ?? 15;
+  if (config === undefined) {
+    return (
+      <AuthLayout title="Create an account">
+        <Group justify="center">
+          <Loader size="sm" role="status" aria-label="Loading" />
+        </Group>
+      </AuthLayout>
+    );
+  }
+  if (!config.enabled || config.signupMode === 'invite') return <Navigate to="/login" search={{ redirect }} replace />;
+  return <RegisterForm config={config} redirect={redirect} />;
+}
+
+function RegisterForm({
+  config,
+  redirect,
+}: {
+  readonly config: AuthPublicConfig;
+  /** Where the user was heading, as the address has it. */
+  readonly redirect: string | undefined;
+}): JSX.Element {
+  const minLength = config.minPasswordLength;
   const schema = useMemo(
-    () =>
-      z
-        .object({ name: userNameSchema, email: z.email('Enter your email') })
-        .and(newPasswordSchema(minLength)),
+    () => z.object({ name: userNameSchema, email: z.email('Enter your email') }).and(newPasswordSchema(minLength)),
     [minLength],
   );
   const form = useForm({
@@ -43,7 +84,7 @@ export function RegisterPage(): JSX.Element {
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const approval = config?.signupMode === 'approval';
+  const approval = config.signupMode === 'approval';
 
   const submit = async (values: { name: string; email: string; password: string }): Promise<void> => {
     setBusy(true);
@@ -111,19 +152,6 @@ export function RegisterPage(): JSX.Element {
       </AuthLayout>
     );
   }
-  if (me.error) {
-    return (
-      <AuthLayout title="Create an account">
-        <QueryErrorAlert
-          title="Could not check sign-in status"
-          error={me.error}
-          onRetry={() => {
-            void me.refetch();
-          }}
-        />
-      </AuthLayout>
-    );
-  }
 
   return (
     <AuthLayout
@@ -135,7 +163,12 @@ export function RegisterPage(): JSX.Element {
           {error}
         </Alert>
       )}
-      {config && <SocialButtons config={config} callbackPath="/account" onError={setError} />}
+      {(config.providers.includes('google') || config.providers.includes('microsoft')) && (
+        <>
+          <SocialButtons config={config} callbackPath={safeRedirect(redirect, '/account')} onError={setError} />
+          <Divider label="or with your email" labelPosition="center" />
+        </>
+      )}
       <form onSubmit={form.onSubmit((v) => void submit(v))}>
         <Stack gap="sm">
           <TextInput label="Name" autoComplete="name" required key={form.key('name')} {...form.getInputProps('name')} />
@@ -166,9 +199,9 @@ export function RegisterPage(): JSX.Element {
       </form>
       <Text size="sm" ta="center">
         Already have an account?{' '}
-        <Anchor component={Link} to="/login" underline="always">
+        <AnchorLink to="/login" search={{ redirect }} underline="always">
           Sign in
-        </Anchor>
+        </AnchorLink>
       </Text>
     </AuthLayout>
   );

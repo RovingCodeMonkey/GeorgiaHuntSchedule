@@ -3,7 +3,9 @@ import '@mantine/core/styles/RadioCard.layer.css';
 import '@mantine/core/styles/RadioIndicator.layer.css';
 import { Alert, Button, Container, List, Paper, Radio, Stack, Text, Title } from '@mantine/core';
 import { IconAlertTriangle, IconRobot } from '@tabler/icons-react';
-import { useState, type JSX } from 'react';
+import { useRouter } from '@tanstack/react-router';
+import { useMemo, useState, type JSX } from 'react';
+import { AnchorLink } from '../components/AnchorLink';
 import { PageShell } from '../components/layout/PageShell';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
@@ -39,19 +41,72 @@ function buildSignedOAuthQuery(search: string): string | null {
   return out.toString();
 }
 
+interface LinkRequest {
+  readonly clientId: string;
+  readonly oauthQuery: string;
+  /** When its signature stops counting (ms since 1970); null when it doesn't say. */
+  readonly expiresAt: number | null;
+}
+
+/** What the assistant asked for; null when the address lacks a part that the server would refuse it without. */
+function linkRequest(search: string): LinkRequest | null {
+  const oauthQuery = buildSignedOAuthQuery(search);
+  if (oauthQuery === null) return null;
+  // Read from the signed part only: anyone can add a client of their own beside it.
+  const signed = new URLSearchParams(oauthQuery);
+  const clientId = signed.get('client_id') ?? '';
+  if (clientId === '') return null;
+  const exp = Number(signed.get('exp') ?? '');
+  return { clientId, oauthQuery, expiresAt: exp > 0 ? exp * 1000 : null };
+}
+
+const isExpired = ({ expiresAt }: LinkRequest): boolean => expiresAt !== null && expiresAt <= Date.now();
+
 /**
- * OAuth 2.1 consent page (`/link-assistant`, Mockup 4).
- * Identifies the assistant by the host of its `client_id` URL (never its self-claimed name),
- * warns for localhost clients, and pre-selects neither choice.
+ * OAuth 2.1 consent page (`/link-assistant`, Mockup 4): the form, or where to start again when the address holds no
+ * request that the server would still take.
  */
 export function LinkAssistantPage(): JSX.Element {
   useDocumentTitle('Link an AI assistant');
-  const search = typeof window !== 'undefined' ? window.location.search : '';
-  const params = new URLSearchParams(search);
-  const clientId = params.get('client_id') ?? '';
-  const oauthQuery = buildSignedOAuthQuery(search);
-  const { host, isLocalhost } = parseAssistantHost(clientId);
+  // The address as it arrived. The router's own `searchStr` writes the repeated `ba_param` as one list, which would no
+  // longer match the signature.
+  const { search } = useRouter().history.location;
+  const request = useMemo(() => linkRequest(search), [search]);
+  const [arrivedLate] = useState(() => request !== null && isExpired(request));
+  return (
+    <PageShell>
+      <Container size="sm" px={0}>
+        <Stack gap="lg" py="md">
+          {request === null || arrivedLate ? (
+            <>
+              <Title order={1} size="h2">
+                Link an AI assistant
+              </Title>
+              <Alert color="orange" icon={<IconAlertTriangle size={18} />}>
+                {request === null
+                  ? 'This link is incomplete, so there is nothing to approve here.'
+                  : 'This request to link has expired.'}{' '}
+                Start the connection again from your AI assistant.
+              </Alert>
+              <AnchorLink to="/ai-assistant" w="fit-content">
+                How to connect an assistant
+              </AnchorLink>
+            </>
+          ) : (
+            <LinkForm request={request} />
+          )}
+        </Stack>
+      </Container>
+    </PageShell>
+  );
+}
 
+/**
+ * Identifies the assistant by the host of its `client_id` URL (never its self-claimed name), warns for localhost
+ * clients, and pre-selects neither choice.
+ */
+function LinkForm({ request }: { readonly request: LinkRequest }): JSX.Element {
+  const { host, isLocalhost } = parseAssistantHost(request.clientId);
   const [choice, setChoice] = useState<LinkChoice | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -61,8 +116,8 @@ export function LinkAssistantPage(): JSX.Element {
       setError('Choose how you want to review plans before continuing.');
       return;
     }
-    if (!oauthQuery) {
-      setError('This linking request is missing its signature or has expired. Start again from your assistant.');
+    if (isExpired(request)) {
+      setError('This request to link has expired. Start the connection again from your AI assistant.');
       return;
     }
     setBusy(true);
@@ -75,7 +130,7 @@ export function LinkAssistantPage(): JSX.Element {
         credentials: 'same-origin',
         body: JSON.stringify({
           accept,
-          oauth_query: oauthQuery,
+          oauth_query: request.oauthQuery,
         }),
       });
       if (!res.ok) {
@@ -97,99 +152,84 @@ export function LinkAssistantPage(): JSX.Element {
   };
 
   return (
-    <PageShell>
-      <Container size="sm" px={0}>
-        <Stack gap="lg" py="md">
-          <Stack gap={4}>
-            <Title order={1} size="h2">
-              Link an AI assistant
-            </Title>
-            <Text size="sm" c="dimmed">
-              <strong>{host}</strong> is asking to connect to your account. Always check the host name above—it comes
-              from the assistant’s verified address.
-            </Text>
-          </Stack>
+    <>
+      <Stack gap={4}>
+        <Title order={1} size="h2">
+          Link an AI assistant
+        </Title>
+        <Text size="sm" c="dimmed">
+          <strong>{host}</strong> is asking to connect to your account. Always check the host name above—it comes from
+          the assistant’s verified address.
+        </Text>
+      </Stack>
 
-          {!clientId && (
-            <Alert color="orange" icon={<IconAlertTriangle size={18} />}>
-              No assistant was specified in this link. Start the connection from your AI assistant instead.
-            </Alert>
-          )}
+      {isLocalhost && (
+        <Alert color="orange" icon={<IconAlertTriangle size={18} />} title="App on your own computer">
+          This request comes from a local address ({host}). Only link it if you started this assistant yourself.
+        </Alert>
+      )}
 
-          {isLocalhost && (
-            <Alert color="orange" icon={<IconAlertTriangle size={18} />} title="App on your own computer">
-              This request comes from a local address ({host}). Only link it if you started this assistant yourself.
-            </Alert>
-          )}
+      <Radio.Group
+        label="How do you want to review and save hunt plans?"
+        value={choice ?? ''}
+        onChange={(val) => {
+          setChoice(val as LinkChoice);
+          setError(null);
+        }}
+      >
+        <Stack gap="sm" mt="xs">
+          <Paper withBorder p="md" radius="md">
+            <Radio
+              value="review-on-site"
+              label="I review each plan on this site"
+              description="Ends linking and shares nothing from your account. The assistant will give you review links to open here instead."
+            />
+          </Paper>
 
-          <Radio.Group
-            label="How do you want to review and save hunt plans?"
-            value={choice ?? ''}
-            onChange={(val) => {
-              setChoice(val as LinkChoice);
-              setError(null);
-            }}
-          >
-            <Stack gap="sm" mt="xs">
-              <Paper withBorder p="md" radius="md">
-                <Radio
-                  value="review-on-site"
-                  label="I review each plan on this site"
-                  description="Ends linking and shares nothing from your account. The assistant will give you review links to open here instead."
-                />
-              </Paper>
-
-              <Paper withBorder p="md" radius="md">
-                <Stack gap="sm">
-                  <Radio
-                    value="approve-in-chat"
-                    label="I approve plans in the chat"
-                    description="Lets this assistant read your saved hunts and free dates, and show plan cards you can approve."
-                  />
-                  {choice === 'approve-in-chat' && (
-                    <Stack gap="xs" pl="xl">
-                      <Text size="sm" fw={600}>
-                        What {host} can do:
-                      </Text>
-                      <List size="sm" spacing={4}>
-                        <List.Item>Read your Going and Interested hunts</List.Item>
-                        <List.Item>Read your marked free dates (so plans fit your calendar)</List.Item>
-                        <List.Item>Show a plan card with an Approve button to add or update hunts</List.Item>
-                      </List>
-                      <Text size="sm" fw={600} mt={4}>
-                        What {host} cannot do:
-                      </Text>
-                      <List size="sm" spacing={4}>
-                        <List.Item>Remove hunts or change your free dates</List.Item>
-                        <List.Item>See your email, phone number, friends, Ignored hunts, or trips</List.Item>
-                        <List.Item>Use your admin permissions or change account settings</List.Item>
-                      </List>
-                      <Text size="xs" c="dimmed">
-                        You can unlink this assistant or undo its changes anytime on your Account page.
-                      </Text>
-                    </Stack>
-                  )}
+          <Paper withBorder p="md" radius="md">
+            <Stack gap="sm">
+              <Radio
+                value="approve-in-chat"
+                label="I approve plans in the chat"
+                description="Lets this assistant read your saved hunts and free dates, and show plan cards you can approve."
+              />
+              {choice === 'approve-in-chat' && (
+                <Stack gap="xs" pl="xl">
+                  <Text size="sm" fw={600}>
+                    What {host} can do:
+                  </Text>
+                  <List size="sm" spacing={4}>
+                    <List.Item>Read your Going and Interested hunts</List.Item>
+                    <List.Item>Read your marked free dates (so plans fit your calendar)</List.Item>
+                    <List.Item>Show a plan card with an Approve button to add or update hunts</List.Item>
+                  </List>
+                  <Text size="sm" fw={600} mt={4}>
+                    What {host} cannot do:
+                  </Text>
+                  <List size="sm" spacing={4}>
+                    <List.Item>Remove hunts or change your free dates</List.Item>
+                    <List.Item>See your email, phone number, friends, Ignored hunts, or trips</List.Item>
+                    <List.Item>Use your admin permissions or change account settings</List.Item>
+                  </List>
+                  <Text size="xs" c="dimmed">
+                    You can unlink this assistant or undo its changes anytime on your Account page.
+                  </Text>
                 </Stack>
-              </Paper>
+              )}
             </Stack>
-          </Radio.Group>
-
-          {error && (
-            <Alert color="red" role="alert">
-              {error}
-            </Alert>
-          )}
-
-          <Button
-            leftSection={<IconRobot size={16} />}
-            loading={busy}
-            disabled={!clientId}
-            onClick={() => void submit()}
-          >
-            Continue
-          </Button>
+          </Paper>
         </Stack>
-      </Container>
-    </PageShell>
+      </Radio.Group>
+
+      {error && (
+        <Alert color="red" role="alert">
+          {error}
+        </Alert>
+      )}
+
+      <Button leftSection={<IconRobot size={16} />} loading={busy} onClick={() => void submit()}>
+        Continue
+      </Button>
+    </>
   );
 }

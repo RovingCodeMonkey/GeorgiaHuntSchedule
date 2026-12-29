@@ -1,11 +1,11 @@
-import { Alert, Anchor, Button, Stack, Text, TextInput } from '@mantine/core';
+import { Alert, Button, Stack, Text, TextInput } from '@mantine/core';
 import { schemaResolver, useForm } from '@mantine/form';
 import { IconAlertCircle, IconMailCheck } from '@tabler/icons-react';
-import { Link } from '@tanstack/react-router';
 import { useState, type JSX } from 'react';
 import { z } from 'zod';
 import { authClient } from '../../auth/client';
 import { authErrorMessage } from '../../auth/messages';
+import { AnchorLink } from '../../components/AnchorLink';
 import { AuthLayout } from './AuthLayout';
 
 const schema = z.object({ email: z.email('Enter your email address') });
@@ -37,9 +37,9 @@ export function ForgotPasswordPage(): JSX.Element {
           If there is an account for {sentTo}, we’ve sent it a link to choose a new password. The link works once and
           expires in 1 hour.
         </Alert>
-        <Anchor component={Link} to="/login" size="sm">
+        <AnchorLink to="/login" size="sm">
           Back to sign in
-        </Anchor>
+        </AnchorLink>
       </AuthLayout>
     );
   }
@@ -67,9 +67,7 @@ export function ForgotPasswordPage(): JSX.Element {
         </Stack>
       </form>
       <Text size="sm">
-        <Anchor component={Link} to="/login">
-          Back to sign in
-        </Anchor>
+        <AnchorLink to="/login">Back to sign in</AnchorLink>
       </Text>
     </AuthLayout>
   );
