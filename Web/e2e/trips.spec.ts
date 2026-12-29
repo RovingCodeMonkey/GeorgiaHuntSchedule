@@ -936,7 +936,10 @@ test('a page left open changes nothing, and signs nobody out, once someone else 
   browser,
 }, testInfo) => {
   test.setTimeout(300_000);
-  const { kayla, kaylaId, close } = await twoFriends(page, browser, testInfo, '10.0.10');
+  const context = page.context();
+  // An address of its own, as the sign-in limit counts the specs before it.
+  await context.setExtraHTTPHeaders({ 'x-forwarded-for': `10.0.13.${testInfo.project.name === 'phone' ? '1' : '2'}` });
+  const { kayla, kaylaId, close } = await twoFriends(page, browser, testInfo, '10.0.12');
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
   const created = await tripRequest(page).post('/api/trips', {
     ...FRESH,
@@ -951,7 +954,6 @@ test('a page left open changes nothing, and signs nobody out, once someone else 
   expect(joined.ok(), String(joined.status())).toBe(true);
 
   // Sam's page stays open while Kayla signs in on the same browser: its cookies are hers from here on.
-  const context = page.context();
   const sams = await context.cookies();
   await page.goto(`/trips/${String(trip.id)}`);
   await page.getByRole('button', { name: 'Share' }).click();
