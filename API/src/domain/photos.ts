@@ -2,10 +2,10 @@
  * Trip photos: constants, storage port, validation schemas, and a strict bounded streaming JPEG sanitizer.
  * Pure TypeScript (no Node `fs`, canvas, or sharp), shared with the Web as `@ga-hunts/api/photos`.
  *
- * The sanitizer parses JPEG markers before SOS (0xFF 0xDA) using at most ~66 KB of buffer memory, strips all
- * metadata segments (APP1 EXIF/GPS/XMP, APP2–APP15, COM) while preserving only the EXIF Orientation tag (1–8)
- * inside a minimal freshly built 30-byte APP1 block, then streams the entropy-coded scan data straight through
- * while enforcing `maxBytes` and checking for a trailing EOI (0xFF 0xD9).
+ * The sanitizer parses every JPEG marker, also those between the scans of a progressive photo, using at most ~66 KB of
+ * buffer memory. It strips all metadata segments (APP1 EXIF/GPS/XMP, APP2–APP15, COM) and embedded thumbnails while
+ * preserving only the EXIF Orientation tag (2–8) inside a minimal freshly built APP1 block, streams the entropy-coded scan
+ * data straight through, and enforces `maxBytes`, a size in pixels and a trailing EOI (0xFF 0xD9).
  */
 import { z } from 'zod';
 import { AppError } from './errors.js';
@@ -17,6 +17,8 @@ export const MAX_PHOTOS_PER_TRIP = 200;
 export const MAX_PHOTO_UPLOADS_PER_HOUR = 60;
 export const MAX_PHOTO_ALT = 300;
 export const MAX_PHOTO_DIM = 16_000;
+/** Pixels in an uploaded file, about 64 MB once a phone opens it. The site itself sends at most 1600 × 1600. */
+export const MAX_PHOTO_PIXELS = 16_000_000;
 export const PHOTO_FULL_MAX_PX = 1600;
 export const PHOTO_THUMB_MAX_PX = 320;
 export const SAVE_PHOTOS_NOTICE_DAYS = 7;
@@ -76,16 +78,16 @@ export interface PhotoStore {
 // Strict bounded streaming JPEG sanitizer
 // ---------------------------------------------------------------------------
 
-const MAX_PRE_SOS_MARKERS = 256;
-const MAX_SEGMENT_PAYLOAD = 65_535;
+/** In the whole file, without restart markers. */
+const MAX_MARKERS = 256;
+/** Each scan makes a phone go over the whole picture again. Progressive photos have about 10. */
+const MAX_SCANS = 50;
 const MAX_TIFF_ENTRIES = 128;
 const EXIF_HEADER = new Uint8Array([0x45, 0x78, 0x69, 0x66, 0x00, 0x00]); // "Exif\0\0"
+const JFIF_HEADER = new Uint8Array([0x4a, 0x46, 0x49, 0x46, 0x00]); // "JFIF\0"
 
-/** Keep: APP0 (JFIF), DQT, DHT, DRI, and SOF markers (excluding JPG/DHT/DAC). */
-function isKeptSegmentMarker(marker: number): boolean {
-  if (marker === 0xe0 || marker === 0xdb || marker === 0xc4 || marker === 0xdd) return true;
-  return isSofMarker(marker);
-}
+/** DQT, DHT and DRI, which a decoder needs. */
+const isKeptTable = (marker: number): boolean => marker === 0xdb || marker === 0xc4 || marker === 0xdd;
 
 function isSofMarker(marker: number): boolean {
   return (
@@ -96,9 +98,7 @@ function isSofMarker(marker: number): boolean {
   );
 }
 
-function isStandaloneMarker(marker: number): boolean {
-  return marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7);
-}
+const isRestartMarker = (marker: number): boolean => marker >= 0xd0 && marker <= 0xd7;
 
 function startsWithBytes(haystack: Uint8Array, prefix: Uint8Array): boolean {
   if (haystack.length < prefix.length) return false;
@@ -219,40 +219,160 @@ type ParserState =
   | 'len_hi'
   | 'len_lo'
   | 'seg_payload'
-  | 'sos_len_hi'
-  | 'sos_len_lo'
-  | 'sos_payload'
-  | 'scan';
+  /** Entropy-coded data of a scan. */
+  | 'scan'
+  /** A 0xFF inside a scan: a stuffed byte, a restart marker, or the end of the scan. */
+  | 'scan_ff'
+  | 'done';
+
+const invalidPhoto = (): InvalidPhotoError => new InvalidPhotoError('That file isn’t a valid JPEG photo');
+
+/** One segment with its marker and length in front. */
+function frameSegment(marker: number, payload: Uint8Array): Uint8Array {
+  const out = new Uint8Array(payload.length + 4);
+  const len = payload.length + 2;
+  out[0] = 0xff;
+  out[1] = marker;
+  out[2] = len >> 8;
+  out[3] = len & 0xff;
+  out.set(payload, 4);
+  return out;
+}
+
+/**
+ * A JFIF header (14 bytes) without the thumbnail that may follow it: that small picture is of the original photo, so it
+ * could show what an edit took out. Null for anything else in APP0 (such as JFXX, which is only a thumbnail).
+ */
+function jfifWithoutThumbnail(payload: Uint8Array): Uint8Array | null {
+  if (payload.length < 14 || !startsWithBytes(payload, JFIF_HEADER)) return null;
+  const header = payload.slice(0, 14);
+  header[12] = 0;
+  header[13] = 0;
+  return header;
+}
+
+/** Refuses a frame whose size a phone couldn't open (a small file can claim 65,535 × 65,535 pixels). */
+function checkFrame(payload: Uint8Array): void {
+  const height = ((payload[1] ?? 0) << 8) | (payload[2] ?? 0);
+  const width = ((payload[3] ?? 0) << 8) | (payload[4] ?? 0);
+  const components = payload[5] ?? 0;
+  if (components < 1 || components > 4 || payload.length !== 6 + components * 3) throw invalidPhoto();
+  // A height of 0 means "said later" (DNL), which would get past this check.
+  if (height < 1 || width < 1) throw invalidPhoto();
+  if (height > MAX_PHOTO_DIM || width > MAX_PHOTO_DIM || height * width > MAX_PHOTO_PIXELS) {
+    throw new InvalidPhotoError('That photo has too many pixels');
+  }
+}
+
+function checkScanHeader(payload: Uint8Array): void {
+  const components = payload[0] ?? 0;
+  if (components < 1 || components > 4 || payload.length !== 4 + components * 2) throw invalidPhoto();
+}
 
 /**
  * Creates a strict, bounded streaming JPEG sanitizer.
- * Enforces `totalInputBytes <= maxBytes`, verifies SOI/SOF/SOS/EOI, drops APP1–APP15 & COM metadata,
- * and preserves only EXIF Orientation (values 2–8) in a freshly synthesized minimal APP1 segment.
+ * Enforces `totalInputBytes <= maxBytes` and the frame's size in pixels, verifies SOI/SOF/SOS/EOI, drops APP1–APP15, COM
+ * and thumbnails wherever they stand (also between the scans of a progressive photo), and preserves only EXIF Orientation
+ * (values 2–8) in a freshly synthesized minimal APP1 segment.
  */
 export function createJpegSanitizer(maxBytes: number): JpegSanitizer {
   let state: ParserState = 'soi';
   let totalInput = 0;
   let markersSeen = 0;
+  let scansSeen = 0;
   let hasSof = false;
+  let jfifEmitted = false;
   let orientationEmitted = false;
 
-  const soiBuf: number[] = [];
+  let soiSeen = 0;
   let currentMarker = 0;
   let lenHi = 0;
-  let segLen = 0;
+  /** Payload bytes of the current segment still to come. */
+  let segLeft = 0;
+  /** The current segment's payload, or null when it is dropped unread. */
   let segBuf: Uint8Array | null = null;
   let segPos = 0;
 
-  let scanLastByte = -1;
-  let seenEoi = false;
+  /** Whether a segment's payload is needed, to keep it or to read something from it. */
+  const isRead = (marker: number): boolean => {
+    if (marker === 0xda || isKeptTable(marker) || isSofMarker(marker)) return true;
+    if (marker === 0xe0) return !jfifEmitted && scansSeen === 0;
+    return marker === 0xe1 && !orientationEmitted && scansSeen === 0;
+  };
 
-  const appendSosByte = (b: number, out: Uint8Array[]): void => {
-    if (!segBuf) return;
-    segBuf[segPos++] = b;
-    if (segPos === segLen) {
-      out.push(segBuf);
-      segBuf = null;
-      state = 'scan';
+  /** A whole segment has been read: what goes out in its place. */
+  const segmentOut = (marker: number, payload: Uint8Array): Uint8Array | null => {
+    if (marker === 0xe0) {
+      const header = jfifWithoutThumbnail(payload);
+      if (!header) return null;
+      jfifEmitted = true;
+      return frameSegment(marker, header);
+    }
+    if (marker === 0xe1) {
+      const orientation = extractExifOrientation(payload);
+      if (orientation === null || orientation < 2) return null;
+      orientationEmitted = true;
+      return buildOrientationApp1(orientation);
+    }
+    if (isSofMarker(marker)) {
+      // A second frame could be larger than the one checked.
+      if (hasSof) throw invalidPhoto();
+      checkFrame(payload);
+      hasSof = true;
+    }
+    if (marker === 0xda) {
+      checkScanHeader(payload);
+      scansSeen += 1;
+      if (scansSeen > MAX_SCANS) throw invalidPhoto();
+    }
+    return frameSegment(marker, payload);
+  };
+
+  const endSegment = (out: Uint8Array[]): void => {
+    const piece = segBuf && segmentOut(currentMarker, segBuf);
+    if (piece) out.push(piece);
+    segBuf = null;
+    state = currentMarker === 0xda ? 'scan' : 'marker_ff';
+  };
+
+  const startMarker = (marker: number, out: Uint8Array[]): void => {
+    if (marker === 0xd9) {
+      if (scansSeen === 0) throw invalidPhoto();
+      out.push(new Uint8Array([0xff, 0xd9]));
+      state = 'done';
+      return;
+    }
+    // 0x00 and restart markers belong inside a scan, and a photo starts once.
+    if (marker === 0x00 || marker === 0xd8 || isRestartMarker(marker)) throw invalidPhoto();
+    markersSeen += 1;
+    if (markersSeen > MAX_MARKERS) throw invalidPhoto();
+    if (marker === 0x01) {
+      state = 'marker_ff';
+      return;
+    }
+    if (marker === 0xda && !hasSof) throw invalidPhoto();
+    currentMarker = marker;
+    state = 'len_hi';
+  };
+
+  /** Copies scan data from `from` until something other than data ends it. Returns where it stopped. */
+  const copyScan = (chunk: Uint8Array, from: number, out: Uint8Array[]): number => {
+    let i = from;
+    for (;;) {
+      const ff = chunk.indexOf(0xff, i);
+      if (ff === -1) {
+        out.push(chunk.subarray(from));
+        return chunk.length;
+      }
+      const next = chunk[ff + 1];
+      if (next === 0x00 || (next !== undefined && isRestartMarker(next))) {
+        i = ff + 2;
+        continue;
+      }
+      // A marker, or the chunk ends here: the 0xFF waits until what follows it is known.
+      if (ff > from) out.push(chunk.subarray(from, ff));
+      state = 'scan_ff';
+      return ff + 1;
     }
   };
 
@@ -269,173 +389,72 @@ export function createJpegSanitizer(maxBytes: number): JpegSanitizer {
 
       while (i < chunk.length) {
         if (state === 'scan') {
-          const rest = chunk.subarray(i);
-          for (const b of rest) {
-            if (seenEoi) {
-              // Reject trailing data after EOI (prevents appended polyglot payloads).
-              throw new InvalidPhotoError('That file isn’t a valid JPEG photo');
-            }
-            if (scanLastByte === 0xff && b === 0xd9) {
-              seenEoi = true;
-            }
-            scanLastByte = b;
-          }
-          out.push(rest);
-          break;
-        }
-
-        const b = chunk[i++] ?? 0;
-
-        if (state === 'soi') {
-          soiBuf.push(b);
-          if (soiBuf.length === 2) {
-            if (soiBuf[0] !== 0xff || soiBuf[1] !== 0xd8) {
-              throw new InvalidPhotoError('That file isn’t a JPEG photo');
-            }
-            out.push(new Uint8Array([0xff, 0xd8]));
-            state = 'marker_ff';
-          }
-          continue;
-        }
-
-        if (state === 'marker_ff') {
-          if (b !== 0xff) throw new InvalidPhotoError('That file isn’t a valid JPEG photo');
-          state = 'marker_code';
-          continue;
-        }
-
-        if (state === 'marker_code') {
-          if (b === 0xff) continue; // JPEG fill byte before marker code
-          if (b === 0x00 || b === 0xd8) throw new InvalidPhotoError('That file isn’t a valid JPEG photo');
-          if (b === 0xd9) {
-            // EOI before any scan data is invalid.
-            throw new InvalidPhotoError('That file isn’t a valid JPEG photo');
-          }
-          markersSeen += 1;
-          if (markersSeen > MAX_PRE_SOS_MARKERS) {
-            throw new InvalidPhotoError('That file isn’t a valid JPEG photo');
-          }
-          currentMarker = b;
-          if (isStandaloneMarker(b)) {
-            out.push(new Uint8Array([0xff, b]));
-            state = 'marker_ff';
-          } else if (b === 0xda) {
-            if (!hasSof) throw new InvalidPhotoError('That file isn’t a valid JPEG photo');
-            state = 'sos_len_hi';
-          } else {
-            state = 'len_hi';
-          }
-          continue;
-        }
-
-        if (state === 'len_hi') {
-          lenHi = b;
-          state = 'len_lo';
-          continue;
-        }
-
-        if (state === 'len_lo') {
-          segLen = (lenHi << 8) | b;
-          if (segLen < 2 || segLen > MAX_SEGMENT_PAYLOAD) {
-            throw new InvalidPhotoError('That file isn’t a valid JPEG photo');
-          }
-          const payloadLen = segLen - 2;
-          if (isSofMarker(currentMarker)) hasSof = true;
-
-          const keep = isKeptSegmentMarker(currentMarker);
-          const inspectApp1 = currentMarker === 0xe1 && !orientationEmitted;
-
-          if (keep || inspectApp1) {
-            const total = keep ? payloadLen + 4 : payloadLen;
-            segBuf = new Uint8Array(total);
-            if (keep) {
-              segBuf[0] = 0xff;
-              segBuf[1] = currentMarker;
-              segBuf[2] = lenHi;
-              segBuf[3] = b;
-              segPos = 4;
-            } else {
-              segPos = 0;
-            }
-          } else {
-            // Discard dropped metadata segment bytes without buffering.
-            segBuf = null;
-            segPos = 0;
-          }
-
-          if (payloadLen === 0) {
-            if (keep && segBuf) out.push(segBuf);
-            segBuf = null;
-            state = 'marker_ff';
-          } else {
-            segLen = payloadLen;
-            state = 'seg_payload';
-          }
+          i = copyScan(chunk, i, out);
           continue;
         }
 
         if (state === 'seg_payload') {
-          const available = chunk.length - (i - 1);
-          const need = segLen - (segBuf && isKeptSegmentMarker(currentMarker) ? segPos - 4 : segPos);
-          const take = Math.min(available, need);
-          const slice = chunk.subarray(i - 1, i - 1 + take);
-          i = i - 1 + take;
-
-          if (segBuf) {
-            segBuf.set(slice, segPos);
-          }
+          const take = Math.min(chunk.length - i, segLeft);
+          segBuf?.set(chunk.subarray(i, i + take), segPos);
           segPos += take;
+          segLeft -= take;
+          i += take;
+          if (segLeft === 0) endSegment(out);
+          continue;
+        }
 
-          const done = isKeptSegmentMarker(currentMarker) ? segPos - 4 === segLen : segPos === segLen;
-          if (done) {
-            if (isKeptSegmentMarker(currentMarker) && segBuf) {
-              out.push(segBuf);
-            } else if (currentMarker === 0xe1 && !orientationEmitted && segBuf) {
-              const orientation = extractExifOrientation(segBuf);
-              if (orientation !== null && orientation >= 2 && orientation <= 8) {
-                out.push(buildOrientationApp1(orientation));
-                orientationEmitted = true;
-              }
+        const b = chunk[i++] ?? 0;
+        switch (state) {
+          case 'soi':
+            if (b !== (soiSeen === 0 ? 0xff : 0xd8)) throw new InvalidPhotoError('That file isn’t a JPEG photo');
+            soiSeen += 1;
+            if (soiSeen === 2) {
+              out.push(new Uint8Array([0xff, 0xd8]));
+              state = 'marker_ff';
             }
-            segBuf = null;
+            break;
+          case 'marker_ff':
+            if (b !== 0xff) throw invalidPhoto();
+            state = 'marker_code';
+            break;
+          case 'marker_code':
+            // JPEG allows more 0xFF bytes before a marker.
+            if (b !== 0xff) startMarker(b, out);
+            break;
+          case 'scan_ff':
+            if (b === 0xff) break;
+            if (b === 0x00 || isRestartMarker(b)) {
+              out.push(new Uint8Array([0xff, b]));
+              state = 'scan';
+            } else {
+              startMarker(b, out);
+            }
+            break;
+          case 'len_hi':
+            lenHi = b;
+            state = 'len_lo';
+            break;
+          case 'len_lo': {
+            const len = (lenHi << 8) | b;
+            if (len < 2) throw invalidPhoto();
+            segLeft = len - 2;
             segPos = 0;
-            state = 'marker_ff';
+            segBuf = isRead(currentMarker) ? new Uint8Array(segLeft) : null;
+            if (segLeft === 0) endSegment(out);
+            else state = 'seg_payload';
+            break;
           }
-          continue;
+          case 'done':
+            // Nothing may follow the photo (prevents appended polyglot payloads).
+            throw invalidPhoto();
         }
-
-        if (state === 'sos_len_hi') {
-          lenHi = b;
-          state = 'sos_len_lo';
-          continue;
-        }
-
-        if (state === 'sos_len_lo') {
-          const totalLen = (lenHi << 8) | b;
-          if (totalLen < 6 || totalLen > MAX_SEGMENT_PAYLOAD) {
-            throw new InvalidPhotoError('That file isn’t a valid JPEG photo');
-          }
-          segLen = totalLen + 2;
-          segBuf = new Uint8Array(segLen);
-          segBuf[0] = 0xff;
-          segBuf[1] = 0xda;
-          segBuf[2] = lenHi;
-          segBuf[3] = b;
-          segPos = 4;
-          state = 'sos_payload';
-          continue;
-        }
-
-        appendSosByte(b, out);
       }
 
       return out;
     },
 
     finish() {
-      if (state !== 'scan' || !hasSof || !seenEoi) {
-        throw new InvalidPhotoError('That file isn’t a valid JPEG photo');
-      }
+      if (state !== 'done') throw invalidPhoto();
       return [];
     },
   };

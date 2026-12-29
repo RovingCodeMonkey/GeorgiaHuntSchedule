@@ -3,6 +3,7 @@
  * - strips APP1 EXIF GPS, camera model, XMP, COM, and APP2 ICC
  * - preserves EXIF Orientation (2–8) inside a minimal freshly synthesized APP1 block
  * - drops APP1 completely when Orientation is 1 or absent
+ * - strips metadata between scans too, and thumbnails; refuses pixel bombs, second frames and endless scans
  * - rejects non-JPEG bytes, truncated streams, missing SOF, trailing polyglot data, and oversized streams
  */
 import { describe, expect, it } from 'vitest';
@@ -10,6 +11,7 @@ import {
   createJpegSanitizer,
   extractExifOrientation,
   InvalidPhotoError,
+  MAX_PHOTO_DIM,
   PhotoTooLargeError,
 } from '../../src/domain/photos.js';
 
@@ -205,5 +207,89 @@ describe('streaming JPEG sanitizer', () => {
     sanitizer.push(jpeg.subarray(0, jpeg.length - 1)); // ends on 0xFF
     sanitizer.push(jpeg.subarray(jpeg.length - 1)); // starts on 0xD9
     expect(() => sanitizer.finish()).not.toThrow();
+  });
+
+  /** A frame header saying `width` × `height`. */
+  const sof = (marker: number, width: number, height: number): Uint8Array =>
+    segment(
+      marker,
+      new Uint8Array([0x08, height >> 8, height & 0xff, width >> 8, width & 0xff, 0x01, 0x01, 0x11, 0x00]),
+    );
+  const sosHeader = segment(0xda, new Uint8Array([0x01, 0x01, 0x00, 0x00, 0x3f, 0x00]));
+  const SOI = new Uint8Array([0xff, 0xd8]);
+  const EOI = new Uint8Array([0xff, 0xd9]);
+  const latin1 = (bytes: Uint8Array): string => new TextDecoder('latin1').decode(bytes);
+
+  it('strips metadata between the scans of a progressive photo, and keeps the scans byte for byte', () => {
+    // A stuffed 0xFF and a restart marker are data: neither ends the scan.
+    const scanOne = new Uint8Array([0x12, 0xff, 0x00, 0x34, 0xff, 0xd0, 0x56]);
+    const scanTwo = new Uint8Array([0x78, 0xff, 0x00, 0xff, 0xd7, 0x9a]);
+    const table = segment(0xc4, new Uint8Array(20).fill(3));
+    const frame = sof(0xc2, 8, 8);
+    const secrets = [
+      exifApp1({ orientation: 6, gpsText: 'GPS_AFTER_SCAN' }),
+      segment(0xe1, new TextEncoder().encode('http://ns.adobe.com/xap/1.0/\0XMP_AFTER_SCAN')),
+      segment(0xfe, new TextEncoder().encode('COMMENT_AFTER_SCAN')),
+      segment(0xe0, new TextEncoder().encode('JFXX\0THUMB_AFTER_SCAN')),
+    ];
+    const input = concat(SOI, frame, sosHeader, scanOne, ...secrets, table, sosHeader, scanTwo, ...secrets, EOI);
+    const clean = concat(SOI, frame, sosHeader, scanOne, table, sosHeader, scanTwo, EOI);
+
+    // Every chunk size, so that each marker is split at each of its bytes.
+    for (let chunk = 1; chunk <= 32; chunk++) {
+      expect(sanitizeBytes(input, 1024 * 1024, chunk), `chunks of ${String(chunk)}`).toEqual(clean);
+    }
+    expect(sanitizeBytes(input, 1024 * 1024, input.length)).toEqual(clean);
+  });
+
+  it('refuses a small file that claims a huge picture, no height, or a second frame', () => {
+    const photo = (...frames: Uint8Array[]): Uint8Array =>
+      concat(SOI, ...frames, sosHeader, new Uint8Array([0x00]), EOI);
+
+    expect(() => sanitizeBytes(photo(sof(0xc0, 1600, 1600)))).not.toThrow();
+    expect(() => sanitizeBytes(photo(sof(0xc0, 65_535, 65_535)))).toThrow(InvalidPhotoError);
+    expect(() => sanitizeBytes(photo(sof(0xc0, MAX_PHOTO_DIM + 1, 1)))).toThrow(InvalidPhotoError);
+    // Both sides are allowed, their product isn't.
+    expect(() => sanitizeBytes(photo(sof(0xc2, MAX_PHOTO_DIM, MAX_PHOTO_DIM)))).toThrow(InvalidPhotoError);
+    expect(() => sanitizeBytes(photo(sof(0xc0, 1600, 0)))).toThrow(InvalidPhotoError);
+    expect(() => sanitizeBytes(photo(sof(0xc0, 0, 1600)))).toThrow(InvalidPhotoError);
+    expect(() => sanitizeBytes(photo(sof(0xc0, 8, 8), sof(0xc0, 9000, 9000)))).toThrow(InvalidPhotoError);
+    // Also a second frame after a scan.
+    expect(() =>
+      sanitizeBytes(concat(SOI, sof(0xc2, 8, 8), sosHeader, new Uint8Array([0x00]), sof(0xc2, 9000, 9000), EOI)),
+    ).toThrow(InvalidPhotoError);
+    // A frame header too short to say its size.
+    expect(() => sanitizeBytes(photo(segment(0xc0, new Uint8Array([0x08, 0x00]))))).toThrow(InvalidPhotoError);
+  });
+
+  it('refuses a photo with endless scans', () => {
+    const scan = concat(sosHeader, new Uint8Array([0x00]));
+    const photo = (scans: number): Uint8Array =>
+      concat(SOI, sof(0xc2, 8, 8), ...Array.from({ length: scans }, () => scan), EOI);
+    expect(() => sanitizeBytes(photo(12))).not.toThrow();
+    expect(() => sanitizeBytes(photo(100))).toThrow(InvalidPhotoError);
+  });
+
+  it('strips the thumbnail inside the JFIF header, and JFXX thumbnails', () => {
+    const jfif = concat(
+      new Uint8Array([0x4a, 0x46, 0x49, 0x46, 0x00, 0x01, 0x02, 0x01, 0x00, 0x48, 0x00, 0x48, 0x03, 0x02]),
+      new TextEncoder().encode('THUMBNAIL_PIXELS'),
+    );
+    const input = concat(
+      SOI,
+      segment(0xe0, jfif),
+      segment(0xe0, new TextEncoder().encode('JFXX\0\x10JFXX_PIXELS')),
+      sof(0xc0, 8, 8),
+      sosHeader,
+      new Uint8Array([0x00]),
+      EOI,
+    );
+    const output = sanitizeBytes(input);
+    expect(latin1(output)).not.toContain('PIXELS');
+    expect(latin1(output)).not.toContain('JFXX');
+    // The rest of the header stays, and says there is no thumbnail.
+    expect(output.subarray(2, 20)).toEqual(
+      segment(0xe0, new Uint8Array([0x4a, 0x46, 0x49, 0x46, 0x00, 0x01, 0x02, 0x01, 0x00, 0x48, 0x00, 0x48, 0, 0])),
+    );
   });
 });
