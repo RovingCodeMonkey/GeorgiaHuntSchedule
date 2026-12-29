@@ -128,8 +128,9 @@ How to choose them, what to do when a choice proves too weak, and the lessons so
 that names none, or whose two lines come from different levels.
 
 A `Careful` or `Critical` plan (`Opus, high`, or `Neon, high` and up) also has a `## Abuse and failure cases` section: who could
-misuse the feature or what could go wrong, and what must happen instead. The PR that builds it tests every case listed for it. `npm run check:docs` fails while a plan that can be
-built has none (`scripts/plan-abuse-cases.test.mjs`); one marked `later:` may still wait.
+misuse the feature or what could go wrong, and what must happen instead. The PR that builds it tests every case listed for it.
+`npm run check:docs` fails while a plan that can be built has none (`scripts/plan-abuse-cases.test.mjs`); one marked `later:` may
+still wait.
 
 ## Work left for later
 
