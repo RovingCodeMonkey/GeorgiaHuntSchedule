@@ -1,15 +1,40 @@
-<!-- plan
-index: Trips frontend privacy, offline Messages, and live-sync reliability
-status: Todo
-next: Build as `fix/trips-frontend-privacy-reliability` (no migration), before announcing Trips
-mockups: no
-build: Opus, high
-gemini: Neon, high
--->
+# Plan: Trips frontend privacy, offline Messages, and live-sync reliability
 
-# Trips frontend privacy, offline Messages, and live-sync reliability
+Status: **Done** (Dec 28, 2026), in one PR (no migration), with three problems in the messages of
+[stage 3](2026-12-trips-3-messages.md) that were found after the plan was written.
 
-Status: **Todo** (Dec 27, 2026). Priority 1 (before announcing Trips). One PR, no migration.
+> Historical record, kept for the reasoning. The current rules are in [the trips screen file](../design/screens/trips.md)
+> and [Trips](../architecture/trips.md) (Web, Without signal, Photos).
+
+## Three problems added to the plan
+
+Each was confirmed with a failing test before it was fixed.
+
+1. **A check-in waited behind messages.** Both wait in one queue on the phone, sent oldest first, and a refusal for "too many
+   messages" stopped it. Someone could write a few messages on a weak signal, tap **I'm home safe**, and the others would be told they
+   are overdue. Now every check-in goes before any message. A waiting message also stood in the strip as a check-in, hid the question
+   "Are you back?", and was reported as "Your check-in went out".
+2. **Messages counted as seen when nobody saw them.** The tab marked everything as seen as soon as it opened, also further down than
+   the screen, on a locked phone, and without the site's answer. The site sends no notification for what is seen, so a message could go
+   unnoticed. On the server, a user's own message marked all earlier ones as seen. Now the end of the list has to be on the screen.
+3. **A half-written message and its photos were lost** by a look at the plan, as the tab's memory went with it. They are kept
+   beside the page now, until sent or signed out.
+
+## How the build differed
+
+- **`['following']` and `['phone-user']` were dropped at sign-out already:** both keys start with `['trip']`, which
+  `dropPersonalQueries` removes. Only a test was added.
+- **A session that ends by itself** (another device, an admin) drops the kept thumbnails too. The photos not sent yet stay on the phone
+  for the same user, as check-ins do.
+- **After `4401` the page asks who is signed in** before it says so: signing out on one device closes the sockets of all of a
+  user's devices, and the others are still signed in, so they connect again.
+- **`client_id` in the live frame goes only to the author's own sockets**, for the others have no use for it.
+- **A tapped notification** focuses the open window of that trip, and the worker tells the page which tab to show (`postMessage`).
+  Navigating the window would have loaded it again and lost what was half-written.
+- **A tap on a tab stays off the address**, which only follows a link: changing the address asks who is signed in, slow on a weak signal.
+- **A refused waiting message got a Dismiss button:** nothing could take it off the page before.
+- **The API test "kicks removed member (4404)"** failed now and then because its helper asked for the close code after the
+  connection had closed. The site did send 4404.
 
 ## Why this exists
 

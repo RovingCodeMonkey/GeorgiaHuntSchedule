@@ -230,7 +230,10 @@ Caps: 5 connections per user, 2,000 total, 30 messages/min shared with HTTP (`se
 Only messages travel whole; everything else emits `{ type: 'news', rev }` with 100–500 ms client jitter before fetching `/changes`.
 Shutdown closes all sockets first with code `1012`. `documentCsp` includes same-origin `wss:`/`ws:` for Safari ≤ 15.3.
 Client (`live.ts`, pure TypeScript) reconnects with 1–60 s backoff (0–5 s after `1012`), 40 s silence timeout, 30 s background close,
-5 s `say` fallback to stage 2's offline queue using the same `client_id`, and permanent stop on `4401`/`4404`.
+5 s `say` fallback to stage 2's offline queue using the same `client_id`, and a stop on `4401`/`4404`.
+The author's own sockets get their message with its `client_id`, which settles the send; the others' frames leave it out.
+After `4401` the page asks `/api/me`: nobody signed in shows "You're signed out" (`TripPage`), and the same user still signed in
+(signing out on one device closes the sockets of all) connects again.
 `MessagesTab` and `PeopleTab` show green dots paired with text (`"Online"`), and typing dots stand still under reduced motion.
 
 Migration `0054_nearby_asks` adds `allow_nearby_asks` and `receive_nearby_asks` (both default `0`) on `user_settings`,
@@ -334,9 +337,17 @@ The screens are described in [the trips screen file](../design/screens/trips.md)
   the cache; a 409 `STALE` puts the trip from its body (`ApiError.body`) in the cache and shows a yellow notice; a
   404 (removed meanwhile) asks for the trip again. Its options say what else to refresh: `marks`, and `me` for the
   invites counted there and for `trip_now`. `useCreateTrip` refreshes the marks (the hunts become Going).
-- **Others' changes:** `useTripLive` asks `changes` every 30 seconds while the page is on screen, and fetches the trip again when `rev` moved.
+- **Others' changes:** `useTripLiveConnection` hears of them over the WebSocket, and asks `changes` every 30 seconds while that is closed. The trip is fetched again
+  when `rev` moved.
   So a form keeps the `rev` it opened on (`TripInfoSheet`, `PinSheet`) and takes the newer one only from a 409 (`onStale`), after its
-  user was told. `useTripLog` is the log, keyed by `rev`. An answer older than the trip in the cache is dropped.
+  user was told. An answer older than the trip in the cache is dropped.
+- **Messages** (`useMessages.ts`): `tripMessagesQuery` is the log's newest page, keyed by `rev`, and the phone's copy fills the same key.
+  - **Seen** is what was on the screen: `useOnScreen` watches the end of the list, above the composer and with the page in front. The site is told then (over the socket,
+    else `PUT /seen`), again every so often until it has it, and only its answer changes the trip here. The site sends no notification for what counts as seen.
+    One's own message moves one's `seen_rev` only when nothing before it was unseen (`sayTx`).
+  - **Not sent yet** (`drafts.ts`, in the page's memory by user and trip): the words, the photos picked, and messages the site refused, whole. It outlives a look
+    at another tab; signing out empties it. `photoCache.ts` has the thumbnails the worker keeps.
+  - **The tab** follows `?tab=` when the address changes; a tap on a tab stays off the address. `?save=photos` opens Save photos once and leaves it.
 - **Checking in** (`trips/core/checkIn.ts`, pure): `firstStep`, `placeChoices`, `defaultBackBy`, `vehicleChoices` and `readings` are what
   `CheckInSheet` opens on, offers and says; `personLine` and `stripLine` are Right now and the strip. `useCheckIn` keeps it on the
   phone and sends it from there, so one that gets no answer within 6 seconds waits (below). `useMarkHome` marks several people at once, so that Undo still works for all.
@@ -388,18 +399,20 @@ The screens are described in [the trips screen file](../design/screens/trips.md)
 
 ## Without signal (`Web/src/trips/copies.ts`, `sendWaiting.ts`, `Web/src/sw/sw.ts`)
 
-The one place personal data is kept offline: `trips/phoneStore.ts`, two IndexedDB databases of their own (`ga-hunts-check-ins`,
-`ga-hunts-trips`), so a release never takes a check-in with it. A browser that refuses a database gets the page's memory instead.
+The one place personal data is kept offline: `trips/phoneStore.ts`, three IndexedDB databases of their own (`ga-hunts-check-ins`, which has waiting messages too,
+`ga-hunts-trips` and `ga-hunts-photo-uploads`), so a release never takes a check-in with it. A browser that refuses a database gets the page's memory instead.
 
 - **`TripKeeper`** (lazy, from `app/Root.tsx`) runs on every page for someone whose `phone_trips` isn't empty, or whose phone still has something
   (`tripsOnPhone` in `state/ui.ts`, so nobody else downloads any of this). It keeps the copies, sends what waits, and has the worker keep the pages.
 - **The copies** (`keepCopies`): each trip `/api/me` names, with its log and its areas' borders, saved under its user's id again when `rev` moves.
-  The others go, and so does anyone else's. Signing out empties the phone (`emptyPhone`); a copy also goes a week after its user's last day.
+  The others go, and so does anyone else's. Signing out empties the phone (`emptyPhone`), whatever `tripsOnPhone` says; a copy also goes a week after its user's last day.
 - **Opening from a copy** (`openWithoutSession`, asked by `signedInRoute` for `/trips` and `/trips/$tripId` only): when the site hasn't said who is
   signed in within 2.5 seconds, or the browser is offline. The copy's user is an id and a name in `['trip', 'phone']`, never a session: the route's
   `user` is null then. The keeper asks on, and the site's answer wins: another user, or nobody, and the trips leave the screen.
 - **A check-in that waits** (`trips/core/waitingItem.ts`): kept at the tap with its time and, when known, the phone's place. `sendWaiting` sends the oldest first and
   stops at the first that gets no answer, a 401, 408, 429 or a 5xx, so none overtakes another. One sender at a time (Web Locks), pages and worker together.
+  - **Messages wait in the same queue, after every check-in:** the messages' own limit never holds back "home safe". A message is never called a check-in, in the strip
+    or in "Your check-in went out".
   - It goes every 30 seconds, when the connection returns and when the page is looked at; with the site closed only by Background Sync (Chrome, on Android
     and PCs). Safari has none, so an iPhone's page says that it must be opened again (`by_itself`).
   - Refused, it stays with the reason until its user has read it. But that someone is OK must get through: when its pin is gone (404) or the question was
@@ -418,6 +431,9 @@ The one place personal data is kept offline: `trips/phoneStore.ts`, two IndexedD
 - **Two-step send:** `POST /api/trips/:tripId/messages` accepts optional `photos: [{ width, height, alt? }]` (up to 10/message, 200/trip), creating pending `trip_photos` rows with random `photos/<32-hex>` keys (never exposed to clients). Each photo then uploads via `PUT /api/trips/:tripId/photos/:photoId` (`?size=thumb`, then full) with a dedicated 1.5 MiB body limit and 60/hour per-user rate limit.
 - **Streaming & sanitization:** uploads stream through `createJpegSanitizer` directly to a temp file (computing SHA-256 and byte length on the fly), stripping APP1–APP15 and COM metadata while rebuilding a minimal 36-byte APP1 block only for EXIF Orientation `2..8`, checking SOI/SOF/SOS/EOI, and rejecting polyglot trailing data or oversized streams. Downloads stream directly from `PhotoStore.getStream` with `X-Content-Type-Options: nosniff` and `Cache-Control: private, max-age=86400`; `POST /api/auth/sign-out` emits `Clear-Site-Data: "cache"` and `emptyPhone` clears cached thumbnails from the service worker (`ga-hunts-trip-photos`).
 - **Storage & retention:** production uses private, encrypted, **unversioned** S3 bucket `ga-hunts-trip-photos` via `aws4fetch` with its own IAM user (`TRIP_PHOTOS_BUCKET`, `TRIP_PHOTOS_ACCESS_KEY_ID`, `TRIP_PHOTOS_SECRET_ACCESS_KEY`); development/tests use `TRIP_PHOTOS_DIR`. Deletions (message, trip, account, or 90 days after `ended_at`) remove DB rows first and record keys in `photo_deletes` (no FK to `trips`, plus an `AFTER DELETE` trigger) for retry with backoff; a weekly Sunday housekeeping sweep deletes unreferenced objects older than 1 hour. Seven days before the 90-day cutoff, `remindSavePhotos` sends one email per going member linking to `?tab=messages&save=photos`, which builds uncompressed ZIP downloads in chunks of 50 photos on the client.
+
+- **Sending from any page** (`photoUploads.ts`, run by `TripKeeper`): the shrunk pictures wait in `ga-hunts-photo-uploads` and go one at a time, one page at a time (Web Locks). No answer, a 401, 408, 429 or a 5xx keeps them; a message whose photos the site refused keeps its words and pictures together for **Try again**, under the same `client_id`.
+- **Thumbnails kept by the worker** (`ga-hunts-trip-photos`) go when the user signs out, when another user signs in, and when the site says that nobody is signed in any more.
 
 ## Reported messages and moderation (`trip_message_reports`, `API/src/infra/db/sqlite/trip-report-store.ts`, `API/src/http/routes/admin/reports.ts`)
 
@@ -458,6 +474,8 @@ The one place personal data is kept offline: `trips/phoneStore.ts`, two IndexedD
   location refused, sending again, Undo, the strip, Right now, home safe for others, the log, and others' changes under an open form.
 - `Web/test/trips/waiting.test.ts`, `sendWaiting.test.ts` and `Web/test/app/trip-offline.test.tsx`: the words, the order, what stops the sending and
   what is refused, whose they are, opening from the phone, the copies kept and dropped, and signing out. jsdom has no IndexedDB: the e2e test uses the real one.
+- `Web/test/app/trip-messages.test.tsx`, `trip-live.test.tsx`, `trip-photo-sending.test.tsx` and `Web/test/trips/photoUploads.test.ts`: what counts as seen and unread, what is
+  kept until it is sent, a connection closed as signed out, and photos sent from any page. `Web/test/serviceWorker.ts` stands in for the worker.
 - `Web/test/trips/plan.test.ts` and `helpers.test.ts`: stops, gaps, own plans, words, New trip's picks and dates, point
   in polygon, sunrise, the `.ics` (no places), own dates and extra days, who is there and who is leaving.
 - `Web/test/app/trips.test.tsx` (MSW: `test/msw/trips.ts`; the map and placer are stand-ins): the list, the account
