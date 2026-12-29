@@ -371,6 +371,11 @@ export function createJpegSanitizer(maxBytes: number): JpegSanitizer {
         i = ff + 2;
         continue;
       }
+      // Fill bytes stay as they came. Leaving them out would cut the scan in pieces, up to one for every 3 bytes.
+      if (next === 0xff) {
+        i = ff + 1;
+        continue;
+      }
       // A marker, or the chunk ends here: the 0xFF waits until what follows it is known.
       if (ff > from) out.push(chunk.subarray(from, ff));
       state = 'scan_ff';
@@ -424,8 +429,12 @@ export function createJpegSanitizer(maxBytes: number): JpegSanitizer {
             if (b !== 0xff) startMarker(b, out);
             break;
           case 'scan_ff':
-            if (b === 0xff) break;
-            if (b === 0x00 || isRestartMarker(b)) {
+            if (b === 0xff) {
+              // The one that waited was fill. This one is looked at with what follows it.
+              out.push(new Uint8Array([0xff]));
+              state = 'scan';
+              i -= 1;
+            } else if (b === 0x00 || isRestartMarker(b)) {
               out.push(new Uint8Array([0xff, b]));
               state = 'scan';
             } else {

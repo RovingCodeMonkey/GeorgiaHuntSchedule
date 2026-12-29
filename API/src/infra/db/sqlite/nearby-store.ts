@@ -42,6 +42,7 @@ import type {
 import { DUE_STEP, type TripNearbyAskSummary } from '../../../domain/trip-due.js';
 import { easternTime, firstName, isBack } from '../../../domain/trip-events.js';
 import { followersTold } from '../../../domain/trip-followers.js';
+import { NOTICE_HOLD_MS } from '../../../domain/trip-notices.js';
 import { dueIn, goingMember, statusIn, type TripState } from '../../../domain/trips.js';
 import { recordAuditTx } from './audit-store.js';
 import type { SqliteDb } from './client.js';
@@ -55,6 +56,7 @@ import {
   nearbyAskReports,
   nearbyAsks,
   nearbyRecipients,
+  outbox,
   publicLandGeometries,
   publicLands,
   tripDue,
@@ -114,7 +116,10 @@ interface EvaluatedAsk {
   readonly eligibility: NearbyEligibilityResult;
 }
 
-/** Closes any open nearby asks for a member and queues `nearby_clear` to the exact `nearby_recipients` list. */
+/**
+ * Closes any open nearby asks for a member and queues `nearby_clear` to the exact `nearby_recipients` list. `cleared` was
+ * someone's tap, so its notices wait until the tap can't be undone (`reopenForPersonTx`). `stopped` can't be undone.
+ */
 export function closeForPersonTx(
   tx: SqliteTx,
   tripId: number,
@@ -137,6 +142,7 @@ export function closeForPersonTx(
     .where(inArray(nearbyRecipients.askId, ids))
     .all();
   const nonceByAsk = new Map(open.map((r) => [r.id, r.nonce]));
+  const deliverAfter = status === 'cleared' ? new Date(now.getTime() + NOTICE_HOLD_MS).toISOString() : at;
   return enqueue(
     tx,
     recipients.flatMap((r) => {
@@ -151,11 +157,48 @@ export function closeForPersonTx(
           of: String(r.askId),
           nonce,
           createdAt: at,
-          deliverAfter: at,
+          deliverAfter,
         },
       ];
     }),
   );
+}
+
+/**
+ * The tap that ended an alarm was taken back: the asks it closed are open again, for whoever was asked. One that was
+ * stopped stays stopped. `dueNonce` is the alarm's own, which the undo puts back.
+ */
+export function reopenForPersonTx(tx: SqliteTx, tripId: number, aboutId: string, dueNonce: string, now: Date): void {
+  const reopened = tx
+    .update(nearbyAsks)
+    .set({ status: 'open', closedAt: null })
+    .where(
+      and(
+        eq(nearbyAsks.tripId, tripId),
+        eq(nearbyAsks.aboutId, aboutId),
+        eq(nearbyAsks.dueNonce, dueNonce),
+        eq(nearbyAsks.status, 'cleared'),
+      ),
+    )
+    .returning({ nonce: nearbyAsks.nonce })
+    .all();
+  if (reopened.length === 0) return;
+  const ofAsks = and(
+    eq(outbox.tripId, tripId),
+    inArray(
+      outbox.nonce,
+      reopened.map((r) => r.nonce),
+    ),
+  );
+  // None has gone out yet. Deleted and not dropped: the real all-clear later has the same key, and must be written then.
+  tx.delete(outbox)
+    .where(and(ofAsks, eq(outbox.kind, 'nearby_clear'), isNull(outbox.outcome)))
+    .run();
+  // An ask still waiting to go was dropped if it came up meanwhile.
+  tx.update(outbox)
+    .set({ outcome: null, deliverAfter: now.toISOString() })
+    .where(and(ofAsks, eq(outbox.kind, 'nearby_ask'), eq(outbox.outcome, 'dropped')))
+    .run();
 }
 
 /** Loads the latest/open ask summary for an overdue member (used by `loadSearches`). */

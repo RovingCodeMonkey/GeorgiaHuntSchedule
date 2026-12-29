@@ -270,6 +270,32 @@ describe('streaming JPEG sanitizer', () => {
     expect(() => sanitizeBytes(photo(100))).toThrow(InvalidPhotoError);
   });
 
+  it('keeps a scan full of fill bytes in one piece, so that a crafted file costs no more than a photo', () => {
+    const photo = (pattern: readonly number[], bytes: number): Uint8Array =>
+      concat(
+        SOI,
+        sof(0xc0, 8, 8),
+        sosHeader,
+        new Uint8Array(bytes).map((_, i) => pattern[i % pattern.length] ?? 0),
+        EOI,
+      );
+    const size = 1_500_000;
+    const network = 65_536;
+    for (const pattern of [[0xff, 0xff, 0x00], [0xff, 0x00], [0xff, 0xff, 0xff, 0xd0], [0xff]]) {
+      const input = photo(pattern, size);
+      const sanitizer = createJpegSanitizer(input.length);
+      let most = 0;
+      for (let i = 0; i < input.length; i += network) {
+        most = Math.max(most, sanitizer.push(input.subarray(i, i + network)).length);
+      }
+      sanitizer.finish();
+      expect(most, pattern.join(' ')).toBeLessThan(12);
+      // The same however the file is cut up on its way.
+      const short = photo(pattern, 60);
+      for (let chunk = 1; chunk <= 8; chunk++) expect(sanitizeBytes(short, 1024, chunk)).toEqual(short);
+    }
+  });
+
   it('strips the thumbnail inside the JFIF header, and JFXX thumbnails', () => {
     const jfif = concat(
       new Uint8Array([0x4a, 0x46, 0x49, 0x46, 0x00, 0x01, 0x02, 0x01, 0x00, 0x48, 0x00, 0x48, 0x03, 0x02]),

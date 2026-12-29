@@ -192,6 +192,17 @@ export function assertNotUploaded(
   }
 }
 
+/** Staff see a reported message as it was. Its sender isn't told that someone reported it, only that this can't be done. */
+export function assertNotReported(tx: SqliteTx, eventId: number): void {
+  const reported = tx
+    .select({ id: tripMessageReports.id })
+    .from(tripMessageReports)
+    .where(and(eq(tripMessageReports.eventId, eventId), eq(tripMessageReports.status, 'open')))
+    .limit(1)
+    .get();
+  if (reported) throw new ConflictError('This photo can’t be added');
+}
+
 export function preparePhotoUploadTx(
   tx: SqliteTx,
   tripId: number,
@@ -217,13 +228,7 @@ export function preparePhotoUploadTx(
   if (row?.removedAt !== null) throw new NotFoundError('No such photo');
   if (row.byId !== userId) throw new ForbiddenError('Only the sender uploads this photo');
   assertNotUploaded(row, kind);
-  const reported = tx
-    .select({ id: tripMessageReports.id })
-    .from(tripMessageReports)
-    .where(and(eq(tripMessageReports.eventId, row.eventId), eq(tripMessageReports.status, 'open')))
-    .limit(1)
-    .get();
-  if (reported) throw new ConflictError('Someone reported this message, so its photos can’t change');
+  assertNotReported(tx, row.eventId);
   return { storageKey: row.storageKey };
 }
 

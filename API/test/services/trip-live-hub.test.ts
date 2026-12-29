@@ -5,7 +5,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { EndedSession, SignedInSession } from '../../src/domain/auth.js';
 import type { Stores } from '../../src/domain/stores.js';
-import { WS_CLOSE, WS_MAX_BUFFERED_BYTES, WS_MAX_FRAMES_PER_MIN, WS_MAX_PER_USER } from '../../src/domain/trip-live.js';
+import {
+  WS_CLOSE,
+  WS_GOODBYE_MS,
+  WS_MAX_BUFFERED_BYTES,
+  WS_MAX_FRAMES_PER_MIN,
+  WS_MAX_PER_USER,
+} from '../../src/domain/trip-live.js';
 import { createLogger } from '../../src/lib/logger.js';
 import { createTripLiveHub, type LiveHandlers, type TripLiveHub } from '../../src/services/trips/live.js';
 
@@ -116,6 +122,23 @@ describe('the live hub', () => {
     expect(slow).toMatchObject({ terminated: 1, closed: [] });
     expect(slow.sent).toHaveLength(before);
     expect(live.canAccept('sam')).toBe(true);
+  });
+
+  it('cuts a socket whose other side doesn’t answer the goodbye, whichever way it ended', () => {
+    vi.useFakeTimers();
+    try {
+      const live = start();
+      const all = Array.from({ length: WS_MAX_PER_USER + 1 }, () => join(live, 'sam').ws);
+      live.kickUser('sam');
+      expect(all.map((ws) => [ws.closed.length, ws.terminated])).toEqual(all.map(() => [1, 0]));
+      // One answered.
+      const answered = all[0];
+      if (answered) answered.readyState = 3;
+      vi.advanceTimersByTime(WS_GOODBYE_MS);
+      expect(all.map((ws) => ws.terminated)).toEqual(all.map((ws) => (ws === answered ? 0 : 1)));
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('ends the connections of a sign-in that is over, and no other', async () => {

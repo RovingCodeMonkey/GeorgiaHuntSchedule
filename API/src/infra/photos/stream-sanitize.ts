@@ -60,7 +60,9 @@ export async function sanitizeUploadToTempFile(
   const reader = body.getReader();
   let bytes = 0;
 
-  const writeChunk = async (chunk: Uint8Array): Promise<void> => {
+  // One write for each chunk that came in, however many pieces the sanitizer made of it.
+  const write = async (pieces: readonly Uint8Array[]): Promise<void> => {
+    const chunk = pieces.length === 1 && pieces[0] ? pieces[0] : Buffer.concat(pieces);
     if (chunk.length === 0) return;
     hash.update(chunk);
     bytes += chunk.length;
@@ -75,13 +77,9 @@ export async function sanitizeUploadToTempFile(
     for (;;) {
       const { value, done } = await reader.read();
       if (done) break;
-      for (const piece of sanitizer.push(value)) {
-        await writeChunk(piece);
-      }
+      await write(sanitizer.push(value));
     }
-    for (const piece of sanitizer.finish()) {
-      await writeChunk(piece);
-    }
+    await write(sanitizer.finish());
     await out.close();
     return { filePath, bytes, sha256: hash.digest('hex'), cleanup };
   } catch (err) {

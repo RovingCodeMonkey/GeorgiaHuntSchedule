@@ -38,7 +38,8 @@ prefixes, a flag on the screen, a header to skip on) misses the next case that i
 - **Moderated and uploaded records** are written once: overwriting one, or changing a closed, stopped, removed or reported one,
   answers `409`. A retry or a replayed `client_id` changes and sends nothing.
 - **Untrusted files:** don't hand-roll a binary parser without adversarial fixtures (several scans, trailing bytes, huge
-  dimensions), or use a proven decoder with a pixel limit (for example `sharp` with `limitInputPixels`).
+  dimensions), or use a proven decoder with a pixel limit (for example `sharp` with `limitInputPixels`). Test what the worst
+  file costs too (pieces, writes, steps), not only what is refused: 1.5 MB of fill bytes once took 20 s of CPU.
 - **Tests:** a change here has a test for what must be **refused**, not only for what works. It fails without the change.
 
 Before merging a change to these files, run the `security-review` skill in a fresh session (`ship-pr` says how).
