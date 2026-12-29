@@ -1,6 +1,6 @@
 # Ops, runbook, architecture, and design docs sync
 
-Status: **Done** (Dec 28, 2026, `docs/ops-and-architecture-sync`, no migration).
+Status: **Done** (Dec 28, 2026, PR #272, `docs/ops-and-architecture-sync`, no migration).
 
 > Historical record, kept for the reasoning. The current rules are in the files it changed; how the build differed is at the end.
 
