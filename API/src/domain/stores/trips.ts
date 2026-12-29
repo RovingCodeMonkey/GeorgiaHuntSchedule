@@ -2,6 +2,7 @@
  * Storage ports for trips (personal data: not audited; domain/trips.ts decides who sees and changes what).
  */
 import type { DayRange } from '../mark-days.js';
+import type { NearbyAskStatus, NearbyReportStatus, NearbyRequestedByKind } from '../nearby.js';
 import type { TripPhotoState } from '../photos.js';
 import type { CheckInWhat, DueAnswer, TripEventState } from '../trip-events.js';
 import type { FollowedMore } from '../trip-followers.js';
@@ -574,8 +575,33 @@ export interface NearbyAnswerInput {
   readonly note?: string | undefined;
 }
 
+/**
+ * Staff view of a reported nearby ask: what its recipient was shown, who asked, and why it was reported. Never the trip,
+ * the vehicle, a sighting or a coordinate.
+ */
+export interface ReportedNearbyAsk {
+  readonly id: number;
+  readonly status: NearbyReportStatus;
+  readonly reason: string;
+  readonly createdAt: string;
+  readonly resolvedAt: string | null;
+  readonly resolvedByName: string | null;
+  readonly reporter: ReportedMessagePerson | null;
+  /** The overdue person it asked about. */
+  readonly about: ReportedMessagePerson | null;
+  /** Null for an automatic ask, a follower without an account, and a deleted account. */
+  readonly requestedBy: ReportedMessagePerson | null;
+  readonly requestedByKind: NearbyRequestedByKind;
+  readonly areaLabel: string;
+  readonly askedAt: string;
+  readonly askStatus: NearbyAskStatus;
+}
+
 export interface NearbyAskReportResult {
   readonly askId: number;
+  /** Null when this person had reported it before: a repeat saves nothing and emails nobody. */
+  readonly reportId: number | null;
+  /** Null with `reportId`. */
   readonly ownerEmail: {
     readonly askId: number;
     readonly nonce: string;
@@ -609,6 +635,11 @@ export interface NearbyStore {
     now: Date,
   ): Promise<{ readonly tripId: number; readonly eventId: number | null; readonly rev: number | null }>;
   report(askId: number, userId: string, reason: string, now: Date): Promise<NearbyAskReportResult>;
+  /** Newest first, open ones before the rest. */
+  listReports(status: NearbyReportStatus | 'all'): Promise<readonly ReportedNearbyAsk[]>;
+  openReportCount(): Promise<number>;
+  /** Marks a report as looked at. The ask itself goes on: only the person it is about stops it. */
+  dismissReport(reportId: number, actor: AuditActor): Promise<ReportedNearbyAsk>;
   nonceOf(askId: number): Promise<string | null>;
   stop(
     askId: number,

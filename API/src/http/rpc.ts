@@ -136,6 +136,8 @@ export type { CountyFeature, CountyProperties, MapLayer, MapLayerKind, ZoneMapRe
 export type { ErrorBody } from './middleware/error-handler.js';
 export type { AuthPublicConfig, ManagedSession, ManagedUser, SignInProvider, UserStatus } from '../domain/auth.js';
 export type {
+  AdminNearbyReportDto,
+  AdminNearbyReportsResponse,
   AdminReportCountResponse,
   AdminReportDto,
   AdminReportPersonDto,

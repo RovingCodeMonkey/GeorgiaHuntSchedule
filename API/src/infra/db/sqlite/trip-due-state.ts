@@ -178,7 +178,16 @@ export function loadSearches(
       lastOnlineAt: member?.lastOnlineAt ?? null,
       nearbyAsk: loadNearbyAskSummary(db, tripId, userId, due.nonce, due.toldAt),
       sightings,
-      canAskNearby: canAskNearbyFor(db, tripId, userId, goingMembersCount, phone !== undefined, new Date(), true),
+      canAskNearby: canAskNearbyFor(
+        db,
+        tripId,
+        userId,
+        due.nonce,
+        goingMembersCount,
+        phone !== undefined,
+        new Date(),
+        true,
+      ),
     });
   }
   return searches;

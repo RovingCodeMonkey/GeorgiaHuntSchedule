@@ -6,7 +6,7 @@ import { requestToResourceInput, verifyAccessTokenRequest } from 'better-auth/oa
 import type { AuthConfig } from '../../config/env.js';
 import type { AuthPublicConfig, Principal, SignedInSession, SignInProvider } from '../../domain/auth.js';
 import { ConflictError, ValidationError } from '../../domain/errors.js';
-import type { Mailer } from '../../domain/mail.js';
+import type { Mailer, MailMessage } from '../../domain/mail.js';
 import { linkKeys } from '../../domain/link-keys.js';
 import { DEFAULT_ROLE, isRoleName, OWNER_ROLE, parseRoles, type RoleName } from '../../domain/permissions.js';
 import type { AssistantStore, AuditActor, AuditStore, LimitStore, TripStore } from '../../domain/stores.js';
@@ -20,6 +20,7 @@ import {
   huntInviteEmail,
   inviteEmail,
   messageReportedEmail,
+  nearbyAskReportedEmail,
   ownerNearbyAskEmail,
   ownerNearbyReportEmail,
   tripInviteEmail,
@@ -98,6 +99,8 @@ export interface AuthService {
     report: { readonly reportId: number; readonly hasPhotos: boolean },
     contactEmail: string | null,
   ): Promise<void>;
+  /** Emails the same people about a reported nearby ask. Never throws. */
+  sendNearbyReportNotice(reportId: number, contactEmail: string | null): Promise<void>;
   /** Emails the overdue person whenever a nearby ask goes out about them, with a signed stop link. Never throws. */
   sendOwnerNearbyAskNotice(info: {
     readonly askId: number;
@@ -406,39 +409,10 @@ export function createAuthService(deps: AuthServiceDeps): AuthService {
         deps.logger.warn('trip invite email failed', { error });
       }
     },
-    async sendMessageReportNotice(report, contactEmail) {
-      try {
-        let recipients: string[] = [];
-        if (contactEmail) {
-          recipients = [contactEmail];
-        } else {
-          const context = await auth.$context;
-          const admins = await context.adapter.findMany<{ email: string; role: string | null; banned: boolean | null }>(
-            {
-              model: 'user',
-              where: [{ field: 'role', operator: 'contains', value: OWNER_ROLE }],
-            },
-          );
-          recipients = [
-            ...new Set(
-              admins.filter((u) => u.banned !== true && parseRoles(u.role).includes(OWNER_ROLE)).map((u) => u.email),
-            ),
-          ];
-        }
-        const url = `${config.appUrl}/admin/reports`;
-        await Promise.all(
-          recipients.map(async (to) => {
-            try {
-              await deps.mailer.send(messageReportedEmail(to, url, report));
-            } catch (error) {
-              deps.logger.warn('message report email failed', { error, reportId: report.reportId });
-            }
-          }),
-        );
-      } catch (error) {
-        deps.logger.warn('message report alert failed', { error, reportId: report.reportId });
-      }
-    },
+    sendMessageReportNotice: (report, contactEmail) =>
+      mailReportReviewers(report.reportId, contactEmail, (to, url) => messageReportedEmail(to, url, report)),
+    sendNearbyReportNotice: (reportId, contactEmail) =>
+      mailReportReviewers(reportId, contactEmail, (to, url) => nearbyAskReportedEmail(to, url, reportId)),
     async sendOwnerNearbyAskNotice(info) {
       try {
         const stopUrl = `${config.appUrl}/t/stop-ask#${linkKeys(config).sign('stop_ask', info.askId, info.nonce)}`;
@@ -468,6 +442,43 @@ export function createAuthService(deps: AuthServiceDeps): AuthService {
       }
     },
   };
+
+  /** Emails `contactEmail`, else every active admin, a link to the reports. Never throws. */
+  async function mailReportReviewers(
+    reportId: number,
+    contactEmail: string | null,
+    write: (to: string, url: string) => MailMessage,
+  ): Promise<void> {
+    try {
+      let recipients: string[] = [];
+      if (contactEmail) {
+        recipients = [contactEmail];
+      } else {
+        const context = await auth.$context;
+        const admins = await context.adapter.findMany<{ email: string; role: string | null; banned: boolean | null }>({
+          model: 'user',
+          where: [{ field: 'role', operator: 'contains', value: OWNER_ROLE }],
+        });
+        recipients = [
+          ...new Set(
+            admins.filter((u) => u.banned !== true && parseRoles(u.role).includes(OWNER_ROLE)).map((u) => u.email),
+          ),
+        ];
+      }
+      const url = `${config.appUrl}/admin/reports`;
+      await Promise.all(
+        recipients.map(async (to) => {
+          try {
+            await deps.mailer.send(write(to, url));
+          } catch (error) {
+            deps.logger.warn('report email failed', { error, reportId });
+          }
+        }),
+      );
+    } catch (error) {
+      deps.logger.warn('report alert failed', { error, reportId });
+    }
+  }
 
   /**
    * A token in Better Auth's reset-password format, so its `/reset-password` endpoint consumes it

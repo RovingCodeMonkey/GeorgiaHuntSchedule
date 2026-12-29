@@ -510,6 +510,8 @@ export const tripMessageReports = sqliteTable(
     index('trip_message_reports_status_idx').on(t.status, t.createdAt),
     index('trip_message_reports_event_idx').on(t.eventId),
     index('trip_message_reports_trip_idx').on(t.tripId),
+    index('trip_message_reports_reporter_idx').on(t.reporterId),
+    index('trip_message_reports_resolver_idx').on(t.resolvedBy),
   ],
 );
 
@@ -552,6 +554,8 @@ export const nearbyAsks = sqliteTable(
     index('nearby_asks_about_created_idx').on(t.aboutId, t.createdAt),
     index('nearby_asks_due_idx').on(t.tripId, t.aboutId, t.dueNonce),
     uniqueIndex('nearby_asks_nonce_idx').on(t.nonce),
+    index('nearby_asks_land_idx').on(t.publicLandId),
+    index('nearby_asks_requested_by_idx').on(t.requestedBy),
   ],
 );
 
@@ -598,5 +602,37 @@ export const nearbyAnswers = sqliteTable(
       .on(t.askId, t.userId)
       .where(sql`${t.userId} IS NOT NULL`),
     index('nearby_answers_ask_idx').on(t.askId, t.createdAt),
+    index('nearby_answers_user_idx').on(t.userId),
+    index('nearby_answers_event_idx').on(t.eventId),
+  ],
+);
+
+/**
+ * Reports of a nearby ask by someone who received it, for staff review. One per person and ask: only the first emails the
+ * person it is about. Goes with the ask, 90 days after its trip ends.
+ */
+export const nearbyAskReports = sqliteTable(
+  'nearby_ask_reports',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    askId: integer('ask_id')
+      .notNull()
+      .references(() => nearbyAsks.id, { onDelete: 'cascade' }),
+    userId: text('user_id').references(() => user.id, { onDelete: 'set null' }),
+    reason: text('reason').notNull(),
+    status: text('status', { enum: ['open', 'dismissed'] })
+      .notNull()
+      .default('open'),
+    createdAt: text('created_at').notNull(),
+    resolvedAt: text('resolved_at'),
+    resolvedBy: text('resolved_by').references(() => user.id, { onDelete: 'set null' }),
+  },
+  (t) => [
+    uniqueIndex('nearby_ask_reports_ask_user_idx')
+      .on(t.askId, t.userId)
+      .where(sql`${t.userId} IS NOT NULL`),
+    index('nearby_ask_reports_status_idx').on(t.status, t.createdAt),
+    index('nearby_ask_reports_user_idx').on(t.userId),
+    index('nearby_ask_reports_resolver_idx').on(t.resolvedBy),
   ],
 );

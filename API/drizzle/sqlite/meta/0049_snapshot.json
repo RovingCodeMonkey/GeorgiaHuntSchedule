@@ -2,7 +2,7 @@
   "version": "6",
   "dialect": "sqlite",
   "id": "2695fad5-7a44-42e2-98b9-229a4d8b6a7b",
-  "prevId": "54bffd8d-e46d-4df6-8d86-0802b721feb9",
+  "prevId": "c407f840-adee-4b7e-9799-4e76bec8fe0c",
   "tables": {
     "account": {
       "name": "account",
@@ -104,9 +104,7 @@
       "indexes": {
         "account_user_id_idx": {
           "name": "account_user_id_idx",
-          "columns": [
-            "user_id"
-          ],
+          "columns": ["user_id"],
           "isUnique": false
         }
       },
@@ -115,12 +113,8 @@
           "name": "account_user_id_user_id_fk",
           "tableFrom": "account",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -206,24 +200,17 @@
       "indexes": {
         "audit_log_at_idx": {
           "name": "audit_log_at_idx",
-          "columns": [
-            "at"
-          ],
+          "columns": ["at"],
           "isUnique": false
         },
         "audit_log_entity_idx": {
           "name": "audit_log_entity_idx",
-          "columns": [
-            "entity",
-            "entity_id"
-          ],
+          "columns": ["entity", "entity_id"],
           "isUnique": false
         },
         "audit_log_actor_idx": {
           "name": "audit_log_actor_idx",
-          "columns": [
-            "actor_user_id"
-          ],
+          "columns": ["actor_user_id"],
           "isUnique": false
         }
       },
@@ -403,44 +390,32 @@
       "indexes": {
         "oauth_access_token_token_unique": {
           "name": "oauth_access_token_token_unique",
-          "columns": [
-            "token"
-          ],
+          "columns": ["token"],
           "isUnique": true
         },
         "oauth_access_token_client_id_idx": {
           "name": "oauth_access_token_client_id_idx",
-          "columns": [
-            "client_id"
-          ],
+          "columns": ["client_id"],
           "isUnique": false
         },
         "oauth_access_token_session_id_idx": {
           "name": "oauth_access_token_session_id_idx",
-          "columns": [
-            "session_id"
-          ],
+          "columns": ["session_id"],
           "isUnique": false
         },
         "oauth_access_token_user_id_idx": {
           "name": "oauth_access_token_user_id_idx",
-          "columns": [
-            "user_id"
-          ],
+          "columns": ["user_id"],
           "isUnique": false
         },
         "oauth_access_token_refresh_id_idx": {
           "name": "oauth_access_token_refresh_id_idx",
-          "columns": [
-            "refresh_id"
-          ],
+          "columns": ["refresh_id"],
           "isUnique": false
         },
         "oauth_access_token_expires_at_idx": {
           "name": "oauth_access_token_expires_at_idx",
-          "columns": [
-            "expires_at"
-          ],
+          "columns": ["expires_at"],
           "isUnique": false
         }
       },
@@ -449,12 +424,8 @@
           "name": "oauth_access_token_client_id_oauth_client_client_id_fk",
           "tableFrom": "oauth_access_token",
           "tableTo": "oauth_client",
-          "columnsFrom": [
-            "client_id"
-          ],
-          "columnsTo": [
-            "client_id"
-          ],
+          "columnsFrom": ["client_id"],
+          "columnsTo": ["client_id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -462,12 +433,8 @@
           "name": "oauth_access_token_session_id_session_id_fk",
           "tableFrom": "oauth_access_token",
           "tableTo": "session",
-          "columnsFrom": [
-            "session_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["session_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -475,12 +442,8 @@
           "name": "oauth_access_token_user_id_user_id_fk",
           "tableFrom": "oauth_access_token",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -488,12 +451,8 @@
           "name": "oauth_access_token_refresh_id_oauth_refresh_token_id_fk",
           "tableFrom": "oauth_access_token",
           "tableTo": "oauth_refresh_token",
-          "columnsFrom": [
-            "refresh_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["refresh_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -763,16 +722,12 @@
       "indexes": {
         "oauth_client_client_id_unique": {
           "name": "oauth_client_client_id_unique",
-          "columns": [
-            "client_id"
-          ],
+          "columns": ["client_id"],
           "isUnique": true
         },
         "oauth_client_user_id_idx": {
           "name": "oauth_client_user_id_idx",
-          "columns": [
-            "user_id"
-          ],
+          "columns": ["user_id"],
           "isUnique": false
         }
       },
@@ -781,12 +736,8 @@
           "name": "oauth_client_user_id_user_id_fk",
           "tableFrom": "oauth_client",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -816,9 +767,7 @@
       "indexes": {
         "oauth_client_assertion_expires_at_idx": {
           "name": "oauth_client_assertion_expires_at_idx",
-          "columns": [
-            "expires_at"
-          ],
+          "columns": ["expires_at"],
           "isUnique": false
         }
       },
@@ -869,24 +818,17 @@
       "indexes": {
         "oauth_client_resource_pair_uidx": {
           "name": "oauth_client_resource_pair_uidx",
-          "columns": [
-            "client_id",
-            "resource_id"
-          ],
+          "columns": ["client_id", "resource_id"],
           "isUnique": true
         },
         "oauth_client_resource_client_id_idx": {
           "name": "oauth_client_resource_client_id_idx",
-          "columns": [
-            "client_id"
-          ],
+          "columns": ["client_id"],
           "isUnique": false
         },
         "oauth_client_resource_resource_id_idx": {
           "name": "oauth_client_resource_resource_id_idx",
-          "columns": [
-            "resource_id"
-          ],
+          "columns": ["resource_id"],
           "isUnique": false
         }
       },
@@ -895,12 +837,8 @@
           "name": "oauth_client_resource_client_id_oauth_client_client_id_fk",
           "tableFrom": "oauth_client_resource",
           "tableTo": "oauth_client",
-          "columnsFrom": [
-            "client_id"
-          ],
-          "columnsTo": [
-            "client_id"
-          ],
+          "columnsFrom": ["client_id"],
+          "columnsTo": ["client_id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -908,12 +846,8 @@
           "name": "oauth_client_resource_resource_id_oauth_resource_identifier_fk",
           "tableFrom": "oauth_client_resource",
           "tableTo": "oauth_resource",
-          "columnsFrom": [
-            "resource_id"
-          ],
-          "columnsTo": [
-            "identifier"
-          ],
+          "columnsFrom": ["resource_id"],
+          "columnsTo": ["identifier"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -992,16 +926,12 @@
       "indexes": {
         "oauth_consent_client_id_idx": {
           "name": "oauth_consent_client_id_idx",
-          "columns": [
-            "client_id"
-          ],
+          "columns": ["client_id"],
           "isUnique": false
         },
         "oauth_consent_user_id_idx": {
           "name": "oauth_consent_user_id_idx",
-          "columns": [
-            "user_id"
-          ],
+          "columns": ["user_id"],
           "isUnique": false
         }
       },
@@ -1010,12 +940,8 @@
           "name": "oauth_consent_client_id_oauth_client_client_id_fk",
           "tableFrom": "oauth_consent",
           "tableTo": "oauth_client",
-          "columnsFrom": [
-            "client_id"
-          ],
-          "columnsTo": [
-            "client_id"
-          ],
+          "columnsFrom": ["client_id"],
+          "columnsTo": ["client_id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1023,12 +949,8 @@
           "name": "oauth_consent_user_id_user_id_fk",
           "tableFrom": "oauth_consent",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1170,44 +1092,32 @@
       "indexes": {
         "oauth_refresh_token_token_unique": {
           "name": "oauth_refresh_token_token_unique",
-          "columns": [
-            "token"
-          ],
+          "columns": ["token"],
           "isUnique": true
         },
         "oauth_refresh_token_client_id_idx": {
           "name": "oauth_refresh_token_client_id_idx",
-          "columns": [
-            "client_id"
-          ],
+          "columns": ["client_id"],
           "isUnique": false
         },
         "oauth_refresh_token_session_id_idx": {
           "name": "oauth_refresh_token_session_id_idx",
-          "columns": [
-            "session_id"
-          ],
+          "columns": ["session_id"],
           "isUnique": false
         },
         "oauth_refresh_token_user_id_idx": {
           "name": "oauth_refresh_token_user_id_idx",
-          "columns": [
-            "user_id"
-          ],
+          "columns": ["user_id"],
           "isUnique": false
         },
         "oauth_refresh_token_auth_code_id_idx": {
           "name": "oauth_refresh_token_auth_code_id_idx",
-          "columns": [
-            "authorization_code_id"
-          ],
+          "columns": ["authorization_code_id"],
           "isUnique": false
         },
         "oauth_refresh_token_expires_at_idx": {
           "name": "oauth_refresh_token_expires_at_idx",
-          "columns": [
-            "expires_at"
-          ],
+          "columns": ["expires_at"],
           "isUnique": false
         }
       },
@@ -1216,12 +1126,8 @@
           "name": "oauth_refresh_token_client_id_oauth_client_client_id_fk",
           "tableFrom": "oauth_refresh_token",
           "tableTo": "oauth_client",
-          "columnsFrom": [
-            "client_id"
-          ],
-          "columnsTo": [
-            "client_id"
-          ],
+          "columnsFrom": ["client_id"],
+          "columnsTo": ["client_id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1229,12 +1135,8 @@
           "name": "oauth_refresh_token_session_id_session_id_fk",
           "tableFrom": "oauth_refresh_token",
           "tableTo": "session",
-          "columnsFrom": [
-            "session_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["session_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -1242,12 +1144,8 @@
           "name": "oauth_refresh_token_user_id_user_id_fk",
           "tableFrom": "oauth_refresh_token",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1371,9 +1269,7 @@
       "indexes": {
         "oauth_resource_identifier_unique": {
           "name": "oauth_resource_identifier_unique",
-          "columns": [
-            "identifier"
-          ],
+          "columns": ["identifier"],
           "isUnique": true
         }
       },
@@ -1417,16 +1313,12 @@
       "indexes": {
         "rate_limit_key_unique": {
           "name": "rate_limit_key_unique",
-          "columns": [
-            "key"
-          ],
+          "columns": ["key"],
           "isUnique": true
         },
         "rate_limit_last_request_idx": {
           "name": "rate_limit_last_request_idx",
-          "columns": [
-            "last_request"
-          ],
+          "columns": ["last_request"],
           "isUnique": false
         }
       },
@@ -1514,23 +1406,17 @@
       "indexes": {
         "session_token_unique": {
           "name": "session_token_unique",
-          "columns": [
-            "token"
-          ],
+          "columns": ["token"],
           "isUnique": true
         },
         "session_user_id_idx": {
           "name": "session_user_id_idx",
-          "columns": [
-            "user_id"
-          ],
+          "columns": ["user_id"],
           "isUnique": false
         },
         "session_expires_at_idx": {
           "name": "session_expires_at_idx",
-          "columns": [
-            "expires_at"
-          ],
+          "columns": ["expires_at"],
           "isUnique": false
         }
       },
@@ -1539,12 +1425,8 @@
           "name": "session_user_id_user_id_fk",
           "tableFrom": "session",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1611,16 +1493,12 @@
       "indexes": {
         "two_factor_secret_idx": {
           "name": "two_factor_secret_idx",
-          "columns": [
-            "secret"
-          ],
+          "columns": ["secret"],
           "isUnique": false
         },
         "two_factor_user_id_idx": {
           "name": "two_factor_user_id_idx",
-          "columns": [
-            "user_id"
-          ],
+          "columns": ["user_id"],
           "isUnique": false
         }
       },
@@ -1629,12 +1507,8 @@
           "name": "two_factor_user_id_user_id_fk",
           "tableFrom": "two_factor",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1739,9 +1613,7 @@
       "indexes": {
         "user_email_unique": {
           "name": "user_email_unique",
-          "columns": [
-            "email"
-          ],
+          "columns": ["email"],
           "isUnique": true
         }
       },
@@ -1801,16 +1673,12 @@
       "indexes": {
         "verification_identifier_idx": {
           "name": "verification_identifier_idx",
-          "columns": [
-            "identifier"
-          ],
+          "columns": ["identifier"],
           "isUnique": false
         },
         "verification_expires_at_idx": {
           "name": "verification_expires_at_idx",
-          "columns": [
-            "expires_at"
-          ],
+          "columns": ["expires_at"],
           "isUnique": false
         }
       },
@@ -1840,9 +1708,7 @@
       "indexes": {
         "animals_name_unique": {
           "name": "animals_name_unique",
-          "columns": [
-            "name"
-          ],
+          "columns": ["name"],
           "isUnique": true
         }
       },
@@ -1886,9 +1752,7 @@
       "indexes": {
         "corps_projects_land_idx": {
           "name": "corps_projects_land_idx",
-          "columns": [
-            "public_land_id"
-          ],
+          "columns": ["public_land_id"],
           "isUnique": false
         }
       },
@@ -1897,12 +1761,8 @@
           "name": "corps_projects_public_land_id_public_lands_id_fk",
           "tableFrom": "corps_projects",
           "tableTo": "public_lands",
-          "columnsFrom": [
-            "public_land_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["public_land_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -1932,9 +1792,7 @@
       "indexes": {
         "counties_name_unique": {
           "name": "counties_name_unique",
-          "columns": [
-            "name"
-          ],
+          "columns": ["name"],
           "isUnique": true
         }
       },
@@ -1967,12 +1825,8 @@
           "name": "county_areas_county_id_counties_id_fk",
           "tableFrom": "county_areas",
           "tableTo": "counties",
-          "columnsFrom": [
-            "county_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["county_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2023,17 +1877,12 @@
       "indexes": {
         "county_notices_kind_county_idx": {
           "name": "county_notices_kind_county_idx",
-          "columns": [
-            "kind",
-            "county_id"
-          ],
+          "columns": ["kind", "county_id"],
           "isUnique": true
         },
         "county_notices_county_idx": {
           "name": "county_notices_county_idx",
-          "columns": [
-            "county_id"
-          ],
+          "columns": ["county_id"],
           "isUnique": false
         }
       },
@@ -2042,12 +1891,8 @@
           "name": "county_notices_county_id_counties_id_fk",
           "tableFrom": "county_notices",
           "tableTo": "counties",
-          "columnsFrom": [
-            "county_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["county_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -2087,22 +1932,15 @@
           "name": "county_regions_county_id_counties_id_fk",
           "tableFrom": "county_regions",
           "tableTo": "counties",
-          "columnsFrom": [
-            "county_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["county_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "county_regions_county_id_kind_pk": {
-          "columns": [
-            "county_id",
-            "kind"
-          ],
+          "columns": ["county_id", "kind"],
           "name": "county_regions_county_id_kind_pk"
         }
       },
@@ -2145,9 +1983,7 @@
       "indexes": {
         "county_rut_county_idx": {
           "name": "county_rut_county_idx",
-          "columns": [
-            "county_id"
-          ],
+          "columns": ["county_id"],
           "isUnique": false
         }
       },
@@ -2156,12 +1992,8 @@
           "name": "county_rut_source_id_rut_sources_id_fk",
           "tableFrom": "county_rut",
           "tableTo": "rut_sources",
-          "columnsFrom": [
-            "source_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["source_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -2169,22 +2001,15 @@
           "name": "county_rut_county_id_counties_id_fk",
           "tableFrom": "county_rut",
           "tableTo": "counties",
-          "columnsFrom": [
-            "county_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["county_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "county_rut_source_id_county_id_pk": {
-          "columns": [
-            "source_id",
-            "county_id"
-          ],
+          "columns": ["source_id", "county_id"],
           "name": "county_rut_source_id_county_id_pk"
         }
       },
@@ -2222,12 +2047,8 @@
           "name": "land_ecoregions_public_land_id_public_lands_id_fk",
           "tableFrom": "land_ecoregions",
           "tableTo": "public_lands",
-          "columnsFrom": [
-            "public_land_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["public_land_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2288,22 +2109,15 @@
           "name": "land_feral_hogs_public_land_id_public_lands_id_fk",
           "tableFrom": "land_feral_hogs",
           "tableTo": "public_lands",
-          "columnsFrom": [
-            "public_land_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["public_land_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "land_feral_hogs_public_land_id_location_name_pk": {
-          "columns": [
-            "public_land_id",
-            "location_name"
-          ],
+          "columns": ["public_land_id", "location_name"],
           "name": "land_feral_hogs_public_land_id_location_name_pk"
         }
       },
@@ -2368,9 +2182,7 @@
       "indexes": {
         "place_aliases_source_key_unique": {
           "name": "place_aliases_source_key_unique",
-          "columns": [
-            "source_key"
-          ],
+          "columns": ["source_key"],
           "isUnique": true
         }
       },
@@ -2379,12 +2191,8 @@
           "name": "place_aliases_public_land_id_public_lands_id_fk",
           "tableFrom": "place_aliases",
           "tableTo": "public_lands",
-          "columnsFrom": [
-            "public_land_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["public_land_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2459,12 +2267,8 @@
           "name": "public_land_amenities_public_land_id_public_lands_id_fk",
           "tableFrom": "public_land_amenities",
           "tableTo": "public_lands",
-          "columnsFrom": [
-            "public_land_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["public_land_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2497,12 +2301,8 @@
           "name": "public_land_animals_public_land_id_public_lands_id_fk",
           "tableFrom": "public_land_animals",
           "tableTo": "public_lands",
-          "columnsFrom": [
-            "public_land_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["public_land_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -2510,22 +2310,15 @@
           "name": "public_land_animals_animal_id_animals_id_fk",
           "tableFrom": "public_land_animals",
           "tableTo": "animals",
-          "columnsFrom": [
-            "animal_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["animal_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "public_land_animals_public_land_id_animal_id_pk": {
-          "columns": [
-            "public_land_id",
-            "animal_id"
-          ],
+          "columns": ["public_land_id", "animal_id"],
           "name": "public_land_animals_public_land_id_animal_id_pk"
         }
       },
@@ -2574,9 +2367,7 @@
       "indexes": {
         "public_land_areas_land_idx": {
           "name": "public_land_areas_land_idx",
-          "columns": [
-            "public_land_id"
-          ],
+          "columns": ["public_land_id"],
           "isUnique": false
         }
       },
@@ -2585,12 +2376,8 @@
           "name": "public_land_areas_public_land_id_public_lands_id_fk",
           "tableFrom": "public_land_areas",
           "tableTo": "public_lands",
-          "columnsFrom": [
-            "public_land_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["public_land_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2705,18 +2492,12 @@
       "indexes": {
         "public_land_changes_land_season_kind": {
           "name": "public_land_changes_land_season_kind",
-          "columns": [
-            "public_land_id",
-            "season_start_year",
-            "kind"
-          ],
+          "columns": ["public_land_id", "season_start_year", "kind"],
           "isUnique": true
         },
         "public_land_changes_season_idx": {
           "name": "public_land_changes_season_idx",
-          "columns": [
-            "season_start_year"
-          ],
+          "columns": ["season_start_year"],
           "isUnique": false
         }
       },
@@ -2725,12 +2506,8 @@
           "name": "public_land_changes_public_land_id_public_lands_id_fk",
           "tableFrom": "public_land_changes",
           "tableTo": "public_lands",
-          "columnsFrom": [
-            "public_land_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["public_land_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2760,9 +2537,7 @@
       "indexes": {
         "public_land_counties_county_idx": {
           "name": "public_land_counties_county_idx",
-          "columns": [
-            "county_id"
-          ],
+          "columns": ["county_id"],
           "isUnique": false
         }
       },
@@ -2771,12 +2546,8 @@
           "name": "public_land_counties_public_land_id_public_lands_id_fk",
           "tableFrom": "public_land_counties",
           "tableTo": "public_lands",
-          "columnsFrom": [
-            "public_land_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["public_land_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -2784,22 +2555,15 @@
           "name": "public_land_counties_county_id_counties_id_fk",
           "tableFrom": "public_land_counties",
           "tableTo": "counties",
-          "columnsFrom": [
-            "county_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["county_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "public_land_counties_public_land_id_county_id_pk": {
-          "columns": [
-            "public_land_id",
-            "county_id"
-          ],
+          "columns": ["public_land_id", "county_id"],
           "name": "public_land_counties_public_land_id_county_id_pk"
         }
       },
@@ -2876,10 +2640,7 @@
       "indexes": {
         "public_land_geometries_land_idx": {
           "name": "public_land_geometries_land_idx",
-          "columns": [
-            "public_land_id",
-            "source"
-          ],
+          "columns": ["public_land_id", "source"],
           "isUnique": false
         }
       },
@@ -2888,12 +2649,8 @@
           "name": "public_land_geometries_public_land_id_public_lands_id_fk",
           "tableFrom": "public_land_geometries",
           "tableTo": "public_lands",
-          "columnsFrom": [
-            "public_land_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["public_land_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2969,12 +2726,8 @@
           "name": "public_land_outlines_public_land_id_public_lands_id_fk",
           "tableFrom": "public_land_outlines",
           "tableTo": "public_lands",
-          "columnsFrom": [
-            "public_land_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["public_land_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -3007,12 +2760,8 @@
           "name": "public_land_zones_public_land_id_public_lands_id_fk",
           "tableFrom": "public_land_zones",
           "tableTo": "public_lands",
-          "columnsFrom": [
-            "public_land_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["public_land_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -3020,22 +2769,15 @@
           "name": "public_land_zones_zone_id_zones_id_fk",
           "tableFrom": "public_land_zones",
           "tableTo": "zones",
-          "columnsFrom": [
-            "zone_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["zone_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "public_land_zones_public_land_id_zone_id_pk": {
-          "columns": [
-            "public_land_id",
-            "zone_id"
-          ],
+          "columns": ["public_land_id", "zone_id"],
           "name": "public_land_zones_public_land_id_zone_id_pk"
         }
       },
@@ -3093,16 +2835,12 @@
       "indexes": {
         "public_lands_name_unique": {
           "name": "public_lands_name_unique",
-          "columns": [
-            "name"
-          ],
+          "columns": ["name"],
           "isUnique": true
         },
         "public_lands_name_key_unique": {
           "name": "public_lands_name_key_unique",
-          "columns": [
-            "name_key"
-          ],
+          "columns": ["name_key"],
           "isUnique": true
         }
       },
@@ -3160,9 +2898,7 @@
       "indexes": {
         "rut_sources_key_unique": {
           "name": "rut_sources_key_unique",
-          "columns": [
-            "key"
-          ],
+          "columns": ["key"],
           "isUnique": true
         }
       },
@@ -3216,9 +2952,7 @@
       "indexes": {
         "specifications_name_unique": {
           "name": "specifications_name_unique",
-          "columns": [
-            "name"
-          ],
+          "columns": ["name"],
           "isUnique": true
         }
       },
@@ -3248,9 +2982,7 @@
       "indexes": {
         "weapon_types_name_unique": {
           "name": "weapon_types_name_unique",
-          "columns": [
-            "name"
-          ],
+          "columns": ["name"],
           "isUnique": true
         }
       },
@@ -3280,9 +3012,7 @@
       "indexes": {
         "zone_map_counties_county_idx": {
           "name": "zone_map_counties_county_idx",
-          "columns": [
-            "county_id"
-          ],
+          "columns": ["county_id"],
           "isUnique": false
         }
       },
@@ -3291,12 +3021,8 @@
           "name": "zone_map_counties_zone_id_zone_map_zones_id_fk",
           "tableFrom": "zone_map_counties",
           "tableTo": "zone_map_zones",
-          "columnsFrom": [
-            "zone_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["zone_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -3304,22 +3030,15 @@
           "name": "zone_map_counties_county_id_counties_id_fk",
           "tableFrom": "zone_map_counties",
           "tableTo": "counties",
-          "columnsFrom": [
-            "county_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["county_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "zone_map_counties_zone_id_county_id_pk": {
-          "columns": [
-            "zone_id",
-            "county_id"
-          ],
+          "columns": ["zone_id", "county_id"],
           "name": "zone_map_counties_zone_id_county_id_pk"
         }
       },
@@ -3375,10 +3094,7 @@
       "indexes": {
         "zone_map_zones_name_idx": {
           "name": "zone_map_zones_name_idx",
-          "columns": [
-            "zone_map_id",
-            "name"
-          ],
+          "columns": ["zone_map_id", "name"],
           "isUnique": true
         }
       },
@@ -3387,12 +3103,8 @@
           "name": "zone_map_zones_zone_map_id_zone_maps_id_fk",
           "tableFrom": "zone_map_zones",
           "tableTo": "zone_maps",
-          "columnsFrom": [
-            "zone_map_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["zone_map_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -3450,10 +3162,7 @@
       "indexes": {
         "zone_maps_season_layer_idx": {
           "name": "zone_maps_season_layer_idx",
-          "columns": [
-            "season_start_year",
-            "layer"
-          ],
+          "columns": ["season_start_year", "layer"],
           "isUnique": true
         }
       },
@@ -3483,9 +3192,7 @@
       "indexes": {
         "zones_name_unique": {
           "name": "zones_name_unique",
-          "columns": [
-            "name"
-          ],
+          "columns": ["name"],
           "isUnique": true
         }
       },
@@ -3557,10 +3264,7 @@
       "indexes": {
         "booklet_excerpts_key_idx": {
           "name": "booklet_excerpts_key_idx",
-          "columns": [
-            "season_start_year",
-            "key"
-          ],
+          "columns": ["season_start_year", "key"],
           "isUnique": true
         }
       },
@@ -3569,12 +3273,8 @@
           "name": "booklet_excerpts_season_start_year_booklet_sources_season_start_year_fk",
           "tableFrom": "booklet_excerpts",
           "tableTo": "booklet_sources",
-          "columnsFrom": [
-            "season_start_year"
-          ],
-          "columnsTo": [
-            "season_start_year"
-          ],
+          "columnsFrom": ["season_start_year"],
+          "columnsTo": ["season_start_year"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -3660,17 +3360,12 @@
       "indexes": {
         "booklet_links_name_idx": {
           "name": "booklet_links_name_idx",
-          "columns": [
-            "season_start_year",
-            "location_name"
-          ],
+          "columns": ["season_start_year", "location_name"],
           "isUnique": false
         },
         "booklet_links_excerpt_idx": {
           "name": "booklet_links_excerpt_idx",
-          "columns": [
-            "excerpt_id"
-          ],
+          "columns": ["excerpt_id"],
           "isUnique": false
         }
       },
@@ -3679,12 +3374,8 @@
           "name": "booklet_links_excerpt_id_booklet_excerpts_id_fk",
           "tableFrom": "booklet_links",
           "tableTo": "booklet_excerpts",
-          "columnsFrom": [
-            "excerpt_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["excerpt_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -3743,10 +3434,7 @@
       "foreignKeys": {},
       "compositePrimaryKeys": {
         "booklet_pages_season_start_year_page_pk": {
-          "columns": [
-            "season_start_year",
-            "page"
-          ],
+          "columns": ["season_start_year", "page"],
           "name": "booklet_pages_season_start_year_page_pk"
         }
       },
@@ -3953,11 +3641,7 @@
       "indexes": {
         "data_loads_source_idx": {
           "name": "data_loads_source_idx",
-          "columns": [
-            "source_key",
-            "season_start_year",
-            "id"
-          ],
+          "columns": ["source_key", "season_start_year", "id"],
           "isUnique": false
         }
       },
@@ -4011,10 +3695,7 @@
       "indexes": {
         "hunt_counties_county_hunt_idx": {
           "name": "hunt_counties_county_hunt_idx",
-          "columns": [
-            "county_id",
-            "hunt_id"
-          ],
+          "columns": ["county_id", "hunt_id"],
           "isUnique": false
         }
       },
@@ -4023,12 +3704,8 @@
           "name": "hunt_counties_hunt_id_hunts_id_fk",
           "tableFrom": "hunt_counties",
           "tableTo": "hunts",
-          "columnsFrom": [
-            "hunt_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["hunt_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -4036,22 +3713,15 @@
           "name": "hunt_counties_county_id_counties_id_fk",
           "tableFrom": "hunt_counties",
           "tableTo": "counties",
-          "columnsFrom": [
-            "county_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["county_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "hunt_counties_hunt_id_county_id_pk": {
-          "columns": [
-            "hunt_id",
-            "county_id"
-          ],
+          "columns": ["hunt_id", "county_id"],
           "name": "hunt_counties_hunt_id_county_id_pk"
         }
       },
@@ -4079,9 +3749,7 @@
       "indexes": {
         "hunt_hog_sources_source_idx": {
           "name": "hunt_hog_sources_source_idx",
-          "columns": [
-            "source_hunt_id"
-          ],
+          "columns": ["source_hunt_id"],
           "isUnique": false
         }
       },
@@ -4090,12 +3758,8 @@
           "name": "hunt_hog_sources_hunt_id_hunts_id_fk",
           "tableFrom": "hunt_hog_sources",
           "tableTo": "hunts",
-          "columnsFrom": [
-            "hunt_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["hunt_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -4103,22 +3767,15 @@
           "name": "hunt_hog_sources_source_hunt_id_hunts_id_fk",
           "tableFrom": "hunt_hog_sources",
           "tableTo": "hunts",
-          "columnsFrom": [
-            "source_hunt_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["source_hunt_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "hunt_hog_sources_hunt_id_source_hunt_id_pk": {
-          "columns": [
-            "hunt_id",
-            "source_hunt_id"
-          ],
+          "columns": ["hunt_id", "source_hunt_id"],
           "name": "hunt_hog_sources_hunt_id_source_hunt_id_pk"
         }
       },
@@ -4146,10 +3803,7 @@
       "indexes": {
         "hunt_specifications_spec_hunt_idx": {
           "name": "hunt_specifications_spec_hunt_idx",
-          "columns": [
-            "specification_id",
-            "hunt_id"
-          ],
+          "columns": ["specification_id", "hunt_id"],
           "isUnique": false
         }
       },
@@ -4158,12 +3812,8 @@
           "name": "hunt_specifications_hunt_id_hunts_id_fk",
           "tableFrom": "hunt_specifications",
           "tableTo": "hunts",
-          "columnsFrom": [
-            "hunt_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["hunt_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -4171,22 +3821,15 @@
           "name": "hunt_specifications_specification_id_specifications_id_fk",
           "tableFrom": "hunt_specifications",
           "tableTo": "specifications",
-          "columnsFrom": [
-            "specification_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["specification_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "hunt_specifications_hunt_id_specification_id_pk": {
-          "columns": [
-            "hunt_id",
-            "specification_id"
-          ],
+          "columns": ["hunt_id", "specification_id"],
           "name": "hunt_specifications_hunt_id_specification_id_pk"
         }
       },
@@ -4356,51 +3999,32 @@
       "indexes": {
         "hunts_match_idx": {
           "name": "hunts_match_idx",
-          "columns": [
-            "season_start_year",
-            "location_type",
-            "location_name",
-            "animal_id",
-            "weapon_type_id"
-          ],
+          "columns": ["season_start_year", "location_type", "location_name", "animal_id", "weapon_type_id"],
           "isUnique": false
         },
         "hunts_public_land_idx": {
           "name": "hunts_public_land_idx",
-          "columns": [
-            "public_land_id"
-          ],
+          "columns": ["public_land_id"],
           "isUnique": false
         },
         "hunts_dates_idx": {
           "name": "hunts_dates_idx",
-          "columns": [
-            "start_date",
-            "end_date"
-          ],
+          "columns": ["start_date", "end_date"],
           "isUnique": false
         },
         "hunts_location_name_idx": {
           "name": "hunts_location_name_idx",
-          "columns": [
-            "location_name"
-          ],
+          "columns": ["location_name"],
           "isUnique": false
         },
         "hunts_season_animal_origin_idx": {
           "name": "hunts_season_animal_origin_idx",
-          "columns": [
-            "season_start_year",
-            "animal_id",
-            "origin"
-          ],
+          "columns": ["season_start_year", "animal_id", "origin"],
           "isUnique": false
         },
         "hunts_import_idx": {
           "name": "hunts_import_idx",
-          "columns": [
-            "import_id"
-          ],
+          "columns": ["import_id"],
           "isUnique": false
         }
       },
@@ -4409,12 +4033,8 @@
           "name": "hunts_import_id_imports_id_fk",
           "tableFrom": "hunts",
           "tableTo": "imports",
-          "columnsFrom": [
-            "import_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["import_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -4422,12 +4042,8 @@
           "name": "hunts_public_land_id_public_lands_id_fk",
           "tableFrom": "hunts",
           "tableTo": "public_lands",
-          "columnsFrom": [
-            "public_land_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["public_land_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -4435,12 +4051,8 @@
           "name": "hunts_animal_id_animals_id_fk",
           "tableFrom": "hunts",
           "tableTo": "animals",
-          "columnsFrom": [
-            "animal_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["animal_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -4448,12 +4060,8 @@
           "name": "hunts_weapon_type_id_weapon_types_id_fk",
           "tableFrom": "hunts",
           "tableTo": "weapon_types",
-          "columnsFrom": [
-            "weapon_type_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["weapon_type_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -4461,12 +4069,8 @@
           "name": "hunts_pending_import_id_imports_id_fk",
           "tableFrom": "hunts",
           "tableTo": "imports",
-          "columnsFrom": [
-            "pending_import_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["pending_import_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -4705,12 +4309,8 @@
           "name": "county_antlers_county_id_counties_id_fk",
           "tableFrom": "county_antlers",
           "tableTo": "counties",
-          "columnsFrom": [
-            "county_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["county_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -4789,9 +4389,7 @@
       "indexes": {
         "county_harvest_county_idx": {
           "name": "county_harvest_county_idx",
-          "columns": [
-            "county_id"
-          ],
+          "columns": ["county_id"],
           "isUnique": false
         }
       },
@@ -4800,12 +4398,8 @@
           "name": "county_harvest_source_id_harvest_sources_id_fk",
           "tableFrom": "county_harvest",
           "tableTo": "harvest_sources",
-          "columnsFrom": [
-            "source_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["source_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -4813,24 +4407,15 @@
           "name": "county_harvest_county_id_counties_id_fk",
           "tableFrom": "county_harvest",
           "tableTo": "counties",
-          "columnsFrom": [
-            "county_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["county_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "county_harvest_source_id_county_id_season_start_year_animal_pk": {
-          "columns": [
-            "source_id",
-            "county_id",
-            "season_start_year",
-            "animal"
-          ],
+          "columns": ["source_id", "county_id", "season_start_year", "animal"],
           "name": "county_harvest_source_id_county_id_season_start_year_animal_pk"
         }
       },
@@ -4886,9 +4471,7 @@
       "indexes": {
         "deer_registry_county_idx": {
           "name": "deer_registry_county_idx",
-          "columns": [
-            "county_id"
-          ],
+          "columns": ["county_id"],
           "isUnique": false
         }
       },
@@ -4897,12 +4480,8 @@
           "name": "deer_registry_county_id_counties_id_fk",
           "tableFrom": "deer_registry",
           "tableTo": "counties",
-          "columnsFrom": [
-            "county_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["county_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -4960,9 +4539,7 @@
       "indexes": {
         "harvest_sources_key_unique": {
           "name": "harvest_sources_key_unique",
-          "columns": [
-            "key"
-          ],
+          "columns": ["key"],
           "isUnique": true
         }
       },
@@ -4992,9 +4569,7 @@
       "indexes": {
         "harvest_stat_hunts_hunt_idx": {
           "name": "harvest_stat_hunts_hunt_idx",
-          "columns": [
-            "hunt_id"
-          ],
+          "columns": ["hunt_id"],
           "isUnique": false
         }
       },
@@ -5003,12 +4578,8 @@
           "name": "harvest_stat_hunts_harvest_stat_id_harvest_stats_id_fk",
           "tableFrom": "harvest_stat_hunts",
           "tableTo": "harvest_stats",
-          "columnsFrom": [
-            "harvest_stat_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["harvest_stat_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -5016,22 +4587,15 @@
           "name": "harvest_stat_hunts_hunt_id_hunts_id_fk",
           "tableFrom": "harvest_stat_hunts",
           "tableTo": "hunts",
-          "columnsFrom": [
-            "hunt_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["hunt_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "harvest_stat_hunts_harvest_stat_id_hunt_id_pk": {
-          "columns": [
-            "harvest_stat_id",
-            "hunt_id"
-          ],
+          "columns": ["harvest_stat_id", "hunt_id"],
           "name": "harvest_stat_hunts_harvest_stat_id_hunt_id_pk"
         }
       },
@@ -5165,18 +4729,12 @@
       "indexes": {
         "harvest_stats_source_idx": {
           "name": "harvest_stats_source_idx",
-          "columns": [
-            "source_object_id",
-            "animal_id"
-          ],
+          "columns": ["source_object_id", "animal_id"],
           "isUnique": true
         },
         "harvest_stats_season_land_idx": {
           "name": "harvest_stats_season_land_idx",
-          "columns": [
-            "season_start_year",
-            "public_land_id"
-          ],
+          "columns": ["season_start_year", "public_land_id"],
           "isUnique": false
         }
       },
@@ -5185,12 +4743,8 @@
           "name": "harvest_stats_public_land_id_public_lands_id_fk",
           "tableFrom": "harvest_stats",
           "tableTo": "public_lands",
-          "columnsFrom": [
-            "public_land_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["public_land_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -5198,12 +4752,8 @@
           "name": "harvest_stats_animal_id_animals_id_fk",
           "tableFrom": "harvest_stats",
           "tableTo": "animals",
-          "columnsFrom": [
-            "animal_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["animal_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -5211,12 +4761,8 @@
           "name": "harvest_stats_weapon_type_id_weapon_types_id_fk",
           "tableFrom": "harvest_stats",
           "tableTo": "weapon_types",
-          "columnsFrom": [
-            "weapon_type_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["weapon_type_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -5351,16 +4897,12 @@
       "indexes": {
         "hunt_harvest_history_last_success_idx": {
           "name": "hunt_harvest_history_last_success_idx",
-          "columns": [
-            "last_success"
-          ],
+          "columns": ["last_success"],
           "isUnique": false
         },
         "hunt_harvest_history_avg_success_idx": {
           "name": "hunt_harvest_history_avg_success_idx",
-          "columns": [
-            "avg_success"
-          ],
+          "columns": ["avg_success"],
           "isUnique": false
         }
       },
@@ -5369,12 +4911,8 @@
           "name": "hunt_harvest_history_hunt_id_hunts_id_fk",
           "tableFrom": "hunt_harvest_history",
           "tableTo": "hunts",
-          "columnsFrom": [
-            "hunt_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["hunt_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -5382,12 +4920,8 @@
           "name": "hunt_harvest_history_last_stat_id_harvest_stats_id_fk",
           "tableFrom": "hunt_harvest_history",
           "tableTo": "harvest_stats",
-          "columnsFrom": [
-            "last_stat_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["last_stat_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -5456,22 +4990,15 @@
           "name": "land_antlers_public_land_id_public_lands_id_fk",
           "tableFrom": "land_antlers",
           "tableTo": "public_lands",
-          "columnsFrom": [
-            "public_land_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["public_land_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "land_antlers_public_land_id_origin_pk": {
-          "columns": [
-            "public_land_id",
-            "origin"
-          ],
+          "columns": ["public_land_id", "origin"],
           "name": "land_antlers_public_land_id_origin_pk"
         }
       },
@@ -5537,12 +5064,8 @@
           "name": "land_harvest_source_id_harvest_sources_id_fk",
           "tableFrom": "land_harvest",
           "tableTo": "harvest_sources",
-          "columnsFrom": [
-            "source_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["source_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -5550,24 +5073,15 @@
           "name": "land_harvest_public_land_id_public_lands_id_fk",
           "tableFrom": "land_harvest",
           "tableTo": "public_lands",
-          "columnsFrom": [
-            "public_land_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["public_land_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "land_harvest_source_id_public_land_id_season_start_year_animal_pk": {
-          "columns": [
-            "source_id",
-            "public_land_id",
-            "season_start_year",
-            "animal"
-          ],
+          "columns": ["source_id", "public_land_id", "season_start_year", "animal"],
           "name": "land_harvest_source_id_public_land_id_season_start_year_animal_pk"
         }
       },
@@ -5665,11 +5179,7 @@
       "indexes": {
         "mast_ratings_season_kind_name": {
           "name": "mast_ratings_season_kind_name",
-          "columns": [
-            "season_start_year",
-            "kind",
-            "name"
-          ],
+          "columns": ["season_start_year", "kind", "name"],
           "isUnique": true
         }
       },
@@ -5678,12 +5188,8 @@
           "name": "mast_ratings_source_id_harvest_sources_id_fk",
           "tableFrom": "mast_ratings",
           "tableTo": "harvest_sources",
-          "columnsFrom": [
-            "source_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["source_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -5727,9 +5233,7 @@
       "indexes": {
         "mast_route_lands_land": {
           "name": "mast_route_lands_land",
-          "columns": [
-            "public_land_id"
-          ],
+          "columns": ["public_land_id"],
           "isUnique": false
         }
       },
@@ -5738,12 +5242,8 @@
           "name": "mast_route_lands_source_id_harvest_sources_id_fk",
           "tableFrom": "mast_route_lands",
           "tableTo": "harvest_sources",
-          "columnsFrom": [
-            "source_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["source_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -5751,22 +5251,15 @@
           "name": "mast_route_lands_public_land_id_public_lands_id_fk",
           "tableFrom": "mast_route_lands",
           "tableTo": "public_lands",
-          "columnsFrom": [
-            "public_land_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["public_land_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "mast_route_lands_route_public_land_id_pk": {
-          "columns": [
-            "route",
-            "public_land_id"
-          ],
+          "columns": ["route", "public_land_id"],
           "name": "mast_route_lands_route_public_land_id_pk"
         }
       },
@@ -5868,12 +5361,8 @@
           "name": "public_land_antlers_public_land_id_public_lands_id_fk",
           "tableFrom": "public_land_antlers",
           "tableTo": "public_lands",
-          "columnsFrom": [
-            "public_land_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["public_land_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -5948,12 +5437,8 @@
           "name": "public_land_dnr_info_public_land_id_public_lands_id_fk",
           "tableFrom": "public_land_dnr_info",
           "tableTo": "public_lands",
-          "columnsFrom": [
-            "public_land_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["public_land_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -5961,12 +5446,8 @@
           "name": "public_land_dnr_info_source_id_harvest_sources_id_fk",
           "tableFrom": "public_land_dnr_info",
           "tableTo": "harvest_sources",
-          "columnsFrom": [
-            "source_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["source_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -6020,24 +5501,15 @@
           "name": "region_harvest_source_id_harvest_sources_id_fk",
           "tableFrom": "region_harvest",
           "tableTo": "harvest_sources",
-          "columnsFrom": [
-            "source_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["source_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "region_harvest_source_id_region_season_start_year_animal_pk": {
-          "columns": [
-            "source_id",
-            "region",
-            "season_start_year",
-            "animal"
-          ],
+          "columns": ["source_id", "region", "season_start_year", "animal"],
           "name": "region_harvest_source_id_region_season_start_year_animal_pk"
         }
       },
@@ -6089,23 +5561,15 @@
           "name": "turkey_broods_source_id_harvest_sources_id_fk",
           "tableFrom": "turkey_broods",
           "tableTo": "harvest_sources",
-          "columnsFrom": [
-            "source_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["source_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "turkey_broods_source_id_region_survey_year_pk": {
-          "columns": [
-            "source_id",
-            "region",
-            "survey_year"
-          ],
+          "columns": ["source_id", "region", "survey_year"],
           "name": "turkey_broods_source_id_region_survey_year_pk"
         }
       },
@@ -6175,23 +5639,17 @@
       "indexes": {
         "devices_user_idx": {
           "name": "devices_user_idx",
-          "columns": [
-            "user_id"
-          ],
+          "columns": ["user_id"],
           "isUnique": false
         },
         "devices_session_idx": {
           "name": "devices_session_idx",
-          "columns": [
-            "session_id"
-          ],
+          "columns": ["session_id"],
           "isUnique": true
         },
         "devices_endpoint_idx": {
           "name": "devices_endpoint_idx",
-          "columns": [
-            "endpoint"
-          ],
+          "columns": ["endpoint"],
           "isUnique": true
         }
       },
@@ -6200,12 +5658,8 @@
           "name": "devices_user_id_user_id_fk",
           "tableFrom": "devices",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -6213,12 +5667,8 @@
           "name": "devices_session_id_session_id_fk",
           "tableFrom": "devices",
           "tableTo": "session",
-          "columnsFrom": [
-            "session_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["session_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -6258,22 +5708,15 @@
           "name": "free_days_user_id_user_id_fk",
           "tableFrom": "free_days",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "free_days_user_id_from_date_pk": {
-          "columns": [
-            "user_id",
-            "from_date"
-          ],
+          "columns": ["user_id", "from_date"],
           "name": "free_days_user_id_from_date_pk"
         }
       },
@@ -6329,17 +5772,12 @@
       "indexes": {
         "friendships_user_b_idx": {
           "name": "friendships_user_b_idx",
-          "columns": [
-            "user_b"
-          ],
+          "columns": ["user_b"],
           "isUnique": false
         },
         "friendships_requested_status_idx": {
           "name": "friendships_requested_status_idx",
-          "columns": [
-            "requested_by",
-            "status"
-          ],
+          "columns": ["requested_by", "status"],
           "isUnique": false
         }
       },
@@ -6348,12 +5786,8 @@
           "name": "friendships_user_a_user_id_fk",
           "tableFrom": "friendships",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_a"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_a"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -6361,22 +5795,15 @@
           "name": "friendships_user_b_user_id_fk",
           "tableFrom": "friendships",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_b"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_b"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "friendships_user_a_user_b_pk": {
-          "columns": [
-            "user_a",
-            "user_b"
-          ],
+          "columns": ["user_a", "user_b"],
           "name": "friendships_user_a_user_b_pk"
         }
       },
@@ -6414,22 +5841,15 @@
           "name": "hunt_invite_days_invite_id_hunt_invites_id_fk",
           "tableFrom": "hunt_invite_days",
           "tableTo": "hunt_invites",
-          "columnsFrom": [
-            "invite_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["invite_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "hunt_invite_days_invite_id_from_date_pk": {
-          "columns": [
-            "invite_id",
-            "from_date"
-          ],
+          "columns": ["invite_id", "from_date"],
           "name": "hunt_invite_days_invite_id_from_date_pk"
         }
       },
@@ -6500,27 +5920,18 @@
       "indexes": {
         "hunt_invites_pending_idx": {
           "name": "hunt_invites_pending_idx",
-          "columns": [
-            "hunt_id",
-            "from_user_id",
-            "to_user_id"
-          ],
+          "columns": ["hunt_id", "from_user_id", "to_user_id"],
           "isUnique": true,
           "where": "\"hunt_invites\".\"status\" = 'pending'"
         },
         "hunt_invites_to_idx": {
           "name": "hunt_invites_to_idx",
-          "columns": [
-            "to_user_id",
-            "status"
-          ],
+          "columns": ["to_user_id", "status"],
           "isUnique": false
         },
         "hunt_invites_from_idx": {
           "name": "hunt_invites_from_idx",
-          "columns": [
-            "from_user_id"
-          ],
+          "columns": ["from_user_id"],
           "isUnique": false
         }
       },
@@ -6529,12 +5940,8 @@
           "name": "hunt_invites_hunt_id_hunts_id_fk",
           "tableFrom": "hunt_invites",
           "tableTo": "hunts",
-          "columnsFrom": [
-            "hunt_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["hunt_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -6542,12 +5949,8 @@
           "name": "hunt_invites_from_user_id_user_id_fk",
           "tableFrom": "hunt_invites",
           "tableTo": "user",
-          "columnsFrom": [
-            "from_user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["from_user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -6555,12 +5958,8 @@
           "name": "hunt_invites_to_user_id_user_id_fk",
           "tableFrom": "hunt_invites",
           "tableTo": "user",
-          "columnsFrom": [
-            "to_user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["to_user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -6607,25 +6006,15 @@
           "name": "hunt_mark_days_user_id_hunt_id_hunt_marks_user_id_hunt_id_fk",
           "tableFrom": "hunt_mark_days",
           "tableTo": "hunt_marks",
-          "columnsFrom": [
-            "user_id",
-            "hunt_id"
-          ],
-          "columnsTo": [
-            "user_id",
-            "hunt_id"
-          ],
+          "columnsFrom": ["user_id", "hunt_id"],
+          "columnsTo": ["user_id", "hunt_id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "hunt_mark_days_user_id_hunt_id_from_date_pk": {
-          "columns": [
-            "user_id",
-            "hunt_id",
-            "from_date"
-          ],
+          "columns": ["user_id", "hunt_id", "from_date"],
           "name": "hunt_mark_days_user_id_hunt_id_from_date_pk"
         }
       },
@@ -6667,9 +6056,7 @@
       "indexes": {
         "hunt_marks_hunt_idx": {
           "name": "hunt_marks_hunt_idx",
-          "columns": [
-            "hunt_id"
-          ],
+          "columns": ["hunt_id"],
           "isUnique": false
         }
       },
@@ -6678,12 +6065,8 @@
           "name": "hunt_marks_user_id_user_id_fk",
           "tableFrom": "hunt_marks",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -6691,22 +6074,15 @@
           "name": "hunt_marks_hunt_id_hunts_id_fk",
           "tableFrom": "hunt_marks",
           "tableTo": "hunts",
-          "columnsFrom": [
-            "hunt_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["hunt_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "hunt_marks_user_id_hunt_id_pk": {
-          "columns": [
-            "user_id",
-            "hunt_id"
-          ],
+          "columns": ["user_id", "hunt_id"],
           "name": "hunt_marks_user_id_hunt_id_pk"
         }
       },
@@ -6734,17 +6110,12 @@
       "indexes": {
         "limit_hits_key_at_idx": {
           "name": "limit_hits_key_at_idx",
-          "columns": [
-            "key",
-            "at"
-          ],
+          "columns": ["key", "at"],
           "isUnique": false
         },
         "limit_hits_at_idx": {
           "name": "limit_hits_at_idx",
-          "columns": [
-            "at"
-          ],
+          "columns": ["at"],
           "isUnique": false
         }
       },
@@ -6791,22 +6162,15 @@
           "name": "saved_searches_user_id_user_id_fk",
           "tableFrom": "saved_searches",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "saved_searches_user_id_page_pk": {
-          "columns": [
-            "user_id",
-            "page"
-          ],
+          "columns": ["user_id", "page"],
           "name": "saved_searches_user_id_page_pk"
         }
       },
@@ -6888,9 +6252,7 @@
       "indexes": {
         "user_settings_phone_idx": {
           "name": "user_settings_phone_idx",
-          "columns": [
-            "phone"
-          ],
+          "columns": ["phone"],
           "isUnique": false
         }
       },
@@ -6899,12 +6261,8 @@
           "name": "user_settings_user_id_user_id_fk",
           "tableFrom": "user_settings",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -7026,60 +6384,43 @@
       "indexes": {
         "outbox_key_idx": {
           "name": "outbox_key_idx",
-          "columns": [
-            "key"
-          ],
+          "columns": ["key"],
           "isUnique": true
         },
         "outbox_deliver_idx": {
           "name": "outbox_deliver_idx",
-          "columns": [
-            "deliver_after"
-          ],
+          "columns": ["deliver_after"],
           "isUnique": false,
           "where": "\"outbox\".\"deliver_after\" IS NOT NULL"
         },
         "outbox_trip_idx": {
           "name": "outbox_trip_idx",
-          "columns": [
-            "trip_id",
-            "nonce"
-          ],
+          "columns": ["trip_id", "nonce"],
           "isUnique": false
         },
         "outbox_about_idx": {
           "name": "outbox_about_idx",
-          "columns": [
-            "about_id"
-          ],
+          "columns": ["about_id"],
           "isUnique": false
         },
         "outbox_to_idx": {
           "name": "outbox_to_idx",
-          "columns": [
-            "to_id"
-          ],
+          "columns": ["to_id"],
           "isUnique": false
         },
         "outbox_follower_idx": {
           "name": "outbox_follower_idx",
-          "columns": [
-            "follower_id"
-          ],
+          "columns": ["follower_id"],
           "isUnique": false
         },
         "outbox_device_idx": {
           "name": "outbox_device_idx",
-          "columns": [
-            "device_id"
-          ],
+          "columns": ["device_id"],
           "isUnique": false
         },
         "outbox_event_idx": {
           "name": "outbox_event_idx",
-          "columns": [
-            "event_id"
-          ],
+          "columns": ["event_id"],
           "isUnique": false
         }
       },
@@ -7088,12 +6429,8 @@
           "name": "outbox_trip_id_trips_id_fk",
           "tableFrom": "outbox",
           "tableTo": "trips",
-          "columnsFrom": [
-            "trip_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["trip_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -7101,12 +6438,8 @@
           "name": "outbox_about_id_user_id_fk",
           "tableFrom": "outbox",
           "tableTo": "user",
-          "columnsFrom": [
-            "about_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["about_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -7114,12 +6447,8 @@
           "name": "outbox_to_id_user_id_fk",
           "tableFrom": "outbox",
           "tableTo": "user",
-          "columnsFrom": [
-            "to_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["to_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -7127,12 +6456,8 @@
           "name": "outbox_follower_id_trip_followers_id_fk",
           "tableFrom": "outbox",
           "tableTo": "trip_followers",
-          "columnsFrom": [
-            "follower_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["follower_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -7140,12 +6465,8 @@
           "name": "outbox_device_id_devices_id_fk",
           "tableFrom": "outbox",
           "tableTo": "devices",
-          "columnsFrom": [
-            "device_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["device_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -7153,12 +6474,8 @@
           "name": "outbox_event_id_trip_events_id_fk",
           "tableFrom": "outbox",
           "tableTo": "trip_events",
-          "columnsFrom": [
-            "event_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["event_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -7274,17 +6591,12 @@
       "indexes": {
         "trip_due_person_idx": {
           "name": "trip_due_person_idx",
-          "columns": [
-            "trip_id",
-            "user_id"
-          ],
+          "columns": ["trip_id", "user_id"],
           "isUnique": true
         },
         "trip_due_next_idx": {
           "name": "trip_due_next_idx",
-          "columns": [
-            "next_at"
-          ],
+          "columns": ["next_at"],
           "isUnique": false,
           "where": "\"trip_due\".\"next_at\" IS NOT NULL"
         }
@@ -7294,12 +6606,8 @@
           "name": "trip_due_trip_id_trips_id_fk",
           "tableFrom": "trip_due",
           "tableTo": "trips",
-          "columnsFrom": [
-            "trip_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["trip_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -7307,12 +6615,8 @@
           "name": "trip_due_user_id_user_id_fk",
           "tableFrom": "trip_due",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -7471,43 +6775,28 @@
       "indexes": {
         "trip_events_trip_idx": {
           "name": "trip_events_trip_idx",
-          "columns": [
-            "trip_id",
-            "rev"
-          ],
+          "columns": ["trip_id", "rev"],
           "isUnique": false
         },
         "trip_events_about_idx": {
           "name": "trip_events_about_idx",
-          "columns": [
-            "trip_id",
-            "about_id",
-            "at"
-          ],
+          "columns": ["trip_id", "about_id", "at"],
           "isUnique": false
         },
         "trip_events_item_idx": {
           "name": "trip_events_item_idx",
-          "columns": [
-            "item_id"
-          ],
+          "columns": ["item_id"],
           "isUnique": false
         },
         "trip_events_client_idx": {
           "name": "trip_events_client_idx",
-          "columns": [
-            "by_id",
-            "client_id"
-          ],
+          "columns": ["by_id", "client_id"],
           "isUnique": true,
           "where": "\"trip_events\".\"client_id\" IS NOT NULL"
         },
         "trip_events_follower_idx": {
           "name": "trip_events_follower_idx",
-          "columns": [
-            "follower_id",
-            "client_id"
-          ],
+          "columns": ["follower_id", "client_id"],
           "isUnique": true,
           "where": "\"trip_events\".\"follower_id\" IS NOT NULL"
         }
@@ -7517,12 +6806,8 @@
           "name": "trip_events_trip_id_trips_id_fk",
           "tableFrom": "trip_events",
           "tableTo": "trips",
-          "columnsFrom": [
-            "trip_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["trip_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -7530,12 +6815,8 @@
           "name": "trip_events_about_id_user_id_fk",
           "tableFrom": "trip_events",
           "tableTo": "user",
-          "columnsFrom": [
-            "about_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["about_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -7543,12 +6824,8 @@
           "name": "trip_events_by_id_user_id_fk",
           "tableFrom": "trip_events",
           "tableTo": "user",
-          "columnsFrom": [
-            "by_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["by_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -7556,12 +6833,8 @@
           "name": "trip_events_follower_id_trip_followers_id_fk",
           "tableFrom": "trip_events",
           "tableTo": "trip_followers",
-          "columnsFrom": [
-            "follower_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["follower_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -7569,12 +6842,8 @@
           "name": "trip_events_item_id_trip_items_id_fk",
           "tableFrom": "trip_events",
           "tableTo": "trip_items",
-          "columnsFrom": [
-            "item_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["item_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -7661,33 +6930,22 @@
       "indexes": {
         "trip_followers_user_idx": {
           "name": "trip_followers_user_idx",
-          "columns": [
-            "trip_id",
-            "user_id"
-          ],
+          "columns": ["trip_id", "user_id"],
           "isUnique": false
         },
         "trip_followers_member_idx": {
           "name": "trip_followers_member_idx",
-          "columns": [
-            "user_id"
-          ],
+          "columns": ["user_id"],
           "isUnique": false
         },
         "trip_followers_friend_idx": {
           "name": "trip_followers_friend_idx",
-          "columns": [
-            "friend_id"
-          ],
+          "columns": ["friend_id"],
           "isUnique": false
         },
         "trip_followers_friend_once_idx": {
           "name": "trip_followers_friend_once_idx",
-          "columns": [
-            "trip_id",
-            "user_id",
-            "friend_id"
-          ],
+          "columns": ["trip_id", "user_id", "friend_id"],
           "isUnique": true,
           "where": "\"trip_followers\".\"friend_id\" IS NOT NULL"
         }
@@ -7697,12 +6955,8 @@
           "name": "trip_followers_trip_id_trips_id_fk",
           "tableFrom": "trip_followers",
           "tableTo": "trips",
-          "columnsFrom": [
-            "trip_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["trip_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -7710,12 +6964,8 @@
           "name": "trip_followers_user_id_user_id_fk",
           "tableFrom": "trip_followers",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -7723,12 +6973,8 @@
           "name": "trip_followers_friend_id_user_id_fk",
           "tableFrom": "trip_followers",
           "tableTo": "user",
-          "columnsFrom": [
-            "friend_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["friend_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -7768,22 +7014,15 @@
           "name": "trip_item_days_item_id_trip_items_id_fk",
           "tableFrom": "trip_item_days",
           "tableTo": "trip_items",
-          "columnsFrom": [
-            "item_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["item_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "trip_item_days_item_id_from_date_pk": {
-          "columns": [
-            "item_id",
-            "from_date"
-          ],
+          "columns": ["item_id", "from_date"],
           "name": "trip_item_days_item_id_from_date_pk"
         }
       },
@@ -7826,9 +7065,7 @@
       "indexes": {
         "trip_item_people_user_idx": {
           "name": "trip_item_people_user_idx",
-          "columns": [
-            "user_id"
-          ],
+          "columns": ["user_id"],
           "isUnique": false
         }
       },
@@ -7837,12 +7074,8 @@
           "name": "trip_item_people_item_id_trip_items_id_fk",
           "tableFrom": "trip_item_people",
           "tableTo": "trip_items",
-          "columnsFrom": [
-            "item_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["item_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -7850,22 +7083,15 @@
           "name": "trip_item_people_user_id_user_id_fk",
           "tableFrom": "trip_item_people",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "trip_item_people_item_id_user_id_pk": {
-          "columns": [
-            "item_id",
-            "user_id"
-          ],
+          "columns": ["item_id", "user_id"],
           "name": "trip_item_people_item_id_user_id_pk"
         }
       },
@@ -7994,35 +7220,24 @@
       "indexes": {
         "trip_items_trip_idx": {
           "name": "trip_items_trip_idx",
-          "columns": [
-            "trip_id"
-          ],
+          "columns": ["trip_id"],
           "isUnique": false
         },
         "trip_items_shared_hunt_idx": {
           "name": "trip_items_shared_hunt_idx",
-          "columns": [
-            "trip_id",
-            "hunt_id"
-          ],
+          "columns": ["trip_id", "hunt_id"],
           "isUnique": true,
           "where": "\"trip_items\".\"hunt_id\" IS NOT NULL AND \"trip_items\".\"audience\" = 'everyone'"
         },
         "trip_items_own_hunt_idx": {
           "name": "trip_items_own_hunt_idx",
-          "columns": [
-            "trip_id",
-            "hunt_id",
-            "added_by"
-          ],
+          "columns": ["trip_id", "hunt_id", "added_by"],
           "isUnique": true,
           "where": "\"trip_items\".\"hunt_id\" IS NOT NULL AND \"trip_items\".\"audience\" <> 'everyone'"
         },
         "trip_items_hunt_id_idx": {
           "name": "trip_items_hunt_id_idx",
-          "columns": [
-            "hunt_id"
-          ],
+          "columns": ["hunt_id"],
           "isUnique": false
         }
       },
@@ -8031,12 +7246,8 @@
           "name": "trip_items_trip_id_trips_id_fk",
           "tableFrom": "trip_items",
           "tableTo": "trips",
-          "columnsFrom": [
-            "trip_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["trip_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -8044,12 +7255,8 @@
           "name": "trip_items_added_by_user_id_fk",
           "tableFrom": "trip_items",
           "tableTo": "user",
-          "columnsFrom": [
-            "added_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["added_by"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -8057,12 +7264,8 @@
           "name": "trip_items_hunt_id_hunts_id_fk",
           "tableFrom": "trip_items",
           "tableTo": "hunts",
-          "columnsFrom": [
-            "hunt_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["hunt_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -8070,12 +7273,8 @@
           "name": "trip_items_public_land_id_public_lands_id_fk",
           "tableFrom": "trip_items",
           "tableTo": "public_lands",
-          "columnsFrom": [
-            "public_land_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["public_land_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -8206,10 +7405,7 @@
       "indexes": {
         "trip_members_user_idx": {
           "name": "trip_members_user_idx",
-          "columns": [
-            "user_id",
-            "status"
-          ],
+          "columns": ["user_id", "status"],
           "isUnique": false
         }
       },
@@ -8218,12 +7414,8 @@
           "name": "trip_members_trip_id_trips_id_fk",
           "tableFrom": "trip_members",
           "tableTo": "trips",
-          "columnsFrom": [
-            "trip_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["trip_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -8231,22 +7423,15 @@
           "name": "trip_members_user_id_user_id_fk",
           "tableFrom": "trip_members",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "trip_members_trip_id_user_id_pk": {
-          "columns": [
-            "trip_id",
-            "user_id"
-          ],
+          "columns": ["trip_id", "user_id"],
           "name": "trip_members_trip_id_user_id_pk"
         }
       },
@@ -8305,12 +7490,8 @@
           "name": "trip_phone_places_event_id_trip_events_id_fk",
           "tableFrom": "trip_phone_places",
           "tableTo": "trip_events",
-          "columnsFrom": [
-            "event_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["event_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -8426,25 +7607,17 @@
       "indexes": {
         "trip_vehicles_user_idx": {
           "name": "trip_vehicles_user_idx",
-          "columns": [
-            "trip_id",
-            "user_id",
-            "since"
-          ],
+          "columns": ["trip_id", "user_id", "since"],
           "isUnique": false
         },
         "trip_vehicles_event_idx": {
           "name": "trip_vehicles_event_idx",
-          "columns": [
-            "event_id"
-          ],
+          "columns": ["event_id"],
           "isUnique": false
         },
         "trip_vehicles_item_idx": {
           "name": "trip_vehicles_item_idx",
-          "columns": [
-            "item_id"
-          ],
+          "columns": ["item_id"],
           "isUnique": false
         }
       },
@@ -8453,12 +7626,8 @@
           "name": "trip_vehicles_trip_id_trips_id_fk",
           "tableFrom": "trip_vehicles",
           "tableTo": "trips",
-          "columnsFrom": [
-            "trip_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["trip_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -8466,12 +7635,8 @@
           "name": "trip_vehicles_user_id_user_id_fk",
           "tableFrom": "trip_vehicles",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -8479,12 +7644,8 @@
           "name": "trip_vehicles_event_id_trip_events_id_fk",
           "tableFrom": "trip_vehicles",
           "tableTo": "trip_events",
-          "columnsFrom": [
-            "event_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["event_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -8492,12 +7653,8 @@
           "name": "trip_vehicles_item_id_trip_items_id_fk",
           "tableFrom": "trip_vehicles",
           "tableTo": "trip_items",
-          "columnsFrom": [
-            "item_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["item_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -8586,10 +7743,7 @@
       "indexes": {
         "trips_owner_idx": {
           "name": "trips_owner_idx",
-          "columns": [
-            "owner_id",
-            "to_date"
-          ],
+          "columns": ["owner_id", "to_date"],
           "isUnique": false
         }
       },
@@ -8598,12 +7752,8 @@
           "name": "trips_owner_id_user_id_fk",
           "tableFrom": "trips",
           "tableTo": "user",
-          "columnsFrom": [
-            "owner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["owner_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -8675,17 +7825,12 @@
       "indexes": {
         "assistant_approval_tokens_expires_at_idx": {
           "name": "assistant_approval_tokens_expires_at_idx",
-          "columns": [
-            "expires_at"
-          ],
+          "columns": ["expires_at"],
           "isUnique": false
         },
         "assistant_approval_tokens_user_client_idx": {
           "name": "assistant_approval_tokens_user_client_idx",
-          "columns": [
-            "user_id",
-            "client_id"
-          ],
+          "columns": ["user_id", "client_id"],
           "isUnique": false
         }
       },
@@ -8694,12 +7839,8 @@
           "name": "assistant_approval_tokens_user_id_user_id_fk",
           "tableFrom": "assistant_approval_tokens",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -8771,17 +7912,12 @@
       "indexes": {
         "assistant_changes_user_created_idx": {
           "name": "assistant_changes_user_created_idx",
-          "columns": [
-            "user_id",
-            "created_at"
-          ],
+          "columns": ["user_id", "created_at"],
           "isUnique": false
         },
         "assistant_changes_created_idx": {
           "name": "assistant_changes_created_idx",
-          "columns": [
-            "created_at"
-          ],
+          "columns": ["created_at"],
           "isUnique": false
         }
       },
@@ -8790,12 +7926,8 @@
           "name": "assistant_changes_user_id_user_id_fk",
           "tableFrom": "assistant_changes",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -8835,22 +7967,15 @@
           "name": "assistant_usage_user_id_user_id_fk",
           "tableFrom": "assistant_usage",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "assistant_usage_user_id_client_id_pk": {
-          "columns": [
-            "user_id",
-            "client_id"
-          ],
+          "columns": ["user_id", "client_id"],
           "name": "assistant_usage_user_id_client_id_pk"
         }
       },
