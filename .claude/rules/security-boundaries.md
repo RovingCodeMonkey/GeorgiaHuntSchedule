@@ -1,0 +1,48 @@
+---
+paths:
+  - 'API/src/app.ts'
+  - 'API/src/http/mcp/**'
+  - 'API/src/http/middleware/**'
+  - 'API/src/infra/auth/**'
+  - 'API/src/services/trips/**'
+  - 'API/src/http/routes/trips.ts'
+  - 'API/src/http/routes/trip-followers.ts'
+  - 'API/src/http/routes/follow.ts'
+  - 'API/src/http/routes/nearby.ts'
+  - 'API/src/http/routes/home-shortcut.ts'
+  - 'API/src/domain/photos.ts'
+  - 'API/src/infra/db/sqlite/nearby-store.ts'
+  - 'API/src/infra/db/sqlite/trip-photos.ts'
+  - 'API/src/infra/db/sqlite/trip-messages.ts'
+  - 'API/src/infra/db/sqlite/trip-report-store.ts'
+  - 'Web/src/sw/**'
+  - 'Web/src/trips/**'
+  - 'Web/src/components/layout/AccountMenu.tsx'
+  - 'Web/src/marks/useMarks.ts'
+---
+
+# Security boundary rules
+
+These files decide who gets in and what they see, take what strangers send, or keep private things on a device. **Deny by
+default**, in one place every request or user action passes through. A list of the cases to protect (URL paths, query key
+prefixes, a flag on the screen, a header to skip on) misses the next case that is added.
+
+Some older code here doesn't meet these rules yet. The
+[backend](../../docs/plans/2026-12-trips-mcp-security-hardening.md) and
+[frontend](../../docs/plans/2026-12-trips-frontend-privacy-and-reliability.md) hardening plans list it: don't copy it.
+
+- **Previews and dry runs:** for someone ineligible, switched off or not a member, return zeroed or empty fields without
+  running any location or recipient lookup. A count, an area's name or part of a licence plate is already a leak.
+- **Rate limits:** the per-IP limit runs _before_ sign-in is checked, and an `Authorization` header never skips it: anyone can
+  send one. A per-user limit comes on top. Every map that counts or tracks callers is bounded or pruned (the server has 2 GB).
+- **Ending a session** (sign-out, revocation, password change, deleted or suspended account) closes what it opened, through
+  the auth library's own events, never a hardcoded list of URL paths.
+- **Sign-out** on a device clears every Cache Storage bucket but the precache, every IndexedDB store of the user's and every
+  query cache holding their data, **always**. Never only when a screen's flag (`tripsOnPhone`) says there is something.
+- **Moderated and uploaded records** are written once: overwriting one, or changing a closed, stopped, removed or reported one,
+  answers `409`. A retry or a replayed `client_id` changes and sends nothing.
+- **Untrusted files:** don't hand-roll a binary parser without adversarial fixtures (several scans, trailing bytes, huge
+  dimensions), or use a proven decoder with a pixel limit (for example `sharp` with `limitInputPixels`).
+- **Tests:** a change here has a test for what must be **refused**, not only for what works. It fails without the change.
+
+Before merging a change to these files, run the `security-review` skill in a fresh session (`ship-pr` says how).

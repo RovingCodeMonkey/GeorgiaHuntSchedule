@@ -49,5 +49,8 @@ Use this only when the owner asks for it by name. They name the plan, then the P
 - **If the work struggles** (the same step fails twice, the approach has to be thrown away), stop and ask whether a stronger model or more
   effort would have avoided it. If so, follow
   [When the choice was wrong](../../../docs/architecture/model-choice.md#when-the-choice-was-wrong) now, not at the end.
+- **A `Careful` or `Critical` PR** ([levels](../../../docs/architecture/model-choice.md#levels): `Opus, high`, or `Neon, high` and up)
+  needs a `## Abuse and failure cases` section in its plan: who could misuse it or what could go wrong, and what must happen
+  instead. If there is none, write it first, in this PR. Every case listed for this PR gets a negative test in this PR.
 - Build this PR only. What the next PR must know goes into the plan file before the session ends.
 - Finish with the `ship-pr` skill.

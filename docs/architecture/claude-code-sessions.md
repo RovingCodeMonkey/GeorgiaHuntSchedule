@@ -44,6 +44,9 @@ Dec 23, 2026: the claude.ai project leads, and the threads that build run **on t
   every one above it, so a taller stack makes each correction dearer.
 - **Before a build's next PR starts:** CI is green, and a fresh session has run `/code-review` on this one and its findings are
   dealt with. Otherwise the next PRs build on the mistake.
+- **A `Careful` or `Critical` PR, or one that touches a trust boundary,** also gets `/security-review #N` in a fresh session before
+  the next PR is stacked on it. On a new trust boundary, run it in Antigravity too: the other AI family sees other mistakes. In
+  this repository the skill takes the place of Claude Code's built-in `/security-review`.
 - **Stop the stack** when a choice is the owner's to make, or CI still fails after two real attempts.
 - **Each PR gets a new thread,** started with the model and effort in the plan's build order (or its `build` line), set explicitly
   and named in the post that starts it. If the plan names none, [choose first](model-choice.md#choosing-for-a-pr).
