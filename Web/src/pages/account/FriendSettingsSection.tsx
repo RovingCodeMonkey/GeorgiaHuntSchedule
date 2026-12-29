@@ -61,7 +61,9 @@ function FriendSettingsForm({ profile }: { readonly profile: FriendProfile }): J
 
   const submit = async (values: Values): Promise<void> => {
     setBusy(true);
-    setError(await save({ ...values, phone: values.phone.trim() === '' ? null : values.phone.trim() }));
+    const typed = values.phone.trim();
+    const phone = typed === phoneLabel(profile.phone) ? profile.phone : typed === '' ? null : typed;
+    setError(await save({ ...values, phone }));
     setBusy(false);
   };
 

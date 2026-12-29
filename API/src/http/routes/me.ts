@@ -183,14 +183,13 @@ export const myDataRoutes = new Hono<AppEnv>()
   .put('/profile', requireSession, limit, zValidator('json', FriendProfileBodySchema, rejectInvalid), async (c) => {
     c.header('Cache-Control', 'no-store');
     const body = c.req.valid('json');
-    const current = await c.var.deps.stores.friends.getProfile(c.var.session.user.id);
     const saved = await c.var.deps.stores.friends.setProfile(c.var.session.user.id, {
       phone: body.phone,
       findableByName: body.findable_by_name,
       shareMarks: body.share_marks,
       emailNotices: body.email_notices,
-      allowNearbyAsks: body.allow_nearby_asks ?? current.allowNearbyAsks,
-      receiveNearbyAsks: body.receive_nearby_asks ?? current.receiveNearbyAsks,
+      allowNearbyAsks: body.allow_nearby_asks,
+      receiveNearbyAsks: body.receive_nearby_asks,
     });
     return c.json(profileDto(saved));
   })

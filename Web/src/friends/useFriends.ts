@@ -83,20 +83,29 @@ export function useFriendProfile(): UseQueryResult<FriendProfile> {
 }
 
 /**
- * Saves some of the friend settings, over the others as last loaded or saved: two cards on Account each hold their own.
+ * Saves the settings that one card on Account holds. Only those the user changed there are sent: the card can have been
+ * loaded a while ago, and a trip's sheet or another device may have switched one off since, which must stay off.
  * Resolves with an error message, or null when saved.
  */
 export function useSaveFriendProfile(
   loaded: FriendProfile,
   said = 'Friend settings saved',
-): (changes: Partial<FriendProfile>) => Promise<string | null> {
+): (own: Partial<FriendProfile>) => Promise<string | null> {
   const queryClient = useQueryClient();
   return useCallback(
-    async (changes) => {
+    async (own) => {
+      const pick = (
+        from: Partial<FriendProfile>,
+        keep: (key: keyof FriendProfile) => boolean,
+      ): Partial<FriendProfile> =>
+        Object.fromEntries(Object.entries(from).filter(([key]) => keep(key as keyof FriendProfile)));
       try {
-        const others = queryClient.getQueryData<FriendProfile>(FRIEND_PROFILE_KEY) ?? loaded;
-        const saved = await unwrap(api.me.profile.$put({ json: { ...others, ...changes } }));
-        queryClient.setQueryData(FRIEND_PROFILE_KEY, saved);
+        const saved = await unwrap(api.me.profile.$put({ json: pick(own, (key) => own[key] !== loaded[key]) }));
+        // Only this card's: the other card's save may have been answered first, and this answer be older.
+        queryClient.setQueryData<FriendProfile>(FRIEND_PROFILE_KEY, (now) => ({
+          ...(now ?? saved),
+          ...pick(saved, (key) => key in own),
+        }));
         notifications.show({ color: 'green', message: said });
         return null;
       } catch (err) {

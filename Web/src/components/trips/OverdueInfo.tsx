@@ -1,8 +1,10 @@
 import { phoneWords, tripMoment } from '@ga-hunts/api/trip-events';
 import { MAX_TAG, MAX_VEHICLE } from '@ga-hunts/api/trips';
 import { Button, CloseButton, Group, SimpleGrid, Stack, Switch, Text, TextInput } from '@mantine/core';
+import { useQueryClient } from '@tanstack/react-query';
 import { useState, type JSX } from 'react';
 import { api, unwrap } from '../../api/client';
+import { FRIEND_PROFILE_KEY } from '../../friends/useFriends';
 import { usualHomeBy } from '../../trips/core/checkIn';
 import { followerNames } from '../../trips/core/follow';
 import { fromMomentField, toMomentField } from '../../trips/core/late';
@@ -85,6 +87,7 @@ export function OverdueInfoSheet({
   readonly onClose: () => void;
 }): JSX.Element {
   const change = useTripChange(trip.id);
+  const queryClient = useQueryClient();
   const { touch } = useTouch();
   /** The time can't change while the site asks about one, but how to be reached can: that is when the others need it. */
   const asking = trip.question !== null;
@@ -115,12 +118,15 @@ export function OverdueInfoSheet({
               phone: phone.trim(),
               vehicle: vehicle.trim(),
               tag: tag.trim(),
-              allow_nearby_asks: allowNearbyAsks,
+              // Only when switched here: this trip can have been loaded before it was changed on Account.
+              ...(allowNearbyAsks === trip.allow_nearby_asks ? {} : { allow_nearby_asks: allowNearbyAsks }),
             },
           }),
         ),
       { me: true },
     );
+    // Account has the same switch: it asks the site again, also when only the answer to this was lost.
+    queryClient.removeQueries({ queryKey: FRIEND_PROFILE_KEY });
     setSaving(false);
     if (done !== undefined) onClose();
   };

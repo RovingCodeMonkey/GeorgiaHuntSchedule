@@ -268,7 +268,6 @@ describe('“If you’re overdue” on the People tab', () => {
             phone: '(404) 555-0142',
             vehicle: 'White Ford F-150',
             tag: 'ABC 1234',
-            allow_nearby_asks: false,
           },
         },
       ]);
