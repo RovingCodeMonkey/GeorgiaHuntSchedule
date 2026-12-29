@@ -469,7 +469,11 @@ A page left open can belong to someone who signed out since, on a shared compute
   React draws, so nothing of theirs shows under the new user's name.
 - **Signing out** (`endSession` in `AccountMenu`) names its user as well, and the server (`app.ts`, before the auth library) refuses it with 401 when someone else is
   signed in. The page then takes its own user's things off the phone, says that the other stays signed in, and opens the search.
-- Outside `/api/trips` nothing names its user: a sighting for another group (`/api/nearby`), marks, friends and account settings.
+- **An answer that comes late**, once the page is someone else's, is not kept (`keepTrip` in `useTrips.ts`): the trip as the last user saw it would send what is tapped on it
+  in the new user's name. New trip starts afresh for another user.
+- **Once signed out** the page is nobody's at once (`user: null` in `['me']`), whether or not the site answers again, which drops all that was the user's.
+- Outside `/api/trips` nothing names its user yet: a sighting for another group (`/api/nearby`), marks, friends and account settings
+  ([plan](../plans/2026-12-account-requests-name-their-user.md)).
 
 ## Photos (`API/src/domain/photos.ts`, `API/src/infra/photos/`, `Web/src/trips/shrink.ts`, `photoZip.ts`)
 

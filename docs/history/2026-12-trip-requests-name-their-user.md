@@ -14,8 +14,10 @@ Status: **Done** (Dec 29, 2026), in PR #279 (no migration). Finding 5 (Low) of t
 - **The old user's data leaves the page together with the answer that names the new one.** Before, the page drew once with the new
   user's name over the old user's trip.
 - **Server and page went out together**, as the site isn't deployed yet: a page from before would have been refused.
-- **Left as it is:** changes outside `/api/trips` (a sighting for another group, marks, friends, account settings) name nobody. They
-  change what belongs to whoever is signed in, which the page shows once it is looked at again.
+- **The security review of the PR** found three more ways (Low), fixed in it: an answer to the old user that came late brought their trip
+  back, a sign-out stopped halfway when the site went silent, and a half-filled "New trip" stayed for the next user.
+- **Left for later:** changes outside `/api/trips` (account settings, marks, friends, a sighting for another group) name nobody. The review
+  found that some leave something lasting on the other's account: [their own plan](../plans/2026-12-account-requests-name-their-user.md).
 
 ## Why
 
