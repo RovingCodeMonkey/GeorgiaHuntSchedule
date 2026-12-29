@@ -208,6 +208,8 @@ setting (`SIGNUP_MODE`) can close registration, or have an admin approve each ne
   - **Reported messages** (`/admin/reports`): shows only reported trip messages, their attached photo(s), the reporter,
     author, and reason — never the trip's name, dates, plans, check-ins, other messages, or members. Filter by status
     (Open, All, Removed, Dismissed). Actions: **Dismiss** and **Remove** (clears text and deletes attached photos).
+    Below them, **Reported nearby requests** shows each reported "Have you seen Sam?": who reported it and why, whom it is
+    about, who asked, the area and whether it is still open, with **Dismiss**. Hidden under the Removed filter.
     Opening or acting on a report is written to the change history (`report.view`, `report.remove`, `report.dismiss`).
   - **Change history** (`/admin/audit`): every staff change, filterable by kind, with before/after details.
 

@@ -1,7 +1,7 @@
 <!-- plan
 index: Trips, JPEG sanitizer, and MCP security & reliability hardening
-status: Todo
-next: Build as `fix/trips-mcp-security-hardening` with the next free migration, before live deploy / announcing Trips
+status: In progress
+next: Sections 1 to 4, 7 and the server side of 5 are built. After the Trips frontend plan's PR merges, add section 6, the phone's answer to `ALREADY_UPLOADED` and the Privacy words
 mockups: no
 build: Opus, high
 gemini: Neon, extra
@@ -9,7 +9,7 @@ gemini: Neon, extra
 
 # Trips, JPEG sanitizer, and MCP security & reliability hardening
 
-Status: **Todo** (Dec 27, 2026). Priority 1 (before live deploy / announcing Trips). One PR with migration `0055`
+Status: **In progress** (Dec 28, 2026). Priority 1 (before live deploy / announcing Trips). One PR with migration `0055`
 (next free number in `API/drizzle/sqlite/`).
 
 ## Why this exists
