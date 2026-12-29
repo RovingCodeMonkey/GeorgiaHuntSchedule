@@ -5,40 +5,37 @@
 import type { TripDto, TripEventDto } from '@ga-hunts/api/rpc';
 import { DEFAULT_LOG_PAGE } from '@ga-hunts/api/trip-events';
 import { notifications } from '@mantine/notifications';
-import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useCallback, useState } from 'react';
 import { api, unwrap } from '../api/client';
 import { meQuery } from '../auth/session';
-import { newClientId } from './useCheckIn';
-import { queuePhotoUpload, setPhotoUploadCompletedHandler } from './photoUploads';
-import type { ShrunkPhoto } from './shrink';
-import { applyTrip, TRIP_KEY, tripErrorText, useTripChange } from './useTrips';
-import { sendOrKeep } from './useWaiting';
 import type { WaitingCheckIn } from './core/waitingItem';
+import { changeUnsent, type FailedMessage, type StagedPhoto } from './drafts';
+import { queuePhotoUpload } from './photoUploads';
+import { newClientId } from './useCheckIn';
 import type { TripLiveState } from './useTripLive';
-
-export interface StagedPhoto extends ShrunkPhoto {
-  readonly localId: string;
-  readonly previewUrl: string;
-  readonly alt: string;
-}
-
-export interface FailedMessage {
-  readonly client_id: string;
-  readonly text: string;
-  readonly at: string;
-  readonly message: string;
-}
+import {
+  applyTrip,
+  newestTripLog,
+  noteSeen,
+  TRIP_KEY,
+  tripErrorText,
+  tripMessagesQuery,
+  useTripChange,
+} from './useTrips';
+import { sendOrKeep } from './useWaiting';
 
 /**
  * Loads the newest page of the trip's log (at least 100 items, or `unread + 10`) and lets the user prepend older pages
- * with `loadEarlier()`. Automatically merges updates whenever `trip.rev` advances.
+ * with `loadEarlier()`. Automatically merges updates whenever `trip.rev` advances. Without signal it is the phone's copy.
  */
 export function useTripMessages(
   trip: Pick<TripDto, 'id' | 'rev' | 'unread'>,
   liveEvents: readonly TripEventDto[] = [],
 ): {
   readonly events: readonly TripEventDto[];
+  /** The trip's `rev` once everything up to it is here; null while the list is still an older one. */
+  readonly upToRev: number | null;
   readonly hasMore: boolean;
   readonly loading: boolean;
   readonly loadingEarlier: boolean;
@@ -46,22 +43,14 @@ export function useTripMessages(
   readonly refetch: () => void;
   readonly loadEarlier: () => Promise<void>;
 } {
-  const pageSize = Math.max(DEFAULT_LOG_PAGE, trip.unread + 10);
+  const queryClient = useQueryClient();
   const [earlier, setEarlier] = useState<readonly TripEventDto[]>([]);
   const [earlierHasMore, setEarlierHasMore] = useState<boolean | null>(null);
   const [loadingEarlier, setLoadingEarlier] = useState(false);
 
   const latestQuery = useQuery({
-    queryKey: [...TRIP_KEY, trip.id, 'messages', trip.rev, pageSize],
-    queryFn: async () =>
-      unwrap(
-        api.trips[':tripId'].changes.$get({
-          param: { tripId: String(trip.id) },
-          query: { after: '0', limit: String(pageSize) },
-        }),
-      ),
-    staleTime: Infinity,
-    placeholderData: keepPreviousData,
+    ...tripMessagesQuery(trip),
+    placeholderData: (previous) => previous ?? newestTripLog(queryClient, trip.id),
   });
 
   // Merge earlier pages, newest server page, and live WebSocket messages, preferring newer `rev` for any overlapping id.
@@ -106,6 +95,7 @@ export function useTripMessages(
 
   return {
     events,
+    upToRev: latestQuery.isSuccess && !latestQuery.isPlaceholderData ? trip.rev : null,
     hasMore,
     loading: latestQuery.isPending && events.length === 0,
     loadingEarlier,
@@ -120,30 +110,27 @@ export function useTripMessages(
 /**
  * Sends messages through stage 2's offline queue (`sendOrKeep`), so offline messages wait for signal and never double.
  * Messages with photos go over HTTP first (creating pending photo slots), then enqueue the shrunk JPEG blobs for
- * sequential background upload. Keeps refused messages locally with their text so the user can retry without retyping.
+ * sequential background upload. One the site didn't take stays whole in `drafts.ts`, so trying again sends its words and its
+ * photos together.
  */
 export function useSendMessage(
   trip: TripDto,
   live?: Pick<TripLiveState, 'connected' | 'sendMessage'>,
 ): {
   readonly send: (text: string, photos?: readonly StagedPhoto[], retryId?: string) => Promise<boolean>;
-  readonly failed: readonly FailedMessage[];
   readonly retry: (item: FailedMessage) => Promise<boolean>;
   readonly dismiss: (clientId: string) => void;
 } {
   const queryClient = useQueryClient();
-  const [failed, setFailed] = useState<readonly FailedMessage[]>([]);
+  const tripId = trip.id;
+  const userId = trip.me.user.id;
 
-  useEffect(() => {
-    setPhotoUploadCompletedHandler((completedTripId) => {
-      if (completedTripId === trip.id) {
-        void queryClient.invalidateQueries({ queryKey: [...TRIP_KEY, trip.id] });
-      }
-    });
-    return () => {
-      setPhotoUploadCompletedHandler(null);
-    };
-  }, [queryClient, trip.id]);
+  const dismiss = useCallback(
+    (clientId: string) => {
+      changeUnsent(userId, tripId, ({ failed }) => ({ failed: failed.filter((f) => f.client_id !== clientId) }));
+    },
+    [tripId, userId],
+  );
 
   const send = useCallback(
     async (raw: string, photos: readonly StagedPhoto[] = [], retryId?: string): Promise<boolean> => {
@@ -151,13 +138,17 @@ export function useSendMessage(
       if (text === '' && photos.length === 0) return false;
       const client_id = retryId ?? newClientId();
       const at = new Date().toISOString();
-      setFailed((prev) => prev.filter((f) => f.client_id !== client_id));
+      dismiss(client_id);
+      const failedWith = (message: string): false => {
+        changeUnsent(userId, tripId, ({ failed }) => ({ failed: [...failed, { client_id, text, photos, message }] }));
+        return false;
+      };
 
       if (photos.length > 0) {
         try {
           const res = await unwrap(
             api.trips[':tripId'].messages.$post({
-              param: { tripId: String(trip.id) },
+              param: { tripId: String(tripId) },
               json: {
                 client_id,
                 text,
@@ -171,41 +162,29 @@ export function useSendMessage(
               },
             }),
           );
-          if (res.trip) applyTrip(queryClient, trip.id, res.trip);
-          void queryClient.invalidateQueries({ queryKey: [...TRIP_KEY, trip.id, 'messages'] });
-          for (let i = 0; i < photos.length; i++) {
-            const staged = photos[i];
+          if (res.trip) applyTrip(queryClient, tripId, res.trip);
+          void queryClient.invalidateQueries({ queryKey: [...TRIP_KEY, tripId, 'messages'] });
+          for (const [i, { thumb, full }] of photos.entries()) {
             const slot = res.message.photos[i];
-            if (staged && slot) {
-              await queuePhotoUpload({
-                userId: trip.me.user.id,
-                tripId: trip.id,
-                photoId: slot.id,
-                thumb: staged.thumb,
-                full: staged.full,
-              });
-            }
+            // One that is there already: the answer to an earlier try was lost.
+            if (slot && !slot.ready) await queuePhotoUpload({ userId, tripId, photoId: slot.id, thumb, full });
           }
           return true;
         } catch (error) {
-          setFailed((prev) => [...prev, { client_id, text, at, message: tripErrorText(error) }]);
-          return false;
+          return failedWith(tripErrorText(error));
         }
       }
 
       if (live?.connected) {
         const wsOutcome = await live.sendMessage({ client_id, text, at, sent_at: at });
         if (wsOutcome === 'sent') return true;
-        if (typeof wsOutcome === 'object') {
-          setFailed((prev) => [...prev, { client_id, text, at, message: wsOutcome.refused }]);
-          return false;
-        }
+        if (typeof wsOutcome === 'object') return failedWith(wsOutcome.refused);
         // 'fallback': fall through to stage 2's offline queue with the exact same `client_id`.
       }
       const item: WaitingCheckIn = {
         client_id,
-        user_id: trip.me.user.id,
-        trip_id: trip.id,
+        user_id: userId,
+        trip_id: tripId,
         at,
         said: { message: text },
         shown: { state: null, place: null, back_by: null },
@@ -216,24 +195,16 @@ export function useSendMessage(
       };
       const signedIn = queryClient.getQueryData(meQuery.queryKey)?.user?.id;
       const outcome = await sendOrKeep(item, signedIn);
-      if (outcome.kind === 'refused') {
-        setFailed((prev) => [...prev, { client_id, text, at, message: outcome.message }]);
-        return false;
-      }
-      if (outcome.kind === 'sent') {
-        applyTrip(queryClient, trip.id, outcome.trip);
-      }
+      if (outcome.kind === 'refused') return failedWith(outcome.message);
+      if (outcome.kind === 'sent') applyTrip(queryClient, tripId, outcome.trip);
       return true;
     },
-    [live, queryClient, trip.id, trip.me.user.id],
+    [dismiss, live, queryClient, tripId, userId],
   );
 
-  const retry = useCallback((item: FailedMessage) => send(item.text, [], item.client_id), [send]);
-  const dismiss = useCallback((clientId: string) => {
-    setFailed((prev) => prev.filter((f) => f.client_id !== clientId));
-  }, []);
+  const retry = useCallback((item: FailedMessage) => send(item.text, item.photos, item.client_id), [send]);
 
-  return { send, failed, retry, dismiss };
+  return { send, retry, dismiss };
 }
 
 /** Removes a message in place (author or trip maker). */
@@ -254,46 +225,29 @@ export function useRemoveMessage(tripId: number): (eventId: number) => Promise<v
 }
 
 /**
- * Advances `seen_rev` on the server when the user views messages up to `rev`.
- * Deduplicated per ref so each `rev` is sent at most once and never bumps `trips.rev`.
+ * Tells the site that this user has seen the messages up to `rev`. The trip here changes only once the site has it: what the
+ * site believes unseen is what it still sends a notification for. The caller tells it again until then.
  */
-export function useMarkSeen(
+export function useTellSeen(
   trip: Pick<TripDto, 'id' | 'me'>,
   live?: Pick<TripLiveState, 'sendSeen'>,
 ): (rev: number) => void {
   const queryClient = useQueryClient();
-  const sentRef = useRef(trip.me.seen_rev);
-
-  useEffect(() => {
-    if (trip.me.seen_rev > sentRef.current) sentRef.current = trip.me.seen_rev;
-  }, [trip.me.seen_rev]);
-
+  const tripId = trip.id;
+  const userId = trip.me.user.id;
+  const sendSeen = live?.sendSeen;
   return useCallback(
     (rev: number) => {
-      if (rev <= sentRef.current) return;
-      sentRef.current = rev;
-      // Optimistically clear unread locally.
-      queryClient.setQueryData<TripDto>([...TRIP_KEY, trip.id], (known) => {
-        if (!known) return known;
-        const nextSeen = Math.max(known.me.seen_rev, rev);
-        return {
-          ...known,
-          unread: 0,
-          me: { ...known.me, seen_rev: nextSeen },
-          people: known.people.map((p) => (p.user.id === known.me.user.id ? { ...p, seen_rev: nextSeen } : p)),
-        };
-      });
-      if (live?.sendSeen(rev)) return;
-      void unwrap(
-        api.trips[':tripId'].seen.$put({
-          param: { tripId: String(trip.id) },
-          json: { rev },
-        }),
-      ).catch(() => {
-        // Ignore transient offline failures; next view retries.
-      });
+      // The answer comes as the socket's own `seen` (`useTripLive`).
+      if (sendSeen?.(rev)) return;
+      unwrap(api.trips[':tripId'].seen.$put({ param: { tripId: String(tripId) }, json: { rev } })).then(
+        ({ seen_rev: seenRev }) => {
+          noteSeen(queryClient, tripId, userId, seenRev);
+        },
+        () => undefined,
+      );
     },
-    [live, queryClient, trip.id],
+    [sendSeen, queryClient, tripId, userId],
   );
 }
 

@@ -32,7 +32,9 @@ import { getRouteApi, useNavigate } from '@tanstack/react-router';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type JSX } from 'react';
 import { ApiError, api, unwrap } from '../../api/client';
 import { useAreaLands } from '../../api/queries';
+import { useMe } from '../../auth/session';
 import { AnchorLink } from '../../components/AnchorLink';
+import { ButtonLink } from '../../components/ButtonLink';
 import { PlanSheet } from '../../components/calendar/PlanSheet';
 import { usePlanSheet } from '../../components/calendar/usePlanSheet';
 import { EmptyState } from '../../components/EmptyState';
@@ -83,6 +85,7 @@ import { waitingCheckInsFor, waitingCountsText, waitingMessagesFor, withWaiting 
 import type { WaitingCheckIn } from '../../trips/core/waitingItem';
 import { sayNeedsSignal, useNoSignal } from '../../trips/useNoSignal';
 import { useNow } from '../../trips/useNow';
+import { useOpenedByNotice } from '../../trips/useOpenedByNotice';
 import { useTripLiveConnection } from '../../trips/useTripLive';
 import { TRIP_KEY, useTrip, useTripChange } from '../../trips/useTrips';
 import { useWaitingCheckIns } from '../../trips/useWaiting';
@@ -122,10 +125,34 @@ export function TripPage(): JSX.Element {
 
 function TripView({ id }: { readonly id: number }): JSX.Element {
   const trip = useTrip(id);
+  /** While the page was open: whoever isn't signed in never gets here. */
+  const signedOut = useMe().data?.user === null;
   const noSignal = useNoSignal();
   const waiting = useWaitingCheckIns();
   const now = useNow();
-  useDocumentTitle(trip.data?.name ?? 'Trip');
+  useDocumentTitle((signedOut ? null : trip.data?.name) ?? 'Trip');
+  if (signedOut) {
+    return (
+      <BackShell
+        title=""
+        back="trips"
+        share={false}
+        body={
+          <EmptyState
+            title="You’re signed out"
+            action={
+              <ButtonLink to="/login" search={{ redirect: `/trips/${String(id)}` }}>
+                Sign in
+              </ButtonLink>
+            }
+          >
+            Your sign-in ended, here or on another device. Sign in again to see this trip. What waits on this phone goes
+            then.
+          </EmptyState>
+        }
+      />
+    );
+  }
   if (trip.error instanceof ApiError && trip.error.status === 404) {
     // Not on it, but perhaps following someone who is. Or it was here a moment ago: they were removed while looking at it,
     // or it was deleted.
@@ -202,7 +229,7 @@ function TripLoaded({
   readonly noSignal: string | null;
 }): JSX.Element {
   const me = trip.me.user.id;
-  const { add, tab: initialTab } = route.useSearch();
+  const { add, tab: askedTab, save } = route.useSearch();
   const navigate = useNavigate();
   const { isDesktop } = useBreakpoints();
   const lands = useAreaLands(useMemo(() => tripLandIds(trip), [trip]));
@@ -213,7 +240,21 @@ function TripLoaded({
   // While the trip is on, the page opens on today.
   const [day, setDay] = useState<string | null>(() => (on ? today : null));
   const { expanded, toggle, dialogProps } = useFullscreenMapDialog();
-  const [tab, setTab] = useState<string | null>(initialTab ?? 'plan');
+  // The URL opens a tab, then and later (a tapped notification, the browser's Back). A tap on a tab stays off it: going to
+  // another address asks the site who is signed in, which can take minutes on a weak signal.
+  const [tab, setTab] = useState<string | null>(askedTab ?? 'plan');
+  const [urlTab, setUrlTab] = useState(askedTab);
+  if (urlTab !== askedTab) {
+    setUrlTab(askedTab);
+    if (askedTab !== undefined) setTab(askedTab);
+  }
+  const [saving, setSaving] = useState(save === 'photos');
+  useOpenedByNotice(({ pathname, searchParams }) => {
+    if (pathname !== `/trips/${String(trip.id)}`) return;
+    const asked = searchParams.get('tab');
+    if (asked === 'plan' || asked === 'messages' || asked === 'people') setTab(asked);
+    if (searchParams.get('save') === 'photos') setSaving(true);
+  });
   const [adding, setAdding] = useState<Adding | null>(null);
   const [opened, setOpened] = useState<TripPlanDto | null>(null);
   const [sheet, setSheet] = useState<Sheet>(null);
@@ -542,6 +583,14 @@ function TripLoaded({
         live={live}
         onOpenPlan={() => {
           setTab('plan');
+        }}
+        savePhotos={saving}
+        onPhotosSaved={() => {
+          setSaving(false);
+          if (save === undefined) return;
+          // Done: a page opened again from this address doesn't ask once more.
+          const search = askedTab ? { tab: askedTab } : {};
+          void navigate({ to: '/trips/$tripId', params: { tripId: String(trip.id) }, search, replace: true });
         }}
       />
     </Stack>

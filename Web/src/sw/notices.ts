@@ -1,8 +1,9 @@
 /**
  * Notifications in the service worker: showing what the site sends, opening its page, and answering "Are you back?" from the
- * button on it. Only types are imported: every visitor downloads the worker.
+ * button on it. Only types and the smallest helpers are imported: every visitor downloads the worker.
  */
 import type { AnswerSavedResponse, PushPayload } from '@ga-hunts/api/rpc';
+import { isMessage } from '../trips/core/waitingItem';
 import type { Outcome } from '../trips/sendWaiting';
 
 /** A weak signal can hold a request for ever. */
@@ -15,10 +16,14 @@ const REQUEST_MS = 20_000;
 export interface NoticeWorker {
   readonly registration: Pick<ServiceWorkerRegistration, 'showNotification' | 'pushManager'>;
   readonly clients: {
-    matchAll(options: {
-      type: 'window';
-      includeUncontrolled: boolean;
-    }): Promise<readonly { readonly url: string; readonly visibilityState: string; focus(): Promise<unknown> }[]>;
+    matchAll(options: { type: 'window'; includeUncontrolled: boolean }): Promise<
+      readonly {
+        readonly url: string;
+        readonly visibilityState: string;
+        postMessage(message: unknown): void;
+        focus(): Promise<unknown>;
+      }[]
+    >;
     openWindow(path: string): Promise<unknown>;
   };
   addEventListener(type: 'push', listener: (event: PushArrived) => void): void;
@@ -82,12 +87,22 @@ export async function show(sw: NoticeWorker, { title, body, tag, path, question 
   await sw.registration.showNotification(title, options);
 }
 
-/** The page is brought to the front where it is open, else opened. */
+/** Tells an open page which address a tapped notification asked for (`trips/useOpenedByNotice.ts`): it opens that tab. */
+export interface OpenedByNotice {
+  readonly type: 'opened-by-notice';
+  readonly path: string;
+}
+
+/** The page is brought to the front where it is open, whichever of its tabs is, else opened. */
 async function open(sw: NoticeWorker, path: string): Promise<void> {
   const windows = await sw.clients.matchAll({ type: 'window', includeUncontrolled: true });
-  const there = windows.find((w) => new URL(w.url).pathname === path);
-  if (there) await there.focus();
-  else await sw.clients.openWindow(path);
+  const there = windows.find((w) => new URL(w.url).pathname === path.split('?')[0]);
+  if (!there) {
+    await sw.clients.openWindow(path);
+    return;
+  }
+  there.postMessage({ type: 'opened-by-notice', path } satisfies OpenedByNotice);
+  await there.focus();
 }
 
 const clock = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' });
@@ -144,7 +159,7 @@ export function addNoticeListeners(sw: NoticeWorker): void {
 }
 
 /**
- * What became of a check-in that waited for a signal, when no page of the site is in front to say it. Only for someone who
+ * What became of a check-in or message that waited for a signal, when no page of the site is in front to say it. Only for someone who
  * gets notifications here.
  */
 export async function tellOutcomes(sw: NoticeWorker, outcomes: readonly Outcome[]): Promise<void> {
@@ -154,11 +169,14 @@ export async function tellOutcomes(sw: NoticeWorker, outcomes: readonly Outcome[
   for (const outcome of outcomes) {
     const { item } = outcome;
     const sent = outcome.kind === 'sent';
+    const message = isMessage(item);
+    // That a message went can wait until someone looks; that a check-in did is what they put the phone away for.
+    if (message && sent) continue;
     await show(sw, {
-      title: sent ? 'Your check-in went out' : 'Your check-in didn’t go',
+      title: sent ? 'Your check-in went out' : `Your ${message ? 'message' : 'check-in'} didn’t go`,
       body: sent ? `The one you tapped at ${timeOf(item.at)}.` : outcome.message,
       tag: `check-in-${item.client_id}`,
-      path: `/trips/${String(item.trip_id)}`,
+      path: `/trips/${String(item.trip_id)}${message ? '?tab=messages' : ''}`,
     });
   }
 }

@@ -7,7 +7,7 @@ import { refreshMe, useMe } from '../../auth/session';
 import { useUiStore } from '../../state/ui';
 import { showCopies } from '../../trips/copies';
 import { isPastTime, stripLine } from '../../trips/core/checkIn';
-import { waitingFor, waitingLine, withWaiting } from '../../trips/core/waiting';
+import { waitingCheckInsFor, waitingLine, withWaiting } from '../../trips/core/waiting';
 import { useNow } from '../../trips/useNow';
 import { usePhoneUser, useTrip } from '../../trips/useTrips';
 import { useWaitingCheckIns } from '../../trips/useWaiting';
@@ -33,7 +33,7 @@ export default function TripStrip({ trip }: { readonly trip: TripNowDto }): JSX.
   const me = useMe().data;
   const phone = usePhoneUser();
   const user = me?.user?.id ?? phone?.id ?? '';
-  const waiting = waitingFor(useWaitingCheckIns(), { id: trip.id, me: { user: { id: user } } });
+  const waiting = waitingCheckInsFor(useWaitingCheckIns(), { id: trip.id, me: { user: { id: user } } });
   const last = waiting.filter((w) => w.refused === null).at(-1);
   const close = (): void => {
     setCheckingIn(false);

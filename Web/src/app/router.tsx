@@ -300,7 +300,7 @@ const newTripRoute = createRoute({
 
 /**
  * One trip: its map and plan. `add=pin` opens "Add a pin" (New trip's "Somewhere else"), `add=stay` the same for the
- * user's own place to stay.
+ * user's own place to stay. `tab` and `save=photos` ("Save photos") are where notifications and emails lead.
  */
 const tripRoute = createRoute({
   getParentRoute: () => signedInRoute,
@@ -308,6 +308,7 @@ const tripRoute = createRoute({
   validateSearch: z.object({
     add: z.enum(['pin', 'stay']).optional().catch(undefined),
     tab: z.enum(['plan', 'messages', 'people']).optional().catch(undefined),
+    save: z.enum(['photos']).optional().catch(undefined),
   }),
   component: lazyRouteComponent(() => import('../pages/trips/TripPage'), 'TripPage'),
 });

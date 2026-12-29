@@ -31,24 +31,36 @@ import {
 } from '@tabler/icons-react';
 import { notifications } from '@mantine/notifications';
 import dayjs from 'dayjs';
-import { useEffect, useMemo, useRef, useState, type ChangeEvent, type JSX, type KeyboardEvent } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useMemo,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type JSX,
+  type KeyboardEvent,
+} from 'react';
 import type { TripEventDto, TripPhotoDto } from '@ga-hunts/api/rpc';
 import type { TripDto } from '../../trips/core/plan';
 import { listNames } from '../../trips/core/plan';
 import { buildTimeline, linkifyParts, seenByLabel } from '../../trips/core/messages';
+import { changeUnsent, useUnsent, type StagedPhoto } from '../../trips/drafts';
 import { removePendingPhotoUpload, retryPhotoUpload, usePendingPhotoUploads } from '../../trips/photoUploads';
 import { shrinkPhoto } from '../../trips/shrink';
 import type { WaitingCheckIn } from '../../trips/core/waitingItem';
 import {
-  useMarkSeen,
   useRemoveMessage,
   useReportMessage,
   useSendMessage,
+  useTellSeen,
   useToggleMute,
   useTripMessages,
-  type StagedPhoto,
 } from '../../trips/useMessages';
+import { useOnScreen } from '../../trips/useOnScreen';
 import type { TripLiveState } from '../../trips/useTripLive';
+import { forgetCheckIns } from '../../trips/useWaiting';
 import { useBreakpoints } from '../layout/useBreakpoints';
 import { QueryErrorAlert } from '../QueryErrorAlert';
 import { LineIcon } from './CheckInLines';
@@ -76,9 +88,28 @@ function MessageText({ text }: { readonly text: string }): JSX.Element {
   );
 }
 
+/** A photo that is still on this device. The browser holds it under an address only while it shows. */
+function OwnPhoto({ blob }: { readonly blob: Blob }): JSX.Element {
+  const show = useCallback(
+    (img: HTMLImageElement | null) => {
+      if (!img) return undefined;
+      const url = URL.createObjectURL(blob);
+      img.src = url;
+      return () => {
+        URL.revokeObjectURL(url);
+      };
+    },
+    [blob],
+  );
+  return <img ref={show} alt="" className={classes.stagedThumb} />;
+}
+
+/** How often the site is told what was seen, until it has it. */
+const TELL_AGAIN_MS = 15_000;
+
 /**
  * The trip's conversation (trips, stage 3): messages, inline check-ins, overdue notices, read receipts, mute, and composer.
- * Takes over stage 2's Check-ins tab.
+ * What is begun and not sent stays in `drafts.ts`, as this goes with every look at another tab.
  */
 export function MessagesTab({
   trip,
@@ -86,19 +117,30 @@ export function MessagesTab({
   noSignal,
   live,
   onOpenPlan,
+  savePhotos = false,
+  onPhotosSaved,
 }: {
   readonly trip: TripDto;
   readonly waiting: readonly WaitingCheckIn[];
   readonly noSignal: boolean;
   readonly live?: TripLiveState;
   readonly onOpenPlan: () => void;
+  /** Opens "Save photos": the reminder email leads there. */
+  readonly savePhotos?: boolean;
+  /** "Save photos" was closed. */
+  readonly onPhotosSaved?: () => void;
 }): JSX.Element {
   const { isDesktop } = useBreakpoints();
   const me = trip.me.user;
   const maker = trip.me.role === 'maker';
   const [initialSeenRev] = useState(trip.me.seen_rev);
-  const [draft, setDraft] = useState('');
-  const [staged, setStaged] = useState<readonly StagedPhoto[]>([]);
+  const { text: draft, photos: staged, failed } = useUnsent(me.id, trip.id);
+  const setDraft = (text: string): void => {
+    changeUnsent(me.id, trip.id, () => ({ text }));
+  };
+  const setStaged = (to: (photos: readonly StagedPhoto[]) => readonly StagedPhoto[]): void => {
+    changeUnsent(me.id, trip.id, ({ photos }) => ({ photos: to(photos) }));
+  };
   const [photoError, setPhotoError] = useState<string | null>(null);
   const [shrinking, setShrinking] = useState(false);
   const [lightbox, setLightbox] = useState<{
@@ -106,25 +148,24 @@ export function MessagesTab({
     readonly authorName: string;
     readonly at: string;
   } | null>(null);
-  const [saveOpen, setSaveOpen] = useState(() => {
-    if (typeof window === 'undefined') return false;
-    return new URLSearchParams(window.location.search).get('save') === 'photos';
-  });
+  const [saveOpen, setSaveOpen] = useState(false);
   const [reportTarget, setReportTarget] = useState<TripEventDto | null>(null);
   const [reportReason, setReportReason] = useState('');
   const [reportBusy, setReportBusy] = useState(false);
   const [reportError, setReportError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const newDividerRef = useRef<HTMLDivElement>(null);
-  const bottomRef = useRef<HTMLDivElement>(null);
+  const [end, setEnd] = useState<HTMLDivElement | null>(null);
+  const composerRef = useRef<HTMLDivElement>(null);
   const scrolledRef = useRef(false);
+  const endShows = useOnScreen(end, composerRef);
 
   const messages = useTripMessages(trip, live?.liveEvents);
   const pendingUploads = usePendingPhotoUploads(trip.id, me.id);
   const sender = useSendMessage(trip, live);
   const removeMessage = useRemoveMessage(trip.id);
   const reportMessage = useReportMessage(trip.id);
-  const markSeen = useMarkSeen(trip, live);
+  const tellSeen = useTellSeen(trip, live);
   const toggleMute = useToggleMute(trip.id);
 
   const otherOnline = trip.people.filter(
@@ -158,24 +199,43 @@ export function MessagesTab({
     [trip.people, lastOwnMessage?.rev, me.id],
   );
 
-  // Advance `seen_rev` whenever visible messages reach a newer `rev`.
+  // Seen is what someone had on the screen: the end of the list, with the page in front. The site sends no notification for
+  // what counts as seen, so it is told no sooner, and again until it has it.
+  const { upToRev } = messages;
+  const unheard = !noSignal && endShows && upToRev !== null && upToRev > trip.me.seen_rev ? upToRev : null;
   useEffect(() => {
-    if (messages.loading || noSignal) return;
-    const maxRev = Math.max(trip.rev, ...messages.events.map((e) => e.rev));
-    if (maxRev > trip.me.seen_rev) markSeen(maxRev);
-  }, [messages.loading, messages.events, noSignal, trip.rev, trip.me.seen_rev, markSeen]);
+    if (unheard === null) return;
+    const say = (): void => {
+      tellSeen(unheard);
+    };
+    say();
+    const timer = setInterval(say, TELL_AGAIN_MS);
+    window.addEventListener('online', say);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener('online', say);
+    };
+  }, [unheard, tellSeen]);
+
+  // Whoever is at the end stays there when another line comes.
+  const newest = messages.events.at(-1)?.id;
+  const follow = useEffectEvent(() => {
+    if (scrolledRef.current && endShows) end?.scrollIntoView({ block: 'nearest' });
+  });
+  useEffect(() => {
+    follow();
+  }, [newest]);
 
   // On initial load, jump to the "New" divider if unread messages exist, otherwise to the bottom.
   useEffect(() => {
-    if (scrolledRef.current || messages.loading) return;
+    if (scrolledRef.current || messages.loading || !end) return;
     scrolledRef.current = true;
-    const target = newDividerRef.current ?? bottomRef.current;
-    target?.scrollIntoView({ block: 'end' });
-  }, [messages.loading, timeline.length]);
+    if (newDividerRef.current) newDividerRef.current.scrollIntoView({ block: 'center' });
+    else end.scrollIntoView({ block: 'end' });
+  }, [messages.loading, timeline.length, end]);
 
-  const clearStaged = (list: readonly StagedPhoto[]): void => {
-    for (const item of list) URL.revokeObjectURL(item.previewUrl);
-  };
+  /** Without signal, and this trip's messages were never put on the phone. */
+  const notHere = noSignal && upToRev === null && messages.events.length === 0;
 
   const handleFiles = async (event: ChangeEvent<HTMLInputElement>): Promise<void> => {
     const files = [...(event.currentTarget.files ?? [])];
@@ -194,7 +254,6 @@ export function MessagesTab({
         added.push({
           ...shrunk,
           localId: `${String(Date.now())}-${Math.random().toString(36).slice(2)}`,
-          previewUrl: URL.createObjectURL(shrunk.thumb),
           alt: '',
         });
       }
@@ -207,27 +266,17 @@ export function MessagesTab({
   };
 
   const removeStaged = (localId: string): void => {
-    setStaged((prev) => {
-      const target = prev.find((p) => p.localId === localId);
-      if (target) URL.revokeObjectURL(target.previewUrl);
-      return prev.filter((p) => p.localId !== localId);
-    });
+    setStaged((prev) => prev.filter((p) => p.localId !== localId));
   };
 
   const submit = async (): Promise<void> => {
     const text = draft.trim();
     if (text === '' && staged.length === 0) return;
-    const photosToSend = staged;
     setDraft('');
-    setStaged([]);
+    setStaged(() => []);
     setPhotoError(null);
-    const ok = await sender.send(text, photosToSend);
-    if (!ok) {
-      if (photosToSend.length > 0) setStaged(photosToSend);
-      return;
-    }
-    clearStaged(photosToSend);
-    bottomRef.current?.scrollIntoView({ block: 'end' });
+    // One that isn't taken stands in the list, whole, with "Try again".
+    if (await sender.send(text, staged)) end?.scrollIntoView({ block: 'end' });
   };
 
   const submitReport = async (): Promise<void> => {
@@ -295,7 +344,7 @@ export function MessagesTab({
         </Button>
       </Group>
 
-      {messages.hasMore && (
+      {messages.hasMore && !noSignal && (
         <Center>
           <Button
             variant="default"
@@ -311,11 +360,11 @@ export function MessagesTab({
         </Center>
       )}
 
-      {messages.loading ? (
+      {messages.loading && !notHere ? (
         <Center p="md">
           <Loader role="status" aria-label="Loading messages" />
         </Center>
-      ) : messages.error && messages.events.length === 0 ? (
+      ) : messages.error && messages.events.length === 0 && !notHere ? (
         <QueryErrorAlert
           title="Could not load messages"
           error={messages.error instanceof Error ? messages.error : new Error('Could not load messages')}
@@ -323,10 +372,17 @@ export function MessagesTab({
         />
       ) : (
         <div role="log" aria-label="Messages" aria-live="polite" className={classes.log}>
-          {timeline.length === 0 && sender.failed.length === 0 && (
+          {notHere ? (
             <Text size="sm" c="dimmed" ta="center" py="md">
-              No messages yet.
+              This trip’s messages aren’t on your phone. They show once there is signal.
             </Text>
+          ) : (
+            timeline.length === 0 &&
+            failed.length === 0 && (
+              <Text size="sm" c="dimmed" ta="center" py="md">
+                No messages yet.
+              </Text>
+            )
           )}
 
           {timeline.map((entry) => {
@@ -437,6 +493,19 @@ export function MessagesTab({
                               {refused ?? (noSignal || !item.item.tried ? 'Waiting for signal' : 'Sending')}
                             </Text>
                           </Group>
+                          {refused !== null && (
+                            <Button
+                              variant="subtle"
+                              color="gray"
+                              size="compact-xs"
+                              mih={32}
+                              onClick={() => {
+                                void forgetCheckIns([item.item.client_id]);
+                              }}
+                            >
+                              Dismiss
+                            </Button>
+                          )}
                         </div>
                       );
                     }
@@ -599,11 +668,20 @@ export function MessagesTab({
             );
           })}
 
-          {sender.failed.map((item) => (
+          {failed.map((item) => (
             <div key={`fail-${item.client_id}`} className={`${classes.group} ${classes.groupOwn}`}>
               <div className={`${classes.bubbles} ${classes.bubblesOwn}`}>
                 <div className={`${classes.bubble} ${classes.bubbleOwn} ${classes.bubbleFailed}`}>
-                  <MessageText text={item.text} />
+                  {item.photos.length > 0 && (
+                    <Group gap={6} mb={4}>
+                      {item.photos.map((photo) => (
+                        <div key={photo.localId} className={classes.stagedThumbWrap}>
+                          <OwnPhoto blob={photo.thumb} />
+                        </div>
+                      ))}
+                    </Group>
+                  )}
+                  {item.text && <MessageText text={item.text} />}
                   <Text size="xs" c="red" mt={4}>
                     {item.message}
                   </Text>
@@ -654,7 +732,7 @@ export function MessagesTab({
             </Paper>
           )}
 
-          <div ref={bottomRef} />
+          <div ref={setEnd} className={classes.end} />
         </div>
       )}
 
@@ -676,7 +754,7 @@ export function MessagesTab({
         </div>
       )}
 
-      <div className={classes.composer}>
+      <div ref={composerRef} className={classes.composer}>
         {photoError && (
           <Alert
             color="red"
@@ -695,7 +773,7 @@ export function MessagesTab({
             {staged.map((item) => (
               <div key={item.localId} className={classes.stagedItem}>
                 <div className={classes.stagedThumbWrap}>
-                  <img src={item.previewUrl} alt="" className={classes.stagedThumb} />
+                  <OwnPhoto blob={item.thumb} />
                   <ActionIcon
                     size={22}
                     radius="xl"
@@ -800,9 +878,10 @@ export function MessagesTab({
       <SavePhotosModal
         tripId={trip.id}
         tripName={trip.name}
-        opened={saveOpen}
+        opened={saveOpen || savePhotos}
         onClose={() => {
           setSaveOpen(false);
+          onPhotosSaved?.();
         }}
       />
 

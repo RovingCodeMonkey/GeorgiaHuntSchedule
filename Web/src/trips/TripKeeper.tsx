@@ -8,7 +8,9 @@ import { dropPersonalQueries } from '../marks/useMarks';
 import { useUiStore } from '../state/ui';
 import { dropCopies, keepCopies } from './copies';
 import { waitingLine } from './core/waiting';
+import { isMessage } from './core/waitingItem';
 import { waitingCheckIns } from './phoneStore';
+import { flushPhotoUploads, onPhotoUploaded } from './photoUploads';
 import { onCheckInNews, sendWaiting, type Outcome } from './sendWaiting';
 import { applyTrip, PHONE_USER_KEY, TRIP_KEY, usePhoneUser } from './useTrips';
 import { sendByItself, sheetSaysIt, useWaitingCheckIns } from './useWaiting';
@@ -20,11 +22,13 @@ const SAVE_DELAY_MS = 1_000;
 
 /**
  * Keeps the phone ready for a camp without signal, on every page of someone whose trip is on or near: copies of their trips,
- * the files of the trips' pages, and sending the check-ins that wait. Shows nothing but the message that one went.
+ * the files of the trips' pages, and sending the check-ins, messages and photos that wait. Shows nothing but the message that a
+ * check-in went.
  */
 export default function TripKeeper(): null {
   useCopies();
   useSending();
+  usePhotos();
   useSessionLater();
   usePagesKept();
   return null;
@@ -49,7 +53,7 @@ function useCopies(): void {
     else void dropCopies(now === null ? 'all' : 'over');
   }, [queryClient, wanted]);
 
-  // An open trip hears of the others' changes by itself (`useTripLive`).
+  // An open trip hears of the others' changes by itself (`useTripLive.ts`).
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const stop = queryClient.getQueryCache().subscribe(({ type, query }) => {
@@ -112,14 +116,47 @@ function useSending(): void {
   );
 }
 
+/** Sends the photos that wait, whichever page is open. They are heavy: only while someone looks at the site. */
+function usePhotos(): void {
+  const queryClient = useQueryClient();
+  const userId = useQuery(meQuery).data?.user?.id;
+  useEffect(() => {
+    // Signed out they wait for their user.
+    if (userId === undefined) return;
+    const send = (): void => {
+      if (document.visibilityState === 'visible') void flushPhotoUploads(userId);
+    };
+    send();
+    const timer = setInterval(send, TRY_AGAIN_MS);
+    window.addEventListener('online', send);
+    document.addEventListener('visibilitychange', send);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener('online', send);
+      document.removeEventListener('visibilitychange', send);
+    };
+  }, [userId]);
+
+  useEffect(
+    () =>
+      onPhotoUploaded((tripId) => {
+        void queryClient.invalidateQueries({ queryKey: [...TRIP_KEY, tripId] });
+      }),
+    [queryClient],
+  );
+}
+
 function tell(news: Outcome): void {
   const { item } = news;
   // By the check-in's own id: two tabs, or a second try, never say it twice.
   const id = `check-in-${item.client_id}`;
   if (news.kind === 'refused') {
-    notifications.show({ id, color: 'red', autoClose: false, title: 'Your check-in didn’t go', message: news.message });
+    const title = `Your ${isMessage(item) ? 'message' : 'check-in'} didn’t go`;
+    notifications.show({ id, color: 'red', autoClose: false, title, message: news.message });
     return;
   }
+  // That a message went shows where it stands. "Your check-in went out" is only ever said of one.
+  if (isMessage(item)) return;
   const others = news.trip?.people.filter((p) => p.status === 'going' && p.user.id !== item.user_id) ?? [];
   const [first, ...rest] = others.map((p) => firstName(p.user.name));
   const seen = first === undefined ? '' : ` ${rest.length === 0 ? first : 'The others'} can see it now.`;

@@ -97,7 +97,13 @@ export type ServerLiveFrame =
       readonly online: readonly string[];
       readonly seen: Readonly<Record<string, number>>;
     }
-  | { readonly type: 'message'; readonly event: LiveEventDto; readonly rev: number }
+  | {
+      readonly type: 'message';
+      readonly event: LiveEventDto;
+      readonly rev: number;
+      /** Only to its author: which of the messages they sent has arrived. */
+      readonly client_id?: string | undefined;
+    }
   | { readonly type: 'news'; readonly rev: number }
   | { readonly type: 'seen'; readonly user_id: string; readonly rev: number }
   | { readonly type: 'typing'; readonly user_id: string }
@@ -144,6 +150,7 @@ const ServerLiveFrameSchema = z.discriminatedUnion('type', [
     type: z.literal('message'),
     event: LiveEventSchema,
     rev: z.number().int(),
+    client_id: z.string().optional(),
   }),
   z.object({
     type: z.literal('news'),

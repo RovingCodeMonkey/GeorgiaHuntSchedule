@@ -39,6 +39,11 @@ function connectWs(url: string, headers: Record<string, string> = {}): Promise<T
   return new Promise((resolve, reject) => {
     const ws = new WebSocket(url, { headers });
     const frames: ServerLiveFrame[] = [];
+    // Kept from the start: the server can close it before the test asks.
+    let closed: { code: number; reason: string } | null = null;
+    ws.once('close', (code, reason) => {
+      closed = { code, reason: reason.toString() };
+    });
     const waiters: {
       predicate: (f: ServerLiveFrame) => boolean;
       resolve: (f: ServerLiveFrame) => void;
@@ -77,7 +82,7 @@ function connectWs(url: string, headers: Record<string, string> = {}): Promise<T
         });
       },
       waitClose(timeoutMs = 4_000) {
-        if (ws.readyState === WebSocket.CLOSED) return Promise.resolve({ code: 1006, reason: '' });
+        if (closed) return Promise.resolve(closed);
         return new Promise((res, rej) => {
           const timer = setTimeout(() => {
             rej(new Error('Timed out waiting for WS close'));
@@ -253,7 +258,9 @@ describe('trip live WebSocket (/api/trips/:tripId/live)', () => {
     sDale.send({ type: 'say', client_id: clientId, text: 'Hello live', at });
     const gotSam = await sSam.waitFor((f) => f.type === 'message' && f.event.text === 'Hello live');
     const gotDale = await sDale.waitFor((f) => f.type === 'message' && f.event.text === 'Hello live');
-    expect(gotSam).toEqual(gotDale);
+    // Only its author hears which of the messages they sent it is.
+    expect(gotDale).toEqual({ ...gotSam, client_id: clientId });
+    expect(gotSam).not.toHaveProperty('client_id');
     const msgRev = gotSam.type === 'message' ? gotSam.rev : 0;
     const msgId = gotSam.type === 'message' ? gotSam.event.id : 0;
 
@@ -297,7 +304,9 @@ describe('trip live WebSocket (/api/trips/:tripId/live)', () => {
     const beforeLog = (await (await req(sam, `/api/trips/${String(tripId)}`)).json()) as TripResponse;
     expect(JSON.stringify(beforeLog)).not.toContain('last_online_at');
 
-    const changes = (await (await req(sam, `/api/trips/${String(tripId)}/changes?after=0`)).json()) as TripChangesResponse;
+    const changes = (await (
+      await req(sam, `/api/trips/${String(tripId)}/changes?after=0`)
+    ).json()) as TripChangesResponse;
     expect(changes.events.filter((e) => e.kind === 'message' && !e.removed)).toHaveLength(0);
 
     sSam.close();
@@ -361,7 +370,9 @@ describe('trip live WebSocket (/api/trips/:tripId/live)', () => {
 
   it('shares 30/min message limit across HTTP and WS and exposes last_online_at to group and follower at 3h overdue', async () => {
     // Follower setup for Dale.
-    const addF = (await (await req(dale, `/api/trips/${String(tripId)}/followers`, { json: { name: 'Mom' } })).json()) as TripFollowerAddedResponse;
+    const addF = (await (
+      await req(dale, `/api/trips/${String(tripId)}/followers`, { json: { name: 'Mom' } })
+    ).json()) as TripFollowerAddedResponse;
     const momKey = addF.trip?.followers.find((f) => f.id === addF.follower.id)?.key ?? '';
 
     const sDale = await connectWs(wsUrl(), authHeader(dale));
@@ -372,9 +383,16 @@ describe('trip live WebSocket (/api/trips/:tripId/live)', () => {
     await new Promise((r) => setTimeout(r, 250));
 
     // Confirm last_online_at is hidden before overdue, and visible via both trip and follower APIs once 3h overdue.
-    const tripBefore: TripDto | null = ((await (await req(sam, `/api/trips/${String(tripId)}`)).json()) as TripResponse).trip;
+    const tripBefore: TripDto | null = ((await (await req(sam, `/api/trips/${String(tripId)}`)).json()) as TripResponse)
+      .trip;
     expect(tripBefore?.now.find((n) => n.user_id === dale.userId)?.late).toBeFalsy();
-    const momBefore = (await (await fetch(`${baseHttp}/api/follow`, { method: 'POST', headers: { 'content-type': 'application/json', origin: APP_URL }, body: JSON.stringify({ key: momKey }) })).json()) as FollowResponse;
+    const momBefore = (await (
+      await fetch(`${baseHttp}/api/follow`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', origin: APP_URL },
+        body: JSON.stringify({ key: momKey }),
+      })
+    ).json()) as FollowResponse;
     expect(momBefore.follow.status?.late).toBeFalsy();
 
     // Drive Dale's due row to step 3 (3 hours overdue) through the real checkIn + takeStep pipeline.
@@ -399,7 +417,13 @@ describe('trip live WebSocket (/api/trips/:tripId/live)', () => {
 
     const tripTold = ((await (await req(sam, `/api/trips/${String(tripId)}`)).json()) as TripResponse).trip;
     expect(tripTold?.now.find((n) => n.user_id === dale.userId)?.late?.search?.last_online_at).toMatch(/^\d{4}-/);
-    const momTold = (await (await fetch(`${baseHttp}/api/follow`, { method: 'POST', headers: { 'content-type': 'application/json', origin: APP_URL }, body: JSON.stringify({ key: momKey }) })).json()) as FollowResponse;
+    const momTold = (await (
+      await fetch(`${baseHttp}/api/follow`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', origin: APP_URL },
+        body: JSON.stringify({ key: momKey }),
+      })
+    ).json()) as FollowResponse;
     expect(momTold.follow.status?.late?.search?.last_online_at).toMatch(/^\d{4}-/);
 
     // Mark everyone home safe so the trip ends, then clearPhonePlaces 2h later clears last_online_at.
@@ -452,7 +476,12 @@ describe('trip live WebSocket (/api/trips/:tripId/live)', () => {
       expect(res.status).toBe(200);
     }
     for (let i = 0; i < 15; i++) {
-      sMarcus.send({ type: 'say', client_id: `lim-w-${String(i).padStart(4, '0')}`, text: `w${String(i)}`, at: new Date().toISOString() });
+      sMarcus.send({
+        type: 'say',
+        client_id: `lim-w-${String(i).padStart(4, '0')}`,
+        text: `w${String(i)}`,
+        at: new Date().toISOString(),
+      });
       await sMarcus.waitFor((f) => f.type === 'message' && f.event.text === `w${String(i)}`);
     }
     sMarcus.send({ type: 'say', client_id: 'lim-over-001', text: 'over limit', at: new Date().toISOString() });

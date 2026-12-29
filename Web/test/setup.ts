@@ -3,7 +3,15 @@ import { cleanup, configure } from '@testing-library/react';
 import { afterEach, vi } from 'vitest';
 import { resetCalendarOpen } from '../src/state/calendarOpen';
 import { useUiStore } from '../src/state/ui';
-import { dropCheckIns, dropTrips, savedTrips, waitingCheckIns } from '../src/trips/phoneStore';
+import { dropUnsent } from '../src/trips/drafts';
+import {
+  dropCheckIns,
+  dropPhotoUploads,
+  dropTrips,
+  pendingPhotoUploads,
+  savedTrips,
+  waitingCheckIns,
+} from '../src/trips/phoneStore';
 
 // Lazy routes (auth, account, admin) load their chunk on first render; with every test file
 // running in parallel (and `npm run check` running the API's tests first) a file's first page can
@@ -25,6 +33,8 @@ afterEach(async () => {
   // What a phone keeps of trips. jsdom has no database, so it is in memory.
   await dropCheckIns((await waitingCheckIns()).map((i) => i.client_id));
   await dropTrips(await savedTrips());
+  await dropPhotoUploads((await pendingPhotoUploads()).map((i) => i.key));
+  dropUnsent();
 });
 
 // jsdom lacks these browser APIs that Mantine relies on.
