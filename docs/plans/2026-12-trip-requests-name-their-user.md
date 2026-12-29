@@ -1,0 +1,55 @@
+# Plan: every trip request that changes something names its user
+
+<!-- plan
+index: Every trip request that changes something names its user
+status: Todo
+next: Build as `fix/trip-requests-name-user` (no migration), before announcing Trips
+mockups: no
+build: Opus, high
+gemini: Neon, high
+-->
+
+Status: **Todo** (Dec 29, 2026). Finding 5 (Low) of the security review of #275.
+
+## Why
+
+A browser sends whoever's sign-in it has now. On a shared computer, Sam's page can be open while Dale signs in in another tab, and
+what Sam taps there goes out as Dale's. #275 closed this for what a phone keeps and sends later: check-ins, messages, photos and
+the phone's place name their user in `X-Trip-User`, and `requireNamedUser` (`API/src/http/middleware/auth.ts`) answers 401 when that
+isn't who is signed in. Everything tapped and sent at once still names nobody: joining, muting, "I've heard from Sam", marking others
+home, Undo, pins, removing or reporting a message, "seen" and "typing". **Sign out** on the old page ends Dale's sign-in.
+
+The page asks who is signed in when it is looked at again, so the time for this is short, and Dale must be on the same trip.
+
+## What to change
+
+1. **Web, in one place.** The API client (`Web/src/api/client.ts`) adds `X-Trip-User` to every request under `/api/trips`, from the user the
+   page shows (`meQuery`, or the phone's copy). The senders in `sendWaiting.ts`, `photoUploads.ts` and `useMessages.ts` keep naming the
+   item's own user. A list of the calls to cover would miss the next one.
+2. **API.** `tripRoutes` and `tripFollowerRoutes` refuse a request that changes something (not `GET`) without the header (400). `GET`s stay as they are.
+   Check the other senders first: the service worker, the e2e helpers, and the links in emails, which have routes of their own.
+3. **The live connection.** `seen` and `typing` name their user as `say` does, or the `hello` says whose connection it is and the page
+   closes one that isn't its own.
+4. **Sign out** (`AccountMenu`): asks `/api/me` first. When someone else is signed in, it empties this page's own things and ends nobody's sign-in.
+5. **What the page says** on that 401: "Someone else is signed in here now", and it asks who is signed in.
+
+## Compatibility
+
+A page of the release before sends no header, so step 2 refuses its taps until it is loaded again. Ship step 1 one release earlier, or
+accept it while the site isn't announced.
+
+## Abuse and failure cases
+
+| Case                                                             | What must happen                                                                     |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Sam's old page: "I've heard from Marcus" while Dale is signed in | 401, no line in the log, no alarm ended                                              |
+| Sam's old page: Undo, join, mute, remove, report, a pin          | 401, nothing changes                                                                 |
+| Sam's old page: **Sign out** while Dale is signed in             | Dale stays signed in; Sam's copies and waiting things are handled as in any sign-out |
+| `seen` from Sam's old page over Dale's connection                | Dale's messages stay unread                                                          |
+| A request that changes something, without the header             | 400, before any work                                                                 |
+| A script sends another user's id in the header                   | 401. The header only ever refuses; the session decides who it is                     |
+
+## Tests
+
+One table test over every route of the two routers that isn't a `GET`, so that a new route is covered by itself: another user's id gives
+401, none gives 400, and the trip is unchanged. In Web, one test that every request under `/api/trips` carries the header. The e2e trips spec.

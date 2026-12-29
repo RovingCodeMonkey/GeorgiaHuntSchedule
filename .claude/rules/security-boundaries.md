@@ -35,7 +35,7 @@ prefixes, a flag on the screen, a header to skip on) misses the next case that i
   the auth library's own events (`AuthService.onSessionEnded`), never a hardcoded list of URL paths.
 - **Sign-out** on a device clears every Cache Storage bucket but the precache, every IndexedDB store of the user's and every
   query cache holding their data, **always**. Never only when a screen's flag (`tripsOnPhone`) says there is something, and only
-  once the site has ended the sign-in. The browser's own HTTP cache can't be cleared from another device: personal answers are `no-store`.
+  once the site has ended the sign-in. The one thing that stays is a check-in tapped meanwhile: "home safe" is never lost. The browser's own HTTP cache can't be cleared from another device: personal answers are `no-store`.
 - **Sending later:** the browser attaches whoever's sign-in it has by then, so what was kept for a user names them and the server
   refuses it for anyone else (`requireNamedUser`), with an answer on which the phone keeps it.
 - **Moderated and uploaded records** are written once: overwriting one, or changing a closed, stopped, removed or reported one,
