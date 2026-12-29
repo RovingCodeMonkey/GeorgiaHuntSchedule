@@ -187,10 +187,14 @@ describe('JobThread', { timeout: 60_000 }, () => {
     let used = 0;
     const big = staffJobs({ memoryBytes: 100, startWorker: endless, memoryUsed: () => (used += 200) });
     expect((await ended(big, await start(big))).error).toMatch(/more memory than the server can spare/);
-    // Little of its own, but the server was nearly full.
-    let all = 900;
-    const full = staffJobs({ serverMemoryBytes: 950, startWorker: endless, memoryUsed: () => (all += 20) });
+    // Little of its own, but its container was nearly full.
+    const container = vi.spyOn(process, 'constrainedMemory').mockReturnValue(1000);
+    let all = 700;
+    const full = staffJobs({ startWorker: endless, memoryUsed: () => (all += 20) });
     expect((await ended(full, await start(full))).error).toMatch(/more memory than the server can spare/);
+    expect(all).toBeGreaterThanOrEqual(800);
+    expect(all).toBeLessThan(900);
+    container.mockRestore();
     const heap = staffJobs({
       startWorker: () =>
         new Worker('const all = []; for (let i = 0; ; i += 1) all.push({ text: `row ${i}` });', {
@@ -201,6 +205,13 @@ describe('JobThread', { timeout: 60_000 }, () => {
     expect((await ended(heap, await start(heap))).error).toMatch(/more memory than the server can spare/);
     expect(await stores.hunts.listImports()).toEqual([]);
     expect(await readdir(jobFilesDir(config))).toEqual([]);
+  });
+
+  it('has no limit for the whole server where there is no container', async () => {
+    const container = vi.spyOn(process, 'constrainedMemory').mockReturnValue(0);
+    const jobs = staffJobs({ memoryUsed: () => 1e15 });
+    expect((await ended(jobs, await start(jobs))).status).toBe('done');
+    container.mockRestore();
   });
 
   it('leaves neither a lock nor half an import when a thread is ended while it stores', async () => {

@@ -20,11 +20,16 @@ const WORKER_HEAP = { maxOldGenerationSizeMb: 512 } as const;
 const MB = 1024 * 1024;
 /**
  * The heap limit doesn't count file bytes, decoded images and canvases, which a PDF can make huge: the task also ends when
- * the whole server has grown this much since it started, or takes this much in all. The container has 1200 MB
- * (`deploy/compose.yaml`), and Linux ends the whole server at that.
+ * the whole server has grown this much since it started.
  */
 export const JOB_MEMORY_BYTES = 700 * MB;
-export const SERVER_MEMORY_BYTES = 950 * MB;
+/**
+ * Or when the whole server takes this share of what its container has, as Linux ends it at the limit: 960 of 1200 MB
+ * (`mem_limit`, `deploy/compose.yaml`). Without a container there is no such limit. Run from the TypeScript sources, a thread
+ * loads the compiler too and leaves hundreds of MB behind; the built server gets all of it back.
+ */
+const SERVER_MEMORY_SHARE = 0.8;
+const serverLimit = (): number => process.constrainedMemory() * SERVER_MEMORY_SHARE || Infinity;
 /** Often: a small made-up PDF took several hundred MB within half a second. */
 const MEMORY_CHECK_MS = 50;
 const STOP_WAIT_MS = 10_000;
@@ -34,7 +39,6 @@ export interface JobThreadOptions {
   readonly logger: Logger;
   readonly timeoutMs?: number;
   readonly memoryBytes?: number;
-  readonly serverMemoryBytes?: number;
   /** The server's memory in bytes, replaced in tests. */
   readonly memoryUsed?: () => number;
   /** Replaced in tests. */
@@ -68,7 +72,11 @@ export class JobThread implements JobTaskRunner {
       if (this.closed) throw new JobStoppedError(SERVER_RESTARTED);
       const { config, logger } = this.options;
       const memoryUsed = this.options.memoryUsed ?? (() => process.memoryUsage.rss());
+      const { memoryBytes = JOB_MEMORY_BYTES } = this.options;
+      const serverMemoryBytes = serverLimit();
       const before = memoryUsed();
+      let most = before;
+      const inMb = (): object => ({ beforeMb: Math.round(before / MB), mostMb: Math.round(most / MB) });
       const worker = (this.options.startWorker ?? startJobWorker)({ config, task });
 
       const end = async (settle: () => void): Promise<void> => {
@@ -76,6 +84,7 @@ export class JobThread implements JobTaskRunner {
         this.stopRunning = null;
         clearTimeout(timer);
         clearInterval(memoryTimer);
+        logger.info('job task ended', { task: task.type, ...inMb() });
         // Before the next task, and before anybody is told: nothing of this one is written after that. A few native calls
         // can't be interrupted, so it isn't waited for forever: a job already marked failed can't store anything any more.
         await Promise.race([worker.terminate(), sleep(STOP_WAIT_MS, null, { ref: false })]);
@@ -93,10 +102,9 @@ export class JobThread implements JobTaskRunner {
       }, this.options.timeoutMs ?? JOB_TIMEOUT_MS);
       const memoryTimer = setInterval(() => {
         const used = memoryUsed();
-        const { memoryBytes = JOB_MEMORY_BYTES, serverMemoryBytes = SERVER_MEMORY_BYTES } = this.options;
+        most = Math.max(most, used);
         if (used - before < memoryBytes && used < serverMemoryBytes) return;
-        const inMb = { beforeMb: Math.round(before / MB), usedMb: Math.round(used / MB) };
-        logger.warn('job task needed too much memory', { task: task.type, ...inMb });
+        logger.warn('job task needed too much memory', { task: task.type, ...inMb() });
         void stop(new JobStoppedError(TOO_MUCH_MEMORY));
       }, MEMORY_CHECK_MS);
 
@@ -123,7 +131,8 @@ export class JobThread implements JobTaskRunner {
   }
 }
 
-const TOO_MUCH_MEMORY = 'This needed more memory than the server can spare, so it was stopped. Is it the right file?';
+const TOO_MUCH_MEMORY =
+  'This needed more memory than the server can spare, so it was stopped. Is it the right file? If it is, try again later.';
 
 /**
  * The worker beside this file: `job-worker.js` in `dist/`. From the TypeScript sources (`npm run dev`, tests) it is
