@@ -16,10 +16,14 @@ const REQUEST_MS = 20_000;
 export interface NoticeWorker {
   readonly registration: Pick<ServiceWorkerRegistration, 'showNotification' | 'pushManager'>;
   readonly clients: {
-    matchAll(options: {
-      type: 'window';
-      includeUncontrolled: boolean;
-    }): Promise<readonly { readonly url: string; readonly visibilityState: string; focus(): Promise<unknown> }[]>;
+    matchAll(options: { type: 'window'; includeUncontrolled: boolean }): Promise<
+      readonly {
+        readonly url: string;
+        readonly visibilityState: string;
+        postMessage(message: unknown): void;
+        focus(): Promise<unknown>;
+      }[]
+    >;
     openWindow(path: string): Promise<unknown>;
   };
   addEventListener(type: 'push', listener: (event: PushArrived) => void): void;
@@ -83,12 +87,22 @@ export async function show(sw: NoticeWorker, { title, body, tag, path, question 
   await sw.registration.showNotification(title, options);
 }
 
-/** The page is brought to the front where it is open, else opened. */
+/** Tells an open page which address a tapped notification asked for (`trips/useOpenedByNotice.ts`): it opens that tab. */
+export interface OpenedByNotice {
+  readonly type: 'opened-by-notice';
+  readonly path: string;
+}
+
+/** The page is brought to the front where it is open, whichever of its tabs is, else opened. */
 async function open(sw: NoticeWorker, path: string): Promise<void> {
   const windows = await sw.clients.matchAll({ type: 'window', includeUncontrolled: true });
-  const there = windows.find((w) => new URL(w.url).pathname === path);
-  if (there) await there.focus();
-  else await sw.clients.openWindow(path);
+  const there = windows.find((w) => new URL(w.url).pathname === path.split('?')[0]);
+  if (!there) {
+    await sw.clients.openWindow(path);
+    return;
+  }
+  there.postMessage({ type: 'opened-by-notice', path } satisfies OpenedByNotice);
+  await there.focus();
 }
 
 const clock = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' });

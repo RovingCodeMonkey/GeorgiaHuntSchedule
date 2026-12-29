@@ -11,6 +11,7 @@ import { useUiStore } from '../state/ui';
 import { tripLandIds, type TripDto } from './core/plan';
 import { copyIsOver, savedList, type SavedTrip } from './core/waiting';
 import { waitedTooLong } from './core/waitingItem';
+import { dropUnsent } from './drafts';
 import {
   dropCheckIns,
   dropPhotoUploads,
@@ -20,8 +21,18 @@ import {
   saveTrip,
   waitingCheckIns,
 } from './phoneStore';
+import { dropTripPhotos } from './photoCache';
 import { sendWaiting, tellCheckInNews } from './sendWaiting';
-import { cachedTrip, PHONE_USER_KEY, TRIP_KEY, tripLogQuery, tripQuery, TRIPS_KEY, type PhoneUser } from './useTrips';
+import {
+  cachedTrip,
+  PHONE_USER_KEY,
+  TRIP_KEY,
+  tripMessagesQuery,
+  tripQuery,
+  TRIPS_KEY,
+  type PhoneUser,
+  type TripLog,
+} from './useTrips';
 
 // ---------------------------------------------------------------------------
 // Opening from the copies
@@ -47,10 +58,11 @@ export async function showCopies(queryClient: QueryClient, userId?: string): Pro
       queryClient.setQueryData(queryKey, data, { updatedAt });
     }
   };
-  for (const { trip, log, lands, at } of own) {
+  for (const { trip, log, more = false, lands, at } of own) {
     const updatedAt = Date.parse(at);
     put([...TRIP_KEY, trip.id], trip, updatedAt);
-    put(tripLogQuery(trip).queryKey, log, updatedAt);
+    // Where its Messages tab looks for them.
+    put(tripMessagesQuery(trip).queryKey, { events: log, has_more: more } satisfies TripLog, updatedAt);
     for (const land of lands) {
       const { queryKey } = areaLandQuery(land.id);
       if (queryClient.getQueryData(queryKey) === undefined) queryClient.setQueryData(queryKey, land, { updatedAt });
@@ -141,28 +153,38 @@ async function withParts(
   trip: TripDto,
 ): Promise<SavedTrip> {
   const [log, ...lands] = await Promise.all([
-    queryClient.query(tripLogQuery(trip)),
+    queryClient.query(tripMessagesQuery(trip)),
     ...tripLandIds(trip).map((id) => queryClient.query(areaLandQuery(id))),
   ]);
-  return { user: { id: user.id, name: user.name }, trip, log, lands, at: new Date().toISOString() };
+  return {
+    user: { id: user.id, name: user.name },
+    trip,
+    log: log.events,
+    more: log.has_more,
+    lands,
+    at: new Date().toISOString(),
+  };
 }
 
 /**
- * Takes copies off the phone: everyone's, or only those whose trip has been over for a week. Check-ins still wait for their
- * user to sign in again, but not for ever: the account may be gone.
+ * Takes copies off the phone: everyone's, or only those whose trip has been over for a week. Check-ins, messages and photos
+ * still wait for their user to sign in again, but not for ever: the account may be gone.
  */
 export async function dropCopies(which: 'all' | 'over'): Promise<void> {
   const now = new Date();
   await dropTrips((await savedTrips()).filter((s) => which === 'all' || copyIsOver(s.trip, now)));
   const old = (await waitingCheckIns()).filter((i) => waitedTooLong(i, now));
   if (old.length > 0) await dropCheckIns(old.map((i) => i.client_id));
+  // One without a time is from a release that kept none.
+  const oldPhotos = (await pendingPhotoUploads()).filter((i) => i.at !== undefined && waitedTooLong({ at: i.at }, now));
+  await dropPhotoUploads(oldPhotos.map((i) => i.key));
   await noteOnPhone();
 }
 
-/** Notes whether anything is left here, so a page without signal knows whether to look. */
+/** Notes whether anything is left here, so a page without signal knows whether to look, and every page what still has to go. */
 async function noteOnPhone(): Promise<void> {
-  const [trips, waiting] = await Promise.all([savedTrips(), waitingCheckIns()]);
-  useUiStore.getState().setTripsOnPhone(trips.length + waiting.length > 0);
+  const [trips, waiting, photos] = await Promise.all([savedTrips(), waitingCheckIns(), pendingPhotoUploads()]);
+  useUiStore.getState().setTripsOnPhone(trips.length + waiting.length + photos.length > 0);
 }
 
 /** Before signing out: sends what waits. False when some didn't go: signing out would lose it. */
@@ -170,19 +192,14 @@ export async function readyToSignOut(userId: string): Promise<boolean> {
   return (await sendWaiting(userId)) === 0;
 }
 
-/** After signing out: nothing personal stays on the phone. */
+/** After signing out: nothing personal stays on the phone, whatever this page believes is there. */
 export async function emptyPhone(userId: string): Promise<void> {
   const mine = (await waitingCheckIns()).filter((i) => i.user_id === userId);
   await dropCheckIns(mine.map((i) => i.client_id));
   const myUploads = (await pendingPhotoUploads()).filter((i) => i.userId === userId);
   await dropPhotoUploads(myUploads.map((i) => i.key));
   tellCheckInNews(null);
+  dropUnsent();
+  dropTripPhotos();
   await dropCopies('all');
-  if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
-    void navigator.serviceWorker.ready
-      .then((reg) => {
-        reg.active?.postMessage({ type: 'drop-trip-photos' });
-      })
-      .catch(() => undefined);
-  }
 }

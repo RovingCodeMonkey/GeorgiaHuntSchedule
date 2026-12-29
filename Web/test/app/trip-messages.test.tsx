@@ -40,6 +40,7 @@ import {
   tripHandlers,
   type Sent,
 } from '../msw/trips';
+import { addServiceWorker } from '../serviceWorker';
 
 vi.mock('../../src/components/trips/TripMap', () => ({ default: () => <div>Trip map</div> }));
 
@@ -93,13 +94,180 @@ function renderAt(url: string): void {
   render(<App router={createAppRouter(url)} queryClient={queryClient} />);
 }
 
+/** What the list's end is told by the browser; without it the end counts as on screen (jsdom has no such observer). */
+function useScreen(): (endOnScreen: boolean) => void {
+  let tell: ((onScreen: boolean) => void) | null = null;
+  class Observer {
+    constructor(hear: (entries: readonly { readonly isIntersecting: boolean }[]) => void) {
+      tell = (isIntersecting) => {
+        hear([{ isIntersecting }]);
+      };
+    }
+    observe = vi.fn();
+    disconnect = vi.fn();
+  }
+  vi.stubGlobal('IntersectionObserver', Observer);
+  return (onScreen) => {
+    act(() => {
+      tell?.(onScreen);
+    });
+  };
+}
+
+describe('what counts as seen', () => {
+  const unread = (): TripDto =>
+    samTrip({
+      rev: 5,
+      unread: 1,
+      me: person(SAM, { role: 'maker', seen_rev: 3 }),
+      people: [person(SAM, { role: 'maker', seen_rev: 3 }), person(DALE)],
+    });
+  const log = (): TripEventDto[] => [msg(4, DALE, 'Meet at gate 4', '2026-12-27T19:10:00.000Z', { rev: 5 })];
+  const seen = (): unknown[] => sent.filter((s) => s.route === 'PUT seen').map((s) => s.body);
+  const showPage = (state: 'visible' | 'hidden'): void => {
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue(state);
+    act(() => {
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+  };
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it('nothing while the end of the list is off the screen, or the page behind another', async () => {
+    const screenShows = useScreen();
+    useTripServer(unread, { log });
+    renderAt('/trips/5?tab=messages');
+    expect(await screen.findByText('Meet at gate 4')).toBeInTheDocument();
+    screenShows(false);
+    showPage('hidden');
+    screenShows(true);
+    // Time for a request to go out, if one did.
+    await act(() => new Promise((resolve) => setTimeout(resolve, 100)));
+    expect(seen()).toEqual([]);
+    showPage('visible');
+    await waitFor(() => {
+      expect(seen()).toEqual([{ rev: 5 }]);
+    });
+  });
+
+  it('is told again when the site didn’t hear it', async () => {
+    let answers = 0;
+    useTripServer(unread, {
+      log,
+      answer: (route) => {
+        if (route !== 'PUT seen') return undefined;
+        answers += 1;
+        return answers === 1 ? HttpResponse.error() : undefined;
+      },
+    });
+    renderAt('/trips/5?tab=messages');
+    await waitFor(() => {
+      expect(seen()).toHaveLength(1);
+    });
+    // Until the site has it, the number stays on the tab.
+    expect(screen.getByRole('tab', { name: /Messages/ })).toHaveTextContent('1');
+    act(() => {
+      window.dispatchEvent(new Event('online'));
+    });
+    await waitFor(() => {
+      expect(seen()).toEqual([{ rev: 5 }, { rev: 5 }]);
+    });
+    await waitFor(() => {
+      expect(screen.getByRole('tab', { name: /Messages/ })).toHaveTextContent(/^Messages$/);
+    });
+  });
+});
+
+describe('the address of a notification or an email', () => {
+  const tabOpen = (name: string): boolean => screen.getByRole('tab', { name }).getAttribute('aria-selected') === 'true';
+
+  it('opens its tab, also while the trip is open already', async () => {
+    useTripServer(() => samTrip());
+    const router = createAppRouter('/trips/5');
+    render(<App router={router} queryClient={createQueryClient({ retry: false })} />);
+    await screen.findByRole('tab', { name: 'Messages' });
+    expect(tabOpen('Plan')).toBe(true);
+    await act(() => router.navigate({ to: '/trips/$tripId', params: { tripId: '5' }, search: { tab: 'messages' } }));
+    expect(tabOpen('Messages')).toBe(true);
+  });
+
+  it('opens its tab when the service worker brings this page to the front', async () => {
+    const worker = addServiceWorker();
+    useTripServer(() => samTrip());
+    renderAt('/trips/5');
+    await screen.findByRole('tab', { name: 'Messages' });
+    const tell = (path: string): void => {
+      act(() => {
+        worker.tellPage({ type: 'opened-by-notice', path });
+      });
+    };
+    tell('/trips/6?tab=people');
+    expect(tabOpen('Plan')).toBe(true);
+    tell('/trips/5?tab=messages');
+    expect(tabOpen('Messages')).toBe(true);
+    worker.remove();
+  });
+
+  it('opens “Save photos” once: closing it takes it out of the address', async () => {
+    useTripServer(() => samTrip());
+    const router = createAppRouter('/trips/5?tab=messages&save=photos');
+    render(<App router={router} queryClient={createQueryClient({ retry: false })} />);
+    const dialog = await screen.findByRole('dialog', { name: /Save photos/ });
+    await userEvent.setup().keyboard('{Escape}');
+    await waitFor(() => {
+      expect(dialog).not.toBeInTheDocument();
+      expect(router.state.location.search).toEqual({ tab: 'messages' });
+    });
+  });
+});
+
+describe('what is not sent yet', () => {
+  const NEVER_SENT = 'Bring the long rope';
+
+  it('stands in the box again after a look at the plan, and after another page', async () => {
+    useTripServer(() => samTrip({ people: [person(SAM, { role: 'maker' }), person(DALE)] }));
+    const user = userEvent.setup();
+    renderAt('/trips/5?tab=messages');
+    await user.type(await screen.findByRole('textbox', { name: 'Message' }), NEVER_SENT);
+    await user.click(screen.getByRole('tab', { name: 'Plan' }));
+    expect(screen.queryByRole('textbox', { name: 'Message' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: 'Messages' }));
+    expect(await screen.findByRole('textbox', { name: 'Message' })).toHaveValue(NEVER_SENT);
+  });
+
+  it('a refused one waits there too, for another try', async () => {
+    useTripServer(() => samTrip({ people: [person(SAM, { role: 'maker' }), person(DALE)] }), {
+      answer: (route) =>
+        route === 'POST message'
+          ? HttpResponse.json({ error: { code: 'VALIDATION', message: 'Too fast.' } }, { status: 400 })
+          : undefined,
+    });
+    const user = userEvent.setup();
+    renderAt('/trips/5?tab=messages');
+    await user.type(await screen.findByRole('textbox', { name: 'Message' }), 'bad msg{Enter}');
+    expect(await screen.findByText('Too fast.')).toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: 'Plan' }));
+    await user.click(screen.getByRole('tab', { name: 'Messages' }));
+    expect(await screen.findByText('Too fast.')).toBeInTheDocument();
+    expect(screen.getByText('bad msg')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Dismiss' }));
+    expect(screen.queryByText('bad msg')).not.toBeInTheDocument();
+  });
+});
+
 describe('Messages tab', () => {
   it('shows unread badge, opens with New divider, groups bubbles, shows Seen by, and marks seen', async () => {
     const t = samTrip({
       rev: 5,
       unread: 1,
       me: person(SAM, { role: 'maker', seen_rev: 3 }),
-      people: [person(SAM, { role: 'maker', seen_rev: 3 }), person(DALE, { seen_rev: 3 }), person(MARCUS, { seen_rev: 3 })],
+      people: [
+        person(SAM, { role: 'maker', seen_rev: 3 }),
+        person(DALE, { seen_rev: 3 }),
+        person(MARCUS, { seen_rev: 3 }),
+      ],
     });
     useTripServer(() => t, {
       log: () => [
@@ -144,7 +312,9 @@ describe('Messages tab', () => {
     const box = await screen.findByRole('textbox', { name: 'Message' });
     await user.type(box, 'On my way{Enter}');
     await waitFor(() => {
-      expect(sent.some((s) => s.route === 'POST message' && (s.body as { text: string }).text === 'On my way')).toBe(true);
+      expect(sent.some((s) => s.route === 'POST message' && (s.body as { text: string }).text === 'On my way')).toBe(
+        true,
+      );
     });
 
     await user.type(box, 'bad msg{Enter}');
@@ -171,7 +341,13 @@ describe('Messages tab', () => {
     });
     useTripServer(() => t, {
       log: () => [
-        logLine(1, 'Dale is 3 hours overdue.', { kind: 'told', about: DALE, by: null, at: '2026-12-27T19:00:00.000Z', rev: 1 }),
+        logLine(1, 'Dale is 3 hours overdue.', {
+          kind: 'told',
+          about: DALE,
+          by: null,
+          at: '2026-12-27T19:00:00.000Z',
+          rev: 1,
+        }),
         msg(2, DALE, 'Check https://example.org/map', '2026-12-27T19:05:00.000Z', { rev: 2 }),
         msg(3, SAM, '', '2026-12-27T19:06:00.000Z', { rev: 3, removed: true }),
       ],
@@ -203,7 +379,9 @@ describe('Messages tab', () => {
     await waitFor(() => {
       expect(sent.some((s) => s.route === 'PUT me' && (s.body as { muted?: boolean }).muted === true)).toBe(true);
     });
-    expect(await screen.findByText('Message notifications are muted. Overdue safety notices still come through.')).toBeInTheDocument();
+    expect(
+      await screen.findByText('Message notifications are muted. Overdue safety notices still come through.'),
+    ).toBeInTheDocument();
 
     // Maker can remove Dale's message.
     await user.click(screen.getByRole('button', { name: 'Message options' }));

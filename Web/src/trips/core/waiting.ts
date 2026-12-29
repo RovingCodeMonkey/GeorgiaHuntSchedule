@@ -38,6 +38,8 @@ export interface SavedTrip {
   readonly user: { readonly id: string; readonly name: string };
   readonly trip: TripDto;
   readonly log: readonly TripEventDto[];
+  /** The site has older lines than `log`. Missing in copies from before messages. */
+  readonly more?: boolean;
   readonly lands: readonly PublicLandDto[];
   /** When the site gave it. */
   readonly at: string;

@@ -1,7 +1,7 @@
 /** Trips without signal: opened from the phone's own copy, checked in on, kept up to date, and gone at sign-out. */
 import type { MeUser, TripDto } from '@ga-hunts/api/rpc';
 import { notifications } from '@mantine/notifications';
-import { act, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { delay, http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
@@ -12,7 +12,14 @@ import { createAppRouter } from '../../src/app/router';
 import { useUiStore } from '../../src/state/ui';
 import type { SavedTrip } from '../../src/trips/core/waiting';
 import type { WaitingCheckIn } from '../../src/trips/core/waitingItem';
-import { keepCheckIn, savedTrips, saveTrip, waitingCheckIns } from '../../src/trips/phoneStore';
+import {
+  keepCheckIn,
+  keepPhotoUpload,
+  pendingPhotoUploads,
+  savedTrips,
+  saveTrip,
+  waitingCheckIns,
+} from '../../src/trips/phoneStore';
 import {
   freeDaysHandlers,
   friendsHandler,
@@ -22,7 +29,8 @@ import {
   meHandler,
   meUser,
 } from '../msw/auth';
-import { DALE, person, pinPlan, place, SAM, samTrip, status, tripHandlers, type Sent } from '../msw/trips';
+import { DALE, logLine, person, pinPlan, place, SAM, samTrip, status, tripHandlers, type Sent } from '../msw/trips';
+import { addServiceWorker } from '../serviceWorker';
 
 // MapLibre needs WebGL, which jsdom lacks: the map is covered by e2e.
 vi.mock('../../src/components/trips/TripMap', () => ({ default: () => <div>Trip map</div> }));
@@ -88,10 +96,14 @@ afterAll(() => {
   vi.useRealTimers();
 });
 
-function useTripServer(trip: () => TripDto, user: MeUser = sam()): void {
+function useTripServer(
+  trip: () => TripDto,
+  user: MeUser = sam(),
+  options: Parameters<typeof tripHandlers>[2] = {},
+): void {
   server.use(
     meHandler({ config: INVITE_CONFIG, user }),
-    ...tripHandlers(trip, sent),
+    ...tripHandlers(trip, sent, options),
     http.get('*/api/public-lands/:id', () => HttpResponse.json(null)),
     ...marksHandlers().handlers,
     ...freeDaysHandlers().handlers,
@@ -264,6 +276,28 @@ describe('a message that waits', () => {
   });
 });
 
+describe('messages without signal', () => {
+  const user = { id: DALE.id, name: DALE.name, image: null };
+  const line = {
+    ...logLine(4, 'Meet at gate 4', { about: user, by: user }),
+    kind: 'message' as const,
+    text: 'Meet at gate 4',
+  };
+
+  it('show from the phone’s copy, which the site’s answer made', async () => {
+    useTripServer(() => onTrip({ plans: [] }), sam({ phone_trips: [{ id: 5, rev: 3 }] }), { log: () => [line] });
+    renderAt('/trips');
+    await waitFor(async () => {
+      expect((await savedTrips())[0]?.log).toHaveLength(1);
+    });
+    cleanup();
+    signal(false);
+    renderAt('/trips/5?tab=messages');
+    expect(await screen.findByText('Meet at gate 4')).toBeInTheDocument();
+    expect(screen.queryByRole('status', { name: 'Loading messages' })).not.toBeInTheDocument();
+  });
+});
+
 describe('signing out', () => {
   const signOut = async (user: ReturnType<typeof userEvent.setup>): Promise<void> => {
     await user.click(await screen.findByRole('button', { name: /^Account menu/ }));
@@ -291,6 +325,39 @@ describe('signing out', () => {
       expect(await savedTrips()).toEqual([]);
       expect(useUiStore.getState().tripsOnPhone).toBe(false);
     });
+  });
+
+  it('takes the photos too, although the site’s own note says that nothing is on the phone', async () => {
+    const worker = addServiceWorker();
+    const blob = new Blob(['jpeg']);
+    // One of Sam's that the site refused: it stays until its user does something, or signs out.
+    const refused = {
+      key: '5/8',
+      userId: SAM.id,
+      tripId: 5,
+      photoId: 8,
+      thumb: blob,
+      full: blob,
+      attempts: 1,
+      error: 'No',
+    };
+    await keepPhotoUpload(refused);
+    useTripServer(() => onTrip());
+    server.use(
+      http.post('*/api/auth/sign-out', () => {
+        server.use(meHandler());
+        return HttpResponse.json({ success: true });
+      }),
+    );
+    const user = userEvent.setup();
+    renderAt('/trips');
+    expect(useUiStore.getState().tripsOnPhone).toBe(false);
+    await signOut(user);
+    await waitFor(async () => {
+      expect(worker.told).toContainEqual({ type: 'drop-trip-photos' });
+      expect(await pendingPhotoUploads()).toEqual([]);
+    });
+    worker.remove();
   });
 
   it('waits for a check-in that is still on the phone', async () => {

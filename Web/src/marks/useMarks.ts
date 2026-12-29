@@ -10,6 +10,7 @@ import { meQuery, useMe, type MeResponse } from '../auth/session';
 import { dropFriendQueries, HUNT_INVITES_KEY } from '../friends/useFriends';
 import { resetCalendarFriends } from '../state/calendarFriends';
 import { useUiStore } from '../state/ui';
+import { dropTripPhotos } from '../trips/photoCache';
 import { dropFreeDays } from './useFreeDays';
 import { showIgnoredToast } from './ignoredToast';
 import {
@@ -176,7 +177,8 @@ export function hasLocationBody(query: Query): boolean {
 export function dropPersonalQueries(queryClient: QueryClient): void {
   queryClient.removeQueries({ queryKey: MARKS_KEY });
   dropFreeDays(queryClient);
-  // The trips list and each trip (`trips/useTrips.ts`, not imported here: it stays out of the first download).
+  // The trips list, and all of each trip: its log, who follows it, and whose copies the phone has (`trips/useTrips.ts`, not
+  // imported here: it stays out of the first download).
   queryClient.removeQueries({ queryKey: ['trips'] });
   queryClient.removeQueries({ queryKey: ['trip'] });
   queryClient.removeQueries({ queryKey: ['admin'] });
@@ -343,9 +345,13 @@ export function useMarksOwner(): void {
   const previous = useRef<string | null | undefined>(undefined);
   useEffect(() => {
     if (userId === undefined) return;
-    if (previous.current !== undefined && previous.current !== userId) dropPersonalQueries(queryClient);
+    const changed = previous.current !== undefined && previous.current !== userId;
+    const { wasSignedIn, setWasSignedIn } = useUiStore.getState();
+    if (changed) dropPersonalQueries(queryClient);
+    // Signed out elsewhere, or since the last visit, counts too.
+    if (changed || (userId === null && wasSignedIn)) dropTripPhotos();
     previous.current = userId;
-    useUiStore.getState().setWasSignedIn(userId !== null);
+    setWasSignedIn(userId !== null);
   }, [queryClient, userId]);
 }
 

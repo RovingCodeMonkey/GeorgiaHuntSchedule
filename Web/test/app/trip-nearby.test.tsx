@@ -46,8 +46,10 @@ afterAll(() => {
   server.close();
 });
 
-function renderAt(url: string): void {
-  render(<App router={createAppRouter(url)} queryClient={createQueryClient({ retry: false })} />);
+function renderAt(url: string): ReturnType<typeof createQueryClient> {
+  const queryClient = createQueryClient({ retry: false });
+  render(<App router={createAppRouter(url)} queryClient={queryClient} />);
+  return queryClient;
 }
 
 describe('nearby asks UI', () => {
@@ -102,8 +104,9 @@ describe('nearby asks UI', () => {
     });
   });
 
-  it('opens AskSheet from MissingPanel and sends a nearby request', async () => {
+  it('opens AskSheet from MissingPanel, asks once who is nearby, and sends a nearby request', async () => {
     let posted = false;
+    let asked = 0;
     const t = samTrip({
       me: person(DALE, { role: 'member' }),
       people: [person(SAM, { role: 'maker' }), person(DALE, { role: 'member' })],
@@ -141,8 +144,9 @@ describe('nearby asks UI', () => {
     server.use(
       meHandler({ config: INVITE_CONFIG, user: meUser({ id: DALE.id, role: 'user', staff: false, name: DALE.name }) }),
       ...tripHandlers(() => t, sent),
-      http.get('*/api/trips/:id/people/:userId/ask', () =>
-        HttpResponse.json({
+      http.get('*/api/trips/:id/people/:userId/ask', () => {
+        asked += 1;
+        return HttpResponse.json({
           eligible: true,
           reason: null,
           code: null,
@@ -154,8 +158,8 @@ describe('nearby asks UI', () => {
           hunters: 1,
           recipient_count: 3,
           existing_ask_id: null,
-        }),
-      ),
+        });
+      }),
       http.post('*/api/trips/:id/people/:userId/ask', () => {
         posted = true;
         return HttpResponse.json({ ask_id: 9, recipient_count: 3, other_groups: 2, hunters: 1 });
@@ -168,12 +172,21 @@ describe('nearby asks UI', () => {
     );
 
     const user = userEvent.setup();
-    renderAt('/trips/5');
+    const queryClient = renderAt('/trips/5');
 
     await user.click(await screen.findByRole('button', { name: 'Ask other groups' }));
     const dialog = await screen.findByRole('dialog', { name: /Ask other groups near Greene County/i });
     expect(dialog).toHaveTextContent('2 other groups and 1 hunter');
     expect(dialog).toHaveTextContent('White F-150, tag ending 234');
+    // The page under it is drawn again, as it is whenever the trip or the time moves.
+    act(() => {
+      queryClient.setQueryData(['trip', t.id], { ...t, rev: t.rev + 1 });
+    });
+    act(() => {
+      queryClient.setQueryData(['trip', t.id], { ...t, rev: t.rev + 2 });
+    });
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(asked).toBe(1);
     await user.click(within(dialog).getByRole('button', { name: 'Send request' }));
 
     await waitFor(() => {

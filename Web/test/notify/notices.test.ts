@@ -35,6 +35,8 @@ function worker({
 }: { readonly pages?: readonly { path: string; visible?: boolean }[]; readonly subscribed?: boolean } = {}) {
   const shown: Shown[] = [];
   const went: string[] = [];
+  /** What open pages were told. */
+  const told: unknown[] = [];
   const listeners = new Map<string, (event: never) => void>();
   const sw = {
     registration: {
@@ -50,6 +52,9 @@ function worker({
           pages.map(({ path, visible = false }) => ({
             url: `${HERE}${path}`,
             visibilityState: visible ? 'visible' : 'hidden',
+            postMessage: (message: unknown) => {
+              told.push(message);
+            },
             focus: () => {
               went.push(`focus ${path}`);
               return Promise.resolve();
@@ -73,6 +78,7 @@ function worker({
     sw,
     shown,
     went,
+    told,
     arrive: (text: string) => fire('push', { data: { json: (): unknown => JSON.parse(text) } }),
     arriveEmpty: () => fire('push', { data: null }),
     /** Taps the newest one, or a button on it. */
@@ -120,6 +126,17 @@ describe('what arrives', () => {
     await arrive(JSON.stringify(CHECK_IN));
     await tap();
     expect(went).toEqual(['focus /trips/5']);
+  });
+
+  it('finds the trip’s page whichever of its tabs is open, and tells it which one was asked for', async () => {
+    const path = '/trips/5?tab=messages';
+    for (const open of ['/trips/5', '/trips/5?tab=plan']) {
+      const { arrive, tap, told, went } = worker({ pages: [{ path: open }] });
+      await arrive(JSON.stringify({ ...CHECK_IN, path }));
+      await tap();
+      expect(went).toEqual([`focus ${open}`]);
+      expect(told).toEqual([{ type: 'opened-by-notice', path }]);
+    }
   });
 
   it.each([

@@ -10,6 +10,7 @@ import { dropCopies, keepCopies } from './copies';
 import { waitingLine } from './core/waiting';
 import { isMessage } from './core/waitingItem';
 import { waitingCheckIns } from './phoneStore';
+import { flushPhotoUploads, onPhotoUploaded } from './photoUploads';
 import { onCheckInNews, sendWaiting, type Outcome } from './sendWaiting';
 import { applyTrip, PHONE_USER_KEY, TRIP_KEY, usePhoneUser } from './useTrips';
 import { sendByItself, sheetSaysIt, useWaitingCheckIns } from './useWaiting';
@@ -21,11 +22,13 @@ const SAVE_DELAY_MS = 1_000;
 
 /**
  * Keeps the phone ready for a camp without signal, on every page of someone whose trip is on or near: copies of their trips,
- * the files of the trips' pages, and sending the check-ins that wait. Shows nothing but the message that one went.
+ * the files of the trips' pages, and sending the check-ins, messages and photos that wait. Shows nothing but the message that a
+ * check-in went.
  */
 export default function TripKeeper(): null {
   useCopies();
   useSending();
+  usePhotos();
   useSessionLater();
   usePagesKept();
   return null;
@@ -50,7 +53,7 @@ function useCopies(): void {
     else void dropCopies(now === null ? 'all' : 'over');
   }, [queryClient, wanted]);
 
-  // An open trip hears of the others' changes by itself (`useTripLive`).
+  // An open trip hears of the others' changes by itself (`useTripLive.ts`).
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const stop = queryClient.getQueryCache().subscribe(({ type, query }) => {
@@ -108,6 +111,36 @@ function useSending(): void {
         const said = sheetSaysIt(item);
         if (news.kind === 'sent') applyTrip(queryClient, item.trip_id, news.trip, { me: !said });
         if (!said) tell(news);
+      }),
+    [queryClient],
+  );
+}
+
+/** Sends the photos that wait, whichever page is open. They are heavy: only while someone looks at the site. */
+function usePhotos(): void {
+  const queryClient = useQueryClient();
+  const userId = useQuery(meQuery).data?.user?.id;
+  useEffect(() => {
+    // Signed out they wait for their user.
+    if (userId === undefined) return;
+    const send = (): void => {
+      if (document.visibilityState === 'visible') void flushPhotoUploads(userId);
+    };
+    send();
+    const timer = setInterval(send, TRY_AGAIN_MS);
+    window.addEventListener('online', send);
+    document.addEventListener('visibilitychange', send);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener('online', send);
+      document.removeEventListener('visibilitychange', send);
+    };
+  }, [userId]);
+
+  useEffect(
+    () =>
+      onPhotoUploaded((tripId) => {
+        void queryClient.invalidateQueries({ queryKey: [...TRIP_KEY, tripId] });
       }),
     [queryClient],
   );

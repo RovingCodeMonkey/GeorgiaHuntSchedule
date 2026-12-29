@@ -92,6 +92,11 @@
   background: var(--mantine-color-red-light);
 }
 
+/* The end of the list, brought above the composer that covers the bottom of the page. */
+.end {
+  scroll-margin-bottom: 120px;
+}
+
 .composer {
   position: sticky;
   bottom: 0;

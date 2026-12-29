@@ -76,5 +76,5 @@ export function secondTry(item: WaitingCheckIn, status: number): WaitingCheckIn 
 
 /** A waiting one is given up this long after its tap: the trip is over and nobody waits for it. */
 const GIVE_UP_MS = 30 * 24 * 60 * 60_000;
-export const waitedTooLong = (item: WaitingCheckIn, now: Date): boolean =>
+export const waitedTooLong = (item: Pick<WaitingCheckIn, 'at'>, now: Date): boolean =>
   now.getTime() - Date.parse(item.at) > GIVE_UP_MS;

@@ -1,8 +1,8 @@
 /**
- * What the phone keeps of a user's trips: check-ins waiting for a signal, and copies of the trips that are on or near. The one
- * place personal data is kept offline. In two databases of their own, so that a release, which empties the saved copy of
- * public answers (`app/savedCopy.tsx`), never takes a check-in with it. The service worker uses this file too: no React, no
- * `window`, and nothing that imports them.
+ * What the phone keeps of a user's trips: check-ins, messages and photos waiting for a signal, and copies of the trips that are
+ * on or near. The one place personal data is kept offline. In three databases of their own, so that a release, which empties the
+ * saved copy of public answers (`app/savedCopy.tsx`), never takes a check-in with it. The service worker uses this file too: no
+ * React, no `window`, and nothing that imports them.
  */
 import { createStore, delMany, entries, promisifyRequest, set, type UseStore } from 'idb-keyval';
 import type { SavedTrip } from './core/waiting';
@@ -79,6 +79,8 @@ export interface PendingPhotoUpload {
   readonly full: Blob;
   readonly attempts: number;
   readonly error: string | null;
+  /** When it was sent (ISO). Missing in one kept by an older release. */
+  readonly at?: string;
 }
 
 const photoUploads = new Records<PendingPhotoUpload>('ga-hunts-photo-uploads');
