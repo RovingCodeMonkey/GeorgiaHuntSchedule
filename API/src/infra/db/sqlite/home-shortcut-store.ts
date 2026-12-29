@@ -1,5 +1,5 @@
 import { and, eq } from 'drizzle-orm';
-import type { HomeShortcut, PhoneHomeMove } from '../../../domain/home-shortcut.js';
+import type { HomeShortcut, PhoneHomeEffect } from '../../../domain/home-shortcut.js';
 import type { HomeShortcutStore } from '../../../domain/stores.js';
 import type { SqliteDb } from './client.js';
 import { usable } from './friend-store.js';
@@ -39,7 +39,7 @@ export class SqliteHomeShortcutStore implements HomeShortcutStore {
     });
   }
 
-  arrived(tokenHash: string, now: Date): Promise<readonly PhoneHomeMove[] | null> {
+  arrived(tokenHash: string, now: Date): Promise<readonly PhoneHomeEffect[] | null> {
     return settle(() =>
       // The write lock before reading: during a deploy, the other server's timer may be telling the others right now.
       this.db.transaction(

@@ -23,7 +23,8 @@ export const WS_NEWS_JITTER_MIN_MS = 100;
 export const WS_NEWS_JITTER_MAX_MS = 500;
 export const WS_MAX_PER_USER = 5;
 export const WS_MAX_TOTAL = 2_000;
-export const WS_MAX_OTHER_PER_MIN = 120;
+/** Everything one connection sends, sense or not. A busy page sends about 85: beats, typing, seen and 30 messages. */
+export const WS_MAX_FRAMES_PER_MIN = 120;
 export const WS_MAX_BUFFERED_BYTES = 256 * 1024;
 
 export const WS_CLOSE = {

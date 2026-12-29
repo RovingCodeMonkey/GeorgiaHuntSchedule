@@ -392,13 +392,9 @@ export interface TripStore {
   /** Deletes the phone places of trips that ended an hour or more ago; returns how many. */
   clearPhonePlaces(now: Date): Promise<number>;
   /** Adds a message (and optional pending photo slots) to the trip's conversation (idempotent on `clientId`). */
-  say(
-    tripId: number,
-    userId: string,
-    input: MessageInput,
-  ): Promise<{ readonly id: number; readonly rev: number; readonly photos: readonly TripPhotoState[] }>;
-  /** Marks a message removed (author or trip maker); row stays without text. */
-  removeMessage(tripId: number, eventId: number, userId: string): Promise<void>;
+  say(tripId: number, userId: string, input: MessageInput): Promise<SaidMessage>;
+  /** Marks a message removed (author or trip maker); its row stays without text. Null when it was removed already. */
+  removeMessage(tripId: number, eventId: number, userId: string): Promise<TripEventState | null>;
   /** Advances this member's `seen_rev` up to `min(rev, trips.rev)` without bumping `trips.rev`. */
   markSeen(tripId: number, userId: string, rev: number): Promise<{ readonly seenRev: number }>;
   /** Records when a member's last live socket closed without bumping `trips.rev`. */
@@ -476,6 +472,13 @@ export interface ReportedMessage {
     readonly removed: boolean;
     readonly photos: readonly ReportedMessagePhoto[];
   };
+}
+
+export interface SaidMessage {
+  /** As it is stored, which for one sent before isn't what was sent this time. */
+  readonly event: TripEventState;
+  /** False when this `clientId` was sent before: nothing changed, so nobody hears of it. */
+  readonly created: boolean;
 }
 
 export interface RemovedReportedMessage {

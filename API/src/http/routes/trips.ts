@@ -630,7 +630,8 @@ export const tripRoutes = new Hono<AppEnv>()
     upgradeWebSocket((rawContext) => {
       const c = rawContext as Context<AppEnv>;
       const tripId = Number(c.req.param('tripId'));
-      const userId = c.var.session.user.id;
+      const { sessionId, user } = c.var.session;
+      const userId = user.id;
       const hub = c.var.deps.tripLive;
       const headers = new Headers(c.req.raw.headers);
       let handlers: ReturnType<NonNullable<typeof hub>['attach']> | null = null;
@@ -640,7 +641,7 @@ export const tripRoutes = new Hono<AppEnv>()
             ws.close(1012, 'Unavailable');
             return;
           }
-          handlers = hub.attach(tripId, userId, headers, ws.raw);
+          handlers = hub.attach(tripId, { userId, sessionId }, headers, ws.raw);
         },
         onMessage(evt) {
           if (typeof evt.data === 'string' || evt.data instanceof ArrayBuffer || evt.data instanceof Uint8Array) {
@@ -698,43 +699,25 @@ export const tripRoutes = new Hono<AppEnv>()
     async (c) => {
       const { tripId } = c.req.valid('param');
       const body = c.req.valid('json');
-      const message = await c.var.deps.stores.trips.say(tripId, c.var.session.user.id, {
+      const { event, created } = await c.var.deps.stores.trips.say(tripId, c.var.session.user.id, {
         clientId: body.client_id,
         text: body.text,
         photos: (body.photos ?? []).map((p) => ({ width: p.width, height: p.height, alt: p.alt ?? '' })),
         at: body.at,
         sentAt: body.sent_at ?? null,
       });
-      const photos: TripPhotoDto[] = message.photos.map((p) => ({
+      const photos: TripPhotoDto[] = (event.photos ?? []).map((p) => ({
         id: p.id,
         width: p.width,
         height: p.height,
         alt: p.alt,
         ready: p.ready,
       }));
-      const trip = await viewOf(c, tripId);
-      const hub = c.var.deps.tripLive;
-      if (hub && trip) {
-        const me = trip.me.user;
-        hub.broadcastMessage(
-          tripId,
-          {
-            id: message.id,
-            kind: 'message',
-            about: me,
-            by: me,
-            text: body.text,
-            note: '',
-            at: body.at,
-            received_at: null,
-            rev: message.rev,
-            removed: false,
-            photos,
-          },
-          message.rev,
-        );
-      }
-      return c.json<TripMessageResponse>({ trip, message: { id: message.id, rev: message.rev, photos } });
+      if (created) c.var.deps.tripLive?.broadcastMessage(tripId, event);
+      return c.json<TripMessageResponse>({
+        trip: await viewOf(c, tripId),
+        message: { id: event.id, rev: event.rev, photos },
+      });
     },
   )
   .get('/:tripId/photos', zValidator('param', TripIdParamSchema, rejectInvalid), async (c) => {
@@ -787,35 +770,7 @@ export const tripRoutes = new Hono<AppEnv>()
         }
         return done;
       });
-      if (size === 'full') {
-        const hub = c.var.deps.tripLive;
-        if (hub) {
-          const e = completed.event;
-          hub.broadcastMessage(
-            tripId,
-            {
-              id: e.id,
-              kind: 'message',
-              about: e.about,
-              by: e.by,
-              text: e.note,
-              note: '',
-              at: e.at,
-              received_at: null,
-              rev: e.rev,
-              removed: e.removed,
-              photos: (e.photos ?? []).map((p) => ({
-                id: p.id,
-                width: p.width,
-                height: p.height,
-                alt: p.alt,
-                ready: p.ready,
-              })),
-            },
-            completed.rev,
-          );
-        }
-      }
+      if (size === 'full') c.var.deps.tripLive?.broadcastMessage(tripId, completed.event);
       const p = completed.photo;
       return c.json<TripPhotoUploadResponse>({
         photo: { id: p.id, width: p.width, height: p.height, alt: p.alt, ready: p.ready },
@@ -851,35 +806,10 @@ export const tripRoutes = new Hono<AppEnv>()
     zValidator('param', TripEventParamSchema, rejectInvalid),
     async (c) => {
       const { tripId, eventId } = c.req.valid('param');
-      await c.var.deps.stores.trips.removeMessage(tripId, eventId, c.var.session.user.id);
+      const removed = await c.var.deps.stores.trips.removeMessage(tripId, eventId, c.var.session.user.id);
       void c.var.deps.photoDeleter?.flush();
-      const trip = await viewOf(c, tripId);
-      const hub = c.var.deps.tripLive;
-      if (hub && trip) {
-        const found = await c.var.deps.stores.trips.changes(tripId, c.var.session.user.id, 0);
-        const raw = found?.log?.events.find((e) => e.id === eventId);
-        if (raw) {
-          hub.broadcastMessage(
-            tripId,
-            {
-              id: raw.id,
-              kind: 'message',
-              about: raw.about,
-              by: raw.by,
-              text: '',
-              note: '',
-              at: raw.at,
-              received_at: null,
-              rev: raw.rev,
-              removed: true,
-            },
-            trip.rev,
-          );
-        } else {
-          hub.broadcastNews(tripId, trip.rev);
-        }
-      }
-      return c.json<TripResponse>({ trip });
+      if (removed) c.var.deps.tripLive?.broadcastMessage(tripId, removed);
+      return c.json<TripResponse>({ trip: await viewOf(c, tripId) });
     },
   )
   .post(

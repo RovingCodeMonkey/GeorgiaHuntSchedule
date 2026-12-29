@@ -1,16 +1,18 @@
 /**
  * Real-server WebSocket tests for `/api/trips/:tripId/live`: auth/origin/membership guards, hello/message/news/seen/typing/
  * online fan-out, rate limits (shared 30/min message limit with HTTP + 120/min other frames), 16 KB payload limit,
- * 5-per-user cap (503), missed heartbeats, kick on removal/sign-out, graceful 1012 shutdown, and `last_online_at`
- * exposure only when 3 hours overdue.
+ * 5-per-user cap (503), missed heartbeats, kick on removal/sign-out, graceful 1012 shutdown, a message sent twice, and
+ * `last_online_at` exposure only when 3 hours overdue. The hub's own rules are in `test/services/trip-live-hub.test.ts`.
  */
 import type { AddressInfo } from 'node:net';
 import type { Server } from 'node:http';
 import { serve } from '@hono/node-server';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import WebSocket, { WebSocketServer } from 'ws';
+import type { EndedSession } from '../../src/domain/auth.js';
 import type {
   FollowResponse,
+  NewHomeShortcutResponse,
   TripChangesResponse,
   TripDto,
   TripFollowerAddedResponse,
@@ -19,7 +21,7 @@ import type {
 } from '../../src/http/rpc.js';
 import { WS_CLOSE, WS_MAX_PAYLOAD, type ServerLiveFrame } from '../../src/domain/trip-live.js';
 import { createTripLiveHub, type TripLiveHub } from '../../src/services/trips/live.js';
-import { APP_URL, authApp, signedInUser, type AuthApp } from '../helpers/auth.js';
+import { APP_URL, authApp, cookiesFrom, PASSWORD, signedInUser, type AuthApp } from '../helpers/auth.js';
 
 type Person = Awaited<ReturnType<typeof signedInUser>>;
 
@@ -157,6 +159,36 @@ describe('trip live WebSocket (/api/trips/:tripId/live)', () => {
       ...(init.json !== undefined ? { body: JSON.stringify(init.json) } : {}),
     });
 
+  /** Dale was due back 4 hours before `t0`, and the others were told: 3 hours overdue. */
+  const daleIsLate = async (t0: number) => {
+    await ctx.stores.trips.checkIn(tripId, dale.userId, {
+      clientId: `live-late-${String(++seq).padStart(6, '0')}`,
+      what: 'arrived',
+      where: { words: 'Camp' },
+      at: new Date(t0 - 5 * HOUR).toISOString(),
+      sentAt: null,
+      backBy: new Date(t0 - 4 * HOUR).toISOString(),
+      vehicle: null,
+      note: '',
+      phone: null,
+    });
+    for (const offsetMs of [-4 * HOUR, -3 * HOUR, -HOUR]) {
+      const when = new Date(t0 + offsetMs);
+      for (const id of await ctx.stores.tripDue.waiting(when, 10)) {
+        await ctx.stores.tripDue.takeStep(id, when);
+      }
+    }
+  };
+  const signIn = async (email: string): Promise<{ cookie: string }> => {
+    const res = await fetch(`${baseHttp}/api/auth/sign-in/email`, {
+      method: 'POST',
+      headers: { origin: APP_URL, 'content-type': 'application/json' },
+      body: JSON.stringify({ email, password: PASSWORD }),
+    });
+    expect(res.status, await res.clone().text()).toBe(200);
+    return { cookie: cookiesFrom(res) };
+  };
+
   beforeAll(async () => {
     ctx = authApp();
     wss = new WebSocketServer({ noServer: true, maxPayload: WS_MAX_PAYLOAD });
@@ -169,9 +201,16 @@ describe('trip live WebSocket (/api/trips/:tripId/live)', () => {
         return this;
       },
     };
+    // The server's sign-in is made after the hub here, and before it in `index.ts`.
+    let sessionEnded: (session: EndedSession) => void = () => undefined;
     hub = createTripLiveHub({
       stores: ctx.stores,
-      auth: ctx.auth,
+      auth: {
+        getSession: (headers) => ctx.auth.getSession(headers),
+        onSessionEnded: (listen) => {
+          sessionEnded = listen;
+        },
+      },
       logger,
       wss,
       beatMs: 400,
@@ -180,6 +219,9 @@ describe('trip live WebSocket (/api/trips/:tripId/live)', () => {
     });
 
     const liveCtx = authApp({}, { tripLive: hub, messageLimiter: hub.messageLimiter }, ctx.database);
+    liveCtx.auth.onSessionEnded((session) => {
+      sessionEnded(session);
+    });
     server = serve({ fetch: liveCtx.app.fetch, port: 0, websocket: { server: wss } }) as Server;
     await new Promise<void>((res) => {
       if (server.listening) res();
@@ -368,6 +410,103 @@ describe('trip live WebSocket (/api/trips/:tripId/live)', () => {
     expect(signedOut.code).toBe(WS_CLOSE.unauthorized);
   });
 
+  it('closes the live page of a sign-in that ends, as soon as it does', async () => {
+    const page = await connectWs(wsUrl(), authHeader(marcus));
+    await page.waitFor((f) => f.type === 'hello');
+    // A copy of its cookie stays with whoever took it.
+    expect((await req(marcus, '/api/auth/sign-out', { json: {} })).status).toBe(200);
+    expect((await page.waitClose()).code).toBe(WS_CLOSE.unauthorized);
+    expect(await rejectStatus(wsUrl(), authHeader(marcus))).toBe(401);
+    const { cookie } = await signIn('marcus@example.org');
+    marcus = { ...marcus, cookie };
+  });
+
+  it('a message sent again under the same id reaches nobody twice, and never with other words or another time', async () => {
+    const sSam = await connectWs(wsUrl(), authHeader(sam));
+    const sDale = await connectWs(wsUrl(), authHeader(dale));
+    await sSam.waitFor((f) => f.type === 'hello');
+    await sDale.waitFor((f) => f.type === 'hello');
+    const messages = (s: TestSocket) => s.frames.flatMap((f) => (f.type === 'message' ? [f] : []));
+
+    // A phone whose clock runs an hour fast.
+    const clientId = `ws-twice-${String(++seq).padStart(6, '0')}`;
+    const fast = new Date(Date.now() + HOUR).toISOString();
+    sDale.send({ type: 'say', client_id: clientId, text: 'At the north stand', at: fast });
+    const first = await sDale.waitFor((f) => f.type === 'message');
+    const { events } = (await (
+      await req(sam, `/api/trips/${String(tripId)}/changes?after=0`)
+    ).json()) as TripChangesResponse;
+    const stored = events.find((e) => e.kind === 'message');
+    expect(Date.parse(stored?.at ?? '')).toBeLessThan(Date.parse(fast));
+    // What went out live is what the log says.
+    expect(first).toEqual({ type: 'message', event: stored, rev: stored?.rev, client_id: clientId });
+
+    // Again, saying something else: its author hears that it arrived, as it was.
+    sDale.frames.length = 0;
+    sDale.send({ type: 'say', client_id: clientId, text: 'I never said that', at: '2020-01-01T00:00:00.000Z' });
+    expect(await sDale.waitFor((f) => f.type === 'message')).toEqual(first);
+    const again = await req(dale, `/api/trips/${String(tripId)}/messages`, {
+      json: { client_id: clientId, text: 'Nor that', at: '2020-01-01T00:00:00.000Z' },
+    });
+    expect(((await again.json()) as TripMessageResponse).message.id).toBe(stored?.id);
+
+    // Removing it twice says so once.
+    const address = `/api/trips/${String(tripId)}/messages/${String(stored?.id)}`;
+    for (let i = 0; i < 2; i++) expect((await req(sam, address, { method: 'DELETE' })).status).toBe(200);
+    // And a removed one can't come back by sending it again.
+    sDale.frames.length = 0;
+    sDale.send({ type: 'say', client_id: clientId, text: 'At the north stand', at: fast });
+    expect(await sDale.waitFor((f) => f.type === 'message' && 'client_id' in f)).toMatchObject({
+      event: { removed: true, text: '' },
+    });
+
+    sDale.send({ type: 'say', client_id: `${clientId}-b`, text: 'Last one', at: new Date().toISOString() });
+    await sSam.waitFor((f) => f.type === 'message' && f.event.text === 'Last one');
+    expect(messages(sSam).map((f) => [f.event.text, f.event.removed])).toEqual([
+      ['At the north stand', false],
+      ['', true],
+      ['Last one', false],
+    ]);
+    for (const s of [sSam, sDale]) {
+      s.close();
+      await s.waitClose();
+    }
+  });
+
+  it('says at once that a phone got home by itself, and names the trip’s own state when a follower heard from someone', async () => {
+    const rev = async () =>
+      ((await (await req(sam, `/api/trips/${String(tripId)}`)).json()) as TripResponse).trip?.rev ?? 0;
+    const made = await req(dale, '/api/me/home-shortcut', { method: 'POST' });
+    const { token } = (await made.json()) as NewHomeShortcutResponse;
+    await ctx.stores.friends.request(dale.userId, eve.userId);
+    await ctx.stores.friends.accept(eve.userId, dale.userId);
+    const added = await req(dale, `/api/trips/${String(tripId)}/followers`, { json: { user_id: eve.userId } });
+    expect(added.status, await added.clone().text()).toBe(200);
+    const followerId = ((await added.json()) as TripFollowerAddedResponse).follower.id;
+    await daleIsLate(Date.now());
+
+    const sSam = await connectWs(wsUrl(), authHeader(sam));
+    await sSam.waitFor((f) => f.type === 'hello');
+    const news = () => sSam.waitFor((f) => f.type === 'news');
+
+    const heard = await req(eve, `/api/trips/${String(tripId)}/following/${String(followerId)}/heard`, {
+      json: { client_id: `ws-heard-${String(++seq).padStart(6, '0')}`, how: 'out' },
+    });
+    expect(heard.status, await heard.clone().text()).toBe(200);
+    // One too many, and the page would take the next change for one it has.
+    expect(await news()).toEqual({ type: 'news', rev: await rev() });
+
+    sSam.frames.length = 0;
+    const called = await fetch(`${baseHttp}/api/trips/home-shortcut`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${token}` },
+    });
+    expect(called.status, await called.clone().text()).toBe(200);
+    expect(await news()).toEqual({ type: 'news', rev: await rev() });
+    sSam.close();
+    await sSam.waitClose();
+  });
+
   it('shares 30/min message limit across HTTP and WS and exposes last_online_at to group and follower at 3h overdue', async () => {
     // Follower setup for Dale.
     const addF = (await (
@@ -397,23 +536,7 @@ describe('trip live WebSocket (/api/trips/:tripId/live)', () => {
 
     // Drive Dale's due row to step 3 (3 hours overdue) through the real checkIn + takeStep pipeline.
     const t0 = Date.now();
-    await ctx.stores.trips.checkIn(tripId, dale.userId, {
-      clientId: 'live-overdue-001',
-      what: 'arrived',
-      where: { words: 'Camp' },
-      at: new Date(t0 - 5 * HOUR).toISOString(),
-      sentAt: null,
-      backBy: new Date(t0 - 4 * HOUR).toISOString(),
-      vehicle: null,
-      note: '',
-      phone: null,
-    });
-    for (const offsetMs of [-4 * HOUR, -3 * HOUR, -HOUR]) {
-      const when = new Date(t0 + offsetMs);
-      for (const id of await ctx.stores.tripDue.waiting(when, 10)) {
-        await ctx.stores.tripDue.takeStep(id, when);
-      }
-    }
+    await daleIsLate(t0);
 
     const tripTold = ((await (await req(sam, `/api/trips/${String(tripId)}`)).json()) as TripResponse).trip;
     expect(tripTold?.now.find((n) => n.user_id === dale.userId)?.late?.search?.last_online_at).toMatch(/^\d{4}-/);

@@ -4,7 +4,7 @@ import { getLocalJwksSource } from '@better-auth/oauth-provider/internal';
 import { generateRandomString, symmetricDecrypt } from 'better-auth/crypto';
 import { requestToResourceInput, verifyAccessTokenRequest } from 'better-auth/oauth2';
 import type { AuthConfig } from '../../config/env.js';
-import type { AuthPublicConfig, Principal, SignedInSession, SignInProvider } from '../../domain/auth.js';
+import type { AuthPublicConfig, EndedSession, Principal, SignedInSession, SignInProvider } from '../../domain/auth.js';
 import { ConflictError, ValidationError } from '../../domain/errors.js';
 import type { Mailer, MailMessage } from '../../domain/mail.js';
 import { linkKeys } from '../../domain/link-keys.js';
@@ -62,6 +62,11 @@ export interface AuthService {
   /** Better Auth's own endpoints (/api/auth/*). */
   handler(request: Request): Promise<Response>;
   getSession(headers: Headers): Promise<SignedInSession | null>;
+  /**
+   * Has `listen` hear of each session of this server that ends before its time, to close what it opened. Someone with over
+   * 100 sessions who ends them all: of the first 100 (as many as the library reads).
+   */
+  onSessionEnded(listen: (session: EndedSession) => void): void;
   /**
    * Verifies an MCP OAuth Bearer access token against the server's JWKS and checks live DB state
    * (consent still exists, client not disabled, user not banned). Throws `InvalidMcpTokenError`.
@@ -161,7 +166,14 @@ export interface AuthServiceDeps {
 
 export function createAuthService(deps: AuthServiceDeps): AuthService {
   const background = backgroundTasks(deps.logger);
-  const auth = createBetterAuth({ ...deps, background });
+  const sessionListeners: ((session: EndedSession) => void)[] = [];
+  const auth = createBetterAuth({
+    ...deps,
+    background,
+    sessionEnded: (session) => {
+      for (const listen of sessionListeners) listen(session);
+    },
+  });
   const { config } = deps;
 
   const providers: SignInProvider[] = [
@@ -182,6 +194,9 @@ export function createAuthService(deps: AuthServiceDeps): AuthService {
     handler: (request) => auth.handler(request),
     api: auth.api,
     users,
+    onSessionEnded: (listen) => {
+      sessionListeners.push(listen);
+    },
 
     async getSession(headers) {
       const found = await auth.api.getSession({ headers });

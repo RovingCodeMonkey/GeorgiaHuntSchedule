@@ -239,22 +239,7 @@ export const adminReportRoutes = new Hono<AppEnv>()
       const { id } = c.req.valid('param');
       const result = await c.var.deps.stores.reports.removeMessage(id, actingAdmin(c).actor);
       void c.var.deps.photoDeleter?.flush();
-      c.var.deps.tripLive?.broadcastMessage(
-        result.tripId,
-        {
-          id: result.event.id,
-          kind: 'message',
-          about: result.event.about,
-          by: result.event.by,
-          text: '',
-          note: '',
-          at: result.event.at,
-          received_at: null,
-          rev: result.rev,
-          removed: true,
-        },
-        result.rev,
-      );
+      c.var.deps.tripLive?.broadcastMessage(result.tripId, result.event);
       return c.json<{ report: AdminReportDto }>({ report: toDto(result.report) });
     },
   )

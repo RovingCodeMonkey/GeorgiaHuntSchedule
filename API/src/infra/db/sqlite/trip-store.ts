@@ -12,6 +12,7 @@ import type {
   DueAnswerInput,
   HeardInput,
   MessageInput,
+  SaidMessage,
   NewTrip,
   PhonePlace,
   SuspendedTripEffect,
@@ -677,11 +678,7 @@ export class SqliteTripStore implements TripStore {
     return settle(() => clearPhonePlaces(this.db, now));
   }
 
-  say(
-    tripId: number,
-    userId: string,
-    input: MessageInput,
-  ): Promise<{ readonly id: number; readonly rev: number; readonly photos: readonly TripPhotoState[] }> {
+  say(tripId: number, userId: string, input: MessageInput): Promise<SaidMessage> {
     return settle(() =>
       this.db.transaction((tx) => {
         const state = onTrip(tx, tripId, userId);
@@ -690,13 +687,8 @@ export class SqliteTripStore implements TripStore {
     );
   }
 
-  removeMessage(tripId: number, eventId: number, userId: string): Promise<void> {
-    return settle(() => {
-      this.db.transaction((tx) => {
-        const state = onTrip(tx, tripId, userId);
-        removeMessageTx(tx, state, eventId, userId);
-      });
-    });
+  removeMessage(tripId: number, eventId: number, userId: string): Promise<TripEventState | null> {
+    return settle(() => this.db.transaction((tx) => removeMessageTx(tx, onTrip(tx, tripId, userId), eventId, userId)));
   }
 
   markSeen(tripId: number, userId: string, rev: number): Promise<{ readonly seenRev: number }> {
