@@ -22,6 +22,7 @@ import { whenLabel } from '../../admin/format';
 import { JobCards } from '../../admin/JobCards';
 import { followJob, type JobKind } from '../../admin/jobs';
 import { AdminPageHeader, ErrorAlert, QueryView } from '../../admin/ui';
+import { samePageUser } from '../../api/pageUser';
 import { can, useMe } from '../../auth/session';
 import { BookletPictures } from './BookletPictures';
 
@@ -150,13 +151,14 @@ function UploadBooklet(): JSX.Element {
     if (!file) return;
     setBusy(true);
     setError(null);
+    const stillTheirs = samePageUser();
     try {
       const job = await adminWrites.importBooklet(file, {
         useLlm,
         season: typeof season === 'number' ? season : null,
         force,
       });
-      await followJob(queryClient, job);
+      if (stillTheirs()) await followJob(queryClient, job);
     } catch (err) {
       setError(err);
     } finally {

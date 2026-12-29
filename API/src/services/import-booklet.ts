@@ -71,7 +71,11 @@ export async function persistExtraction(
   stores: Stores,
   rules: Pick<BookletProfile, 'feralHogs' | 'corps'>,
   pages: BookletPageDeps | null = null,
-  options: Pick<ExtractionOptions, 'onProgress'> & { readonly record?: RecordImport } = {},
+  options: Pick<ExtractionOptions, 'onProgress'> & {
+    readonly record?: RecordImport;
+    /** How long the database was locked for everyone else, in milliseconds. */
+    readonly onStored?: (lockedMs: number) => void;
+  } = {},
 ): Promise<ImportSummary> {
   const { result, locations } = extraction;
   const { seasonStartYear } = result;
@@ -81,7 +85,9 @@ export async function persistExtraction(
   options.onProgress?.({ step: 'storing', done: null, total: null });
   await stores.backup(`before-import-${String(seasonStartYear)}`);
   const records = result.records.map((r) => withPublicLand(r, locations));
-  return stores.atomically(async () => {
+  let lockedAt = 0;
+  const stored = await stores.atomically(async () => {
+    lockedAt = performance.now();
     const summary = await stores.hunts.importSeason({
       seasonStartYear,
       sourceFile: file.name,
@@ -104,6 +110,8 @@ export async function persistExtraction(
     await options.record?.(summary, fileSha256);
     return summary;
   });
+  options.onStored?.(Math.round(performance.now() - lockedAt));
+  return stored;
 }
 
 export interface BookletImport {
@@ -138,11 +146,16 @@ export async function importBooklet(
     return { result, verification, summary: null };
   }
   const record = await opts.beforeStoring?.(result, verification);
+  let lockedMs = 0;
   const summary = await persistExtraction(extraction, file, deps.stores, deps.profile, deps.pages ?? null, {
     onProgress: opts.onProgress,
+    onStored: (ms) => {
+      lockedMs = ms;
+    },
     ...(record ? { record } : {}),
   });
-  deps.logger.info('import stored', { ...summary, forced: !verification.passed });
+  // `lockedMs`: one save by anyone in that time stops every answer until it ends, and after 5 s that save fails.
+  deps.logger.info('import stored', { ...summary, forced: !verification.passed, lockedMs });
   return { result, verification, summary };
 }
 

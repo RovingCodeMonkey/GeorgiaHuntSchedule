@@ -186,7 +186,11 @@ describe('JobThread', { timeout: 60_000 }, () => {
     expect((await ended(slow, await start(slow))).error).toMatch(/took too long/);
     let used = 0;
     const big = staffJobs({ memoryBytes: 100, startWorker: endless, memoryUsed: () => (used += 200) });
-    expect((await ended(big, await start(big))).error).toMatch(/too much memory/);
+    expect((await ended(big, await start(big))).error).toMatch(/more memory than the server can spare/);
+    // Little of its own, but the server was nearly full.
+    let all = 900;
+    const full = staffJobs({ serverMemoryBytes: 950, startWorker: endless, memoryUsed: () => (all += 20) });
+    expect((await ended(full, await start(full))).error).toMatch(/more memory than the server can spare/);
     const heap = staffJobs({
       startWorker: () =>
         new Worker('const all = []; for (let i = 0; ; i += 1) all.push({ text: `row ${i}` });', {
@@ -194,7 +198,7 @@ describe('JobThread', { timeout: 60_000 }, () => {
           resourceLimits: { maxOldGenerationSizeMb: 20 },
         }),
     });
-    expect((await ended(heap, await start(heap))).error).toMatch(/too much memory/);
+    expect((await ended(heap, await start(heap))).error).toMatch(/more memory than the server can spare/);
     expect(await stores.hunts.listImports()).toEqual([]);
     expect(await readdir(jobFilesDir(config))).toEqual([]);
   });

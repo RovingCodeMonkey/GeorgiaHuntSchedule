@@ -55,6 +55,23 @@ describe('staff background jobs over HTTP', () => {
     expect(res.status).toBe(202);
     return (await res.json()) as Job;
   };
+  /** An upload that counts how often the server read from it. */
+  const sendCounted = async (headers: Record<string, string>): Promise<{ res: Response; reads: number }> => {
+    let reads = 0;
+    const body = new ReadableStream(
+      {
+        pull: (controller) => {
+          reads += 1;
+          controller.enqueue(new Uint8Array(100));
+          if (reads === 10) controller.close();
+        },
+      },
+      { highWaterMark: 0 },
+    );
+    const type = { Origin: APP_URL, 'Content-Type': 'multipart/form-data; boundary=x' };
+    const init = { method: 'POST', headers: { ...type, ...headers }, body, duplex: 'half' } as RequestInit;
+    return { res: await ctx.app.request(IMPORTS, init), reads };
+  };
   const get = (path: string, as = cookie): Promise<Response> => ctx.request(path, { cookie: as });
   const messageOf = async (res: Response): Promise<string> =>
     ((await res.json()) as { error: { message: string } }).error.message;
@@ -103,20 +120,8 @@ describe('staff background jobs over HTTP', () => {
       { Cookie: cookie, 'Content-Length': '1000', status: 403 },
     ];
     for (const { status, ...headers } of senders) {
-      let reads = 0;
-      const body = new ReadableStream(
-        {
-          pull: (controller) => {
-            reads += 1;
-            controller.enqueue(new Uint8Array(100));
-            if (reads === 10) controller.close();
-          },
-        },
-        { highWaterMark: 0 },
-      );
-      const type = { Origin: APP_URL, 'Content-Type': 'multipart/form-data; boundary=x' };
-      const init = { method: 'POST', headers: { ...type, ...headers }, body, duplex: 'half' } as RequestInit;
-      expect((await ctx.app.request(IMPORTS, init)).status).toBe(status);
+      const { res, reads } = await sendCounted(headers);
+      expect(res.status).toBe(status);
       expect(reads).toBe(0);
     }
     expect(await ctx.stores.jobs.get(1)).toBeNull();
@@ -158,9 +163,10 @@ describe('staff background jobs over HTTP', () => {
   it('refuses more jobs than may wait, before the upload is read, and keeps no file of them', async () => {
     jobs.tasks.hold();
     for (let i = 0; i < MAX_UNFINISHED_JOBS; i += 1) await start({ season_start_year: String(2020 + i) });
-    const refused = await upload(await booklet({ season_start_year: '2026' }));
+    const { res: refused, reads } = await sendCounted({ Cookie: cookie, 'Content-Length': '1000' });
     expect(refused.status).toBe(429);
     expect(refused.headers.get('retry-after')).toBe('60');
+    expect(reads).toBe(0);
     expect((await readdir(jobs.dir)).filter((name) => name.endsWith('.pdf'))).toHaveLength(MAX_UNFINISHED_JOBS);
   });
 
@@ -174,6 +180,17 @@ describe('staff background jobs over HTTP', () => {
     for (let i = 0; i < 11; i += 1) statuses.push((await upload(notPdf())).status);
     expect(statuses).toEqual([...Array<number>(10).fill(422), 429]);
     expect(await readdir(jobs.dir)).toEqual([]);
+  });
+
+  it('refuses a file with a name too long to show, for an import and for page pictures', async () => {
+    const pdf = await booklet({}, `${'x'.repeat(197)}.pdf`);
+    for (const path of [IMPORTS, '/api/admin/booklets/2026/pdf']) {
+      const res = await ctx.request(path, { method: 'POST', cookie, body: pdf });
+      expect(res.status).toBe(400);
+      expect(await res.text()).toContain('longer than 200 characters');
+    }
+    expect(await ctx.stores.jobs.get(1)).toBeNull();
+    expect((await upload(await booklet({}, `${'x'.repeat(196)}.pdf`))).status).toBe(202);
   });
 
   it('names server files itself, whatever the upload is called, and deletes the upload when the job ends', async () => {

@@ -5,6 +5,7 @@ import { useState, type JSX } from 'react';
 import { adminWrites, useBookletPages } from '../../admin/api';
 import { followJob, isUnfinished, useJobs, type JobKind } from '../../admin/jobs';
 import { ErrorAlert, QueryView } from '../../admin/ui';
+import { samePageUser } from '../../api/pageUser';
 import { bookletName } from '../../booklet/excerpt';
 
 const PICTURES: readonly JobKind[] = ['booklet-pictures'];
@@ -25,8 +26,10 @@ export function BookletPictures({ canAttach }: { readonly canAttach: boolean }):
     if (!file) return;
     setSending(season);
     setError(null);
+    const stillTheirs = samePageUser();
     try {
-      await followJob(queryClient, await adminWrites.attachBookletPdf(season, file));
+      const job = await adminWrites.attachBookletPdf(season, file);
+      if (stillTheirs()) await followJob(queryClient, job);
     } catch (err) {
       setError(err);
     } finally {

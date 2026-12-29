@@ -18,11 +18,15 @@ export const PageListSchema = z
 
 const booleanString = z.enum(['true', 'false']).transform((v) => v === 'true');
 
+/** An uploaded PDF. Its name is stored with the job, the import and the change history, and shown on the staff pages. */
+export const PdfFileSchema = z
+  .instanceof(File, { error: 'A PDF file is required in the "file" field' })
+  .refine((f) => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf'), 'File must be a PDF')
+  .refine((f) => f.name.length <= 200, 'The file’s name is longer than 200 characters: rename it first');
+
 /** multipart/form-data body for POST /api/admin/imports. */
 export const ExtractFormSchema = z.object({
-  file: z
-    .instanceof(File, { error: 'A PDF file is required in the "file" field' })
-    .refine((f) => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf'), 'File must be a PDF'),
+  file: PdfFileSchema,
   /** First calendar year of the regulation season (2026 for "2026–2027"). Auto-detected if omitted. */
   season_start_year: z.coerce.number().int().min(2000).max(2100).optional(),
   /** Override automatic page selection (1-based PDF page numbers). */

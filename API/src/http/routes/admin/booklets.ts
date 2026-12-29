@@ -1,6 +1,7 @@
 import { zValidator } from '@hono/zod-validator';
 import { Hono } from 'hono';
 import { z } from 'zod';
+import { PdfFileSchema } from '../../../domain/api.js';
 import type { BookletPagesYearDto } from '../../../domain/booklet-pages.js';
 import { NotFoundError } from '../../../domain/errors.js';
 import { bookletPagePicture, bookletPageYears } from '../../../services/booklet-pages.js';
@@ -13,11 +14,7 @@ import { jobsOf, roomForJob } from './jobs.js';
 
 const SeasonParamSchema = z.object({ season: z.coerce.number().int().min(2000).max(2100) });
 const PageParamSchema = SeasonParamSchema.extend({ page: z.coerce.number().int().min(1).max(9999) });
-const AttachFormSchema = z.object({
-  file: z
-    .instanceof(File, { error: 'A PDF file is required in the "file" field' })
-    .refine((f) => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf'), 'File must be a PDF'),
-});
+const AttachFormSchema = z.object({ file: PdfFileSchema });
 
 /** A stored page picture changes only with a new booklet, whose pictures have a new ETag. */
 export const BOOKLET_PAGE_CACHE = 'private, max-age=86400';

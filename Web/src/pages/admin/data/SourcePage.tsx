@@ -41,6 +41,7 @@ import { followJob, isJob, isUnfinished, useJobs, type JobKind } from '../../../
 import { clashesLabel } from '../../../admin/antlers';
 import { isRutMap, needsMapFields } from '../../../admin/rut';
 import { AdminPageHeader, ErrorAlert, QueryView } from '../../../admin/ui';
+import { samePageUser } from '../../../api/pageUser';
 import { can, useMe } from '../../../auth/session';
 import { AnchorLink } from '../../../components/AnchorLink';
 import { ButtonLink } from '../../../components/ButtonLink';
@@ -212,8 +213,10 @@ function CheckNowButton({ source, working }: FetchProps): JSX.Element {
   const check = async (): Promise<void> => {
     setBusy(true);
     setError(null);
+    const stillTheirs = samePageUser();
     try {
       const report = await adminWrites.checkSource(source.key);
+      if (!stillTheirs()) return;
       if (isJob(report)) {
         await followJob(queryClient, report);
         return;
@@ -261,8 +264,10 @@ function FetchForm({ source, working }: FetchProps): JSX.Element {
     event.preventDefault();
     setBusy(true);
     setError(null);
+    const stillTheirs = samePageUser();
     try {
       const load = await adminWrites.fetchLoad(source.key, source.seasonal ? season : null);
+      if (!stillTheirs()) return;
       if (isJob(load)) {
         await followJob(queryClient, load);
         return;

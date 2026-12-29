@@ -4,8 +4,8 @@ import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
-import type { DataSourceSummary } from '../../src/admin/api';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { adminWrites, type DataSourceSummary } from '../../src/admin/api';
 import { App } from '../../src/app/App';
 import { createQueryClient } from '../../src/app/providers';
 import { createAppRouter } from '../../src/app/router';
@@ -180,6 +180,46 @@ describe('booklet import jobs', () => {
     renderAt('/admin/imports');
     await sendBooklet();
     expect(await screen.findByText(message)).toBeInTheDocument();
+  });
+
+  it.each([
+    { kind: 'booklet-import', write: 'importBooklet' },
+    { kind: 'booklet-pictures', write: 'attachBookletPdf' },
+  ] as const)('keeps a $kind job off the page of whoever signed in during its upload', async ({ kind, write }) => {
+    const queryClient = createQueryClient({ retry: false });
+    // Held back here, not by the test server: Node's fetch gives up on a jsdom file whose answer isn't there at once.
+    let answer = (): void => undefined;
+    const sent = vi.spyOn(adminWrites, write).mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          answer = () => {
+            resolve(staffJob(kind));
+          };
+        }),
+    );
+    render(<App router={createAppRouter('/admin/imports')} queryClient={queryClient} />);
+    if (kind === 'booklet-import') await sendBooklet();
+    else {
+      const attach = await screen.findByRole('button', { name: 'Attach PDF for the 2026–2027 booklet' });
+      await userEvent.setup().upload(fileInputBeside(attach), pdf());
+    }
+    await waitFor(() => {
+      expect(sent).toHaveBeenCalledOnce();
+    });
+    const next = { config: INVITE_CONFIG, user: meUser({ id: 'next' }) };
+    server.use(meHandler(next));
+    const kept: unknown[] = [];
+    const stop = queryClient.getQueryCache().subscribe(({ query }) => {
+      if (query.queryKey[1] === 'jobs') kept.push(...((query.state.data as readonly Job[] | undefined) ?? []));
+    });
+    act(() => {
+      queryClient.setQueryData(['me'], next);
+    });
+    answer();
+    await act(() => new Promise((done) => setTimeout(done, 100)));
+    stop();
+    sent.mockRestore();
+    expect(kept).toEqual([]);
   });
 
   it("draws a year's page pictures from its PDF", async () => {

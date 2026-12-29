@@ -12,7 +12,7 @@ import { BOOKLET_PAGE_QUALITY, BOOKLET_PAGE_SCALE, type PageRenderer } from '../
  * PDF can ask for a canvas of gigabytes, outside the heap limit of the job's thread. A booklet page takes 1.7 million.
  */
 export const MAX_PAGE_PIXELS = 16_000_000;
-const MAX_IMAGE_PIXELS = 50_000_000;
+export const MAX_IMAGE_PIXELS = 16_000_000;
 
 export function pdfPageRenderer(options: { readonly scale?: number; readonly quality?: number } = {}): PageRenderer {
   const scale = options.scale ?? BOOKLET_PAGE_SCALE;

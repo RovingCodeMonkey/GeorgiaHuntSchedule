@@ -16,7 +16,7 @@ while it ran, and a timed-out import kept running unseen.
   job: nobody waits for it. Preview, apply and restore stay in the request: they match no outlines, and applying needs the main thread's queue of seed files.
 - **A thread for each task,** not one kept waiting: what pdf.js and the canvas took is given back when it ends, and a crash ends one job.
   The heap limit is 512 MB (not the 384 MB of downloads: the 2026 booklet takes 330 MB). It doesn't count canvases and file bytes, so
-  the thread also ends when the server has grown by 700 MB, and after 30 minutes.
+  the thread also ends when the server has grown by 700 MB or takes 950 MB in all, and after 30 minutes.
 - **The requests for the land outlines stay on the main thread,** with the one client that paces them. Only the matching goes to the thread.
 - **Jobs left by a restart all fail,** the waiting ones too: starting a booklet again by itself after a crash it may have caused would
   crash the server again.

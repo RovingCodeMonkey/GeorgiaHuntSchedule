@@ -17,12 +17,16 @@ export const JOB_TIMEOUT_MS = 30 * 60_000;
  * booklet, 112 pages, takes 330 MB of heap and 670 MB in all, pictures included.
  */
 const WORKER_HEAP = { maxOldGenerationSizeMb: 512 } as const;
+const MB = 1024 * 1024;
 /**
  * The heap limit doesn't count file bytes, decoded images and canvases, which a PDF can make huge: the task also ends when
- * the whole server has grown this much since it started. The container has 1200 MB (`deploy/compose.yaml`).
+ * the whole server has grown this much since it started, or takes this much in all. The container has 1200 MB
+ * (`deploy/compose.yaml`), and Linux ends the whole server at that.
  */
-export const JOB_MEMORY_BYTES = 700 * 1024 * 1024;
-const MEMORY_CHECK_MS = 500;
+export const JOB_MEMORY_BYTES = 700 * MB;
+export const SERVER_MEMORY_BYTES = 950 * MB;
+/** Often: a small made-up PDF took several hundred MB within half a second. */
+const MEMORY_CHECK_MS = 50;
 const STOP_WAIT_MS = 10_000;
 
 export interface JobThreadOptions {
@@ -30,6 +34,7 @@ export interface JobThreadOptions {
   readonly logger: Logger;
   readonly timeoutMs?: number;
   readonly memoryBytes?: number;
+  readonly serverMemoryBytes?: number;
   /** The server's memory in bytes, replaced in tests. */
   readonly memoryUsed?: () => number;
   /** Replaced in tests. */
@@ -87,8 +92,11 @@ export class JobThread implements JobTaskRunner {
         void stop(new JobStoppedError('This took too long, so it was stopped. Is it the right file?'));
       }, this.options.timeoutMs ?? JOB_TIMEOUT_MS);
       const memoryTimer = setInterval(() => {
-        if (memoryUsed() - before < (this.options.memoryBytes ?? JOB_MEMORY_BYTES)) return;
-        logger.warn('job task needed too much memory', { task: task.type });
+        const used = memoryUsed();
+        const { memoryBytes = JOB_MEMORY_BYTES, serverMemoryBytes = SERVER_MEMORY_BYTES } = this.options;
+        if (used - before < memoryBytes && used < serverMemoryBytes) return;
+        const inMb = { beforeMb: Math.round(before / MB), usedMb: Math.round(used / MB) };
+        logger.warn('job task needed too much memory', { task: task.type, ...inMb });
         void stop(new JobStoppedError(TOO_MUCH_MEMORY));
       }, MEMORY_CHECK_MS);
 
@@ -115,7 +123,7 @@ export class JobThread implements JobTaskRunner {
   }
 }
 
-const TOO_MUCH_MEMORY = 'This needed too much memory, so it was stopped. Is it the right file?';
+const TOO_MUCH_MEMORY = 'This needed more memory than the server can spare, so it was stopped. Is it the right file?';
 
 /**
  * The worker beside this file: `job-worker.js` in `dist/`. From the TypeScript sources (`npm run dev`, tests) it is
