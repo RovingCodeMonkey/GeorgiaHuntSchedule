@@ -39,6 +39,11 @@ function connectWs(url: string, headers: Record<string, string> = {}): Promise<T
   return new Promise((resolve, reject) => {
     const ws = new WebSocket(url, { headers });
     const frames: ServerLiveFrame[] = [];
+    // Kept from the start: the server can close it before the test asks.
+    let closed: { code: number; reason: string } | null = null;
+    ws.once('close', (code, reason) => {
+      closed = { code, reason: reason.toString() };
+    });
     const waiters: {
       predicate: (f: ServerLiveFrame) => boolean;
       resolve: (f: ServerLiveFrame) => void;
@@ -77,7 +82,7 @@ function connectWs(url: string, headers: Record<string, string> = {}): Promise<T
         });
       },
       waitClose(timeoutMs = 4_000) {
-        if (ws.readyState === WebSocket.CLOSED) return Promise.resolve({ code: 1006, reason: '' });
+        if (closed) return Promise.resolve(closed);
         return new Promise((res, rej) => {
           const timer = setTimeout(() => {
             rej(new Error('Timed out waiting for WS close'));
