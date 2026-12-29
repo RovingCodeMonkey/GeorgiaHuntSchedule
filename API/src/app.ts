@@ -143,7 +143,9 @@ export function createApp(deps: AppDeps): Hono<AppEnv> {
         '/.well-known/oauth-protected-resource/mcp',
         '/.well-known/oauth-authorization-server',
       ] as const;
+      const discoveryLimit = publicRateLimit(requestsPerMinute);
       for (const discoveryPath of discoveryPaths) {
+        app.use(discoveryPath, apiSecurityHeaders(), discoveryLimit);
         app.on(['GET', 'HEAD'], discoveryPath, async (c) => {
           const res = await auth.handler(c.req.raw);
           const headers = new Headers(res.headers);

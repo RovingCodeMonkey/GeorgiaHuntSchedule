@@ -495,6 +495,22 @@ describe('POST /mcp assistant endpoint (committed 2026 seed)', () => {
     expect(oversized.status).toBe(413);
   });
 
+  it('refuses a batch, which would hide its later calls from the limits and the scope check', async () => {
+    const call = (id: number, name: string) => ({
+      jsonrpc: '2.0',
+      id,
+      method: 'tools/call',
+      params: { name, arguments: {} },
+    });
+    const res = await onApp.request('/mcp', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+      body: JSON.stringify([call(1, 'list_filters'), call(2, 'add_hunts')]),
+    });
+    expect(res.status).toBe(400);
+    expect(((await res.json()) as JsonRpcResponse).error?.code).toBe(-32600);
+  });
+
   it('enforces the /mcp rate limit and concurrency cap with Retry-After', async () => {
     const withDeps = (app: Hono<AppEnv>) => {
       app.use('*', async (c, next) => {
@@ -529,6 +545,17 @@ describe('POST /mcp assistant endpoint (committed 2026 seed)', () => {
     expect(r3.status).toBe(429);
     expect(r3.headers.get('retry-after')).toBeTruthy();
     expect(r3.headers.get('cache-control')).toBe('no-store');
+
+    // A made-up token is counted before it is checked, apart from the calls without one.
+    const withToken = async (n: number): Promise<number> =>
+      (
+        await limitedApp.request('/mcp', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', authorization: `Bearer made-up-${String(n)}` },
+          body: JSON.stringify({ jsonrpc: '2.0', id: n, method: 'tools/list', params: {} }),
+        })
+      ).status;
+    expect([await withToken(1), await withToken(2), await withToken(3)]).toEqual([401, 401, 429]);
 
     const cappedApp = new Hono<AppEnv>();
     withDeps(cappedApp);
