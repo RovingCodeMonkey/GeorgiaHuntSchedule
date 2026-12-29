@@ -953,18 +953,35 @@ test('a page left open changes nothing, and signs nobody out, once someone else 
   const joined = await tripRequest(kayla).put(`${tripPath}/me`, { ...FRESH, data: { status: 'going' } });
   expect(joined.ok(), String(joined.status())).toBe(true);
 
+  // Any answer can tell the page that Kayla is in, before the tap: what it only reads waits until the tap was answered.
+  const holdReads = async (): Promise<() => void> => {
+    let open = (): void => undefined;
+    const gate = new Promise<void>((resolve) => {
+      open = resolve;
+    });
+    await page.route('**/api/**', async (route) => {
+      if (route.request().method() === 'GET') await gate;
+      await route.continue();
+    });
+    return () => {
+      open();
+    };
+  };
+
   // Sam's page stays open while Kayla signs in on the same browser: its cookies are hers from here on.
   const sams = await context.cookies();
   await page.goto(`/trips/${String(trip.id)}`);
   await page.getByRole('button', { name: 'Share' }).click();
   const share = page.getByRole('dialog', { name: 'Let someone follow you' });
   await share.getByRole('textbox', { name: 'Who is it for?' }).fill('Mom');
+  const letGo = await holdReads();
   await context.addCookies(await kayla.context().cookies());
 
   // Sam's tap would have shared where Kayla is. The page turns out to be Kayla's now, and nothing was made.
   const refused = page.waitForResponse((r) => r.request().method() === 'POST' && r.url().includes(tripPath));
   await share.getByRole('button', { name: 'Make the link' }).click();
   expect((await refused).status()).toBe(401);
+  letGo();
   await expect(page.getByText(/^Someone else is signed in here now/)).toBeVisible();
   const hers = await kayla.request.get(tripPath);
   expect(hers.ok(), String(hers.status())).toBe(true);
@@ -975,8 +992,12 @@ test('a page left open changes nothing, and signs nobody out, once someone else 
   await page.goto(`/trips/${String(trip.id)}`);
   await expect(page.getByRole('button', { name: 'Share' })).toBeVisible();
   await page.getByRole('button', { name: /^Account/ }).click();
+  const letGoAgain = await holdReads();
   await context.addCookies(await kayla.context().cookies());
+  const notHers = page.waitForResponse('**/api/auth/sign-out');
   await page.getByRole('menuitem', { name: 'Sign out' }).click();
+  expect((await notHers).status()).toBe(401);
+  letGoAgain();
   await expect(page.getByText('Someone else is signed in here now. They stay signed in.')).toBeVisible();
   const me = (await (await kayla.request.get('/api/me')).json()) as { user: { id: string } | null };
   expect(me.user?.id).toBe(kaylaId);
