@@ -61,7 +61,7 @@ Everything below depends on knowing, cheaply and without fail, that public data 
   data (`relinkHarvestStats`, `rebuildHogHunts`, `rebuildCorpsHunts`). A search in between would be
   stored under the new version with the old history, and stay until the next edit.
 - Season imports, land relinking and the rebuilt hog and Corps hunts write no audit row of their own.
-- Triggers also catch a CLI run against the live database, the future [import worker](../plans/2026-12-staff-background-jobs.md),
+- Triggers also catch a CLI run against the live database, the future [import worker](2026-12-staff-background-jobs.md),
   and a second app process.
 
 A random token rather than a counter, because restoring an older database must also count as a change. A counter could

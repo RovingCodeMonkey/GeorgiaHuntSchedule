@@ -258,6 +258,7 @@ Detailed per-feature architecture, components, pure domain helpers, MSW mocks, a
   - **The confirmation link** lands on `CONFIRMED_PATH` (`redirect.ts`: the search with `notice=verified`). `useEmailConfirmed` (`SearchPage`) shows the toast and takes `notice` out of the address with `replace`; with Better Auth's `error` added, or nobody signed in, it moves on to `/login`, which says why.
 - **Admin UI (`src/pages/admin/`, `src/admin/`):**
   - `src/admin/api.ts` (`['admin', …]` keys + `refreshAfterWrite`), optimistic `version`/409 handling, shared chrome (`AdminLayout` with `activeOptions={{ exact: true }}`), and `PendingImportPanel`.
+  - **Background jobs** (`src/admin/jobs.ts`, `JobCards.tsx`; [on the server](api-auth-and-social.md#background-jobs)): `useJobs(kinds)` asks every 2 s while one is unfinished, and shows those of the last day. After a `202`, `followJob` puts the job in the list at once. `useJobEnds` sees one end: `refreshAfterWrite` and a toast. `fetchLoad` and `checkSource` answer with a job for the land outlines only (`isJob`).
   - Data sources (`DataSourcesPage`, `SourcePage`, `SourceFormPage` with `CwdForm`/`RutForm`/`MastForms`/`BearForm`/`CorpsForm`/`AntlersForm`, `LoadPage` with `ClashChooser`, `SourceBadgeView`, `useStage`).
   - Reported messages (`ReportsPage`, `/admin/reports`): the reported message, its photo, the reason, and **Dismiss** or **Remove**.
   - Land outlines (`outlineState` counting `corps-areas` as Published and `corps`/`corps-approx` as Worked out, hide/restore).
@@ -265,7 +266,7 @@ Detailed per-feature architecture, components, pure domain helpers, MSW mocks, a
   - Amenities (`AmenitiesSection`), Feral hogs (`FeralHogsSection`, read-only `hog-rule`/`corps-rule` hunts), and Land changes (`LandChangesPage`).
   - **Booklet page pictures (`src/admin/booklet.ts`, `pages/admin/hunts/BookletPanel.tsx`, `pages/admin/BookletPictures.tsx`):** `HuntEditPage` puts `BookletPanel` beside the form (`Grid`, span 7/5 from `lg`) when the hunt has `booklet`: tabs Our text (`BookletExcerpt`) and Printed page (`<img>` from `bookletPageUrl(season, page)`, a `SegmentedControl` across the listing's pages, zooms 1/1.5/2/3, Open full size).
     - `huntBoxes` picks the hunt's own lines with a `box` (not copied lines); `boxOnPicture(box, picture, scale)` turns a PDF-point box (`[x, last baseline, w, h]`) into clamped percentages (1 pt above the top, 2 pt under the baseline, 2 pt each side) for absolutely placed outlines (`data-hunt-line`). Without stored pages it links to Booklet imports.
-    - `BookletPictures` on `ImportsPage` lists `useBookletPages()` (`['admin', 'booklets']`) and offers Attach PDF (`adminWrites.attachBookletPdf`, `import:run`) for a year with none when the server draws.
+    - `BookletPictures` on `ImportsPage` lists `useBookletPages()` (`['admin', 'booklets']`) and offers Attach PDF (`adminWrites.attachBookletPdf`, `import:run`; a job) for a year with none when the server draws.
 
 ## Feature Test Setup (MSW & E2E Flows)
 

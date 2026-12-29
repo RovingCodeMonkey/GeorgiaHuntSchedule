@@ -147,9 +147,13 @@ setting (`SIGNUP_MODE`) can close registration, or have an admin approve each ne
   - **Booklet imports** (`/admin/imports`): upload a PDF (the AI gap-filling switch is off by default) and the history,
     with each import's warnings, including the staff edits it kept. The table counts rows updated (same hunt, same id),
     added and merged away.
+    - **Background work:** under the form, a card for each booklet that is being read or was in the last day, whoever sent it. While it runs:
+      "Reading page 40 of 112" with a bar, "Finding the hunts", "Saving", "Drawing page 12 of 92". Then what changed ("1,088 updated", "3 staff edits kept"), with the rows to
+      download (Excel, CSV); or in red why it failed, with the failed checks and missing areas. Leaving the page stops nothing. A toast says when it ends.
+      A second import of the same year is refused while one runs.
     - **Page pictures:** each hunt year's booklet with its stored pictures ("92 pages", or "None"). A year without
       them has **Attach PDF** (staff who may import): it takes only the very booklet that year's hunts came from,
-      draws its pages in about a minute, and says "92 pages stored". An import draws them by itself.
+      draws its pages in the background in about a minute, and says "92 pages stored". An import draws them by itself.
   - **Data sources** (`/admin/data`): every published source the site loads besides the booklet (today WMA hunt
     summaries, turkey harvest (Game Check), the bear harvest summary, WMA amenities, land outlines and their marked areas, the Corps of Engineers lakes, the deer rut map, the acorn survey and its routes, the CWD Management Area, the Deer Registry and the trophy antler records), with the seasons held (springs for
     turkey: "Springs 2022–26 (5)"), when it was last applied and how (Fetched by …, Seed file, Restored, Checked automatically),
@@ -160,7 +164,7 @@ setting (`SIGNUP_MODE`) can close registration, or have an admin approve each ne
     shows the number of sources waiting for review beside "Data sources". The booklet is listed too, linking to
     Booklet imports. Below, **Place spellings**: how a source names one of our places, each with Remove.
     - **Source page** (`/admin/data/$key`): the State badge, when it was last checked and, where this server checks
-      sources, **Check now** (a toast says what it found; a load it staged opens). Then "Fetch from Georgia DNR" (a season, defaulting to the last one DNR has
+      sources, **Check now** (a toast says what it found; a load it staged opens). For the land outlines, the check and the fetch go on in the background, with the same card as an import and a link "Review the outlines". Then "Fetch from Georgia DNR" (a season, defaulting to the last one DNR has
       summed up; for turkey a **Spring**, defaulting to the last finished one, with its hunt year underneath; it says
       the source is asked slowly; a spring still running previews with an error and can't be applied), then every load, newest first: when, season, how, changes
       (`+3 · ~2 · −1 · 40 same`), status (Waiting for review, Applied, Replaced, Discarded), with Review/Preview,

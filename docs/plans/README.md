@@ -66,12 +66,14 @@ Built: the layout and map polish and the [Help and FAQ page](../history/2026-12-
 
 ### Priority 4: before the August 2027 booklet
 
-1. [Staff imports as background jobs](2026-12-staff-background-jobs.md) (`feat/staff-jobs`, next free migration,
-   `Opus, high` / `Neon, extra`). Without it, importing the booklet slows the public site for minutes.
-2. A practice import of the 2026 booklet on a copy of the live database before the new August 2027 booklet lands.
+Built: [staff imports as background jobs](../history/2026-12-staff-background-jobs.md).
+
+1. A practice import of the 2026 booklet on a copy of the live database before the new August 2027 booklet lands.
 
 ### Priority 5: conditional and post-season (later)
 
+- [Read an uploaded bear summary in a thread of its own](2026-12-bear-summary-off-main-thread.md) (`fix/bear-upload-thread`,
+  `Opus, high` / `Neon, high`): once a year, so any quiet week before summer 2027.
 - [What `/health` tells the public](2026-12-security-hygiene.md) (`chore/health-detail`, only if owner opts to show less).
 - [Trips, stage 5: phone app](2026-12-trips-5-phone-app.md) (after a season of real trips).
 
