@@ -289,6 +289,26 @@ describe('PlanPage (/plan?p=...)', () => {
     expect((await screen.findAllByRole('button', { name: 'Save 2 hunts' })).length).toBeGreaterThan(0);
   });
 
+  it('starts afresh for whoever signs in next: nothing the first user left out or changed', async () => {
+    const person = (id: string) => ({ config: OPEN_CONFIG, user: meUser({ id, role: 'user', staff: false }) });
+    server.use(
+      meHandler(person('u1')),
+      ...marksHandlers().handlers,
+      ...freeDaysHandlers().handlers,
+      http.post('/api/plans/resolve', () => HttpResponse.json(baseResolved)),
+    );
+    const { queryClient } = renderAt(`/plan?p=${encodeURIComponent(validCode)}`);
+    await userEvent.click(await screen.findByRole('button', { name: 'Leave out Cedar Creek WMA' }));
+    expect((await screen.findAllByRole('button', { name: /^Save 1 hunt/ })).length).toBeGreaterThan(0);
+
+    server.use(meHandler(person('u2')));
+    act(() => {
+      queryClient.setQueryData(['me'], person('u2'));
+    });
+    expect((await screen.findAllByRole('button', { name: 'Save 2 hunts' })).length).toBeGreaterThan(0);
+    expect(screen.queryByRole('button', { name: 'Put back' })).not.toBeInTheDocument();
+  });
+
   it('excludes closed quota hunts from counts and saves', async () => {
     const user = userEvent.setup();
     const sentBodies: unknown[] = [];

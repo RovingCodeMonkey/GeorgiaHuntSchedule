@@ -14,7 +14,10 @@ Status: **Done** (Dec 29, 2026), in PR #283 (no migration). Finding 4 (Medium) o
 - **More places kept a late answer** than step 6 lists: a season plan's "Saved" with its **Undo**, a search waiting to be saved, turning notifications on, and
   the staff forms for a hunt, a land and an import.
 - **The key is on the pages behind sign-in** (`SignedInPages`), not on the route: a route has no key of its own.
-- **Public searches don't look at the name.** They only read, and what they show with the user's marks goes when the page becomes someone else's.
+- **Public searches look at the name only when they show the viewer's marks.** They first didn't look at all, as they only read. The security review showed that
+  Sam's page then got Dale's marks.
+- **The security review of #283** (Dec 29, 2026) found one Medium and three Low, all fixed there: an assistant the account had linked before was linked again
+  without asking, a save of several steps went on in the next user's name, a plan sheet open on a public page stayed for them, and the searches above.
 
 ## Why
 

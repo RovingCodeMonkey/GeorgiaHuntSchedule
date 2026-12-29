@@ -19,6 +19,7 @@ import { MAX_INVITE_NOTE, MAX_INVITE_RECIPIENTS } from '@ga-hunts/api/invites';
 import { IconAlertTriangle, IconCircleCheck, IconEyeOff, IconStar, IconX } from '@tabler/icons-react';
 import { useState, type JSX, type ReactNode } from 'react';
 import { api, unwrap } from '../../api/client';
+import { samePageUser } from '../../api/pageUser';
 import { useFriends, useFriendsOnHunt } from '../../friends/useFriends';
 import { useInviteActions } from '../../friends/useInvites';
 import { daysSummary, MAX_DAY_RANGES, rangesOf, type DayRange } from '../../marks/days';
@@ -29,6 +30,7 @@ import { tripsForHunt } from '../../trips/core/newTrip';
 import { useTripChange, useTrips } from '../../trips/useTrips';
 import { AnchorLink } from '../AnchorLink';
 import { UserAvatar } from '../UserAvatar';
+import { WhileSameUser } from '../WhileSameUser';
 import { DaysPicker } from './DaysPicker';
 import { usePlanForm, type PlanChoice } from './usePlanForm';
 
@@ -68,8 +70,17 @@ const CHOICES: readonly { readonly value: PlanChoice; readonly label: string; re
  * centred dialog from 48em, a bottom sheet with 44 px targets on phones. Its own module, loaded
  * lazily by the mark buttons: Mantine's date components are large. The plan's state and saving are
  * `usePlanForm`'s, shared with the calendar's small calendar (`PlanPopover`).
+ * It opens on public pages too, which stay when someone else signs in: it closes then, with what was picked and written.
  */
-export default function PlanHuntModal({
+export default function PlanHuntModal(props: PlanHuntModalProps): JSX.Element {
+  return (
+    <WhileSameUser onGone={props.onClose}>
+      <PlanSheetForm {...props} />
+    </WhileSameUser>
+  );
+}
+
+function PlanSheetForm({
   hunt,
   hunts,
   title,
@@ -116,15 +127,17 @@ export default function PlanHuntModal({
   };
 
   const save = async (): Promise<void> => {
+    const stillTheirs = samePageUser();
     const sent = await form.save(async () => {
       if (canInvite && invitees.length > 0) {
         if (!(await actions.send({ huntId: hunt.id, userIds: invitees, days: null, note }))) return false;
         // Sent: a failure after this doesn't send them again.
         setInvitees([]);
+        if (!stillTheirs()) return false;
       }
       return putOnTrip();
     });
-    if (!sent) return;
+    if (!sent || !stillTheirs()) return;
     onClose();
     if (newTrip) await navigate({ to: '/trips/new', search: { hunt: hunt.id } });
   };

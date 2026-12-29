@@ -386,8 +386,11 @@ function MatchTo({ loadId, sourceName }: { readonly loadId: number; readonly sou
   const save = async (alias: { public_land_id: number } | { ignore: true }): Promise<void> => {
     setBusy(true);
     setError(null);
+    const stillTheirs = samePageUser();
     try {
       await adminWrites.createAlias({ source_name: sourceName, ...alias });
+      // The second step would go out in the name of whoever signed in here meanwhile.
+      if (!stillTheirs()) return;
       await adminWrites.previewLoad(loadId);
       await queryClient.invalidateQueries({ queryKey: ['admin', 'data'] });
       saved(`Saved the spelling “${sourceName}”`);

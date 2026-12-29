@@ -1,4 +1,5 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import type { QueryClient } from '@tanstack/react-query';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
@@ -22,8 +23,10 @@ afterAll(() => {
   server.close();
 });
 
-function renderAt(url: string): void {
-  render(<App router={createAppRouter(url)} queryClient={createQueryClient({ retry: false })} />);
+function renderAt(url: string): QueryClient {
+  const queryClient = createQueryClient({ retry: false });
+  render(<App router={createAppRouter(url)} queryClient={queryClient} />);
+  return queryClient;
 }
 
 const SOURCE: DataSourceSummary = {
@@ -705,5 +708,32 @@ describe('admin data sources', () => {
       expect(previews).toBe(1);
     });
     expect(aliases).toEqual([{ source_name: 'Zzyzx Tract', ignore: true }]);
+  });
+
+  it('previews nothing in the name of whoever signed in here while the spelling was saved', async () => {
+    const next = { config: INVITE_CONFIG, user: meUser({ id: 'next', name: 'Next Staff' }) };
+    let aliases = 0;
+    let previews = 0;
+    server.use(
+      http.get('*/api/admin/data/sources', () => HttpResponse.json([SOURCE])),
+      http.get('*/api/admin/data/loads/7', () => HttpResponse.json(LOAD)),
+      http.post('*/api/admin/data/aliases', () => {
+        aliases++;
+        server.use(meHandler(next));
+        queryClient.setQueryData(['me'], next);
+        return HttpResponse.json({}, { status: 201 });
+      }),
+      http.post('*/api/admin/data/loads/7/preview', () => {
+        previews++;
+        return HttpResponse.json(LOAD);
+      }),
+    );
+    const queryClient = renderAt('/admin/data/loads/7');
+    await userEvent.click(await screen.findByRole('button', { name: 'Not one of ours' }));
+    await waitFor(() => {
+      expect(aliases).toBe(1);
+    });
+    await act(() => new Promise((done) => setTimeout(done, 100)));
+    expect(previews).toBe(0);
   });
 });

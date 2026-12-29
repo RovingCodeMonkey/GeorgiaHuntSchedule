@@ -1,6 +1,7 @@
 /** Turning notifications on and off: from a trip's page, on the account page, and what keeps them on after that. */
 import type { MeUser, TripDto } from '@ga-hunts/api/rpc';
 import { notifications } from '@mantine/notifications';
+import type { QueryClient } from '@tanstack/react-query';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -15,6 +16,7 @@ import {
   accountHandlers,
   freeDaysHandlers,
   friendsHandler,
+  INVITE_CONFIG,
   invitesHandlers,
   marksHandlers,
   meHandler,
@@ -62,7 +64,13 @@ function open(
     user = sam(),
     trip = withDale(),
     site: over,
-  }: { user?: MeUser; trip?: TripDto; site?: Partial<Pick<PushSite, 'onSince' | 'checkIns'>> } = {},
+    queryClient = createQueryClient({ retry: false }),
+  }: {
+    user?: MeUser;
+    trip?: TripDto;
+    site?: Partial<Pick<PushSite, 'onSince' | 'checkIns'>>;
+    queryClient?: QueryClient;
+  } = {},
 ): PushSite {
   const { site, handlers } = pushHandlers(() => user, over);
   server.use(
@@ -76,7 +84,7 @@ function open(
     ...invitesHandlers().handlers,
     friendsHandler(),
   );
-  render(<App router={createAppRouter(url)} queryClient={createQueryClient({ retry: false })} />);
+  render(<App router={createAppRouter(url)} queryClient={queryClient} />);
   return site;
 }
 
@@ -242,6 +250,59 @@ describe('on the account page', () => {
     open('/account', { user: sam({ push: null }) });
     await screen.findByRole('heading', { name: 'Profile' });
     expect(screen.queryByRole('heading', { name: 'Notifications' })).not.toBeInTheDocument();
+  });
+});
+
+describe('when someone else signs in here meanwhile', () => {
+  const dale = sam({ id: DALE.id, name: DALE.name });
+  /** Sam's account page, which can become Dale's. */
+  const openSams = async (): Promise<{ readonly site: PushSite; readonly daleIsIn: () => void }> => {
+    const queryClient = createQueryClient({ retry: false });
+    const site = open('/account', { queryClient });
+    await screen.findByRole('region', { name: 'Notifications' });
+    // Or an answer that still names Sam would come after Dale's.
+    await waitFor(() => {
+      expect(queryClient.isFetching()).toBe(0);
+    });
+    return {
+      site,
+      daleIsIn: () => {
+        server.use(meHandler({ config: INVITE_CONFIG, user: dale }));
+        queryClient.setQueryData(['me'], { config: INVITE_CONFIG, user: dale });
+      },
+    };
+  };
+  const turnOn = async (): Promise<void> => {
+    const region = await screen.findByRole('region', { name: 'Notifications' });
+    await userEvent.click(await within(region).findByRole('button', { name: 'Turn on' }));
+  };
+
+  it('never gives the site this computer for Dale, when Sam’s question stood open until then', async () => {
+    const browser = withNotifications();
+    const { site, daleIsIn } = await openSams();
+    browser.meanwhile = daleIsIn;
+    await turnOn();
+    expect(await screen.findByText('Someone else is signed in here now.')).toBeInTheDocument();
+    expect(browser.asked).toBe(1);
+    expect(site.sent).toEqual([]);
+    expect(useUiStore.getState().pushFor).toBeNull();
+    expect(screen.queryByText(/^Notifications are on/)).not.toBeInTheDocument();
+  });
+
+  it('leaves Dale’s on, when the answer to Sam comes after Dale turned them on', async () => {
+    withNotifications();
+    const { daleIsIn } = await openSams();
+    server.use(
+      http.put('*/api/me/notifications/device', () => {
+        daleIsIn();
+        useUiStore.setState({ pushFor: DALE.id });
+        return HttpResponse.json({ on_since: '2026-12-27T19:00:00.000Z', check_ins: true });
+      }),
+    );
+    await turnOn();
+    // Said once the answer is in, just before the page would note whose they are.
+    expect(await screen.findByText('Notifications are on for this computer.')).toBeInTheDocument();
+    expect(useUiStore.getState().pushFor).toBe(DALE.id);
   });
 });
 

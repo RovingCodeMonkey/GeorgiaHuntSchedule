@@ -38,7 +38,7 @@ import { api, unwrap } from '../api/client';
 import { saveBlob } from '../api/download';
 import { isPausedWithoutData } from '../api/queryState';
 import { areaPageLink, SEARCH_LINK } from '../app/addresses';
-import { useMe } from '../auth/session';
+import { useMe, usePageUserId } from '../auth/session';
 import { overlaps, overlapText } from '../calendar/conflicts';
 import { buildCalendar, goingEvents, icsFileName } from '../calendar/ics';
 import { AnchorLink } from '../components/AnchorLink';
@@ -66,8 +66,6 @@ const planRoute = getRouteApi('/plan');
 type PlanMarkChoice = 'going' | 'interested';
 
 interface SavedSummary {
-  /** Whose marks these are: Undo writes their earlier ones back, so nobody else may see or press it. */
-  readonly userId: string;
   readonly goingCount: number;
   readonly interestedCount: number;
   readonly savedMarks: readonly HuntMarkDto[];
@@ -119,6 +117,15 @@ function applicationForQuotaHunt(
  * signed-out visitors are sent to `/login?redirect=/plan?p=<code>` and nothing saves automatically.
  */
 export function PlanPage(): JSX.Element {
+  // What is picked, and Undo after a save (it writes the user's earlier marks back), are never the next user's. What someone
+  // picks before the site has said who they are stays.
+  const user = usePageUserId();
+  const [page, setPage] = useState({ user, users: 0 });
+  if (page.user !== user) setPage({ user, users: page.user === null ? page.users : page.users + 1 });
+  return <PlanReview key={page.users} />;
+}
+
+function PlanReview(): JSX.Element {
   useDocumentTitle('Review your hunt plan');
   const { p } = planRoute.useSearch();
   const navigate = useNavigate();
@@ -126,8 +133,7 @@ export function PlanPage(): JSX.Element {
   const today = useToday();
   const me = useMe();
   const authPending = me.isPending;
-  const userId = me.data?.user?.id;
-  const signedIn = userId !== undefined;
+  const signedIn = Boolean(me.data?.user);
   const { marks } = useMyMarks();
   const { days: freeDays } = useFreeDays(signedIn);
 
@@ -167,8 +173,7 @@ export function PlanPage(): JSX.Element {
   const [saving, setSaving] = useState(false);
   const [undoing, setUndoing] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
-  const [lastSaved, setSaved] = useState<SavedSummary | null>(null);
-  const saved = lastSaved?.userId === userId ? lastSaved : null;
+  const [saved, setSaved] = useState<SavedSummary | null>(null);
 
   const existingByHunt = useMemo(() => new Map(marks.map((m) => [m.hunt_id, m])), [marks]);
 
@@ -363,7 +368,6 @@ export function PlanPage(): JSX.Element {
         ...saveableQuota.map((q) => [q.hunt.id, q.hunt.source_page] as const),
       ]);
       setSaved({
-        userId,
         goingCount: res.marks.filter((m) => m.status === 'going').length,
         interestedCount: res.marks.filter((m) => m.status === 'interested').length,
         savedMarks: res.marks,

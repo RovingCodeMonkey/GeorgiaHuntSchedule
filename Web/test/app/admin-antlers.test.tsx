@@ -1,6 +1,7 @@
 import type { AntlerClash, AntlersSeed, ClashAnswerInput } from '@ga-hunts/api/antlers';
 import { ANTLERS_FORMAT } from '@ga-hunts/api/antlers';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import type { QueryClient } from '@tanstack/react-query';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
@@ -27,8 +28,10 @@ afterAll(() => {
   server.close();
 });
 
-function renderAt(url: string): void {
-  render(<App router={createAppRouter(url)} queryClient={createQueryClient({ retry: false })} />);
+function renderAt(url: string): QueryClient {
+  const queryClient = createQueryClient({ retry: false });
+  render(<App router={createAppRouter(url)} queryClient={queryClient} />);
+  return queryClient;
 }
 
 const SOURCE: DataSourceSummary = {
@@ -194,6 +197,43 @@ describe('a trophy list that clashes with staff’s scores', () => {
     expect(await screen.findByText('Staff’s scores changed since this preview')).toBeInTheDocument();
     expect(screen.getByText('1 still to choose')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Apply' })).toBeDisabled();
+  });
+});
+
+describe('with another of the staff signed in here since', () => {
+  it('sends an answer that waited for the one before it to nobody else', async () => {
+    serveLoad();
+    const next = { config: INVITE_CONFIG, user: meUser({ id: 'next', name: 'Next Staff' }) };
+    const sent: unknown[] = [];
+    let answer = (): void => undefined;
+    server.use(
+      http.put('*/api/admin/data/loads/9/choices', async ({ request }) => {
+        sent.push(await request.json());
+        await new Promise<void>((done) => {
+          answer = done;
+        });
+        return HttpResponse.json(LOAD);
+      }),
+    );
+    const user = userEvent.setup();
+    const queryClient = renderAt('/admin/data/loads/9');
+    const first = await screen.findByRole('radiogroup', { name: 'Conasauga River WMA' });
+    await user.click(within(first).getByRole('radio', { name: /Use the new list’s/ }));
+    await user.click(
+      within(screen.getByRole('radiogroup', { name: 'Paulks Pasture WMA' })).getByRole('radio', {
+        name: /Keep staff’s/,
+      }),
+    );
+    await waitFor(() => {
+      expect(sent).toHaveLength(1);
+    });
+    server.use(meHandler(next));
+    act(() => {
+      queryClient.setQueryData(['me'], next);
+    });
+    answer();
+    await act(() => new Promise((done) => setTimeout(done, 100)));
+    expect(sent).toHaveLength(1);
   });
 });
 

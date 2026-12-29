@@ -60,13 +60,21 @@ export const requireNamedUser: MiddlewareHandler<AppEnv> = async (c, next) => {
 };
 
 /**
- * The signed-in user's id on a public route, or null (signed out, or sign-in off). For personal
- * filters only (a user's marked hunts); it never grants anything.
+ * The signed-in user's id on a public route, or null (signed out, or sign-in off), whoever's page asks. It never grants
+ * anything, and nothing of theirs may be in the answer: that takes `pageViewer`.
  */
 export async function optionalSessionUser(c: Context<AppEnv>): Promise<string | null> {
   const auth = c.var.deps.auth;
   if (!auth) return null;
   return (await auth.getSession(c.req.raw.headers))?.user.id ?? null;
+}
+
+/** `optionalSessionUser` for an answer with the viewer's own marks: never someone else's on a page left open (401). */
+export async function pageViewer(c: Context<AppEnv>): Promise<string | null> {
+  const session = await c.var.deps.auth?.getSession(c.req.raw.headers);
+  if (!session) return null;
+  refuseOtherUser(c, session);
+  return session.user.id;
 }
 
 /** A signed-in staff member: admin-area access, MFA enrolled, and a sign-in under 12 hours old. */

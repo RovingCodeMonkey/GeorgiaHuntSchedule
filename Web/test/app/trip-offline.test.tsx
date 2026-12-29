@@ -228,6 +228,23 @@ describe('with signal', () => {
     });
     expect(useUiStore.getState().tripsOnPhone).toBe(true);
   });
+
+  it('never keeps one user’s view of a trip under another’s name', async () => {
+    let asked = 0;
+    useTripServer(
+      () => {
+        asked++;
+        return onTrip({ me: person(DALE), people: [person(DALE), person(SAM)] });
+      },
+      sam({ phone_trips: [{ id: 5, rev: 3 }] }),
+    );
+    renderAt('/trips');
+    await waitFor(() => {
+      expect(asked).toBe(1);
+    });
+    await act(() => new Promise((done) => setTimeout(done, 300)));
+    expect(await savedTrips()).toEqual([]);
+  });
 });
 
 describe('a message that waits', () => {

@@ -59,6 +59,7 @@ const NEEDS_NO_SESSION = [
   'POST /api/follow/stop',
   'POST /api/follow/unsubscribe',
   'POST /api/nearby/stop',
+  // These look at one only for the viewer's own marks (tested below).
   'POST /api/hunts/search',
   'POST /api/hunts/export',
   'POST /api/hunts/areas/search',
@@ -192,6 +193,33 @@ describe('a page left open by Sam, with Dale signed in', () => {
       expect((await read(dale.userId)).status).toBe(200);
       // Outside trips an old page that names nobody still works.
       expect((await read(null)).status).toBe(200);
+    });
+
+    describe('a public search', () => {
+      const SEARCHES = NEEDS_NO_SESSION.filter((r) => /^POST [/]api[/]hunts[/]/.test(r)).map((r) => r.slice(5));
+      const DAYS = {
+        season: 2026,
+        from: '2026-09-01',
+        to: '2026-09-07',
+        ranges: [{ from: '2026-09-05', to: '2026-09-06' }],
+      };
+
+      it.each(SEARCHES)('%s with Dale’s marks isn’t answered on Sam’s page', async (url) => {
+        const json = { ...DAYS, marks: ['going'] };
+        const sams = await fromPage('POST', url, sam.userId, json);
+        expect(await sams.text()).toContain(REFUSED);
+        expect(sams.status).toBe(401);
+        for (const named of [dale.userId, null]) {
+          expect((await fromPage('POST', url, named, json)).status).not.toBe(401);
+        }
+      });
+
+      it('in the order Dale’s marks change isn’t either; one that has nothing of theirs is', async () => {
+        const recommended = { sort: 'recommended', animal: ['Deer'] };
+        expect((await fromPage('POST', '/api/hunts/search', sam.userId, recommended)).status).toBe(401);
+        expect((await fromPage('POST', '/api/hunts/search', dale.userId, recommended)).status).toBe(200);
+        expect((await fromPage('POST', '/api/hunts/search', sam.userId, {})).status).toBe(200);
+      });
     });
 
     it('says who is signed in to any page: that is how it finds out', async () => {
