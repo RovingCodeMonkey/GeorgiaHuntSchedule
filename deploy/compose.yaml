@@ -202,7 +202,7 @@ services:
 
   # deploy.sh runs it before a release that migrates: docker compose run --rm snapshot-upload <file in /data/snapshots>
   snapshot-upload:
-    image: amazon/aws-cli:2.44.7
+    image: amazon/aws-cli:2.44.8
     profiles: [tools]
     user: '1000:1000'
     entrypoint: ['sh', '-c', 'exec aws s3 cp --no-progress "/data/snapshots/$$1" "s3://$$BUCKET/snapshots/$$1"', '--']
