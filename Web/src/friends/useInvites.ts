@@ -7,6 +7,7 @@ import { notifications } from '@mantine/notifications';
 import { useQuery, useQueryClient, type UseQueryResult } from '@tanstack/react-query';
 import { useCallback, useMemo } from 'react';
 import { api, ApiError, unwrap } from '../api/client';
+import { samePageUser } from '../api/pageUser';
 import { refreshMe, useMe } from '../auth/session';
 import { refreshMarks } from '../marks/useMarks';
 import { friendErrorText, HUNT_INVITES_KEY } from './useFriends';
@@ -45,8 +46,11 @@ export function useInviteActions(): InviteActions {
   const queryClient = useQueryClient();
   const run = useCallback(
     async (call: () => Promise<HuntInvitesResponse>, success: string | null, failure: string): Promise<boolean> => {
+      const stillTheirs = samePageUser();
       try {
-        queryClient.setQueryData(HUNT_INVITES_KEY, await call());
+        const lists = await call();
+        if (!stillTheirs()) return true;
+        queryClient.setQueryData(HUNT_INVITES_KEY, lists);
         if (success) notifications.show({ color: 'green', message: success });
         return true;
       } catch (err) {

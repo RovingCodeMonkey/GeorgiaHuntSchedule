@@ -32,6 +32,7 @@ import { cellChanged, cellText, changeColumns, originLabel, seasonLabel, STATUS_
 import { saved, whenLabel } from '../../../admin/format';
 import { isConflict } from '../../../admin/messages';
 import { AdminPageHeader, ErrorAlert, QueryView } from '../../../admin/ui';
+import { samePageUser } from '../../../api/pageUser';
 import { can, useMe } from '../../../auth/session';
 import { AnchorLink } from '../../../components/AnchorLink';
 import { ButtonLink } from '../../../components/ButtonLink';
@@ -72,9 +73,13 @@ export function LoadPreviewView({ load }: { readonly load: DataLoad }): JSX.Elem
     setError(null);
     setSending((s) => ({ ...s, ...answers }));
     waiting.current++;
+    const stillTheirs = samePageUser();
     queue.current = queue.current.then(async () => {
+      // One that waited must not go in the name of whoever signed in here meanwhile.
+      if (!stillTheirs()) return;
       try {
         const updated = await adminWrites.saveChoices(load.id, answers);
+        if (!stillTheirs()) return;
         queryClient.setQueryData(['admin', 'data', 'load', load.id], updated);
         // The counts on the Data sources page, the menu and the Overview.
         void queryClient.invalidateQueries({ queryKey: ['admin', 'data', 'sources'] });
@@ -381,8 +386,11 @@ function MatchTo({ loadId, sourceName }: { readonly loadId: number; readonly sou
   const save = async (alias: { public_land_id: number } | { ignore: true }): Promise<void> => {
     setBusy(true);
     setError(null);
+    const stillTheirs = samePageUser();
     try {
       await adminWrites.createAlias({ source_name: sourceName, ...alias });
+      // The second step would go out in the name of whoever signed in here meanwhile.
+      if (!stillTheirs()) return;
       await adminWrites.previewLoad(loadId);
       await queryClient.invalidateQueries({ queryKey: ['admin', 'data'] });
       saved(`Saved the spelling “${sourceName}”`);

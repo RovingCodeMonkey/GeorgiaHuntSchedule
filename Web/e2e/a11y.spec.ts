@@ -5,6 +5,7 @@ import { ADMIN_E2E_URL } from './support/admin-env';
 import { acceptInviteAndSignIn, fillRegistration, inviteAll, staffSignIn } from './support/accounts';
 import { answerLink, putAtStep } from './support/late';
 import { couldNotify } from './support/push';
+import { tripRequest } from './support/trip-requests';
 
 /**
  * Accessibility checks with axe on the main pages, phone and desktop, light and dark. Unit tests run in jsdom,
@@ -328,7 +329,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
         await expect(page.getByRole('heading', { name: 'What’s in this trip?' })).toBeVisible();
         await expect(page.getByRole('group', { name: 'Hunts you’re going on' })).toBeVisible();
         found['New trip'] = await seriousProblems(page);
-        const made = await page.request.post('/api/trips', {
+        const made = await tripRequest(page).post('/api/trips', {
           data: { name: 'Lake weekend', from: ahead(Date.now(), 2), to: ahead(Date.now(), 4), hunts: [] },
         });
         expect(made.ok(), String(made.status())).toBe(true);
@@ -366,7 +367,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
         found.Trips = await seriousProblems(page);
 
         // A trip that is on (or starts tomorrow, by Georgia's clock): checking in, Right now, the log, and the strip.
-        const started = await page.request.post('/api/trips', {
+        const started = await tripRequest(page).post('/api/trips', {
           data: { name: 'On now', from: ahead(Date.now(), 0), to: ahead(Date.now(), 1), hunts: [] },
         });
         expect(started.ok(), String(started.status())).toBe(true);
@@ -408,10 +409,10 @@ for (const colorScheme of ['light', 'dark'] as const) {
 
         // Ann misses the time: the question, the page its email opens, and what Bob gets once the others are told.
         const nowPath = `/api/trips/${String(now.id)}`;
-        expect((await page.request.post(`${nowPath}/invites`, { data: { user_ids: [bobId] } })).ok()).toBe(true);
-        expect((await bob.request.put(`${nowPath}/me`, { data: { status: 'going' } })).ok()).toBe(true);
+        expect((await tripRequest(page).post(`${nowPath}/invites`, { data: { user_ids: [bobId] } })).ok()).toBe(true);
+        expect((await tripRequest(bob).put(`${nowPath}/me`, { data: { status: 'going' } })).ok()).toBe(true);
         const contact = { status: 'going', phone: '404 555 0142', vehicle: 'White Ford F-150', tag: 'ABC 1234' };
-        expect((await page.request.put(`${nowPath}/me`, { data: contact })).ok()).toBe(true);
+        expect((await tripRequest(page).put(`${nowPath}/me`, { data: contact })).ok()).toBe(true);
         putAtStep(now.id, annId, 1);
         await page.goto(`/trips/${String(now.id)}`);
         await expect(page.getByRole('region', { name: 'Are you back?' })).toBeVisible();
@@ -453,7 +454,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
           what: 'home',
           at: new Date().toISOString(),
         };
-        const answered = await page.request.post(`${nowPath}/check-ins`, { data: back });
+        const answered = await tripRequest(page).post(`${nowPath}/check-ins`, { data: back });
         expect(answered.ok(), await answered.text()).toBe(true);
         await bob.reload();
         await expect(bob.getByRole('region', { name: /is home safe$/ })).toBeVisible();
@@ -465,7 +466,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
           what: 'arrived',
           where: { words: 'The creek' },
         };
-        const out = await page.request.post(`${nowPath}/check-ins`, {
+        const out = await tripRequest(page).post(`${nowPath}/check-ins`, {
           data: { ...again, at: new Date().toISOString() },
         });
         expect(out.ok(), await out.text()).toBe(true);

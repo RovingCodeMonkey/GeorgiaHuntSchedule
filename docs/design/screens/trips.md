@@ -139,6 +139,9 @@ Friends join it for the days, hunts and place to sleep that suit them, and each 
     message or photo that can't go has **Remove**.
   - When the site doesn't answer a sign-out: "You're still signed in", and nothing on the phone changes.
   - A check-in tapped while signing out: "A check-in is still on this phone. Sign in again to send it."
+  - **Someone else signed in here meanwhile**, in another tab: a tap on the page left open changes nothing and says "Someone else is signed in here now. Sign in
+    again to go on.", and the page turns into theirs. **Sign out** there takes the first user's things off the phone, says "You're signed out" and "Someone else is
+    signed in here now. They stay signed in.", and opens the search. A message or photo lost that way is said: "A message didn't go".
   - A trip that isn't on the phone: "This trip isn't on your phone", with a link to **Your trips**, which lists those that are.
   - Messages of a trip on the phone show too. Where they aren't there: "This trip's messages aren't on your phone. They show once there is signal."
 - **The sign-in ended** (here or on another device) while a trip is open: "You're signed out" in place of the trip, with **Sign in**, which leads back to it.

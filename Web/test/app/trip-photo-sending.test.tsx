@@ -1,5 +1,5 @@
 /** Photos in a trip's conversation: sent with their words, kept when they can't go, and uploaded from any page. */
-import { TRIP_USER_HEADER } from '@ga-hunts/api/trip-user';
+import { PAGE_USER_HEADER } from '@ga-hunts/api/page-user';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -35,7 +35,7 @@ const server = setupServer();
 /** Whose the messages were said to be. */
 const named: (string | null)[] = [];
 server.events.on('request:start', ({ request }) => {
-  if (request.method === 'POST' && request.url.endsWith('/messages')) named.push(request.headers.get(TRIP_USER_HEADER));
+  if (request.method === 'POST' && request.url.endsWith('/messages')) named.push(request.headers.get(PAGE_USER_HEADER));
 });
 beforeAll(() => {
   server.listen({ onUnhandledFrame: 'error' });

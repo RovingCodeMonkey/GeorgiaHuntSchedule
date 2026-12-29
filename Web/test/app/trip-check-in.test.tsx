@@ -339,6 +339,25 @@ describe('the strip', () => {
     });
   });
 
+  it('closes the first user’s sheet once someone else on the same trip is signed in', async () => {
+    useTripServer(() => onTrip());
+    // A public page, which doesn't start afresh for the next user by itself.
+    const queryClient = renderAt('/ai-assistant');
+    await openSheet(userEvent.setup());
+    const dale = {
+      config: INVITE_CONFIG,
+      user: meUser({ id: DALE.id, role: 'user', staff: false, name: DALE.name, trip_now: ON }),
+    };
+    server.use(meHandler(dale));
+    act(() => {
+      queryClient.setQueryData(['me'], dale);
+    });
+    // Long enough for the trip to come again, as the next user has it.
+    await act(() => new Promise((done) => setTimeout(done, 300)));
+    expect(screen.queryByRole('dialog', { name: 'Check in' })).not.toBeInTheDocument();
+    expect(await screen.findByRole('region', { name: 'Your trip now' })).toBeInTheDocument();
+  });
+
   it('has the question instead of Check in while the site asks', async () => {
     const at = '2026-12-27T18:00:00.000Z';
     useTripServer(() => onTrip(), {}, { ...ON, back_by: at, question: { what: 'back', at, place: 'Camp', step: 1 } });
@@ -431,6 +450,10 @@ describe('the trip’s page while it is on', () => {
     expect(within(log).getByText('Sam has arrived at Food plot stand.')).toBeInTheDocument();
     expect(within(log).getByText('“Wind is good.”')).toBeInTheDocument();
     expect(within(log).getByText('Dale says Sam is OK.')).toBeInTheDocument();
+    // Else it can arrive during the next test, among what that one sent.
+    await waitFor(() => {
+      expect(sent.map((s) => s.route)).toEqual(['PUT seen']);
+    });
   });
 
   it('a new pin can be “My vehicle”: where it is, who sees it, and nothing about days', async () => {

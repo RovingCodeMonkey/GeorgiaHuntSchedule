@@ -7,10 +7,11 @@ import {
   NotFoundError,
   SessionExpiredError,
   UnauthorizedError,
+  ValidationError,
 } from '../../domain/errors.js';
 import { ADMIN_AREA, hasPermission, type Permissions } from '../../domain/permissions.js';
+import { PAGE_USER_HEADER } from '../../domain/page-user.js';
 import type { AuditActor } from '../../domain/stores.js';
-import { TRIP_USER_HEADER } from '../../domain/trip-user.js';
 import { STAFF_SESSION_MAX_AGE_MS } from '../../infra/auth/auth.js';
 import type { ActingAdmin, AuthService } from '../../infra/auth/index.js';
 import type { AppEnv } from '../types.js';
@@ -22,9 +23,22 @@ export function authOrNotFound(c: Context<AppEnv>): AuthService {
   return auth;
 }
 
+/**
+ * Refuses what a page sends for someone who isn't the one signed in now, `session`'s user: theirs is never taken as someone
+ * else's. A 401, on which a phone keeps what it wanted to send. No name passes: a link in an email or a picture can't say.
+ */
+export function refuseOtherUser(c: Context<AppEnv>, session: SignedInSession): void {
+  const named = c.req.header(PAGE_USER_HEADER);
+  if (named !== undefined && named !== session.user.id) {
+    throw new UnauthorizedError('Someone else is signed in here now. Sign in again to go on.');
+  }
+}
+
+/** The one way to a session for every route that needs one, so none can forget whose page asks. */
 async function signedIn(c: Context<AppEnv>): Promise<SignedInSession> {
   const session = await authOrNotFound(c).getSession(c.req.raw.headers);
   if (!session) throw new UnauthorizedError('Sign in required');
+  refuseOtherUser(c, session);
   return session;
 }
 
@@ -34,26 +48,33 @@ export const requireSession: MiddlewareHandler<AppEnv> = async (c, next) => {
   await next();
 };
 
-/**
- * Refuses what a page sends for someone who isn't the one signed in now (after `requireSession`): theirs is never taken as
- * someone else's. A 401, on which a phone keeps what it wanted to send. Without the header the page didn't say.
- */
+/** What only reads. */
+const READS = new Set(['GET', 'HEAD']);
+
+/** On trips (after `requireSession`), what changes something has to say whose page it comes from, else 400. */
 export const requireNamedUser: MiddlewareHandler<AppEnv> = async (c, next) => {
-  const named = c.req.header(TRIP_USER_HEADER);
-  if (named !== undefined && named !== c.var.session.user.id) {
-    throw new UnauthorizedError('Someone else is signed in here now. Sign in again to go on.');
+  if (!READS.has(c.req.method) && c.req.header(PAGE_USER_HEADER) === undefined) {
+    throw new ValidationError('This page is out of date. Load it again, then try again.');
   }
   await next();
 };
 
 /**
- * The signed-in user's id on a public route, or null (signed out, or sign-in off). For personal
- * filters only (a user's marked hunts); it never grants anything.
+ * The signed-in user's id on a public route, or null (signed out, or sign-in off), whoever's page asks. It never grants
+ * anything, and nothing of theirs may be in the answer: that takes `pageViewer`.
  */
 export async function optionalSessionUser(c: Context<AppEnv>): Promise<string | null> {
   const auth = c.var.deps.auth;
   if (!auth) return null;
   return (await auth.getSession(c.req.raw.headers))?.user.id ?? null;
+}
+
+/** `optionalSessionUser` for an answer with the viewer's own marks: never someone else's on a page left open (401). */
+export async function pageViewer(c: Context<AppEnv>): Promise<string | null> {
+  const session = await c.var.deps.auth?.getSession(c.req.raw.headers);
+  if (!session) return null;
+  refuseOtherUser(c, session);
+  return session.user.id;
 }
 
 /** A signed-in staff member: admin-area access, MFA enrolled, and a sign-in under 12 hours old. */

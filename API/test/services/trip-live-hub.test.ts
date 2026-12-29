@@ -100,7 +100,7 @@ describe('the live hub', () => {
     ['heartbeats', '{"type":"beat"}'],
     ['words that aren’t JSON', '{"type":'],
     ['frames it doesn’t know', '{"type":"admin","all":true}'],
-    ['typing', '{"type":"typing"}'],
+    ['typing', '{"type":"typing","user_id":"sam"}'],
   ])('ends a connection that floods it with %s', (_what, frame) => {
     const { ws, send } = join(start(), 'sam');
     for (let i = 0; i < WS_MAX_FRAMES_PER_MIN; i++) send(frame);
@@ -152,8 +152,14 @@ describe('the live hub', () => {
     expect([laptop.ws.closed, dale.ws.closed]).toEqual([[], []]);
 
     // Its other side can keep the socket half open: nothing it says counts, and nothing reaches it.
-    phone.send({ type: 'say', client_id: 'after-the-end-1', text: 'Still here', at: new Date().toISOString() });
-    phone.send({ type: 'seen', rev: 1 });
+    phone.send({
+      type: 'say',
+      user_id: 'sam',
+      client_id: 'after-the-end-1',
+      text: 'Still here',
+      at: new Date().toISOString(),
+    });
+    phone.send({ type: 'seen', rev: 1, user_id: 'sam' });
     phone.ws.sent.length = 0;
     phone.ws.readyState = 1;
     live.broadcastNews(TRIP, 3);

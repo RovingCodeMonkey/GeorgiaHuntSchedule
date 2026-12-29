@@ -1,4 +1,5 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { notifications } from '@mantine/notifications';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
@@ -15,6 +16,9 @@ beforeAll(() => {
   server.listen({ onUnhandledFrame: 'error' });
 });
 afterEach(() => {
+  act(() => {
+    notifications.clean();
+  });
   server.resetHandlers();
 });
 afterAll(() => {
@@ -97,6 +101,30 @@ describe('editing a hunt', () => {
       start_date: '2026-09-12',
     });
     expect(await screen.findByText('Staff edit')).toBeInTheDocument();
+  });
+
+  it('puts a late answer to one of the staff on nobody else’s page', async () => {
+    const next = { config: INVITE_CONFIG, user: meUser({ id: 'next', name: 'Next Staff' }) };
+    const queryClient = createQueryClient({ retry: false });
+    let answered = false;
+    server.use(
+      http.get('*/api/admin/hunts/7', () => HttpResponse.json(adminHunt())),
+      http.put('*/api/admin/hunts/7', () => {
+        server.use(meHandler(next));
+        queryClient.setQueryData(['me'], next);
+        answered = true;
+        return HttpResponse.json(adminHunt({ version: 2, bag_limit_notes: 'For the first one' }));
+      }),
+    );
+    render(<App router={createAppRouter('/admin/hunts/7')} queryClient={queryClient} />);
+    await userEvent.type(await screen.findByLabelText('Bag limits and notes'), 'Two');
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+    await waitFor(() => {
+      expect(answered).toBe(true);
+    });
+    await act(() => new Promise((done) => setTimeout(done, 100)));
+    expect(screen.queryByText('Hunt saved')).not.toBeInTheDocument();
+    expect(await screen.findByLabelText('Bag limits and notes')).not.toHaveValue('For the first one');
   });
 
   it('explains a conflicting edit and offers to reload', async () => {

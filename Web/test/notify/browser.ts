@@ -25,6 +25,8 @@ export interface FakeBrowser {
   /** What its owner answers when asked. */
   answers: NotificationPermission;
   asked: number;
+  /** Happens while the browser’s question stands open. */
+  meanwhile: () => void;
   subscription: FakeSubscription | null;
   /** Notifications still on the screen. */
   shown: number;
@@ -39,6 +41,7 @@ export function withNotifications(over: Partial<Pick<FakeBrowser, 'permission' |
     permission: 'default',
     answers: 'granted',
     asked: 0,
+    meanwhile: () => undefined,
     subscription: null,
     shown: 0,
     subscribe(key) {
@@ -90,6 +93,7 @@ export function withNotifications(over: Partial<Pick<FakeBrowser, 'permission' |
     },
     requestPermission: () => {
       browser.asked += 1;
+      browser.meanwhile();
       browser.permission = browser.answers;
       return Promise.resolve(browser.permission);
     },

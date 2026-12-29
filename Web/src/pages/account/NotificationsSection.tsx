@@ -3,7 +3,8 @@ import { Badge, Button, Group, Stack, Switch, Text } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useId, useState, type JSX } from 'react';
-import { api, unwrap } from '../../api/client';
+import { api, errorText, unwrap } from '../../api/client';
+import { samePageUser } from '../../api/pageUser';
 import { useMe } from '../../auth/session';
 import { QueryErrorAlert } from '../../components/QueryErrorAlert';
 import { thisDevice } from '../../notify/browserPush';
@@ -41,14 +42,13 @@ function Offered(): JSX.Element {
   const setCheckIns = async (on: boolean): Promise<void> => {
     const before = queryClient.getQueryData<NotificationsResponse>(NOTIFICATIONS_KEY);
     if (before) queryClient.setQueryData<NotificationsResponse>(NOTIFICATIONS_KEY, { ...before, check_ins: on });
+    const stillTheirs = samePageUser();
     try {
-      queryClient.setQueryData<NotificationsResponse>(
-        NOTIFICATIONS_KEY,
-        await unwrap(api.me.notifications.choices.$put({ json: { check_ins: on } })),
-      );
-    } catch {
-      queryClient.setQueryData(NOTIFICATIONS_KEY, before);
-      notifications.show({ color: 'red', message: 'Could not save that choice. Try again.' });
+      const saved = await unwrap(api.me.notifications.choices.$put({ json: { check_ins: on } }));
+      if (stillTheirs()) queryClient.setQueryData<NotificationsResponse>(NOTIFICATIONS_KEY, saved);
+    } catch (error) {
+      if (stillTheirs()) queryClient.setQueryData(NOTIFICATIONS_KEY, before);
+      notifications.show({ color: 'red', message: errorText(error, 'Could not save that choice. Try again.') });
     }
   };
 

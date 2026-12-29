@@ -13,6 +13,7 @@ import { notifications } from '@mantine/notifications';
 import { useMutation, useQuery, useQueryClient, type QueryClient, type UseQueryResult } from '@tanstack/react-query';
 import { useCallback } from 'react';
 import { api, ApiError, unwrap } from '../api/client';
+import { pageUserId, PHONE_USER_KEY } from '../api/pageUser';
 import { refreshMe, useMe } from '../auth/session';
 import { refreshMarks } from '../marks/useMarks';
 import type { SavedTrip } from './core/waiting';
@@ -25,11 +26,7 @@ export type { TripDto, TripsResponse };
 export const cachedTrip = (queryClient: QueryClient, id: number): TripDto | undefined =>
   queryClient.getQueryData<TripDto>([...TRIP_KEY, id]);
 
-/**
- * Whose copies on the phone the pages opened from, while the site hasn't said who is signed in (`openSaved.ts`). A name to go
- * by, never a session. Under the trips' key, so whatever drops trips drops it too.
- */
-export const PHONE_USER_KEY = [...TRIP_KEY, 'phone'] as const;
+export { PHONE_USER_KEY };
 export type PhoneUser = SavedTrip['user'];
 
 export function usePhoneUser(): PhoneUser | null {
@@ -145,25 +142,39 @@ export interface Touched {
   readonly me?: boolean;
 }
 
-/** Puts a change's answer in the cache: the trip as it is now, or null once the user is off it. */
+/**
+ * Keeps a trip the site answered with. Not one that came too late, when the page is someone else's by now: they would see it as
+ * the last user did, and what is tapped on it would go out in their name (`api/pageUser.ts`). Returns whether it is this user's.
+ */
+function keepTrip(queryClient: QueryClient, trip: TripDto): boolean {
+  if (trip.me.user.id !== pageUserId()) return false;
+  // Several changes at once (marking people home) can be answered out of order: the newest stays.
+  queryClient.setQueryData<TripDto>([...TRIP_KEY, trip.id], (known) => (known && known.rev > trip.rev ? known : trip));
+  return true;
+}
+
+/**
+ * Puts a change's answer in the cache: the trip as it is now, or null once the user is off it. Returns whether it is still
+ * the page's user's (`keepTrip`).
+ */
 export function applyTrip(
   queryClient: QueryClient,
   tripId: number,
   trip: TripDto | null,
   { marks = false, me = false }: Touched = {},
-): void {
-  // Several changes at once (marking people home) can be answered out of order: the newest stays.
+): boolean {
   if (trip) {
-    queryClient.setQueryData<TripDto>([...TRIP_KEY, tripId], (known) => (known && known.rev > trip.rev ? known : trip));
+    if (!keepTrip(queryClient, trip)) return false;
   } else queryClient.removeQueries({ queryKey: [...TRIP_KEY, tripId] });
   void queryClient.invalidateQueries({ queryKey: TRIPS_KEY });
   if (marks) void refreshMarks(queryClient);
   if (me) void refreshMe(queryClient);
+  return true;
 }
 
 /**
  * Runs one change to a trip and puts the answer in the cache. Resolves to the trip as it is now (null once the user
- * is off it), or undefined when it failed (it has said why). A stale change shows the other person's change and
+ * is off it), or undefined when it failed (it has said why) or the page is someone else's by now. A stale change shows the other person's change and
  * says "Someone changed this a moment ago". `marks`: it can mark hunts Going; `me`: it answers an invite, so the
  * number on the account menu changes, or it says where they are, which the strip shows. `onStale` gets the trip as it is
  * now, for a form to go on from.
@@ -179,8 +190,7 @@ export function useTripChange(
     async (run, options) => {
       try {
         const { trip } = await run();
-        applyTrip(queryClient, tripId, trip, options);
-        return trip;
+        return applyTrip(queryClient, tripId, trip, options) ? trip : undefined;
       } catch (error) {
         // Removed from the trip meanwhile: ask again, so the page says so.
         if (error instanceof ApiError && error.status === 404) {
@@ -189,7 +199,7 @@ export function useTripChange(
         const current = staleTrip(error);
         if (current !== undefined) {
           if (current) {
-            queryClient.setQueryData([...TRIP_KEY, tripId], current);
+            if (!keepTrip(queryClient, current)) return undefined;
             options?.onStale?.(current);
           }
           notifications.show({
@@ -207,7 +217,10 @@ export function useTripChange(
   );
 }
 
-/** Makes a trip from the ticked hunts; resolves to its id, or null when it failed (it has said why). */
+/**
+ * Makes a trip from the ticked hunts; resolves to its id, or null when it failed (it has said why) or the page is someone
+ * else's by now.
+ */
 export function useCreateTrip(): {
   readonly create: (body: Parameters<typeof api.trips.$post>[0]['json']) => Promise<number | null>;
   readonly creating: boolean;
@@ -220,8 +233,7 @@ export function useCreateTrip(): {
     async (json: Parameters<typeof api.trips.$post>[0]['json']) => {
       try {
         const { trip } = await mutateAsync(json);
-        if (!trip) return null;
-        queryClient.setQueryData([...TRIP_KEY, trip.id], trip);
+        if (!trip || !keepTrip(queryClient, trip)) return null;
         void queryClient.invalidateQueries({ queryKey: TRIPS_KEY });
         void refreshMarks(queryClient);
         return trip.id;

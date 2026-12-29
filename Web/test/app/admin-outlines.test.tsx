@@ -1,4 +1,6 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { notifications } from '@mantine/notifications';
+import type { QueryClient } from '@tanstack/react-query';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
@@ -25,8 +27,10 @@ afterAll(() => {
   server.close();
 });
 
-function renderAt(url: string): void {
-  render(<App router={createAppRouter(url)} queryClient={createQueryClient({ retry: false })} />);
+function renderAt(url: string): QueryClient {
+  const queryClient = createQueryClient({ retry: false });
+  render(<App router={createAppRouter(url)} queryClient={queryClient} />);
+  return queryClient;
 }
 
 const guessed: NonNullable<PublicLandDetail['outline']> = {
@@ -68,6 +72,34 @@ const shapes = {
     },
   ],
 };
+
+describe('a public land’s own page', () => {
+  it('puts a late answer to one of the staff on nobody else’s page', async () => {
+    act(() => {
+      notifications.clean();
+    });
+    const next = { config: INVITE_CONFIG, user: meUser({ id: 'next', name: 'Next Staff' }) };
+    let answered = false;
+    server.use(
+      http.get('*/api/admin/public-lands/3', () => HttpResponse.json(LAND)),
+      http.get('*/api/admin/public-lands/3/geometries', () => HttpResponse.json(shapes)),
+      http.put('*/api/admin/public-lands/3', () => {
+        server.use(meHandler(next));
+        queryClient.setQueryData(['me'], next);
+        answered = true;
+        return HttpResponse.json({ ...LAND, version: 2, name: 'For the first one' });
+      }),
+    );
+    const queryClient = renderAt('/admin/public-lands/3');
+    await userEvent.click(await screen.findByRole('button', { name: 'Save changes' }));
+    await waitFor(() => {
+      expect(answered).toBe(true);
+    });
+    await act(() => new Promise((done) => setTimeout(done, 100)));
+    expect(screen.queryByText('Public land saved')).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'For the first one' })).not.toBeInTheDocument();
+  });
+});
 
 describe('a public land’s published outline', () => {
   it('marks a guess, hides it after confirming, and restores it', async () => {

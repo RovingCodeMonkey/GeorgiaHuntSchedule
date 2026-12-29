@@ -1,5 +1,5 @@
 /** Sending the photos that wait on the phone: whose, in what order, and what keeps or drops one. */
-import { TRIP_USER_HEADER } from '@ga-hunts/api/trip-user';
+import { PAGE_USER_HEADER } from '@ga-hunts/api/page-user';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -23,7 +23,7 @@ const server = setupServer(
   http.put('*/api/trips/5/photos/:photo', ({ params, request }) => {
     const photo = String(params.photo);
     puts.push(`${photo}${new URL(request.url).search}`);
-    named.push(request.headers.get(TRIP_USER_HEADER));
+    named.push(request.headers.get(PAGE_USER_HEADER));
     return answer(photo) ?? HttpResponse.json({ photo: null });
   }),
 );

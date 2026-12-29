@@ -34,10 +34,8 @@ Dec 29, 2026), with its snapshot and journal line (`scripts/migrations.test.mjs`
 Added Dec 27, 2026 from the full architecture, security, UX, and live Playwright review. Do these **before the first live
 deploy or announcing Trips**:
 
-1. Built: the [security review skill, trust-boundary rules and CI ratchets](../history/2026-12-security-review-ratchets.md).
-2. [Every trip request that changes something names its user](2026-12-trip-requests-name-their-user.md)
-   (`fix/trip-requests-name-user`, no migration, `Opus, high` / `Neon, high`): on a shared computer, a tap on a page left open
-   goes out as whoever is signed in by then.
+Built: the [security review skill, trust-boundary rules and CI ratchets](../history/2026-12-security-review-ratchets.md), and
+every request [names the user its page belongs to](../history/2026-12-account-requests-name-their-user.md).
 
 ### Priority 2: pre-launch UX polish and Help page (before July 2027 public launch)
 

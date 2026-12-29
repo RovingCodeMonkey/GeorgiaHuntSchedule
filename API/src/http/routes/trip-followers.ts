@@ -4,7 +4,7 @@ import { NotFoundError, RateLimitedError } from '../../domain/errors.js';
 import type { FollowerView } from '../../domain/stores.js';
 import { FOLLOWER_EMAILS_A_DAY, FollowerBodySchema, HeardBodySchema } from '../../domain/trip-events.js';
 import { TripFollowerEventParamSchema, TripFollowerParamSchema, TripIdParamSchema } from '../../domain/trips.js';
-import { requireSession } from '../middleware/auth.js';
+import { requireNamedUser, requireSession } from '../middleware/auth.js';
 import type { AppEnv } from '../types.js';
 import { rejectInvalid } from '../validation.js';
 import { followDto, heardInput, type FollowDto, type FollowHeardResponse, type FollowResponse } from './follow-dto.js';
@@ -42,7 +42,8 @@ async function followed(c: Context<AppEnv>, tripId: number, followerId: number):
 
 /**
  * Who follows the signed-in user from home, and whom they follow as a friend, under /api/trips. A trip's other members
- * never hear of a follower. Someone who follows nobody on a trip gets the 404 of a trip that doesn't exist.
+ * never hear of a follower. Someone who follows nobody on a trip gets the 404 of a trip that doesn't exist. As on the trips'
+ * own routes, a request that changes something names its user.
  *
  * POST   /:tripId/followers                       { name, email? } or { user_id } → { trip, follower }
  * DELETE /:tripId/followers/:followerId           → { trip }
@@ -53,6 +54,7 @@ async function followed(c: Context<AppEnv>, tripId: number, followerId: number):
  */
 export const tripFollowerRoutes = new Hono<AppEnv>()
   .use(requireSession)
+  .use(requireNamedUser)
   .use(async (c, next) => {
     c.header('Cache-Control', 'no-store');
     await next();

@@ -4,6 +4,7 @@ import { createApp } from '../../src/app.js';
 import type { AppDeps } from '../../src/http/types.js';
 import { loadConfig } from '../../src/config/env.js';
 import { georgiaProfile } from '../../src/config/profiles/georgia.js';
+import { PAGE_USER_HEADER } from '../../src/domain/page-user.js';
 import type { RoleName } from '../../src/domain/permissions.js';
 import { createAuthService, type AuthService } from '../../src/infra/auth/index.js';
 import { openDatabase, type Database } from '../../src/infra/db/index.js';
@@ -19,9 +20,26 @@ export const PASSWORD = 'correct horse battery staple';
 type AuthAppExtra = Partial<
   Pick<
     AppDeps,
-    'harvestSource' | 'sourceArchive' | 'pageRenderer' | 'sourceProbes' | 'logger' | 'pusher' | 'tripLive' | 'messageLimiter'
+    | 'harvestSource'
+    | 'sourceArchive'
+    | 'pageRenderer'
+    | 'sourceProbes'
+    | 'logger'
+    | 'pusher'
+    | 'tripLive'
+    | 'messageLimiter'
   >
 > & { readonly mailer?: ReturnType<typeof memoryMailer>; readonly cimdFetch?: ClientMetadataResourceFetch };
+
+/** Who `signedInUser` signed in, by the cookie they got. */
+const userOf = new Map<string, string>();
+
+/** The user's name on what changes a trip, as the site's own pages put it there; nothing on other requests. */
+function tripName(cookie: string | undefined, path: string, method: string): Record<string, string> {
+  const userId = cookie === undefined ? undefined : userOf.get(cookie);
+  if (userId === undefined || method === 'GET' || !new URL(path, APP_URL).pathname.startsWith('/api/trips')) return {};
+  return { [PAGE_USER_HEADER]: userId };
+}
 
 /**
  * An app with sign-in enabled over a fresh in-memory database (or `database`, to run a second
@@ -57,7 +75,7 @@ export function authApp(
   });
   const app = createApp({ config, logger, profile: georgiaProfile, llm: null, stores, auth, ...extra });
 
-  /** Browser-like request: same-origin `Origin`, cookies from `cookie`, JSON body. */
+  /** Browser-like request: same-origin `Origin`, cookies from `cookie` (and whose they are, on a trip), JSON body. */
   const request = (
     path: string,
     init: {
@@ -68,16 +86,19 @@ export function authApp(
       body?: RequestInit['body'];
     } = {},
   ): Promise<Response> => {
-    const headers: Record<string, string> = { Origin: APP_URL, ...init.headers };
-    if (init.cookie) headers.Cookie = init.cookie;
     let body = init.body;
+    const method = init.method ?? (body === undefined && init.json === undefined ? 'GET' : 'POST');
+    const headers: Record<string, string> = {
+      Origin: APP_URL,
+      ...tripName(init.cookie, path, method),
+      ...init.headers,
+    };
+    if (init.cookie) headers.Cookie = init.cookie;
     if (init.json !== undefined) {
       headers['Content-Type'] = 'application/json';
       body = JSON.stringify(init.json);
     }
-    return Promise.resolve(
-      app.request(path, { method: init.method ?? (body === undefined ? 'GET' : 'POST'), headers, body }),
-    );
+    return Promise.resolve(app.request(path, { method, headers, body }));
   };
 
   return { app, stores, auth, mailer, request, database, config };
@@ -109,6 +130,7 @@ export async function signedInUser(ctx: AuthApp, opts: { email?: string; role?: 
   let cookie = cookiesFrom(signIn);
   let totpSecret: Uint8Array | null = null;
   if (opts.totp) ({ secret: totpSecret, cookie } = await enableTotp(ctx, cookie, userId));
+  userOf.set(cookie, userId);
   return { userId, email, cookie, totpSecret };
 }
 

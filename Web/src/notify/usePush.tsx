@@ -1,6 +1,7 @@
 import { notifications } from '@mantine/notifications';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState, type JSX } from 'react';
+import { samePageUser } from '../api/pageUser';
 import { useMe } from '../auth/session';
 import { useUiStore } from '../state/ui';
 import { canNotify, thisDevice, turnOff, turnOn, type CanNotify } from './browserPush';
@@ -30,13 +31,17 @@ export function usePush(): PushSwitch {
   const push = user?.push ?? null;
 
   const change = async (run: () => Promise<boolean>, failure: string): Promise<void> => {
+    if (!user) return;
     setBusy(true);
+    const stillTheirs = samePageUser();
     try {
       const on = await run();
-      setPushOn(queryClient, on);
-      // After the line above, or `PushKeeper` would start with "off" and turn them on a second time.
-      if (on) useUiStore.getState().setPushFor(user?.id ?? null);
-      void queryClient.invalidateQueries({ queryKey: NOTIFICATIONS_KEY });
+      setPushOn(queryClient, user.id, on);
+      if (stillTheirs()) {
+        // After the line above, or `PushKeeper` would start with "off" and turn them on a second time.
+        if (on) useUiStore.getState().setPushFor(user.id);
+        void queryClient.invalidateQueries({ queryKey: NOTIFICATIONS_KEY });
+      }
     } catch (error) {
       notifications.show({ color: 'red', title: failure, message: error instanceof Error ? error.message : '' });
     }
@@ -54,7 +59,7 @@ export function usePush(): PushSwitch {
       }
       if (!user || !push) return;
       void change(async () => {
-        const on = (await turnOn(push.key)) === 'on';
+        const on = (await turnOn(user.id, push.key)) === 'on';
         if (on) {
           notifications.show({ color: 'green', message: `Notifications are on for this ${thisDevice()}.` });
         } else if (canNotify() === 'blocked') {

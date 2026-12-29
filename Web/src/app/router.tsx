@@ -23,6 +23,7 @@ import { SEARCH_LINK, STATE } from './addresses';
 import { ErrorScreen } from './ErrorScreen';
 import { Root } from './Root';
 import { NotFoundScreen, PendingScreen } from './RouteFallbacks';
+import { SignedInPages } from './SignedInPages';
 
 /** Given to every route's `beforeLoad` (set by `App` on the RouterProvider). */
 export interface RouterContext {
@@ -248,7 +249,7 @@ const signedInRoute = createRoute({
     if (!me.user) throw redirect({ to: '/login', search: { redirect: location.href } });
     return { user: me.user };
   },
-  component: Outlet,
+  component: SignedInPages,
 });
 
 /** "Have you seen Sam?" page for an opted-in nearby hunter (signed in, lazy). */

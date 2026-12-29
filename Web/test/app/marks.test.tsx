@@ -1,4 +1,5 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import type { QueryClient } from '@tanstack/react-query';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
@@ -24,6 +25,7 @@ import { harvestStat } from '../msw/harvest';
 import { animalGroupsOf, huntDto, huntPage } from '../msw/hunts';
 import { quickFiltersHandler } from '../msw/quickFilters';
 import { IN_SEASON } from '../msw/season';
+import { samTrip, tripHandlers, tripSummary, type Sent } from '../msw/trips';
 
 /** Quick filter count bodies the header sent, newest last. */
 const quickBodies: Record<string, unknown>[] = [];
@@ -152,8 +154,10 @@ async function plan(user: User, button: RegExp, choice: string): Promise<void> {
   await user.click(within(sheet).getByRole('button', { name: /^Save/ }));
 }
 
-function renderAt(url: string) {
-  render(<App router={createAppRouter(url)} queryClient={createQueryClient({ retry: false })} />);
+function renderAt(url: string): QueryClient {
+  const queryClient = createQueryClient({ retry: false });
+  render(<App router={createAppRouter(url)} queryClient={queryClient} />);
+  return queryClient;
 }
 
 describe('hunt marks', () => {
@@ -664,4 +668,98 @@ describe('hunt marks', () => {
     expect(within(dialog).getByText('Up to 20 friends at a time')).toBeInTheDocument();
     expect(within(dialog).getByRole('button', { name: 'Save and invite' })).toBeEnabled();
   }, 20_000);
+});
+
+describe('a plan sheet left open, with someone else signed in here since', () => {
+  const NEXT = { config: INVITE_CONFIG, user: meUser({ id: 'dale', name: 'Dale Hughes', role: 'user', staff: false }) };
+  const LEE = { user: { id: 'f1', name: 'Lee Woods', image: null }, since: '2026-12-01T10:00:00.000Z' };
+  let queryClient: QueryClient;
+  const nextIsIn = (): void => {
+    server.use(meHandler(NEXT));
+    queryClient.setQueryData(['me'], NEXT);
+  };
+
+  /** The first user's sheet for Allatoona: Going, with Lee to invite and a trip to put it on. */
+  async function filledIn(user: User) {
+    const state = signedIn({}, []);
+    const invites = invitesHandlers();
+    const trips: Sent[] = [];
+    server.use(
+      ...tripHandlers(() => samTrip(), trips, {
+        list: {
+          now: [],
+          invites: [],
+          past: [],
+          following: [],
+          coming: [tripSummary({ name: 'Allatoona weekend', from: '2026-09-19', to: '2026-09-20' })],
+        },
+      }),
+      ...invites.handlers,
+      http.get('*/api/me/friends', () => HttpResponse.json({ friends: [LEE], incoming: [], outgoing: [] })),
+    );
+    queryClient = renderAt(DEER_AND_BEAR);
+    await screen.findByRole('button', { name: /^Plan Allatoona WMA/ });
+    const sheet = await openPlan(user, /^Plan Allatoona WMA/);
+    await user.click(await within(sheet).findByRole('checkbox', { name: 'Lee Woods' }));
+    await user.click(await within(sheet).findByRole('combobox', { name: 'Trip (optional)' }));
+    await user.click(await screen.findByRole('option', { name: /^Allatoona weekend/, hidden: true }));
+    return {
+      state,
+      invites: invites.state,
+      trips,
+      save: within(sheet).getByRole('button', { name: 'Save and invite' }),
+    };
+  }
+  const closed = async (): Promise<void> => {
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog', { name: /^Plan: / })).not.toBeInTheDocument();
+    });
+  };
+  /** Whatever would still go out has gone by then. */
+  const settled = () => act(() => new Promise((done) => setTimeout(done, 100)));
+
+  it('closes, with what was picked in it', async () => {
+    const user = userEvent.setup();
+    const { state, invites, trips } = await filledIn(user);
+    act(nextIsIn);
+    await closed();
+    // It opens again for them, empty.
+    const sheet = await openPlan(user, /^Plan Allatoona WMA/);
+    expect(await within(sheet).findByRole('checkbox', { name: 'Lee Woods' })).not.toBeChecked();
+    expect([state.marks, invites.sent, trips]).toEqual([[], [], []]);
+  });
+
+  it('invites nobody in their name once the mark was saved', async () => {
+    const user = userEvent.setup();
+    const { invites, trips, save } = await filledIn(user);
+    server.use(
+      http.put('*/api/me/marks/:huntId', () => {
+        nextIsIn();
+        return HttpResponse.json(huntMark({ hunt_id: 1, status: 'going' }));
+      }),
+    );
+    await user.click(save);
+    await closed();
+    await settled();
+    expect(invites.sent).toEqual([]);
+    expect(trips).toEqual([]);
+  });
+
+  it('puts the hunt on no trip in their name once the invites went', async () => {
+    const user = userEvent.setup();
+    const { invites, trips, save } = await filledIn(user);
+    let asked = 0;
+    server.use(
+      http.post('*/api/me/invites', () => {
+        asked++;
+        nextIsIn();
+        return HttpResponse.json(invites.lists);
+      }),
+    );
+    await user.click(save);
+    await closed();
+    await settled();
+    expect(asked).toBe(1);
+    expect(trips).toEqual([]);
+  });
 });

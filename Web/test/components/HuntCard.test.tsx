@@ -171,7 +171,7 @@ describe('HuntCard feral hog rule', () => {
     );
     expect(await screen.findByText('During deer archery season')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Details/ }));
-    expect(screen.getByText(/^Seasons it follows/)).toBeInTheDocument();
+    expect(await screen.findByText(/^Seasons it follows/)).toBeInTheDocument();
     expect(screen.getByText(/Deer · Archery: Sep 12 – Oct 9, 2026/)).toBeInTheDocument();
   });
 });
@@ -205,7 +205,7 @@ describe('HuntCard at a Corps lake', () => {
     );
     expect(await screen.findByText('Corps permit needed')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Details/ }));
-    expect(screen.getByText(/isn’t in DNR’s booklet/)).toBeInTheDocument();
+    expect(await screen.findByText(/isn’t in DNR’s booklet/)).toBeInTheDocument();
     expect(screen.getByText(/You need the project’s hunting permit\. \$25 a season\./)).toBeInTheDocument();
     expect(await screen.findByRole('link', { name: 'Get the permit' })).toHaveAttribute(
       'href',

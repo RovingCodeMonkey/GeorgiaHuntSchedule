@@ -2,9 +2,9 @@
  * React hooks for the trip's Messages tab: paged log loading ("Earlier messages"), sending (reusing stage 2's offline queue),
  * message removal, read cursor (`PUT /seen`), and mute toggle (`PUT /me`).
  */
+import { PAGE_USER_HEADER } from '@ga-hunts/api/page-user';
 import type { TripDto, TripEventDto } from '@ga-hunts/api/rpc';
 import { DEFAULT_LOG_PAGE } from '@ga-hunts/api/trip-events';
-import { TRIP_USER_HEADER } from '@ga-hunts/api/trip-user';
 import { notifications } from '@mantine/notifications';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useState } from 'react';
@@ -166,7 +166,7 @@ export function useSendMessage(
                   sent_at: at,
                 },
               },
-              { headers: { [TRIP_USER_HEADER]: userId } },
+              { headers: { [PAGE_USER_HEADER]: userId } },
             ),
           );
           if (res.trip) applyTrip(queryClient, tripId, res.trip);
