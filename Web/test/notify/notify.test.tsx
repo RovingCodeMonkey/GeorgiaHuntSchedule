@@ -311,5 +311,7 @@ describe('staying on', () => {
     });
     expect(browser.shown).toBe(0);
     expect(useUiStore.getState().pushFor).toBeNull();
+    // The end of it: a test that stops before leaves the router going on without a page.
+    expect(await screen.findByText(/signed out/i)).toBeInTheDocument();
   });
 });
