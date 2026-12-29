@@ -17,6 +17,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { getRouteApi, useNavigate } from '@tanstack/react-router';
 import { useState, type JSX, type SubmitEvent } from 'react';
 import { adminWrites, useDataSources, useLookups, useSourceCurrent, type DataSourceSummary } from '../../../admin/api';
+import { samePageUser } from '../../../api/pageUser';
 import {
   blankCwd,
   countyChoices,
@@ -170,8 +171,10 @@ function CwdForm({
     event.preventDefault();
     setBusy(true);
     setError(null);
+    const stillTheirs = samePageUser();
     try {
       const load = await adminWrites.stageForm(source.key, null, list);
+      if (!stillTheirs()) return;
       await queryClient.invalidateQueries({ queryKey: ['admin', 'data'] });
       await navigate({ to: '/admin/data/loads/$loadId', params: { loadId: String(load.id) } });
     } catch (err) {
@@ -322,8 +325,10 @@ function RutForm({ source, start }: { readonly source: DataSourceSummary; readon
     event.preventDefault();
     setBusy(true);
     setError(null);
+    const stillTheirs = samePageUser();
     try {
       const load = await adminWrites.stageForm(source.key, null, map);
+      if (!stillTheirs()) return;
       await queryClient.invalidateQueries({ queryKey: ['admin', 'data'] });
       await navigate({ to: '/admin/data/loads/$loadId', params: { loadId: String(load.id) } });
     } catch (err) {

@@ -110,16 +110,15 @@ export async function readPdfText(
   { bytes }: PdfTextTask,
   loadPdf: JobTaskDeps['loadPdf'],
 ): Promise<readonly PageText[]> {
-  const pages = await (await loadPdf(bytes)).pages();
+  const tooLong = new PdfError('This PDF has far more pages or text than expected. Is it the right file?');
+  const pdf = await loadPdf(bytes);
+  // After the first page: a small file can hold 30,000, half a minute's work that a booklet import would wait for.
+  const pages = await pdf.pages((_done, total) => {
+    if (total > PDF_TEXT_LIMITS.pages) throw tooLong;
+  });
   const items = pages.flatMap((page) => page.items);
   const characters = items.reduce((sum, item) => sum + item.str.length, 0);
-  if (
-    pages.length > PDF_TEXT_LIMITS.pages ||
-    items.length > PDF_TEXT_LIMITS.items ||
-    characters > PDF_TEXT_LIMITS.characters
-  ) {
-    throw new PdfError('This PDF has far more pages or text than expected. Is it the right file?');
-  }
+  if (items.length > PDF_TEXT_LIMITS.items || characters > PDF_TEXT_LIMITS.characters) throw tooLong;
   return pages;
 }
 

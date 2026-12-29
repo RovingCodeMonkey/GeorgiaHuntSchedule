@@ -23,9 +23,9 @@ afterAll(() => {
   server.close();
 });
 
-function renderAt(url: string): QueryClient {
+function renderAt(url: string, router = createAppRouter(url)): QueryClient {
   const queryClient = createQueryClient({ retry: false });
-  render(<App router={createAppRouter(url)} queryClient={queryClient} />);
+  render(<App router={router} queryClient={queryClient} />);
   return queryClient;
 }
 
@@ -95,6 +95,141 @@ const LOAD: DataLoad = {
     warnings: ['1 area names matched none of our places; their rows won’t be stored'],
   },
 };
+
+describe('a preview that is ready once someone else has signed in here', () => {
+  const cwd: DataSourceSummary = {
+    ...SOURCE,
+    key: 'cwd',
+    name: 'CWD Management Area',
+    ways: ['form'],
+    seasonal: false,
+  };
+  const rut: DataSourceSummary = {
+    ...SOURCE,
+    key: 'rut',
+    name: 'Deer rut map',
+    ways: ['upload', 'form'],
+    uploadExtensions: ['json'],
+    seasonal: false,
+  };
+  const routes: DataSourceSummary = {
+    ...SOURCE,
+    key: 'mast-routes',
+    name: 'Acorn routes',
+    ways: ['form'],
+    seasonal: false,
+  };
+  const checked: DataSourceSummary = { ...SOURCE, ways: ['fetch', 'check'] };
+  const inputs = {
+    cwd: {
+      kind: 'cwd',
+      name: 'CWD',
+      source_url: 'https://example.org',
+      as_of: '2026-11-13',
+      counties: [
+        { county: 'Coffee', since: null },
+        { county: 'Lowndes', since: null },
+      ],
+    },
+    rut: {
+      format: 'ga-hunts/rut/v1',
+      source: { key: 'ga-map', name: 'DNR rut map', url: 'https://example.org' },
+      counties: [{ county: 'Appling', peak_start: '11-03', low_sample: false }],
+    },
+    'mast-routes': { routes: [{ route: 'Allatoona', wma: 'Allatoona WMA', counties: [] }] },
+  };
+  const click = async (name: string): Promise<void> => {
+    await userEvent.click(await screen.findByRole('button', { name }));
+  };
+
+  it.each([
+    { what: 'Check now', source: checked, write: 'checkSource', page: '', start: () => click('Check now') },
+    {
+      what: 'Fetch and preview',
+      source: checked,
+      write: 'fetchLoad',
+      page: '',
+      start: () => click('Fetch and preview'),
+    },
+    { what: 'Restore', source: checked, write: 'restoreLoad', page: '', start: () => click('Restore') },
+    {
+      what: 'an upload',
+      source: rut,
+      write: 'uploadLoad',
+      page: '',
+      start: async () => {
+        const send = await screen.findByRole('button', { name: 'Upload and preview' });
+        const picker = document.querySelector<HTMLInputElement>('input[type="file"]');
+        if (!picker) throw new Error('no file input');
+        await userEvent.upload(picker, new File(['{}'], 'rut.json', { type: 'application/json' }));
+        await userEvent.click(send);
+      },
+    },
+    {
+      what: 'the CWD form',
+      source: cwd,
+      write: 'stageForm',
+      page: '/edit',
+      start: async () => {
+        await click('Remove Coffee');
+        await click('Preview changes');
+      },
+    },
+    {
+      what: 'the rut form',
+      source: rut,
+      write: 'stageForm',
+      page: '/edit',
+      start: async () => {
+        await userEvent.click(await screen.findByRole('switch', { name: 'Appling: less certain' }));
+        await click('Preview changes');
+      },
+    },
+    {
+      what: 'the other forms',
+      source: routes,
+      write: 'stageForm',
+      page: '/edit',
+      start: async () => {
+        await userEvent.type(await screen.findByRole('textbox', { name: 'Add a route' }), 'Burnt Mountain');
+        await click('Add');
+        await userEvent.type(screen.getByRole('textbox', { name: 'Burnt Mountain: counties' }), 'Pickens');
+        await click('Preview changes');
+      },
+    },
+  ] as const)('stays off their page: $what', async ({ source, write, page, start }) => {
+    const next = { config: INVITE_CONFIG, user: meUser({ id: 'next' }) };
+    const url = `/admin/data/${source.key}${page}`;
+    const loads: string[] = [];
+    server.use(
+      http.get('*/api/admin/data/sources', () => HttpResponse.json([source])),
+      http.get('*/api/admin/data/sources/:key/loads', () => HttpResponse.json([{ ...LOAD, status: 'applied' }])),
+      http.get('*/api/admin/data/sources/:key/current', ({ params }) =>
+        HttpResponse.json({ input: inputs[params.key as keyof typeof inputs] }),
+      ),
+      http.get('*/api/admin/lookups/county', () => HttpResponse.json({ kind: 'county', entries: [] })),
+      http.get('*/api/admin/data/loads/:id', ({ params }) => {
+        loads.push(String(params.id));
+        return HttpResponse.json({ ...LOAD, id: 9 });
+      }),
+    );
+    const router = createAppRouter(url);
+    const queryClient = renderAt(url, router);
+    const sent = vi.spyOn(adminWrites, write).mockImplementation(() => {
+      server.use(meHandler(next));
+      queryClient.setQueryData(['me'], next);
+      return Promise.resolve({ ...LOAD, id: 9, outcome: 'staged', staged: [9], message: 'Changed' } as never);
+    });
+    await start();
+    await waitFor(() => {
+      expect(sent).toHaveBeenCalledOnce();
+    });
+    await act(() => new Promise((done) => setTimeout(done, 100)));
+    sent.mockRestore();
+    expect(router.state.location.pathname).toBe(url);
+    expect(loads).toEqual([]);
+  });
+});
 
 describe('admin data sources', () => {
   it('lists the sources, with what is waiting, beside the booklet', async () => {

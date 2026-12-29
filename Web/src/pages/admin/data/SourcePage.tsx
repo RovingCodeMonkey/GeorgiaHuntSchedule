@@ -346,6 +346,7 @@ function UploadForm({ source }: { readonly source: DataSourceSummary }): JSX.Ele
     if (!file) return;
     setBusy(true);
     setError(null);
+    const stillTheirs = samePageUser();
     try {
       const load = await adminWrites.uploadLoad(source.key, file, {
         season: source.seasonal ? season : null,
@@ -353,6 +354,7 @@ function UploadForm({ source }: { readonly source: DataSourceSummary }): JSX.Ele
         ...(withLink ? { sourceUrl: link } : {}),
         ...(withListSource ? { sourceName: listName, sourceUrl: link } : {}),
       });
+      if (!stillTheirs()) return;
       await queryClient.invalidateQueries({ queryKey: ['admin', 'data'] });
       await navigate({ to: '/admin/data/loads/$loadId', params: { loadId: String(load.id) } });
     } catch (err) {
@@ -497,9 +499,11 @@ function RestoreButton({ loadId }: { readonly loadId: number }): JSX.Element {
         onClick={() => {
           setBusy(true);
           setError(null);
+          const stillTheirs = samePageUser();
           void adminWrites
             .restoreLoad(loadId)
             .then(async (load) => {
+              if (!stillTheirs()) return;
               await queryClient.invalidateQueries({ queryKey: ['admin', 'data'] });
               await navigate({ to: '/admin/data/loads/$loadId', params: { loadId: String(load.id) } });
             })

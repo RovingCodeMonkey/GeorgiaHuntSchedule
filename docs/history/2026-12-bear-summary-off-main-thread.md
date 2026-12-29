@@ -17,6 +17,10 @@ Status: **Done** (Dec 29, 2026), built as `fix/bear-upload-thread`. Left out of 
 - **The upload limit was already 2 MB** (`MAX_SOURCE_UPLOAD_BYTES`), not `MAX_UPLOAD_MB`. A small file can still unpack to a huge one.
 - **The page changed in one way:** staff now read the server's own words for a file that can't be read or took too long, where it said
   "Something went wrong. Try again.".
+- **What the security review found** (four low findings, all fixed here): too many pages are refused after the first, as 30,000 empty ones
+  kept a waiting import for 28 seconds; every limit has a test; and an answer that comes after someone else signed in no longer opens the
+  last person's preview, on every data source page. Hunts and public lands
+  [have a plan of their own](../plans/2026-12-staff-forms-page-user.md).
 - **The HTTP tests** are in `test/http/admin-jobs.test.ts`, beside those of the jobs, whose helpers they use.
 
 ## Why

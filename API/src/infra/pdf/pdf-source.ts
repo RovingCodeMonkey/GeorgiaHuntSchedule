@@ -71,6 +71,7 @@ export class PdfSource implements DocumentSource {
       this.textCache = result;
       return result;
     } catch (err) {
+      if (err instanceof PdfError) throw err; // from `onPage`
       throw new PdfError('Failed to read text from PDF', { cause: err });
     } finally {
       await task.destroy();
