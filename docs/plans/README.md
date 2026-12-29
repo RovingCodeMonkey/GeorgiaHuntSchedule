@@ -16,8 +16,7 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 | [Guide and prompts for using an AI assistant](2026-12-assistant-guide/README.md)                                                | In progress | PR 1 and PR 2 (#246; polish #261) merged; run "Try the prompts for real" through a tunnel (docs/architecture/local-development.md), then move to history                                                        | Yes     | No PR               | No PR                      |
 | [AWS deployment](2026-12-aws-deployment.md)                                                                                     | In progress | The owner's first deploy, by the runbook (docs/ops/runbook.md), which has the uptime check too; the site's address will likely be huntgeorgia.rovingcodemonkey.io                                               | No      | No PR               | No PR                      |
 | [Public launch readiness (privacy, terms, contact, email health)](2026-12-launch-readiness.md)                                  | In progress | Built (Dec 25). Re-approve Dec 26–27 `site-pages.ts` additions (Trips Stages 3–4, AI assistants), set up contact mail, apply `base`, and check trophy sort order                                                | No      | No PR               | No PR                      |
-| [Security review skill, trust-boundary rules, and automated CI ratchets](2026-12-security-review-ratchets.md)                   | In progress | PR 1 is built; build PR 2 (`chore/security-ratchet-guards`) after the Priority 1 ops-docs PR and the two hardening PRs merge                                                                                    | No      | Opus, medium        | Orchestrator (Neon)        |
-| [Trips, JPEG sanitizer, and MCP security & reliability hardening](2026-12-trips-mcp-security-hardening.md)                      | In progress | Sections 1 to 4, 7 and the server side of 5 are built. After the Trips frontend plan's PR merges, add section 6, the phone's answer to `ALREADY_UPLOADED` and the Privacy words                                 | No      | Opus, high          | Neon, extra                |
+| [Security review skill, trust-boundary rules, and automated CI ratchets](2026-12-security-review-ratchets.md)                   | In progress | PR 1 is built; build PR 2 (`chore/security-ratchet-guards`), as the ops-docs and both hardening PRs it waited for are done                                                                                      | No      | Opus, medium        | Orchestrator (Neon)        |
 | [Check that the leaner Claude Code setup works](2026-12-claude-setup-follow-up.md)                                              | Todo        | The owner compares `/usage` on January 6, 2027 (CI's short path passed on PR #197)                                                                                                                              | No      | No PR               | No PR                      |
 | [Help and FAQ page](2026-12-help-page.md)                                                                                       | Todo        | Build as `feat/help-page` (no migration; includes PAGE_ROUTES + SSR head/sitemap)                                                                                                                               | No      | Opus, medium        | Orchestrator (Neon)        |
 | [The load test on the real server](2026-12-load-test.md)                                                                        | Todo        | Run `scripts/load-test.mjs` once against the Lightsail server, before the site opens in July; nothing to build                                                                                                  | No      | No PR               | No PR                      |
@@ -65,14 +64,9 @@ deploy or announcing Trips**:
 
 1. [Security review skill, trust-boundary rules, and automated CI ratchets](2026-12-security-review-ratchets.md) (two PRs, no
    migration): PR 1 (`chore/security-review-gates`) is built, so its path-scoped `security-boundaries.md` rules,
-   `/security-review` skill, and updated `review-checklist` / `build-plan` / `ship-pr` gates protect item 2; build PR 2
-   (`chore/security-ratchet-guards`, `Opus, medium` / `Orchestrator (Neon)`) right after item 2 merges to lock in
-   automated rate-limit, sign-out cleanup, Drizzle snapshot, ops-doc env, and abuse-matrix tests.
-2. [Trips, JPEG sanitizer, and MCP security & reliability hardening](2026-12-trips-mcp-security-hardening.md)
-   (`fix/trips-mcp-security-hardening`, migration `0055`, `Opus, high` / `Neon, extra`): `SqliteNearbyStore.preview()` leak,
-   Stage 4 auto-ask loop / closed-ask sightings / persisted reports, JPEG post-SOS & SOF decompression-bomb checks, `/mcp`
-   pre-auth rate limit + `/mcp/plan-card` hardening, write-once photo uploads, WS `client_id` replay & lifecycle caps,
-   Drizzle snapshots, `.tmp` sweep, 2 GB Lightsail memory headroom, and S3/IAM tightening.
+   `/security-review` skill, and updated `review-checklist` / `build-plan` / `ship-pr` gates are in place; build PR 2
+   (`chore/security-ratchet-guards`, `Opus, medium` / `Orchestrator (Neon)`) next, now that the hardening it waited for is
+   done, to lock in automated rate-limit, sign-out cleanup, Drizzle snapshot, ops-doc env, and abuse-matrix tests.
 
 ### Priority 2: pre-launch UX polish and Help page (before July 2027 public launch)
 

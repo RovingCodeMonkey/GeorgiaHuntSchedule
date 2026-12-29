@@ -6,8 +6,8 @@ because it is the only part that writes to people who never chose to be part of 
 using trips to be worth anything.
 
 > Historical record, kept for the reasoning and how the PR differed from the plan. The current rules are in
-> [the trips screen file](../design/screens/trips.md) and [Trips](../architecture/trips.md). Follow-up hardening lives in
-> [`2026-12-trips-mcp-security-hardening.md`](../plans/2026-12-trips-mcp-security-hardening.md).
+> [the trips screen file](../design/screens/trips.md) and [Trips](../architecture/trips.md). Follow-up hardening:
+> [`2026-12-trips-mcp-security-hardening.md`](2026-12-trips-mcp-security-hardening.md).
 
 ## What the user gets
 
