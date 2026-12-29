@@ -7,7 +7,7 @@ export interface SeasonSelectProps {
   readonly seasons: readonly number[];
   readonly season: number | null;
   readonly onChange: (season: number) => void;
-  /** Its accessible name and placeholder: "Hunt year", "Harvest season". */
+  /** Its accessible name: "Hunt year", "Harvest season". */
   readonly label: string;
   readonly w?: StyleProp<number | string>;
 }
@@ -36,7 +36,8 @@ export function SeasonSelect({
       allowDeselect={false}
       // Phones: slimmer padding and chevron, so "2026–27" fits the narrow box.
       {...(isNarrow && { rightSectionWidth: 26, styles: { input: { paddingInlineStart: 8 } } })}
-      placeholder={label}
+      // Until the years are known. The box is made for a year, too narrow for "Harvest season".
+      placeholder="Year"
       comboboxProps={{ shadow: 'md' }}
     />
   );

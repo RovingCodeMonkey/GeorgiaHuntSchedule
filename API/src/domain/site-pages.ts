@@ -53,6 +53,16 @@ export interface SitePage {
 export const SITE_PAGE_PATHS = [ABOUT_PATH, PRIVACY_PATH, TERMS_PATH] as const;
 export type SitePagePath = (typeof SITE_PAGE_PATHS)[number];
 
+const SITE_PAGE_LINKS: readonly { readonly path: SitePagePath; readonly label: string }[] = [
+  { path: ABOUT_PATH, label: 'About this site' },
+  { path: PRIVACY_PATH, label: 'Privacy' },
+  { path: TERMS_PATH, label: 'Terms' },
+];
+
+/** The other two pages, linked at the foot of this one. */
+export const otherSitePages = (path: SitePagePath): typeof SITE_PAGE_LINKS =>
+  SITE_PAGE_LINKS.filter((page) => page.path !== path);
+
 export function sitePage(path: SitePagePath, facts: SiteFacts): SitePage {
   return path === ABOUT_PATH ? aboutPage(facts) : path === PRIVACY_PATH ? privacyPage(facts) : termsPage(facts);
 }

@@ -13,14 +13,14 @@ Deer, turkey, bear, dove, ducks, quail, rabbit, squirrel and feral hog. Screensh
 - **Header:** Back, "Deer season", the **Hunt year** picker (`season` in the address; the latest by default) and the ⋮ menu.
 - **Top:** "Hunts › Seasons › Deer", the heading "Georgia deer season 2026–27", then the answer in one or two sentences
   with the dates in bold.
-- **Buttons:** **See deer hunts on the map** (main), **Hunts near me** (asks for the location, nearest first) and, for deer,
+- **Buttons:** **See deer hunts on the map** (main), **Hunts near me** (asks for the location, nearest first; when there is none, a message on the search says why) and, for deer,
   **Rut dates by county** (the Statewide map, on the peak rut layer). All open the search with the animal set.
 - **Dates by zone** (deer and bear): a table with a column for each weapon; on phones a block for each zone. Days that
   follow each other read as one season. Where the rules change inside it (buck-only, then either-sex) it says **rules
   differ**, never as if one rule held throughout. The booklet's notes stand under the table, with a link to find a county's zone.
 - **Statewide dates** (other animals, and what the zones leave out): a row for each season with the booklet's own notes.
 - **Dates by area:** every public area with that hunt, A to Z, with its county and each range of days on its own line, its
-  rules as badges beside it. The first 20 show until **Show all N areas**. "rules differ" links to that area's hunts.
+  rules as badges beside it. A part of an area ("Buffalo Swamp Tract") is named once, over all its weapons. The first 20 show until **Show all N areas**. "rules differ" links to that area's hunts.
   Sign-in is needed nearly everywhere, so it is said once above the table instead of on every row.
 - **Ducks** cover duck, merganser, coot and "waterfowl" listings, each on its own line.
 - **Feral hog** has no statewide season in the booklet: the page says so, and lists the areas.

@@ -307,7 +307,7 @@ export default function TripMap({
         {onToggleExpand && (
           <ActionIcon
             variant="default"
-            size="md"
+            size={isWide ? 'md' : 44}
             aria-label={expanded ? 'Exit full-screen map' : 'Expand map'}
             data-map-expand
             onClick={onToggleExpand}

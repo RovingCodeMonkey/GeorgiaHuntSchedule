@@ -20,14 +20,14 @@ import {
   IconDotsVertical,
   IconInfoCircle,
   IconMoon,
+  IconSearch,
   IconShare,
   IconSparkles,
   IconSun,
 } from '@tabler/icons-react';
-import { Link } from '@tanstack/react-router';
 import { lazy, Suspense, type JSX } from 'react';
 import { useAllFilterOptions } from '../../api/queries';
-import { SEASONS_LINK } from '../../app/addresses';
+import { SEARCH_LINK, SEASONS_LINK } from '../../app/addresses';
 import { ACCENT_IDS, ACCENTS, accentSwatch, PAGE_BACKGROUND } from '../../app/themes';
 import { shareableUrl } from '../../search/share';
 import { useMe } from '../../auth/session';
@@ -55,6 +55,20 @@ const SHARE_LABELS: Readonly<Record<Exclude<ShareKind, false>, string>> = {
   page: 'Share this page',
 };
 
+/**
+ * Offered while the site takes assistants. Its own component, drawn with the open menu: every page has this menu, and one
+ * that needs no filter options (sign-in, account, trips) shouldn't fetch them for a closed one.
+ */
+function AssistantItem(): JSX.Element | null {
+  const assistantUrl = useAllFilterOptions().data?.assistantUrl ?? null;
+  if (assistantUrl === null) return null;
+  return (
+    <MenuItemLink to="/ai-assistant" leftSection={<IconSparkles size={16} />} closeMenuOnClick>
+      Plan with an AI assistant
+    </MenuItemLink>
+  );
+}
+
 /** Header ⋮ menu: share the current search or page, and appearance (light/dark/system, accent colour). */
 export function SettingsMenu({ share: shareKind = 'search' }: { readonly share?: ShareKind }): JSX.Element {
   const clipboard = useClipboard({ timeout: 2000 });
@@ -65,7 +79,6 @@ export function SettingsMenu({ share: shareKind = 'search' }: { readonly share?:
   const shareWithLocation = useUiStore((s) => s.shareWithLocation);
   const userLocation = useUiStore((s) => s.userLocation);
   const staff = useMe().data?.user?.staff === true;
-  const assistantUrl = useAllFilterOptions().data?.assistantUrl ?? null;
   const name = shareKind ? 'Share and settings' : 'Settings';
 
   const share = (): void => {
@@ -101,14 +114,15 @@ export function SettingsMenu({ share: shareKind = 'search' }: { readonly share?:
             <Menu.Divider />
           </>
         )}
+        {shareKind !== 'search' && (
+          <MenuItemLink {...SEARCH_LINK} leftSection={<IconSearch size={16} />} closeMenuOnClick>
+            Hunt search
+          </MenuItemLink>
+        )}
         <MenuItemLink {...SEASONS_LINK} leftSection={<IconCalendarEvent size={16} />} closeMenuOnClick>
           Seasons
         </MenuItemLink>
-        {assistantUrl !== null && (
-          <Menu.Item component={Link} to="/ai-assistant" leftSection={<IconSparkles size={16} />} closeMenuOnClick>
-            Plan with an AI assistant
-          </Menu.Item>
-        )}
+        <AssistantItem />
         <MenuItemLink to="/about" leftSection={<IconInfoCircle size={16} />} closeMenuOnClick>
           About, privacy and terms
         </MenuItemLink>

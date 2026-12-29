@@ -5,6 +5,8 @@ Public, lazy-loaded guide for connecting an AI assistant to `/mcp` and building 
 
 - **Layout:** single column on phones (`1 → 2 → 3 → 4 → If something goes wrong → footer`), two columns on desktop
   (`1fr 1.6fr`: Connect, FAQ and footer on the left; prompt builder, follow-ups and Check/Save on the right).
+- **No answer from the site:** "Could not load this guide" with **Try again**, or that there is no signal. Only a site whose
+  assistants are off shows the spreadsheet way alone.
 - **1. Connect it once:** segmented tabs for **Claude** (default; nothing remembered), **ChatGPT**, and **Other**.
   - **Claude:** three computer-first steps, **Add to Claude** (pre-filled connector install link), and plan footnote.
   - **ChatGPT / Other:** endpoint URL with **Copy** (and selection + alert fallback on failure) and a link back to
@@ -13,8 +15,8 @@ Public, lazy-loaded guide for connecting an AI assistant to `/mcp` and building 
   land**), Animal (**Deer** / **Turkey**), Days (**Weekends** / **Any day** / **Set dates**), Distance (**Anywhere** /
   **60 miles** / **120 miles** + town input kept strictly in page state), numbered priority chips in tapped order
   (**Peak rut** and **Success rate** hidden for Turkey), quota/rules checkboxes, live prompt preview (`aria-live`),
-  **Copy prompt**, and **Copy and open Claude** (copies prompt and opens an empty Claude chat without putting the
-  prompt or town in the URL).
+  **Copy prompt**, and **Copy and open Claude** (a link that copies the prompt and opens an empty Claude chat without
+  putting the prompt or town in the URL).
   - Signed in with unbooked free days on the Availability tab, **Set dates** starts pre-filled with them (never in the
     URL).
 - **3. Then make it yours:** four follow-up prompts with individual **Copy** buttons; the example date is computed from

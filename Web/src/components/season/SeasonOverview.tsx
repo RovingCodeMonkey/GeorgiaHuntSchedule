@@ -14,10 +14,11 @@ import {
   IconExternalLink,
   IconListDetails,
   IconMap2,
+  IconPaw,
 } from '@tabler/icons-react';
 import dayjs from 'dayjs';
 import type { JSX, ReactNode } from 'react';
-import { HARVEST_LINK, SEARCH_LINK, STATE_NAME } from '../../app/addresses';
+import { HARVEST_LINK, SEARCH_LINK, SEASONS_LINK, STATE_NAME } from '../../app/addresses';
 import type { SeasonOverviewDto, SeasonOverviewRowDto } from '../../api/client';
 import { useAllFilterOptions, useSeasonOverview } from '../../api/queries';
 import { isPausedWithoutData } from '../../api/queryState';
@@ -32,6 +33,7 @@ import { countUse } from '../../stats/count';
 import { AnchorLink } from '../AnchorLink';
 import { ButtonLink } from '../ButtonLink';
 import { ANIMAL_ICONS } from '../icons/AnimalIcons';
+import { OfficialNote } from '../OfficialNote';
 import { OfflineUnavailableState } from '../OfflineUnavailableState';
 import { QueryErrorAlert } from '../QueryErrorAlert';
 import classes from './Overview.module.css';
@@ -95,6 +97,9 @@ export function SeasonFront({
           >
             Calendar
           </ButtonLink>
+          <ButtonLink {...SEASONS_LINK} variant="default" leftSection={<IconPaw size={16} />}>
+            Seasons by animal
+          </ButtonLink>
           <ButtonLink {...HARVEST_LINK} variant="default" leftSection={<IconChartBar size={16} />}>
             Harvest results
           </ButtonLink>
@@ -124,6 +129,7 @@ export function SeasonFront({
             </Anchor>
           </Text>
         )}
+        {phase === 'before' && <OfficialNote />}
       </Stack>
     </Stack>
   );

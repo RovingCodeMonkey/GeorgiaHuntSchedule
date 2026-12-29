@@ -1,8 +1,10 @@
 import { phoneWords, tripMoment } from '@ga-hunts/api/trip-events';
 import { MAX_TAG, MAX_VEHICLE } from '@ga-hunts/api/trips';
 import { Button, CloseButton, Group, SimpleGrid, Stack, Switch, Text, TextInput } from '@mantine/core';
+import { useQueryClient } from '@tanstack/react-query';
 import { useState, type JSX } from 'react';
 import { api, unwrap } from '../../api/client';
+import { FRIEND_PROFILE_KEY } from '../../friends/useFriends';
 import { usualHomeBy } from '../../trips/core/checkIn';
 import { followerNames } from '../../trips/core/follow';
 import { fromMomentField, toMomentField } from '../../trips/core/late';
@@ -41,8 +43,8 @@ export function OverdueInfo({
     {
       label: 'Ask nearby groups',
       value: trip.allow_nearby_asks
-        ? 'On (only with 2+ members going, 3h+ overdue)'
-        : 'Off (turn on to let your group or the site ask opted-in hunters nearby)',
+        ? 'On: hunters nearby who agreed to it can be asked if they saw you, once you’re 3 hours overdue'
+        : 'Off: nobody outside the trip is asked about you',
     },
   ];
   return (
@@ -85,6 +87,7 @@ export function OverdueInfoSheet({
   readonly onClose: () => void;
 }): JSX.Element {
   const change = useTripChange(trip.id);
+  const queryClient = useQueryClient();
   const { touch } = useTouch();
   /** The time can't change while the site asks about one, but how to be reached can: that is when the others need it. */
   const asking = trip.question !== null;
@@ -115,12 +118,15 @@ export function OverdueInfoSheet({
               phone: phone.trim(),
               vehicle: vehicle.trim(),
               tag: tag.trim(),
-              allow_nearby_asks: allowNearbyAsks,
+              // Only when switched here: this trip can have been loaded before it was changed on Account.
+              ...(allowNearbyAsks === trip.allow_nearby_asks ? {} : { allow_nearby_asks: allowNearbyAsks }),
             },
           }),
         ),
       { me: true },
     );
+    // Account has the same switch: it asks the site again, also when only the answer to this was lost.
+    queryClient.removeQueries({ queryKey: FRIEND_PROFILE_KEY });
     setSaving(false);
     if (done !== undefined) onClose();
   };
@@ -199,8 +205,8 @@ export function OverdueInfoSheet({
           />
         </SimpleGrid>
         <Switch
-          label="Let my group ask opted-in hunters nearby if I’m 3 hours overdue"
-          description="Off by default. Requires at least 2 confirmed members on the trip and a saved check-in location from your own phone. Only shares your first name, general area, and short vehicle description (never last name, phone, full tag, trip name, or coordinates)."
+          label="Let others ask nearby groups if I’m overdue"
+          description="Off by default. Once you’re 3 hours overdue, your group or someone following from home can ask hunters nearby who agreed to it; after a day the site asks by itself. It needs at least 2 people going and a check-in with the place saved from your own phone. Only shares your first name, general area, and short vehicle description (never last name, phone, full tag, trip name, or coordinates)."
           checked={allowNearbyAsks}
           onChange={(e) => {
             setAllowNearbyAsks(e.currentTarget.checked);

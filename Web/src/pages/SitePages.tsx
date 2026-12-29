@@ -1,10 +1,10 @@
-import { sitePage, type SitePagePath, type SiteText } from '@ga-hunts/api/site-pages';
+import { otherSitePages, sitePage, type SitePagePath, type SiteText } from '@ga-hunts/api/site-pages';
 import { ABOUT_PATH, PRIVACY_PATH, TERMS_PATH } from '@ga-hunts/api/addresses';
-import { Anchor, Container, List, Skeleton, Stack, Text, Title } from '@mantine/core';
+import { Anchor, Container, Group, List, Skeleton, Stack, Text, Title } from '@mantine/core';
 import { Fragment, useId, type JSX, type ReactNode } from 'react';
 import { useAllFilterOptions } from '../api/queries';
 import { isPausedWithoutData } from '../api/queryState';
-import { STATE_NAME } from '../app/addresses';
+import { SEARCH_LINK, STATE_NAME } from '../app/addresses';
 import { AnchorLink } from '../components/AnchorLink';
 import { BackShell } from '../components/layout/BackShell';
 import layout from '../components/layout/layout.module.css';
@@ -63,6 +63,16 @@ function SitePageView({ path }: { readonly path: SitePagePath }): JSX.Element {
                   )}
                 </Section>
               ))}
+              <Group gap="md" component="nav" aria-label="More about this site">
+                {otherSitePages(path).map((other) => (
+                  <AnchorLink key={other.path} to={other.path} underline="always">
+                    {other.label}
+                  </AnchorLink>
+                ))}
+                <AnchorLink {...SEARCH_LINK} underline="always">
+                  {STATE_NAME} hunting seasons
+                </AnchorLink>
+              </Group>
             </Stack>
           ) : isPausedWithoutData(options) ? (
             <OfflineUnavailableState onRetry={retry} />

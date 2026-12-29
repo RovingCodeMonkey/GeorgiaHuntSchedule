@@ -30,6 +30,7 @@ import { AnchorLink } from '../../components/AnchorLink';
 import { EmptyState } from '../../components/EmptyState';
 import { BackShell } from '../../components/layout/BackShell';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
+import { useTouch } from '../../trips/useTouch';
 
 const route = getRouteApi('/signed-in/trips/seen/$askId');
 
@@ -41,6 +42,12 @@ export function SeenPage(): JSX.Element {
   const [ask, setAsk] = useState<NearbyAskViewDto | null>(null);
   const [error, setError] = useState<string | null>(validId ? null : 'This request could not be found.');
   const [loading, setLoading] = useState(validId);
+  /** It didn't come (no signal, the site down), so asking again can help. */
+  const [canRetry, setCanRetry] = useState(false);
+  /** Goes up with each "Try again". */
+  const [attempt, setAttempt] = useState(0);
+  const { touch } = useTouch();
+  const radio = { body: { alignItems: 'center' }, label: { ...touch, display: 'flex', alignItems: 'center' } };
   const [saw, setSaw] = useState<NearbySaw>('person');
   const [placeWords, setPlaceWords] = useState('');
   const [note, setNote] = useState('');
@@ -60,11 +67,9 @@ export function SeenPage(): JSX.Element {
       })
       .catch((err: unknown) => {
         if (!active) return;
-        setError(
-          err instanceof ApiError && err.status === 404
-            ? 'This request could not be found.'
-            : 'Could not load this request.',
-        );
+        const missing = err instanceof ApiError && err.status === 404;
+        setError(missing ? 'This request could not be found.' : 'Could not load this request.');
+        setCanRetry(!missing);
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -72,7 +77,7 @@ export function SeenPage(): JSX.Element {
     return () => {
       active = false;
     };
-  }, [id, validId]);
+  }, [id, validId, attempt]);
 
   const submitAnswer = async (): Promise<void> => {
     if (!ask) return;
@@ -156,7 +161,22 @@ export function SeenPage(): JSX.Element {
           <Box p="md">
             <EmptyState
               title={error ?? 'This request could not be found.'}
-              action={<AnchorLink to="/trips">Your trips</AnchorLink>}
+              action={
+                canRetry ? (
+                  <Button
+                    style={touch}
+                    onClick={() => {
+                      setError(null);
+                      setLoading(true);
+                      setAttempt((n) => n + 1);
+                    }}
+                  >
+                    Try again
+                  </Button>
+                ) : (
+                  <AnchorLink to="/trips">Your trips</AnchorLink>
+                )
+              }
             />
           </Box>
         }
@@ -230,10 +250,10 @@ export function SeenPage(): JSX.Element {
                       }
                     }}
                   >
-                    <Stack gap="xs" mt="xs">
-                      <Radio value="person" label={`I saw ${ask.first_name}`} />
-                      <Radio value="vehicle" label="I saw their vehicle" />
-                      <Radio value="neither" label="I haven’t seen them" />
+                    <Stack gap={touch ? 0 : 'xs'} mt="xs">
+                      <Radio value="person" label={`I saw ${ask.first_name}`} styles={radio} />
+                      <Radio value="vehicle" label="I saw their vehicle" styles={radio} />
+                      <Radio value="neither" label="I haven’t seen them" styles={radio} />
                     </Stack>
                   </Radio.Group>
                   {saw !== 'neither' && (
@@ -243,6 +263,7 @@ export function SeenPage(): JSX.Element {
                         placeholder="Gate 4, north trailhead, etc."
                         maxLength={MAX_SIGHTING_PLACE}
                         value={placeWords}
+                        {...(touch && { styles: { input: touch } })}
                         onChange={(e) => {
                           setPlaceWords(e.currentTarget.value);
                         }}
@@ -259,7 +280,7 @@ export function SeenPage(): JSX.Element {
                       />
                     </>
                   )}
-                  <Button loading={submitting} onClick={() => void submitAnswer()}>
+                  <Button style={touch} loading={submitting} onClick={() => void submitAnswer()}>
                     Send answer
                   </Button>
                 </Stack>
@@ -284,6 +305,7 @@ export function SeenPage(): JSX.Element {
                   variant="subtle"
                   color="gray"
                   size="xs"
+                  style={touch}
                   leftSection={<IconFlag size={14} />}
                   onClick={() => {
                     setReportOpen(true);
@@ -320,6 +342,7 @@ export function SeenPage(): JSX.Element {
               <Group justify="flex-end">
                 <Button
                   variant="default"
+                  style={touch}
                   onClick={() => {
                     setReportOpen(false);
                   }}
@@ -328,6 +351,7 @@ export function SeenPage(): JSX.Element {
                 </Button>
                 <Button
                   color="red"
+                  style={touch}
                   disabled={!reportReason.trim()}
                   loading={reporting}
                   onClick={() => void submitReport()}

@@ -15,10 +15,17 @@ import { BagRuleIcon, HuntTagIcon } from '../filters/HuntTagIcon';
  * A hunt's specification tags as small badges. The deer bag rules (Buck Only, Antlerless Only, Antler
  * Restricted, Bonus) come first, filled deep red with their icons, text as the booklet's tag. Specialty
  * tags (Quota, Youth…) carry their icon and colour, the same as the Specialty filter's chips; "Archery
- * Only Area" is violet with a target; the others are plain.
+ * Only Area" is violet with a target; the others are plain. `whole` keeps a table's column wide enough for each of them.
  */
-export function TagBadges({ tags }: { readonly tags: readonly string[] }): JSX.Element | null {
+export function TagBadges({
+  tags,
+  whole = false,
+}: {
+  readonly tags: readonly string[];
+  readonly whole?: boolean;
+}): JSX.Element | null {
   if (tags.length === 0) return null;
+  const width = whole ? { miw: 'max-content' } : {};
   return (
     <Group gap={4}>
       {bagRulesFirst(tags).map((tag) => {
@@ -27,6 +34,7 @@ export function TagBadges({ tags }: { readonly tags: readonly string[] }): JSX.E
           return (
             <Badge
               key={tag}
+              {...width}
               size="xs"
               variant={BAG_RULE_BADGE.variant}
               color={BAG_RULE_BADGE.color}
@@ -40,6 +48,7 @@ export function TagBadges({ tags }: { readonly tags: readonly string[] }): JSX.E
         return (
           <Badge
             key={tag}
+            {...width}
             size="xs"
             variant={chip ? 'light' : 'outline'}
             color={chip?.color ?? 'gray'}

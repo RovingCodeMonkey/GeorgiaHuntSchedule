@@ -1,5 +1,5 @@
 import type { NotificationsResponse } from '@ga-hunts/api/rpc';
-import { Button, Group, Stack, Switch, Text } from '@mantine/core';
+import { Badge, Button, Group, Stack, Switch, Text } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useId, useState, type JSX } from 'react';
@@ -111,13 +111,18 @@ function Offered(): JSX.Element {
               void setCheckIns(event.currentTarget.checked);
             }}
           />
-          <Switch
-            label="Someone overdue"
-            description="Always on while you’re on a trip or following one, by email too."
-            checked
-            disabled
-            readOnly
-          />
+          {/* Not a greyed-out switch, which reads as something to unlock: nobody can turn this one off. */}
+          <Group justify="space-between" align="flex-start" gap="sm" wrap="nowrap">
+            <Stack gap={2} style={{ minWidth: 0 }}>
+              <Text size="sm">Someone overdue</Text>
+              <Text size="xs" c="dimmed">
+                While you’re on a trip or following one, by email too.
+              </Text>
+            </Stack>
+            <Badge variant="light" style={{ flexShrink: 0 }}>
+              Always on
+            </Badge>
+          </Group>
         </Stack>
       )}
       <Text size="sm">To turn off another phone or computer, sign it out under “Where you’re signed in” below.</Text>

@@ -202,7 +202,7 @@ function AllWeek(props: AllHuntsPaneProps): JSX.Element {
   const seasons = useSeasonsInstead(props);
   return (
     <>
-      {legend.length > 0 && <WeaponLegend weapons={legend} />}
+      {legend.length > 0 && <WeaponLegend weapons={legend} period="week" />}
       <Chips {...props} />
       {plans.signedIn && <WeekPlans {...props} from={week.from} to={week.to} />}
       {result.error && (

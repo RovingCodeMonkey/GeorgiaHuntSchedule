@@ -1,5 +1,7 @@
+/* Takes the height its page gives it (all of a phone's screen), so the composer is at the bottom from the first message on. */
 .root {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: var(--mantine-spacing-sm);
 }
@@ -100,6 +102,7 @@
 .composer {
   position: sticky;
   bottom: 0;
+  margin-top: auto;
   z-index: 5;
   background: var(--mantine-color-body);
   border-top: 1px solid var(--mantine-color-default-border);
@@ -250,12 +253,6 @@
   height: 100%;
   object-fit: cover;
   display: block;
-}
-
-.stagedRemove {
-  position: absolute;
-  top: 2px;
-  right: 2px;
 }
 
 .saveBanner {

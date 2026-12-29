@@ -10,7 +10,7 @@ import {
   IconUsers,
 } from '@tabler/icons-react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Link, useLocation, useNavigate } from '@tanstack/react-router';
+import { useLocation, useNavigate } from '@tanstack/react-router';
 import type { JSX } from 'react';
 import { api, unwrap } from '../../api/client';
 import { refreshMe, useMe } from '../../auth/session';
@@ -21,6 +21,7 @@ import { useUiStore } from '../../state/ui';
 import { ActionIconLink } from '../ActionIconLink';
 import { ButtonLink } from '../ButtonLink';
 import { ShowMarksControl } from '../marks/ShowMarks';
+import { MenuItemLink } from '../MenuItemLink';
 import { UserAvatar } from '../UserAvatar';
 
 /** "Account menu (2 friend requests, 1 hunt invite, 1 trip invite, showing going only)". */
@@ -193,29 +194,27 @@ export function AccountMenu(): JSX.Element | null {
           Add my Going hunts to my calendar
         </Menu.Item>
         <Menu.Divider />
-        <Menu.Item
-          component={Link}
+        <MenuItemLink
           to="/trips"
           leftSection={<IconMap2 size={16} />}
           {...(tripInvites > 0 && { rightSection: <WaitingBadge n={tripInvites} /> })}
         >
           Trips
-        </Menu.Item>
-        <Menu.Item
-          component={Link}
+        </MenuItemLink>
+        <MenuItemLink
           to="/friends"
           leftSection={<IconUsers size={16} />}
           {...(requests > 0 && { rightSection: <WaitingBadge n={requests} /> })}
         >
           Friends
-        </Menu.Item>
-        <Menu.Item component={Link} to="/account" leftSection={<IconSettings size={16} />}>
+        </MenuItemLink>
+        <MenuItemLink to="/account" leftSection={<IconSettings size={16} />}>
           Account and security
-        </Menu.Item>
+        </MenuItemLink>
         {user.staff && (
-          <Menu.Item component={Link} to="/admin" leftSection={<IconShieldLock size={16} />}>
+          <MenuItemLink to="/admin" leftSection={<IconShieldLock size={16} />}>
             Admin area
-          </Menu.Item>
+          </MenuItemLink>
         )}
         <Menu.Divider />
         <Menu.Item leftSection={<IconLogout size={16} />} onClick={() => void signOut()}>

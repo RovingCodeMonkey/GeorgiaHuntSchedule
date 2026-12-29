@@ -1,6 +1,4 @@
-import { MantineProvider } from '@mantine/core';
-import { onlineManager, QueryClientProvider } from '@tanstack/react-query';
-import { createMemoryHistory, createRootRoute, createRouter, RouterProvider } from '@tanstack/react-router';
+import { onlineManager } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -201,11 +199,38 @@ describe('route guards', () => {
   });
 
   it('has no registration page while accounts are invite-only', async () => {
-    const router = renderAt('/register');
+    const router = renderAt('/register?redirect=%2Ftrips');
     await waitFor(() => {
       expect(router.state.location.pathname).toBe('/login');
     });
+    expect(router.state.location.search).toEqual({ redirect: '/trips' });
+    await screen.findByRole('heading', { name: 'Sign in' });
     expect(screen.queryByText('Create an account')).not.toBeInTheDocument();
+  });
+
+  it('keeps the header while the account page loads, so a menu opened early stays open', async () => {
+    const user = meUser({ role: 'user', staff: false });
+    let load = (): void => undefined;
+    const loaded = new Promise<void>((resolve) => {
+      load = resolve;
+    });
+    server.use(
+      meHandler({ config: INVITE_CONFIG, user }),
+      http.get('*/api/auth/list-accounts', async () => {
+        await loaded;
+        return HttpResponse.json([]);
+      }),
+      ...accountHandlers(user),
+    );
+    renderAt('/account');
+    await userEvent.click(await screen.findByRole('button', { name: /^Account menu/ }));
+    expect(screen.queryByRole('heading', { name: 'Account and security' })).not.toBeInTheDocument();
+    load();
+    await screen.findByRole('heading', { name: 'Account and security', hidden: true });
+    expect(screen.getByRole('button', { name: /^Account menu/, hidden: true })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
   });
 });
 
@@ -378,7 +403,6 @@ describe('additional auth and account query error states', () => {
   });
 
   it('shows a retry alert on RegisterPage when /api/me fails', async () => {
-    const { RegisterPage } = await import('../../src/pages/auth/RegisterPage');
     const user = userEvent.setup();
     let failMe = true;
     server.use(
@@ -391,17 +415,7 @@ describe('additional auth and account query error states', () => {
       }),
     );
 
-    const router = createRouter({
-      routeTree: createRootRoute({ component: RegisterPage }),
-      history: createMemoryHistory({ initialEntries: ['/'] }),
-    });
-    render(
-      <QueryClientProvider client={createQueryClient({ retry: false })}>
-        <MantineProvider>
-          <RouterProvider router={router} />
-        </MantineProvider>
-      </QueryClientProvider>,
-    );
+    renderAt('/register');
 
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent('Could not check sign-in status');

@@ -1,21 +1,20 @@
-import { Badge, Button, Card, Group, Skeleton, Stack, Text } from '@mantine/core';
+import { Button, Card, Group, Skeleton, Stack, Text } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { IconMapPin } from '@tabler/icons-react';
 import { lazy, Suspense, useId, type JSX } from 'react';
 import type { AreaCardDto, AreaLineDto } from '../../api/client';
 import { areaPageLink } from '../../app/addresses';
-import { typeBadgeProps } from '../../map/typeBadge';
 import { noticePlaceOf } from '../../notices/notices';
 import { lineDays, lineNames } from '../../search/areas';
 import { countLabel, milesLabel } from '../../search/format';
 import type { ApiSearchBody } from '../../search/request';
 import type { DateWindow } from '../../search/when';
-import { AnchorLink } from '../AnchorLink';
 import { ButtonLink } from '../ButtonLink';
 import { ANIMAL_ICONS } from '../icons/AnimalIcons';
 import { NoticeBadges } from '../notices/NoticeBadges';
 import { LastSeasonBadge } from '../season/LastSeason';
 import { isPlainCardClick } from './cardClick';
+import { CardTop } from './CardTop';
 import { LandChangeBadge } from './LandChangeBadge';
 import { MapLinks } from './MapLinks';
 import { useMapPreview } from './useMapPreview';
@@ -69,25 +68,16 @@ export function AreaCard({
       }
     >
       <Stack gap={6}>
-        <Group justify="space-between" align="flex-start" wrap="nowrap" gap="xs">
-          {page ? (
-            <AnchorLink {...page} fw={600} size="sm" lh={1.3}>
-              {area.name}
-            </AnchorLink>
-          ) : (
-            <Text fw={600} size="sm" lh={1.3}>
-              {area.name}
-            </Text>
-          )}
-          <Group gap={4} justify="flex-end" style={{ flex: '0 1 auto' }} maw="65%">
-            {lastSeason && <LastSeasonBadge />}
-            <LandChangeBadge change={area.land_change} />
-            <NoticeBadges notices={area.notices} place={noticePlaceOf(area.location_type)} />
-            <Badge size="sm" {...typeBadgeProps(area.location_type)}>
-              {area.location_type}
-            </Badge>
-          </Group>
-        </Group>
+        <CardTop
+          name={area.name}
+          landId={area.public_land_id}
+          season={area.season_start_year}
+          type={area.location_type}
+        >
+          {lastSeason && <LastSeasonBadge />}
+          <LandChangeBadge change={area.land_change} />
+          <NoticeBadges notices={area.notices} place={noticePlaceOf(area.location_type)} />
+        </CardTop>
         {distance && (
           <Group gap={4}>
             <IconMapPin size={15} aria-hidden />
@@ -99,7 +89,8 @@ export function AreaCard({
         {area.lines.map((line) => (
           <Line key={line.key} line={line} firstDay={searchDates.start} />
         ))}
-        <Group gap="xs" wrap="wrap">
+        {/* The buttons bring space of their own. "Area page" goes where the name does: said in words, and easier to tap. */}
+        <Group gap={4} wrap="wrap">
           <Button
             variant="subtle"
             size="compact-sm"

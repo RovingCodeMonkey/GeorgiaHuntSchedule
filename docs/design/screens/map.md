@@ -3,7 +3,7 @@
 Part of the [design brief](../../../DESIGN.md), which holds the product, the design system and the rules a design must keep.
 
 - **Base maps:** Streets / Topo / Satellite switch.
-- Areas drawn as their outlines (a light fill and an edge, coloured by location type), with a collapsible legend (collapsed by default on phones, expanded on desktop) that adds
+- Areas drawn as their outlines (a light fill and an edge, coloured by location type), with a collapsible legend (closed until its **Legend** button is pressed, so it hides none of the state) that adds
   "Area boundary" when any is drawn. Maps also provide **"Locate me"** and **"Fit results"** controls. Zoomed out, clustered points sit on top of the outlines; past the cluster zoom, an
   area with an outline shows only its outline. Areas without a published outline stay points, and so do sub-area tracts
   whose only outline is their parent WMA's whole shape (their point lies inside it). Hovering an outline thickens its

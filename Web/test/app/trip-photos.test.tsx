@@ -1,6 +1,6 @@
 import type { TripDto, TripEventDto } from '@ga-hunts/api/rpc';
 import { notifications } from '@mantine/notifications';
-import { act, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
@@ -87,6 +87,61 @@ describe('Messages tab photos', () => {
       'href',
       '/api/trips/5/photos/102?download=1',
     );
+  });
+
+  it('goes from photo to photo, and offers to try again when one doesn’t load', async () => {
+    const user = userEvent.setup();
+    const shot = (id: number, alt: string): TripEventDto =>
+      logLine(id, alt, {
+        kind: 'message',
+        about: DALE,
+        by: DALE,
+        photos: [{ id: 100 + id, width: 1200, height: 800, alt, ready: true }],
+      });
+    openMessages(samTrip({ people: [person(SAM, { role: 'maker' }), person(DALE)] }), () => [
+      shot(1, 'Camp sunrise'),
+      shot(2, 'Deer trail'),
+    ]);
+    const [first] = await screen.findAllByRole('button', { name: 'Open Dale Hughes’s photo' });
+    if (!first) throw new Error('No photo');
+    await user.click(first);
+    const dialog = within(await screen.findByRole('dialog', { name: 'Photo from Dale Hughes' }));
+    expect(dialog.getByText('1 of 2')).toBeInTheDocument();
+    expect(dialog.getByRole('button', { name: 'Photo before' })).toHaveAttribute('aria-disabled', 'true');
+    expect(dialog.getByRole('status', { name: 'Loading the photo' })).toBeInTheDocument();
+    fireEvent.load(dialog.getByRole('img', { name: 'Camp sunrise' }));
+    expect(dialog.queryByRole('status', { name: 'Loading the photo' })).not.toBeInTheDocument();
+
+    await user.click(dialog.getByRole('button', { name: 'Photo after' }));
+    expect(dialog.getByText('2 of 2')).toBeInTheDocument();
+    fireEvent.error(dialog.getByRole('img', { name: 'Deer trail' }));
+    expect(dialog.getByRole('alert')).toHaveTextContent('The photo didn’t load.');
+    await user.click(dialog.getByRole('button', { name: 'Try again' }));
+    expect(dialog.getByRole('img', { name: 'Deer trail' })).toBeInTheDocument();
+
+    await user.keyboard('{ArrowLeft}');
+    expect(dialog.getByRole('img', { name: 'Camp sunrise' })).toBeInTheDocument();
+  });
+
+  it('offers to try again when the photos to save can’t be listed', async () => {
+    let answers = false;
+    openMessages(samTrip({ ended_at: '2026-12-30T20:00:00.000Z', photo_count: 1 }));
+    server.use(
+      http.get('*/api/trips/:id/photos', () =>
+        answers
+          ? HttpResponse.json({ photos: [] })
+          : HttpResponse.json({ error: { code: 'INTERNAL', message: 'Boom' } }, { status: 500 }),
+      ),
+    );
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'Save photos' }));
+    const dialog = within(await screen.findByRole('dialog'));
+    const again = await dialog.findByRole('button', { name: 'Try again' });
+    answers = true;
+    await user.click(again);
+    await waitFor(() => {
+      expect(dialog.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument();
+    });
   });
 
   it('shows the Save photos banner when a trip has ended and has photos', async () => {

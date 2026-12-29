@@ -128,7 +128,7 @@ test('map shows the matching locations', async ({ page }) => {
   await page.goto('/hunt/georgia?view=map&when=any&animal=%5B%22Bear%22%5D');
   const canvas = page.locator('canvas.maplibregl-canvas');
   await expect(canvas).toBeVisible({ timeout: 30_000 }); // lazy map chunk + WebGL start-up
-  if (isPhone(page)) await page.getByRole('button', { name: 'Legend' }).click();
+  await page.getByRole('button', { name: 'Legend' }).click();
   await expect(page.getByLabel('Map legend')).toContainText('WMA');
   // The map reports how many markers/clusters it drew once idle: the points really render.
   await expect(page.locator('[data-rendered-points]')).not.toHaveAttribute('data-rendered-points', '0');
@@ -542,6 +542,13 @@ test('map controls and overlays do not overlap on phone statewide or 1200 px des
   const basemap = await page.getByRole('radiogroup', { name: 'Base map' }).boundingBox();
   const fit = await page.getByRole('button', { name: 'Fit results' }).boundingBox();
   const locate = await page.getByRole('button', { name: 'Locate me' }).boundingBox();
+  // The cards fit their column: nothing is cut off at its edge (UX review, December 2026).
+  const cards = page.locator('.mantine-Card-root');
+  await expect(cards.first()).toBeVisible();
+  const cutOff = await cards.evaluateAll((all) => all.filter((c) => c.scrollWidth > c.clientWidth + 1).length);
+  expect(cutOff).toBe(0);
+  // Closed until asked for; it must keep clear of the rest when open too.
+  await page.getByRole('button', { name: 'Legend' }).click();
   const legend = await page.getByLabel('Map legend').boundingBox();
   expect(basemap).not.toBeNull();
   expect(fit).not.toBeNull();

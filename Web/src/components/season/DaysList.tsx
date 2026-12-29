@@ -29,7 +29,7 @@ export function DaysList({
           <Text size="sm" style={{ whiteSpace: 'nowrap' }}>
             {from !== null && to !== null ? daysLabel(from, to) : undated}
           </Text>
-          <TagBadges tags={rules} />
+          <TagBadges tags={rules} whole />
           {varies && (
             <Text size="xs" c="dimmed">
               {differ}

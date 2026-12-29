@@ -61,6 +61,8 @@ describe('saved search', () => {
   it('restores only on an address without filters of its own', () => {
     expect(hasFilterParams({})).toBe(false);
     expect(hasFilterParams({ view: 'map' })).toBe(false);
+    // The link that confirms an email.
+    expect(hasFilterParams({ notice: 'verified', error: 'TOKEN_EXPIRED' })).toBe(false);
     expect(hasFilterParams({ animal: [] })).toBe(false);
     expect(hasFilterParams({ animal: ['Turkey'] })).toBe(true);
     expect(hasFilterParams({ season: 2025 })).toBe(true);

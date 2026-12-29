@@ -12,6 +12,18 @@
   z-index: 2;
 }
 
+/* Zoom buttons a finger can hit, where the map is small and there is no mouse wheel. */
+@media (max-width: 61.99em) {
+  .root :global(.maplibregl-ctrl-group button) {
+    width: 44px;
+    height: 44px;
+  }
+
+  .topLeft {
+    right: 64px;
+  }
+}
+
 /* A pin is a button big enough to tap, whatever it draws. */
 .pinButton {
   position: relative;

@@ -17,15 +17,20 @@ const hasGeolocation = (): boolean => typeof navigator !== 'undefined' && 'geolo
 
 /**
  * Device location via the browser. Browsers only allow it on HTTPS or localhost.
- * `locate()` is user-initiated (it may show a permission prompt).
+ * `locate()` is user-initiated (it may show a permission prompt). `onFailed` hears why it didn't work even when the
+ * page that asked is gone by then, so its button can lead elsewhere; keep it the same function between renders.
  */
-export function useGeolocation(): { status: GeoStatus; locate: () => void } {
+export function useGeolocation(onFailed?: (message: string) => void): { status: GeoStatus; locate: () => void } {
   const setUserLocation = useUiStore((s) => s.setUserLocation);
   const [status, setStatus] = useState<GeoStatus>(() => (hasGeolocation() ? 'idle' : 'unsupported'));
 
   const locate = useCallback(() => {
+    const fail = (reason: 'denied' | 'timeout' | 'unavailable' | 'unsupported'): void => {
+      setStatus(reason);
+      onFailed?.(GEO_MESSAGES[reason] ?? '');
+    };
     if (!hasGeolocation()) {
-      setStatus('unsupported');
+      fail('unsupported');
       return;
     }
     setStatus('locating');
@@ -40,13 +45,13 @@ export function useGeolocation(): { status: GeoStatus; locate: () => void } {
         setStatus('located');
       },
       (error) => {
-        setStatus(
+        fail(
           error.code === error.PERMISSION_DENIED ? 'denied' : error.code === error.TIMEOUT ? 'timeout' : 'unavailable',
         );
       },
       { enableHighAccuracy: false, timeout: 15_000, maximumAge: 5 * 60_000 },
     );
-  }, [setUserLocation]);
+  }, [setUserLocation, onFailed]);
 
   return { status, locate };
 }

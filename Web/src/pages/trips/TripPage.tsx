@@ -43,7 +43,6 @@ import layout from '../../components/layout/layout.module.css';
 import { useBreakpoints } from '../../components/layout/useBreakpoints';
 import { QueryErrorAlert } from '../../components/QueryErrorAlert';
 import CheckInSheet from '../../components/trips/CheckInSheet';
-import { MessagesTab } from '../../components/trips/MessagesTab';
 import { Faces } from '../../components/trips/Faces';
 import { FollowedTrip } from '../../components/trips/FollowedTrip';
 import { FollowersSheet } from '../../components/trips/Followers';
@@ -94,6 +93,7 @@ import { TripInvitePage } from './TripInvitePage';
 
 const TripMap = lazy(() => import('../../components/trips/TripMap'));
 const PinPlacer = lazy(() => import('../../components/trips/PinPlacer'));
+const MessagesTab = lazy(async () => ({ default: (await import('../../components/trips/MessagesTab')).MessagesTab }));
 
 const route = getRouteApi('/signed-in/trips/$tripId');
 
@@ -574,25 +574,33 @@ function TripLoaded({
     </>
   );
   const messagesBody = (
-    <Stack gap="md">
+    <Stack gap="md" flex={1}>
       {waitingPanel}
-      <MessagesTab
-        trip={trip}
-        waiting={queuedMessages}
-        noSignal={noSignal !== null}
-        live={live}
-        onOpenPlan={() => {
-          setTab('plan');
-        }}
-        savePhotos={saving}
-        onPhotosSaved={() => {
-          setSaving(false);
-          if (save === undefined) return;
-          // Done: a page opened again from this address doesn't ask once more.
-          const search = askedTab ? { tab: askedTab } : {};
-          void navigate({ to: '/trips/$tripId', params: { tripId: String(trip.id) }, search, replace: true });
-        }}
-      />
+      <Suspense
+        fallback={
+          <Center p="md">
+            <Loader role="status" aria-label="Loading messages" />
+          </Center>
+        }
+      >
+        <MessagesTab
+          trip={trip}
+          waiting={queuedMessages}
+          noSignal={noSignal !== null}
+          live={live}
+          onOpenPlan={() => {
+            setTab('plan');
+          }}
+          savePhotos={saving}
+          onPhotosSaved={() => {
+            setSaving(false);
+            if (save === undefined) return;
+            // Done: a page opened again from this address doesn't ask once more.
+            const search = askedTab ? { tab: askedTab } : {};
+            void navigate({ to: '/trips/$tripId', params: { tripId: String(trip.id) }, search, replace: true });
+          }}
+        />
+      </Suspense>
     </Stack>
   );
   const peopleBody = (
@@ -691,7 +699,7 @@ function TripLoaded({
               value={tab}
               onChange={setTab}
               keepMounted={false}
-              {...(on && tab !== 'messages' && { className: classes.overBottomBar })}
+              {...((on || tab === 'messages') && { className: classes.fillScreen })}
             >
               <Tabs.List grow>{tabs}</Tabs.List>
               <Tabs.Panel value="plan">
@@ -703,8 +711,10 @@ function TripLoaded({
                   {planBody}
                 </Stack>
               </Tabs.Panel>
-              <Tabs.Panel value="messages">
-                <Box {...pad}>{messagesBody}</Box>
+              <Tabs.Panel value="messages" className={classes.fillRest}>
+                <Box {...pad} className={`${layout.safeBottom ?? ''} ${classes.fillRest ?? ''}`}>
+                  {messagesBody}
+                </Box>
               </Tabs.Panel>
               <Tabs.Panel value="people">
                 <Box {...pad}>{peopleBody}</Box>

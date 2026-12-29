@@ -1,8 +1,9 @@
 import { ActionIcon, AppShell, Group, Title } from '@mantine/core';
-import { IconArrowLeft } from '@tabler/icons-react';
+import { IconArrowLeft, IconHome } from '@tabler/icons-react';
 import { useCanGoBack, useRouter } from '@tanstack/react-router';
 import type { JSX, ReactNode } from 'react';
 import { SEARCH_LINK } from '../../app/addresses';
+import { ActionIconLink } from '../ActionIconLink';
 import { AccountMenu } from './AccountMenu';
 import layout from './layout.module.css';
 import { OfflineBanner } from './OfflineBanner';
@@ -11,8 +12,8 @@ import { HEADER_HEIGHT } from './sizes';
 import { MAIN_CONTENT_ID, SkipLink } from './SkipLink';
 
 /**
- * A page you reach from somewhere else (an area, a trip): Back, the page's title, its own controls, then the
- * account and settings menus. `fillViewport` lets a split view (map beside the rest) fill the window on desktop.
+ * A page you reach from somewhere else (an area, a trip): Back, the hunt search, the page's title, its own controls, then
+ * the account and settings menus. `fillViewport` lets a split view (map beside the rest) fill the window on desktop.
  */
 export function BackShell({
   title,
@@ -56,6 +57,17 @@ export function BackShell({
             >
               <IconArrowLeft size={22} />
             </ActionIcon>
+            {/* A link opened from a message has nothing to go back to. Beside a page's own controls a phone has no room. */}
+            <ActionIconLink
+              {...SEARCH_LINK}
+              variant="subtle"
+              color="gray"
+              size={44}
+              aria-label="Hunt search"
+              {...(actions !== undefined && { visibleFrom: 'sm' as const })}
+            >
+              <IconHome size={20} />
+            </ActionIconLink>
             <Title order={1} size="h4" lineClamp={1}>
               {title}
             </Title>

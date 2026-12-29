@@ -1,7 +1,7 @@
 import '@mantine/core/styles/Code.layer.css';
 import type { HomeShortcutResponse, NewHomeShortcutResponse } from '@ga-hunts/api/rpc';
 import { tripMoment } from '@ga-hunts/api/trip-events';
-import { Anchor, Button, Code, Group, List, Loader, SegmentedControl, Stack, Text } from '@mantine/core';
+import { Anchor, Button, Code, Group, List, Loader, Modal, SegmentedControl, Stack, Text } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { IconCheck, IconCopy } from '@tabler/icons-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -25,6 +25,8 @@ export function HomeShortcutSection(): JSX.Element {
   const [made, setMade] = useState<NewHomeShortcutResponse | null>(null);
   const [busy, setBusy] = useState<'make' | 'off' | null>(null);
   const [error, setError] = useState<string | null>(null);
+  /** "Make a new key?": the old one stops at once, so a stray tap must not do it. */
+  const [asking, setAsking] = useState(false);
   const query = useQuery({
     queryKey: HOME_SHORTCUT_KEY,
     queryFn: () => unwrap(api.me['home-shortcut'].$get()),
@@ -80,7 +82,14 @@ export function HomeShortcutSection(): JSX.Element {
                 : `Made on ${day.format(new Date(shortcut.created_at))}. Your phone hasn’t used it yet.`}
           </Text>
           <Group gap="xs">
-            <Button variant="default" loading={busy === 'make'} disabled={busy === 'off'} onClick={() => void make()}>
+            <Button
+              variant="default"
+              loading={busy === 'make'}
+              disabled={busy === 'off'}
+              onClick={() => {
+                setAsking(true);
+              }}
+            >
               Make a new key
             </Button>
             <Button
@@ -95,6 +104,39 @@ export function HomeShortcutSection(): JSX.Element {
           <Text size="sm">
             For a new phone, or if someone else saw the key, make a new one. The old one stops working at once.
           </Text>
+          <Modal
+            opened={asking}
+            onClose={() => {
+              setAsking(false);
+            }}
+            title="Make a new key?"
+            centered
+          >
+            <Stack gap="md">
+              <Text size="sm">
+                The key your phone has now stops working at once. Until you put the new one in the phone’s automation,
+                the phone can’t check you in as home safe.
+              </Text>
+              <Group justify="flex-end" gap="xs">
+                <Button
+                  variant="default"
+                  onClick={() => {
+                    setAsking(false);
+                  }}
+                >
+                  Keep the old key
+                </Button>
+                <Button
+                  onClick={() => {
+                    setAsking(false);
+                    void make();
+                  }}
+                >
+                  Replace the key
+                </Button>
+              </Group>
+            </Stack>
+          </Modal>
         </>
       ) : (
         <>

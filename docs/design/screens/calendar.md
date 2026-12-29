@@ -37,7 +37,7 @@ Going hunt; desktop with My free dates).
 ## All hunts, by week
 
 - **Same filters and side** as the other views; only **When** steps aside. Legend under the toolbar: the weapons on
-  screen as swatches with their names, and "‹ › open before or after this week".
+  screen as swatches with their names, and "‹ › open before or after this week" (in the Month view "‹ › go on in the week before or after").
 - **A bar per group, not per hunt:** hunts of one animal and weapon covering the same days this week share a bar, from
   its first day this week to its last, under a heading per animal (its icon and name; animals with most hunts first).
   - **Ends:** a rounded end where the hunts open or close inside the week; a flat end with ‹ or › where they were
