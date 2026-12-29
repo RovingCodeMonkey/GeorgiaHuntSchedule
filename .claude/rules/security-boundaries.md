@@ -34,7 +34,10 @@ prefixes, a flag on the screen, a header to skip on) misses the next case that i
 - **Ending a session** (sign-out, revocation, password change, deleted or suspended account) closes what it opened, through
   the auth library's own events (`AuthService.onSessionEnded`), never a hardcoded list of URL paths.
 - **Sign-out** on a device clears every Cache Storage bucket but the precache, every IndexedDB store of the user's and every
-  query cache holding their data, **always**. Never only when a screen's flag (`tripsOnPhone`) says there is something.
+  query cache holding their data, **always**. Never only when a screen's flag (`tripsOnPhone`) says there is something, and only
+  once the site has ended the sign-in. The browser's own HTTP cache can't be cleared from another device: personal answers are `no-store`.
+- **Sending later:** the browser attaches whoever's sign-in it has by then, so what was kept for a user names them and the server
+  refuses it for anyone else (`requireNamedUser`), with an answer on which the phone keeps it.
 - **Moderated and uploaded records** are written once: overwriting one, or changing a closed, stopped, removed or reported one,
   answers `409`. A retry or a replayed `client_id` changes and sends nothing.
 - **Untrusted files:** don't hand-roll a binary parser without adversarial fixtures (several scans, trailing bytes, huge

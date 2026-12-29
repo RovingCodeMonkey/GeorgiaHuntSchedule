@@ -65,7 +65,7 @@ email addresses, phone numbers, hunting plans and friendships from strangers. To
        the others on the trip only while the user is 3 hours overdue. It is deleted an hour after everyone is home safe;
      - the phone number, vehicle and tag under "If you're overdue" are shown the same way, and the last ones are kept on the account to fill in the next trip;
      - the user's own phone or computer keeps a copy of their trips that are on or near (people, plans, check-ins) and any check-in that waits for a signal, with where the
-       phone was. It goes when they sign out, or a week after the trip. Anyone who can use the unlocked device can read it;
+       phone was. It goes when they sign out, or a week after the trip; a check-in that couldn't be sent, after up to 30 days. Anyone who can use the unlocked device can read it;
      - check-ins, vehicles and times are deleted 90 days after everyone is home safe. A trip where someone never says so keeps them;
      - an email about someone overdue holds their name, last place, vehicle, phone number and county, never coordinates or the tag, and can't
        be turned off while on a trip;

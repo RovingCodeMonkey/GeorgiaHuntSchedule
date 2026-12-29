@@ -133,7 +133,9 @@ Friends join it for the days, hunts and place to sleep that suit them, and each 
   - The map has its borders and pins on a plain ground, where the phone has no pictures of it.
   - In the check-in sheet, where signal is weak: a warning beside the time that it is better to pick one when they can answer.
   - The others read "Sam's phone had no signal until 8:40 PM" under a check-in that came late (Right now, Check-ins, and the page of someone following).
-  - **Sign out** is refused while a check-in waits: "Signing out would lose it."
+  - **Sign out** is refused while a check-in, message or photo waits: "A photo is still waiting for signal. Signing out would lose it." A
+    message or photo that can't go has **Remove**.
+  - When the site doesn't answer a sign-out: "You're still signed in", and nothing on the phone changes.
   - A trip that isn't on the phone: "This trip isn't on your phone", with a link to **Your trips**, which lists those that are.
   - Messages of a trip on the phone show too. Where they aren't there: "This trip's messages aren't on your phone. They show once there is signal."
 - **The sign-in ended** (here or on another device) while a trip is open: "You're signed out" in place of the trip, with **Sign in**, which leads back to it.

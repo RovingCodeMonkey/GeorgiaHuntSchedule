@@ -1,4 +1,5 @@
 /** Photos in a trip's conversation: sent with their words, kept when they can't go, and uploaded from any page. */
+import { TRIP_USER_HEADER } from '@ga-hunts/api/trip-user';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -18,7 +19,7 @@ import {
   meHandler,
   meUser,
 } from '../msw/auth';
-import { DALE, person, SAM, samTrip, tripHandlers, type Sent } from '../msw/trips';
+import { DALE, logLine, person, SAM, samTrip, tripHandlers, type Sent } from '../msw/trips';
 
 vi.mock('../../src/components/trips/TripMap', () => ({ default: () => <div>Trip map</div> }));
 // jsdom draws no pictures.
@@ -31,6 +32,11 @@ const sent: Sent[] = [];
 const puts: string[] = [];
 let refuse = false;
 const server = setupServer();
+/** Whose the messages were said to be. */
+const named: (string | null)[] = [];
+server.events.on('request:start', ({ request }) => {
+  if (request.method === 'POST' && request.url.endsWith('/messages')) named.push(request.headers.get(TRIP_USER_HEADER));
+});
 beforeAll(() => {
   server.listen({ onUnhandledFrame: 'error' });
 });
@@ -70,7 +76,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   server.resetHandlers();
-  for (const list of [sent, puts, made, dropped]) list.length = 0;
+  for (const list of [sent, puts, made, dropped, named]) list.length = 0;
 });
 afterAll(() => {
   server.close();
@@ -109,6 +115,8 @@ describe('a photo with words that the site doesn’t take', () => {
     expect(second).toMatchObject({ text: 'Look at him', photos: [{ width: 800, height: 600 }] });
     expect((second as { client_id: string }).client_id).toBe((first as { client_id: string }).client_id);
     expect(screen.queryByText('Too fast.')).not.toBeInTheDocument();
+    // The site refuses it when someone else is signed in in this browser by now.
+    expect(named).toEqual([SAM.id, SAM.id]);
   });
 });
 
@@ -126,6 +134,31 @@ describe('a photo not sent yet', () => {
 });
 
 describe('a photo still on the phone', () => {
+  it('can be taken back while it can’t go: its user can’t sign out until then', async () => {
+    const event = logLine(41, 'Look at him', {
+      kind: 'message',
+      photos: [{ id: 8, width: 800, height: 600, alt: '', ready: false }],
+    });
+    server.use(
+      http.get('*/api/trips/5/changes', () =>
+        HttpResponse.json({ rev: 3, plan_changed: false, events: [event], removed: [], has_more: false }),
+      ),
+      http.put('*/api/trips/5/photos/8', () => HttpResponse.error()),
+    );
+    const photo = { userId: SAM.id, tripId: 5, photoId: 8, thumb: blob, full: blob, attempts: 0, error: null };
+    await keepPhotoUpload({ ...photo, key: '5/8' });
+    act(() => {
+      useUiStore.setState({ tripsOnPhone: true });
+    });
+    const user = userEvent.setup();
+    renderAt('/trips/5?tab=messages');
+    await user.click(await screen.findByRole('button', { name: 'Remove' }));
+    await waitFor(async () => {
+      expect(await pendingPhotoUploads()).toEqual([]);
+    });
+    expect(screen.queryByRole('button', { name: 'Remove' })).not.toBeInTheDocument();
+  });
+
   it('goes from any page of the site', async () => {
     const waits = {
       key: '5/8',
