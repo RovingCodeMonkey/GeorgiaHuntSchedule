@@ -8,6 +8,9 @@ record" banner saying what it predates.
 
 Plans still to do are in [`docs/plans/`](../plans/README.md).
 
+The table stops at Dec 29, 2026, because every new row made the other open pull requests conflict. **Never add a row:** a newer
+record is found by its file name, title and first paragraph (`git grep "^# " docs/history` lists every title).
+
 | Record                                                                                                                  | What                                                                                                                                                                                                                                                                                                                                                         | Merged                                          |
 | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------- |
 | [Trips, photo uploads and `/mcp`: security hardening](2026-12-trips-mcp-security-hardening.md)                          | Previews that say nothing about someone who can’t be asked about, reports kept for staff, photos cleaned between scans and stored once, limits before sign-in on `/mcp`, live connections that end with their sign-in, and a smaller heap                                                                                                                    |

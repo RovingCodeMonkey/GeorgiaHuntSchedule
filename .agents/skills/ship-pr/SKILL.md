@@ -17,10 +17,11 @@ Never merge, push to `main`, or force-push. The owner reviews and merges.
   [`docs/plans/README.md`](../../../docs/plans/README.md)).
 - If the PR builds a plan, update its `plan` block (`status`, `next`, and `build` and `gemini` for the PR after this one, as
   its build order names them). If it finishes the plan,
-  follow "When a plan's PR merges" in `docs/plans/README.md`, which moves it to `docs/history/`.
+  follow "When a plan's PR merges" in `docs/plans/README.md`, which moves it to `docs/history/`. Never add a row to the table in
+  `docs/history/README.md`.
 - If the PR changes agent-tooling files (`CLAUDE.md`, `GEMINI.md`, `.claude/`, `.agents/`, `.gemini/`, `*-sessions.md`, or
   `scripts/agent-*`), run the dual-agent parity check in `.claude/rules/agent-tooling.md` before pushing.
-- Run `npm run plans` after any change to a `plan` block.
+- Run `npm run plans -- --check` after any change to a `plan` block.
 - **Was the model strong enough?** If the work struggled and a stronger setting would likely have avoided it, the lesson, the change to
   the guide and the raised plans go in this PR
   ([When the choice was wrong](../../../docs/architecture/model-choice.md#when-the-choice-was-wrong)).
@@ -32,9 +33,10 @@ branch still open, the sync command is always `npm run sync -- --onto origin/<br
 `npm run sync` would merge `main` into it.
 
 - It fetches, takes any updates of the remote branch, then rebases an unpushed branch onto `origin/main` or merges `origin/main`
-  into a pushed one (pushes are never forced). Conflicts inside the plans table regenerate by themselves.
-- On any other conflict, keep **both** sides' intent, `git add`, then `git rebase --continue` or `git commit --no-edit`, and run
-  `npm run sync` again until it says the branch is up to date.
+  into a pushed one (pushes are never forced).
+- On a conflict, keep **both** sides' intent, `git add`, then `git rebase --continue` or `git commit --no-edit`, and run
+  `npm run sync` again until it says the branch is up to date. A branch from before Dec 29, 2026 may still hold the table of plans
+  in `docs/plans/README.md`: leave the table out.
 
 ## 3. Check, after syncing
 
