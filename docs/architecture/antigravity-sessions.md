@@ -21,6 +21,9 @@ Pick the tier at the start of the conversation instead of switching mid-thread.
   in parallel so each branch keeps its own checkout, ports, and databases.
 - **Start fresh** after long idle gaps or if the agent gets the same thing wrong twice.
 - **Review separately:** run `/review-checklist` in a **fresh conversation** (not the builder thread) before merging.
+- **Security review:** a `Careful` or `Critical` PR, or one that touches a trust boundary, also gets `/security-review #N` in a
+  fresh conversation before the next PR is stacked on it. On a new trust boundary, run it in Claude Code too: the other AI
+  family sees other mistakes.
 
 ## Context and token hygiene
 

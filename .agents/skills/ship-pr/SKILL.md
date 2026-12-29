@@ -51,6 +51,12 @@ branch still open, the sync command is always `npm run sync -- --onto origin/<br
 - `gh pr create`, with a summary, the reason, how it was verified, links to the plans of any follow-ups, and a line such as
   `Built with: Claude Code, Opus, high (the plan asked for Opus, high). Strong enough: yes.` A "no" links to the lesson. A stacked PR takes
   the branch below as its base (`--base <branch below>`).
+- **Security review block.** When the diff touches a path listed at the top of
+  [the security boundary rules](../../../.claude/rules/security-boundaries.md) (compare with `git diff --name-only origin/<base>...HEAD`),
+  or the PR is `Careful` or `Critical`, put this block high in the PR body, and tell the owner in your reply:
+  `> **Security review required before merge.** Run /security-review #<number> in a fresh session, ideally with the other AI (Claude ↔ Antigravity).`
+  Don't run the review in the session that built the change, and don't stack the next PR until its findings are dealt with. Once
+  it has run, write under the block who reviewed and what became of the findings.
 - Right after `gh pr create`, sync again, because `main` may have moved while the checks ran. If that changed anything, repeat
   step 3, then push. Don't trust GitHub's `mergeable` flag; it lags.
 - When picking up an open PR later, sync first. If its fixes show that the model was too weak, correct the `Built with` line and add the
