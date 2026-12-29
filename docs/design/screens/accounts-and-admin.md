@@ -31,6 +31,7 @@ setting (`SIGNUP_MODE`) can close registration, or have an admin approve each ne
   verified address, never a name it gives itself, with an orange warning for an app on one's own computer. Two choices, neither
   picked: **I review each plan on this site** (ends linking and shares nothing) or **I approve plans in the chat**, which lists what
   the assistant can and cannot do. **Continue**.
+  - It is asked every time, also for an assistant that is linked already: the one asking can be someone else's on this computer.
   - It says whose account it is, as someone else may have signed in on this computer: "This links it to **Sam Carter**’s account
     (sam@example.org)."
   - A link that lacks its signed part, or a request that ran out, shows no name and no choices: "This link is incomplete, so there is
