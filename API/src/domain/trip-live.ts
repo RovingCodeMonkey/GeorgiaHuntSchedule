@@ -26,6 +26,8 @@ export const WS_MAX_TOTAL = 2_000;
 /** Everything one connection sends, sense or not. A busy page sends about 85: beats, typing, seen and 30 messages. */
 export const WS_MAX_FRAMES_PER_MIN = 120;
 export const WS_MAX_BUFFERED_BYTES = 256 * 1024;
+/** How long the other side has to answer a goodbye before the socket is cut. */
+export const WS_GOODBYE_MS = 2_000;
 
 export const WS_CLOSE = {
   restart: 1012,

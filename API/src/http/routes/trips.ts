@@ -2,7 +2,13 @@ import { upgradeWebSocket } from '@hono/node-server';
 import { zValidator } from '@hono/zod-validator';
 import { Hono, type Context, type MiddlewareHandler, type TypedResponse } from 'hono';
 import { z } from 'zod';
-import { NotFoundError, RateLimitedError, StaleChangeError, ValidationError } from '../../domain/errors.js';
+import {
+  AlreadyUploadedError,
+  NotFoundError,
+  RateLimitedError,
+  StaleChangeError,
+  ValidationError,
+} from '../../domain/errors.js';
 import { linkKeys } from '../../domain/link-keys.js';
 import type { DayRange } from '../../domain/mark-days.js';
 import {
@@ -762,13 +768,15 @@ export const tripRoutes = new Hono<AppEnv>()
         } finally {
           await sanitized.cleanup();
         }
-        const done = await stores.trips.completePhotoUpload(tripId, photoId, userId, size, sanitized.bytes);
-        if (!done) {
-          // The message went while the picture was on its way. Never reached for a picture others can see.
-          await photoStore.deleteObject(objectKey).catch(() => undefined);
-          throw new NotFoundError('No such photo');
+        try {
+          const done = await stores.trips.completePhotoUpload(tripId, photoId, userId, size, sanitized.bytes);
+          if (!done) throw new NotFoundError('No such photo');
+          return done;
+        } catch (error) {
+          // The message went or was reported while the picture was on its way. One that others can see already stays.
+          if (!(error instanceof AlreadyUploadedError)) await photoStore.deleteObject(objectKey).catch(() => undefined);
+          throw error;
         }
-        return done;
       });
       if (size === 'full') c.var.deps.tripLive?.broadcastMessage(tripId, completed.event);
       const p = completed.photo;

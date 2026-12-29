@@ -9,6 +9,7 @@ import {
   ClientLiveFrameSchema,
   WS_BEAT_MS,
   WS_CLOSE,
+  WS_GOODBYE_MS,
   WS_MAX_BUFFERED_BYTES,
   WS_MAX_FRAMES_PER_MIN,
   WS_MAX_PER_USER,
@@ -189,18 +190,23 @@ export function createTripLiveHub(options: TripLiveHubOptions): TripLiveHub {
     return !stillOnline;
   };
 
+  /**
+   * Says goodbye, and closes the socket for good soon after: the other side could hold it open for 30 seconds by not
+   * answering, while its place is free for the next one.
+   */
   const sayGoodbye = (ws: LiveSocket, code: number, reason?: string): void => {
     try {
       if (ws.readyState === 0 || ws.readyState === 1) ws.close(code, reason);
     } catch {
       // Socket already closed.
     }
+    const timer = setTimeout(() => {
+      if (ws.readyState !== 3) ws.terminate?.();
+    }, WS_GOODBYE_MS);
+    timer.unref();
   };
 
-  /**
-   * Ends a connection at once: nothing more goes to it or is taken from it, though the other side can hold the socket open
-   * for another 30 seconds by not answering the goodbye.
-   */
+  /** Ends a connection at once: nothing more goes to it or is taken from it. */
   const end = (conn: LiveConn, code: number, reason?: string): void => {
     sayGoodbye(conn.ws, code, reason);
     handleClose(conn);

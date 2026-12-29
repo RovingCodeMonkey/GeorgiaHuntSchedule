@@ -386,11 +386,46 @@ describe('trip photos', () => {
       });
       expect(report.status).toBe(201);
       const refused = await put(photoId, makeJpegWithGps(1, 'A', 200));
-      expect([refused.status, await codeOf(refused)]).toEqual([409, 'CONFLICT']);
+      expect(refused.status).toBe(409);
+      // Its sender doesn't learn that someone reported it.
+      const { error } = (await refused.json()) as { error: { code: string; message: string } };
+      expect(error).toMatchObject({ code: 'CONFLICT', message: 'This photo can’t be added' });
 
       const { report_id } = (await report.json()) as { report_id: number };
       await ctx.stores.reports.dismiss(report_id, { userId: null, label: 'staff', requestId: null });
       expect((await put(photoId, makeJpegWithGps(1, 'A', 200))).status).toBe(200);
+    });
+
+    it('is not added, nor left in storage, when the report comes while it is on its way', async () => {
+      const { photoId, messageId } = await slot();
+      const jpeg = makeJpegWithGps(1, 'A', 3000);
+      const keysBefore = await baseStore.listKeys();
+      let finish: () => void = () => undefined;
+      const slow = new ReadableStream<Uint8Array>({
+        start: (controller) => {
+          controller.enqueue(jpeg.subarray(0, 100));
+          finish = () => {
+            controller.enqueue(jpeg.subarray(100));
+            controller.close();
+          };
+        },
+      });
+      const begun = vi.spyOn(ctx.stores.trips, 'preparePhotoUpload');
+      const upload = put(photoId, slow, 'full', { 'Content-Length': String(jpeg.length) });
+      await vi.waitFor(() => {
+        expect(begun).toHaveBeenCalledOnce();
+      });
+      await begun.mock.results[0]?.value;
+      begun.mockRestore();
+      const report = await ctx.request(`${path()}/messages/${String(messageId)}/report`, {
+        cookie: dale.cookie,
+        json: { reason: 'Rude' },
+      });
+      expect(report.status).toBe(201);
+      finish();
+      const refused = await upload;
+      expect([refused.status, await codeOf(refused)]).toEqual([409, 'CONFLICT']);
+      expect(await baseStore.listKeys()).toEqual(keysBefore);
     });
 
     it('is stored once when the phone sends it twice at the same time', async () => {

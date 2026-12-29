@@ -77,6 +77,7 @@ import {
   enqueueTripPhotosTx,
   getPhotoForReadTx,
   listUploadedPhotosDb,
+  assertNotReported,
   assertNotUploaded,
   preparePhotoUploadTx,
 } from './trip-photos.js';
@@ -743,6 +744,8 @@ export class SqliteTripStore implements TripStore {
           .get();
         if (row?.byId !== userId || row.removedAt !== null) return null;
         assertNotUploaded(row, kind);
+        // Again: the report can come while the picture is on its way.
+        assertNotReported(tx, row.eventId);
 
         let rev = state.rev;
         let nextBytes = row.bytes;
