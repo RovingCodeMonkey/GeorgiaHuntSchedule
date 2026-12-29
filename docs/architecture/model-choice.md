@@ -15,7 +15,7 @@ follows this file. Change the rules here, and nowhere else. The names were check
 4. **In doubt, or if it could go either way, take the higher level** (the owner, Dec 24, 2026). Too much effort costs a little; too little
    costs the work twice.
 5. **Write the choice into the plan before building:** both lines, from the same row below, so that the other tool gets it too. Then run
-   `npm run plans`.
+   `npm run plans -- --check`.
 
 ## Levels
 

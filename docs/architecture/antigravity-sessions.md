@@ -6,9 +6,9 @@ what only Gemini CLI and Antigravity need is in [GEMINI.md](../../GEMINI.md).
 
 ## Model and tier selection
 
-Follow the `gemini:` column (the Antigravity column) in [`docs/plans/README.md`](../plans/README.md). What each setting is for, how
+Follow the plan's `gemini:` line (`Antigravity:` in the list `npm run plans` prints). What each setting is for, how
 to choose when a plan names none, and what to do when the setting proves too weak are in
-[Choosing a model and effort](model-choice.md), shared with Claude Code. "Later" and "No PR" in the table mean there is
+[Choosing a model and effort](model-choice.md), shared with Claude Code. `later:` and `none` ("no PR" in the list) mean there is
 nothing to build now.
 
 Pick the tier at the start of the conversation instead of switching mid-thread.
