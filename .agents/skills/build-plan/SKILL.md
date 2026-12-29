@@ -37,6 +37,8 @@ Use this only when the owner asks for it by name. They name the plan, then the P
 - The sections of `docs/architecture/` that cover the services the PR changes. Pick them from its `README.md`, post the list, and
   read those sections.
 - `API/AGENTS.md` or `Web/AGENTS.md`, for the workspaces the PR touches, and the files in `.claude/rules/` that cover what it changes.
+  Claude Code and Antigravity load these by themselves once you open a file they cover: don't read them a second time. Gemini CLI
+  and other tools must open them.
 - The plan's mockups for the screens in this PR.
 
 ## 4. Build

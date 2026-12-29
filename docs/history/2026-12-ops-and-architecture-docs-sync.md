@@ -1,15 +1,8 @@
-<!-- plan
-index: Ops, runbook, architecture, and design docs sync
-status: Todo
-next: Build as `docs/ops-and-architecture-sync` before first AWS deploy (no migration)
-mockups: no
-build: Sonnet, high
-gemini: Helium, high
--->
-
 # Ops, runbook, architecture, and design docs sync
 
-Status: **Todo** (Dec 27, 2026). Priority 1 (before first AWS deploy). One docs-only PR, no migration.
+Status: **Done** (Dec 28, 2026, `docs/ops-and-architecture-sync`, no migration).
+
+> Historical record, kept for the reasoning. The current rules are in the files it changed; how the build differed is at the end.
 
 ## Why this exists
 
@@ -96,3 +89,14 @@ secret` (lines 485–486).
 
 - `npm run check:docs` (runs all `scripts/*.test.mjs`, including `agent-docs.test.mjs`, plus `npm run format:check`).
 - Docs-only PR (plus optional `scripts/agent-docs.test.mjs` guard): verify CI takes the fast docs path where expected.
+
+## How the build differed
+
+- Trip photos without the S3 settings are not on "ephemeral" disk: they sit in the server's data volume, and a rebuild loses them.
+- `VAPID_PUBLIC_KEY`, `VAPID_SUBJECT` and `CONTACT_EMAIL` stay in the `production` environment, as the runbook says; the README now
+  names them as the exception to repository variables, and which variables must stay repository ones.
+- Stage 4 has a section of its own in `trips.md`; its paragraph had stood under "Tables".
+- The hook an open trip uses is `useTripLiveConnection`. The old `useTripLive` is unused, and the
+  [trips frontend plan](../plans/2026-12-trips-frontend-privacy-and-reliability.md) removes it.
+- The plan review page is briefed in `ai-assistant.md`, the linking page and the account section in `accounts-and-admin.md`.
+- The note about lint running out of heap is as the plan reported it; it was not reproduced.

@@ -90,6 +90,26 @@ test('every folder a rule covers exists', () => {
   }
 });
 
+/** `a/{b,c}.ts` as `a/b.ts` and `a/c.ts`: Antigravity's globs take no braces. */
+function expandBraces(glob) {
+  const braces = /\{([^{}]*)\}/.exec(glob);
+  if (!braces) return [glob];
+  const [whole, names] = braces;
+  return names.split(',').flatMap((name) => expandBraces(glob.replace(whole, name)));
+}
+
+test('each path rule covers the same files in Claude Code and in Antigravity', () => {
+  for (const path of RULES) {
+    const claude = [...read(path).matchAll(/^ {2}- '(.+)'$/gm)].flatMap((match) => expandBraces(match[1]));
+    const other = `${AGY_RULES_DIR}/${path.slice(path.lastIndexOf('/') + 1)}`;
+    const agy = unquote(frontmatter(other).globs ?? '')
+      .split(',')
+      .map((glob) => glob.trim())
+      .filter(Boolean);
+    assert.deepEqual(agy.sort(), claude.sort(), `${other} and ${path} list different files`);
+  }
+});
+
 test('.agents/rules is flat, has valid frontmatter, and keeps every expanded rule under 24 KB', () => {
   const entries = readdirSync(join(ROOT, AGY_RULES_DIR), { withFileTypes: true });
   const nested = entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name);
