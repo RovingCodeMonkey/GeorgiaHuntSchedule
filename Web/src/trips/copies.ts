@@ -10,7 +10,7 @@ import { meQuery } from '../auth/session';
 import { useUiStore } from '../state/ui';
 import { tripLandIds, type TripDto } from './core/plan';
 import { copyIsOver, savedList, type SavedTrip } from './core/waiting';
-import { waitedTooLong } from './core/waitingItem';
+import { isMessage, waitedTooLong } from './core/waitingItem';
 import { dropUnsent } from './drafts';
 import {
   dropCheckIns,
@@ -22,6 +22,7 @@ import {
   waitingCheckIns,
 } from './phoneStore';
 import { dropTripCaches } from './photoCache';
+import { flushPhotoUploads } from './photoUploads';
 import { sendWaiting, tellCheckInNews } from './sendWaiting';
 import {
   cachedTrip,
@@ -176,7 +177,9 @@ export async function dropCopies(which: 'all' | 'over'): Promise<void> {
   const old = (await waitingCheckIns()).filter((i) => waitedTooLong(i, now));
   if (old.length > 0) await dropCheckIns(old.map((i) => i.client_id));
   // One without a time is from a release that kept none.
-  const oldPhotos = (await pendingPhotoUploads()).filter((i) => i.at !== undefined && waitedTooLong({ at: i.at }, now));
+  const oldPhotos = (await pendingPhotoUploads()).filter(
+    (i) => i.at !== undefined && waitedTooLong({ ...i, at: i.at }, now),
+  );
   await dropPhotoUploads(oldPhotos.map((i) => i.key));
   await noteOnPhone();
 }
@@ -187,19 +190,44 @@ async function noteOnPhone(): Promise<void> {
   useUiStore.getState().setTripsOnPhone(trips.length + waiting.length + photos.length > 0);
 }
 
-/** Before signing out: sends what waits. False when some didn't go: signing out would lose it. */
-export async function readyToSignOut(userId: string): Promise<boolean> {
-  return (await sendWaiting(userId)) === 0;
+/** Photos are heavy: signing out doesn't wait for them longer than this. */
+const PHOTOS_MS = 10_000;
+
+/**
+ * Before signing out: sends what waits. What of theirs didn't go, and signing out would lose; null when nothing. One the site
+ * refused doesn't count: it can't go.
+ */
+export async function stillWaiting(userId: string): Promise<'check-in' | 'message' | 'photo' | null> {
+  const wordsWait = async (): Promise<'check-in' | 'message' | null> => {
+    if ((await sendWaiting(userId)) === 0) return null;
+    const mine = (await waitingCheckIns()).filter((i) => i.user_id === userId && i.refused === null);
+    if (mine.length === 0) return null;
+    return mine.every(isMessage) ? 'message' : 'check-in';
+  };
+  const words = await wordsWait();
+  if (words !== null) return words;
+  const photosWait = async (): Promise<boolean> =>
+    (await pendingPhotoUploads()).some((i) => i.userId === userId && i.error === null);
+  if (!(await photosWait())) return null;
+  await Promise.race([flushPhotoUploads(userId), new Promise((resolve) => setTimeout(resolve, PHOTOS_MS))]);
+  // Something may have been tapped while the photos went.
+  return (await wordsWait()) ?? ((await photosWait()) ? 'photo' : null);
 }
 
-/** After signing out: nothing personal stays on the phone, whatever this page believes is there. */
-export async function emptyPhone(userId: string): Promise<void> {
+/**
+ * After signing out: nothing personal stays on the phone, whatever this page believes is there. But a check-in that still waits
+ * was tapped since `stillWaiting` found none, here or in another tab: it stays for when its user signs in again, as "home safe"
+ * is never lost without a word. Resolves to whether there is one.
+ */
+export async function emptyPhone(userId: string): Promise<boolean> {
   const mine = (await waitingCheckIns()).filter((i) => i.user_id === userId);
-  await dropCheckIns(mine.map((i) => i.client_id));
+  const late = mine.filter((i) => i.refused === null && !isMessage(i));
+  await dropCheckIns(mine.filter((i) => !late.includes(i)).map((i) => i.client_id));
   const myUploads = (await pendingPhotoUploads()).filter((i) => i.userId === userId);
   await dropPhotoUploads(myUploads.map((i) => i.key));
   tellCheckInNews(null);
   dropUnsent();
   dropTripCaches();
   await dropCopies('all');
+  return late.length > 0;
 }

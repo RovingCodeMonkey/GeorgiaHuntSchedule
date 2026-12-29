@@ -12,6 +12,7 @@ import {
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useLocation, useNavigate } from '@tanstack/react-router';
 import type { JSX } from 'react';
+import { api, unwrap } from '../../api/client';
 import { refreshMe, useMe } from '../../auth/session';
 import { showMarksLabel } from '../../marks/marks';
 import { useGoingCalendar } from '../../marks/useGoingCalendar';
@@ -67,6 +68,26 @@ function SignInButton(): JSX.Element {
   );
 }
 
+/** How long signing out waits to hear whether it happened after all. */
+const ASK_MS = 10_000;
+
+/** Ends this browser's sign-in; false when the site didn't say that it did. */
+async function endSession(): Promise<boolean> {
+  try {
+    // Loaded on demand: public pages never download the auth client.
+    const { authClient } = await import('../../auth/client');
+    if ((await authClient.signOut()).error === null) return true;
+  } catch {
+    // Maybe only the answer was lost.
+  }
+  try {
+    const me = await unwrap(api.me.$get({}, { init: { signal: AbortSignal.timeout(ASK_MS) } }));
+    return me.user === null;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Signed in: avatar menu ("My marks" choice, Going hunts as an `.ics`, trips, friends, account, admin
  * area for staff, sign out).
@@ -95,19 +116,35 @@ export function AccountMenu(): JSX.Element | null {
   const signOut = async (): Promise<void> => {
     // Always: a flag that says nothing is here can be wrong, and what is left would be the next person's to read.
     const phone = await import('../../trips/copies');
-    if (!(await phone.readyToSignOut(user.id))) {
+    const waits = await phone.stillWaiting(user.id);
+    if (waits !== null) {
       notifications.show({
         color: 'yellow',
-        title: 'Something is still waiting for signal',
+        title: `A ${waits} is still waiting for signal`,
         message:
-          'Signing out would lose a check-in or message that hasn’t gone. It is on your trip’s page: sign out once it went.',
+          waits === 'photo'
+            ? 'Signing out would lose it. Sign out once it went, or remove it in your trip’s messages.'
+            : 'Signing out would lose it. It is on your trip’s page: sign out once it went.',
       });
       return;
     }
-    // Loaded on demand: public pages never download the auth client.
-    const { authClient } = await import('../../auth/client');
-    await authClient.signOut();
-    await phone.emptyPhone(user.id);
+    // Before anything here goes: emptied, the phone would look signed out to them while the site still knows them.
+    if (!(await endSession())) {
+      notifications.show({
+        color: 'red',
+        title: 'You’re still signed in',
+        message: 'The site didn’t answer, so nothing changed here. Try again when you have signal.',
+      });
+      return;
+    }
+    if (await phone.emptyPhone(user.id)) {
+      notifications.show({
+        color: 'yellow',
+        autoClose: false,
+        title: 'A check-in is still on this phone',
+        message: 'You signed out before it went, so the others don’t have it. Sign in again to send it.',
+      });
+    }
     if (useUiStore.getState().pushFor !== null) await (await import('../../notify/browserPush')).forgetHere();
     await refreshMe(queryClient);
     // Drop anything fetched with the old session (admin data, account settings, marks, friends, personal searches).

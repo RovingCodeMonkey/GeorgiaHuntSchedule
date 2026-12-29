@@ -107,6 +107,27 @@ describe('useMarksOwner', () => {
     await waitFor(() => {
       expect(worker.told).toEqual([{ type: 'drop-trip-photos' }]);
     });
+    cleanup();
+    expect(useUiStore.getState()).toMatchObject({ wasSignedIn: false, signedInAs: null });
+
+    // Someone else signed in since: the browser was never open in between, so nothing else noticed.
+    const seenBy = async (id: string) => {
+      worker.told.length = 0;
+      server.use(http.get('*/api/me', () => HttpResponse.json({ config: INVITE_CONFIG, user: meUser({ id }) })));
+      setup();
+      await waitFor(() => {
+        expect(useUiStore.getState().signedInAs).toBe(id);
+      });
+      await delay(20);
+      cleanup();
+      return worker.told;
+    };
+    expect(await seenBy('u1')).toEqual([]);
+    expect(await seenBy('u1')).toEqual([]);
+    expect(await seenBy('u2')).toEqual([{ type: 'drop-trip-photos' }]);
+    // From a release that didn't note who.
+    useUiStore.setState({ wasSignedIn: true, signedInAs: null });
+    expect(await seenBy('u2')).toEqual([{ type: 'drop-trip-photos' }]);
     worker.remove();
   });
 });

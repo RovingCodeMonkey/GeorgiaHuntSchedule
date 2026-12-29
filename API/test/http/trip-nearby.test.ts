@@ -593,6 +593,53 @@ describe('nearby asks ("Have you seen Sam?")', () => {
     expect(read().clears).toHaveLength(closed.clears.length);
   });
 
+  it('stays stopped when the person it is about stopped it after a mistaken “home safe”, before that was taken back', async () => {
+    await setProfileOptIn(dale, true, false);
+    const tripId = await createTrip(dale, 'Stop then undo', [sam]);
+    // Near Far Hunter only: Will is asked by the next test, and nobody is asked too often.
+    await makeOverdueWithOwnPhone(tripId, dale, 33.76, -83.5);
+    const asked = await ctx.request(`/api/trips/${String(tripId)}/people/${dale.userId}/ask`, {
+      method: 'POST',
+      cookie: sam.cookie,
+    });
+    expect(asked.status, await asked.clone().text()).toBe(200);
+    const { ask_id: askId } = (await asked.json()) as NearbyAskCreateResponse;
+    const heard = await ctx.request(`/api/trips/${String(tripId)}/people/${dale.userId}/heard`, {
+      cookie: sam.cookie,
+      json: { client_id: 'heard-then-stop', how: 'home' },
+    });
+    const { check_in: line } = (await heard.json()) as TripCheckInResponse;
+
+    // The link in their email. It was closed already, the site says, and it notes the wish.
+    const nonce = (await ctx.stores.nearby.nonceOf(askId)) ?? '';
+    expect(await ctx.stores.nearby.stop(askId, nonce, new Date())).toMatchObject({ stopped: false });
+    const undone = await ctx.request(`/api/trips/${String(tripId)}/check-ins/${String(line.id)}`, {
+      method: 'DELETE',
+      cookie: sam.cookie,
+    });
+    expect(undone.status).toBe(200);
+
+    const conn = openSqlite(dbFile);
+    try {
+      expect(conn.db.select().from(nearbyAsks).where(eq(nearbyAsks.id, askId)).get()?.status).toBe('stopped');
+      // Those who were asked still hear that it is over.
+      const clears = conn.db
+        .select()
+        .from(outbox)
+        .where(and(eq(outbox.tripId, tripId), eq(outbox.kind, 'nearby_clear')))
+        .all();
+      expect(clears.length).toBeGreaterThan(0);
+    } finally {
+      conn.close();
+    }
+    const saw = await ctx.request(`/api/nearby/${String(askId)}`, {
+      method: 'POST',
+      cookie: farHunter.cookie,
+      json: { saw: 'person', place_words: 'Gate 2' },
+    });
+    expect(saw.status).toBe(409);
+  });
+
   it('respects the NEARBY_ASKS=off kill switch', async () => {
     const offApp = authApp({ NEARBY_ASKS: 'off' }, {}, openDatabase(`sqlite:${dbFile}`));
     try {

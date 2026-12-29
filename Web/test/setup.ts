@@ -25,6 +25,7 @@ afterEach(async () => {
   useUiStore.setState({
     filterSections: [],
     wasSignedIn: false,
+    signedInAs: null,
     tripsOnPhone: false,
     pushFor: null,
   });

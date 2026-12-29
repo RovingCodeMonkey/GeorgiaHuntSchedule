@@ -45,6 +45,9 @@ export async function clearLeftUploads(tempDir: string, now: Date, signal?: Abor
   return deleted;
 }
 
+/** What is collected before it is cleaned and written: the sender chooses how small the pieces are that come in. */
+const COLLECT_BYTES = 64 * 1024;
+
 export async function sanitizeUploadToTempFile(
   body: ReadableStream<Uint8Array> | null,
   maxBytes: number,
@@ -60,7 +63,7 @@ export async function sanitizeUploadToTempFile(
   const reader = body.getReader();
   let bytes = 0;
 
-  // One write for each chunk that came in, however many pieces the sanitizer made of it.
+  // One write for each block, however many pieces the sanitizer made of it.
   const write = async (pieces: readonly Uint8Array[]): Promise<void> => {
     const chunk = pieces.length === 1 && pieces[0] ? pieces[0] : Buffer.concat(pieces);
     if (chunk.length === 0) return;
@@ -74,11 +77,22 @@ export async function sanitizeUploadToTempFile(
   };
 
   try {
+    const block = new Uint8Array(COLLECT_BYTES);
+    let held = 0;
     for (;;) {
       const { value, done } = await reader.read();
       if (done) break;
-      await write(sanitizer.push(value));
+      for (let from = 0; from < value.length;) {
+        const part = value.subarray(from, from + block.length - held);
+        block.set(part, held);
+        held += part.length;
+        from += part.length;
+        if (held < block.length) break;
+        await write(sanitizer.push(block));
+        held = 0;
+      }
     }
+    await write(sanitizer.push(block.subarray(0, held)));
     await write(sanitizer.finish());
     await out.close();
     return { filePath, bytes, sha256: hash.digest('hex'), cleanup };

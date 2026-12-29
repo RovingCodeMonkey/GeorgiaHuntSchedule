@@ -1122,7 +1122,14 @@ export class SqliteNearbyStore implements NearbyStore {
           .where(eq(nearbyAsks.id, askId))
           .get();
         if (ask?.nonce !== nonce) return null;
-        if (ask.status !== 'open') return { askId: ask.id, stopped: false, tripId: ask.tripId, rev: null };
+        if (ask.status !== 'open') {
+          // Closed by a "home safe" that can still be taken back: that must not open it again now (`reopenForPersonTx`).
+          tx.update(nearbyAsks)
+            .set({ status: 'stopped' })
+            .where(and(eq(nearbyAsks.id, askId), eq(nearbyAsks.status, 'cleared')))
+            .run();
+          return { askId: ask.id, stopped: false, tripId: ask.tripId, rev: null };
+        }
         closeForPersonTx(tx, ask.tripId, ask.aboutId, 'stopped', now);
         const trip = tx.select({ rev: trips.rev }).from(trips).where(eq(trips.id, ask.tripId)).get();
         const nextRev = (trip?.rev ?? 0) + 1;

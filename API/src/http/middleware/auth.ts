@@ -10,6 +10,7 @@ import {
 } from '../../domain/errors.js';
 import { ADMIN_AREA, hasPermission, type Permissions } from '../../domain/permissions.js';
 import type { AuditActor } from '../../domain/stores.js';
+import { TRIP_USER_HEADER } from '../../domain/trip-user.js';
 import { STAFF_SESSION_MAX_AGE_MS } from '../../infra/auth/auth.js';
 import type { ActingAdmin, AuthService } from '../../infra/auth/index.js';
 import type { AppEnv } from '../types.js';
@@ -30,6 +31,18 @@ async function signedIn(c: Context<AppEnv>): Promise<SignedInSession> {
 /** Any signed-in user (their own account features). */
 export const requireSession: MiddlewareHandler<AppEnv> = async (c, next) => {
   c.set('session', await signedIn(c));
+  await next();
+};
+
+/**
+ * Refuses what a page sends for someone who isn't the one signed in now (after `requireSession`): theirs is never taken as
+ * someone else's. A 401, on which a phone keeps what it wanted to send. Without the header the page didn't say.
+ */
+export const requireNamedUser: MiddlewareHandler<AppEnv> = async (c, next) => {
+  const named = c.req.header(TRIP_USER_HEADER);
+  if (named !== undefined && named !== c.var.session.user.id) {
+    throw new UnauthorizedError('Someone else is signed in here now. Sign in again to go on.');
+  }
   await next();
 };
 

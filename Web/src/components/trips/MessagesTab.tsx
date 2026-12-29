@@ -493,7 +493,8 @@ export function MessagesTab({
                               {refused ?? (noSignal || !item.item.tried ? 'Waiting for signal' : 'Sending')}
                             </Text>
                           </Group>
-                          {refused !== null && (
+                          {/* Once a request went out, the site may have it. */}
+                          {(refused !== null || (noSignal && !item.item.tried)) && (
                             <Button
                               variant="subtle"
                               color="gray"
@@ -503,7 +504,7 @@ export function MessagesTab({
                                 void forgetCheckIns([item.item.client_id]);
                               }}
                             >
-                              Dismiss
+                              {refused === null ? 'Remove' : 'Dismiss'}
                             </Button>
                           )}
                         </div>
@@ -556,29 +557,33 @@ export function MessagesTab({
                                             style={{ aspectRatio: `${String(photo.width)} / ${String(photo.height)}` }}
                                           >
                                             <Text size="xs">{pending?.error ?? 'Photo on its way'}</Text>
-                                            {pending?.error && (
-                                              <Group gap={6}>
-                                                <Button
-                                                  variant="default"
-                                                  size="compact-xs"
-                                                  onClick={() => {
-                                                    void retryPhotoUpload(trip.id, photo.id, me.id);
-                                                  }}
-                                                >
-                                                  Try again
-                                                </Button>
-                                                <Button
-                                                  variant="subtle"
-                                                  color="gray"
-                                                  size="compact-xs"
-                                                  onClick={() => {
-                                                    void removePendingPhotoUpload(trip.id, photo.id);
-                                                  }}
-                                                >
-                                                  Remove
-                                                </Button>
-                                              </Group>
-                                            )}
+                                            {/* Waiting for signal it can be taken back too: its user can't sign out until it went. */}
+                                            {pending &&
+                                              (pending.error !== null || pending.attempts > 0 || noSignal) && (
+                                                <Group gap={6}>
+                                                  {pending.error && (
+                                                    <Button
+                                                      variant="default"
+                                                      size="compact-xs"
+                                                      onClick={() => {
+                                                        void retryPhotoUpload(trip.id, photo.id, me.id);
+                                                      }}
+                                                    >
+                                                      Try again
+                                                    </Button>
+                                                  )}
+                                                  <Button
+                                                    variant="subtle"
+                                                    color="gray"
+                                                    size="compact-xs"
+                                                    onClick={() => {
+                                                      void removePendingPhotoUpload(trip.id, photo.id);
+                                                    }}
+                                                  >
+                                                    Remove
+                                                  </Button>
+                                                </Group>
+                                              )}
                                           </div>
                                         );
                                       }

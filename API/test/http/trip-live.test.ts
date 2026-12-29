@@ -280,6 +280,18 @@ describe('trip live WebSocket (/api/trips/:tripId/live)', () => {
     await s.waitClose();
   });
 
+  it('says nothing written by whoever had the page open before, and ends the connection (4401)', async () => {
+    const s = await connectWs(wsUrl(), authHeader(dale));
+    await s.waitFor((f) => f.type === 'hello');
+    const say = { type: 'say', text: 'From Sam’s page', at: new Date().toISOString() };
+    s.send({ ...say, client_id: 'ws-named-0001', user_id: dale.userId, text: 'From Dale’s page' });
+    await s.waitFor((f) => f.type === 'message' && f.client_id === 'ws-named-0001');
+    s.send({ ...say, client_id: 'ws-named-0002', user_id: sam.userId });
+    expect((await s.waitClose()).code).toBe(WS_CLOSE.unauthorized);
+    const log = (await (await req(dale, `/api/trips/${String(tripId)}/changes?after=0`)).json()) as TripChangesResponse;
+    expect(log.events.map((e) => e.text)).toEqual(['From Dale’s page']);
+  });
+
   it('delivers hello, typing, messages (idempotent with HTTP), removal, seen, news, and presence', async () => {
     const sSam = await connectWs(wsUrl(), authHeader(sam));
     const sDale = await connectWs(wsUrl(), authHeader(dale));

@@ -46,6 +46,8 @@ interface UiState {
   filterSections: readonly FilterSection[];
   /** Whether someone was signed in here at the last answer, so the first search waits for theirs (`useSearchViewer`). */
   wasSignedIn: boolean;
+  /** Who that was (a user id): the trips' small photos the browser keeps are theirs (`useMarksOwner`). */
+  signedInAs: string | null;
   /** Whether this phone keeps trips or a waiting check-in (`trips/phoneStore.ts`), so pages know to look there. */
   tripsOnPhone: boolean;
   /** Who turned notifications on in this browser (a user id), so they go on after a new sign-in (`notify/browserPush.ts`). */
@@ -62,7 +64,7 @@ interface UiState {
   setShareWithLocation: (share: boolean) => void;
   setFiltersHidden: (hidden: boolean) => void;
   toggleFilterSection: (section: FilterSection) => void;
-  setWasSignedIn: (signedIn: boolean) => void;
+  setSignedInAs: (userId: string | null) => void;
   setTripsOnPhone: (kept: boolean) => void;
   setPushFor: (userId: string | null) => void;
   setNotCounted: (notCounted: boolean) => void;
@@ -80,6 +82,7 @@ export const useUiStore = create<UiState>()(
       filtersHidden: false,
       filterSections: [],
       wasSignedIn: false,
+      signedInAs: null,
       tripsOnPhone: false,
       pushFor: null,
       notCounted: false,
@@ -112,8 +115,8 @@ export const useUiStore = create<UiState>()(
             : [...s.filterSections, section],
         }));
       },
-      setWasSignedIn: (wasSignedIn) => {
-        set({ wasSignedIn });
+      setSignedInAs: (signedInAs) => {
+        set({ wasSignedIn: signedInAs !== null, signedInAs });
       },
       setTripsOnPhone: (tripsOnPhone) => {
         set({ tripsOnPhone });
@@ -140,6 +143,7 @@ export const useUiStore = create<UiState>()(
         filtersHidden: s.filtersHidden,
         filterSections: s.filterSections,
         wasSignedIn: s.wasSignedIn,
+        signedInAs: s.signedInAs,
         tripsOnPhone: s.tripsOnPhone,
         pushFor: s.pushFor,
         notCounted: s.notCounted,

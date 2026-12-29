@@ -20,6 +20,8 @@ export interface WaitingCheckIn {
   readonly trip_id: number;
   /** When it was tapped. */
   readonly at: string;
+  /** When it is given up at the latest (ISO), for a message only (`messageKeptUntil`). A check-in waits for as long as it may matter. */
+  readonly until?: string;
   /** `home`: the question was whether they are home. `message`: a trip conversation message. */
   readonly said:
     | { readonly draft: CheckInDraft }
@@ -74,7 +76,7 @@ export function secondTry(item: WaitingCheckIn, status: number): WaitingCheckIn 
   return { ...item, said: { draft: { ...rest, ...(place ? { where: place } : {}) } } };
 }
 
-/** A waiting one is given up this long after its tap: the trip is over and nobody waits for it. */
+/** Any is given up this long after its tap, also when its own time (`until`) is later: its trip can be a year away. */
 const GIVE_UP_MS = 30 * 24 * 60 * 60_000;
-export const waitedTooLong = (item: Pick<WaitingCheckIn, 'at'>, now: Date): boolean =>
-  now.getTime() - Date.parse(item.at) > GIVE_UP_MS;
+export const waitedTooLong = ({ at, until }: Pick<WaitingCheckIn, 'at' | 'until'>, now: Date): boolean =>
+  now.getTime() > Math.min(Date.parse(at) + GIVE_UP_MS, until === undefined ? Infinity : Date.parse(until));

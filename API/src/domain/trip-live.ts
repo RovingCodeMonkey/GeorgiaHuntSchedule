@@ -75,6 +75,8 @@ export const ClientLiveFrameSchema = z.discriminatedUnion('type', [
       photos: z.array(TripPhotoSlotSchema).max(MAX_PHOTOS_PER_MESSAGE).optional(),
       at: MessageBodySchema.shape.at,
       sent_at: MessageBodySchema.shape.sent_at,
+      /** Who the page is open as: the connection may have been made with someone else's sign-in since. */
+      user_id: z.string().optional(),
     })
     .refine((b) => b.text.length > 0 || (b.photos !== undefined && b.photos.length > 0), {
       error: 'Write a message or add a photo',

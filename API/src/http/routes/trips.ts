@@ -11,13 +11,7 @@ import {
 } from '../../domain/errors.js';
 import { linkKeys } from '../../domain/link-keys.js';
 import type { DayRange } from '../../domain/mark-days.js';
-import {
-  MAX_PHOTO_BYTES,
-  MAX_PHOTO_UPLOADS_PER_HOUR,
-  MAX_THUMB_BYTES,
-  PHOTO_CACHE_SECONDS,
-  thumbKey,
-} from '../../domain/photos.js';
+import { MAX_PHOTO_BYTES, MAX_PHOTO_UPLOADS_PER_HOUR, MAX_THUMB_BYTES, thumbKey } from '../../domain/photos.js';
 import type { PhonePlace, TripSpot, TripSummary } from '../../domain/stores.js';
 import {
   CheckInBodySchema,
@@ -65,7 +59,7 @@ import { georgiaToday } from '../../lib/georgia-today.js';
 import { placeOf, type PinPlace } from '../../services/trips/place.js';
 import { createMessageRateLimiter } from '../../services/trips/message-limit.js';
 import type { ErrorBody } from '../middleware/error-handler.js';
-import { authOrNotFound, requireSession } from '../middleware/auth.js';
+import { authOrNotFound, requireNamedUser, requireSession } from '../middleware/auth.js';
 import { ownPages } from '../middleware/own-pages.js';
 import { rateLimit } from '../middleware/rate-limit.js';
 import { onceADay } from '../once-a-day.js';
@@ -542,6 +536,8 @@ async function emailInvites(c: Context<AppEnv>, tripId: number, invited: readonl
  * never audited. Someone not on a trip gets a 404 for it, never a 403, so an id says nothing. A pin's place
  * travels only in a request body. Every answer goes through `visibleTrip`.
  *
+ * What a phone kept to send later names its user (`X-Trip-User`): 401 when someone else is signed in by then.
+ *
  * Followers from home have their own file (`trip-followers.ts`).
  *
  * GET    /                         { now, invites, coming, past, following }
@@ -568,6 +564,7 @@ async function emailInvites(c: Context<AppEnv>, tripId: number, invited: readonl
  */
 export const tripRoutes = new Hono<AppEnv>()
   .use(requireSession)
+  .use(requireNamedUser)
   .use(async (c, next) => {
     await next();
     if (!c.res.headers.has('Cache-Control')) c.header('Cache-Control', 'no-store');
@@ -801,7 +798,8 @@ export const tripRoutes = new Hono<AppEnv>()
       const headers = new Headers({
         'Content-Type': 'image/jpeg',
         'X-Content-Type-Options': 'nosniff',
-        'Cache-Control': `private, max-age=${String(PHOTO_CACHE_SECONDS)}`,
+        // The browser's own cache shows a picture without asking who is signed in, also after that sign-in was ended elsewhere.
+        'Cache-Control': 'no-store',
         'Content-Disposition': `${download === '1' ? 'attachment' : 'inline'}; filename="trip-photo-${String(photoId)}.jpg"`,
       });
       if (stored.size > 0) headers.set('Content-Length', String(stored.size));

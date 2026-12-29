@@ -186,12 +186,29 @@ export const poorSignal = (trip: Pick<TripDto, 'now'>, waiting: readonly Waiting
 // The copy on the phone
 // ---------------------------------------------------------------------------
 
+/** A week after this user's last day of the trip, as that day's midnight in UTC. */
+const lastDayKept = (trip: TripDto): number =>
+  Date.parse(`${ownDates(trip, trip.me).to}T00:00:00Z`) + PHONE_TRIP_DAYS * DAY_MS;
+
+function stillOut(trip: TripDto): boolean {
+  const state = statusFor(trip, trip.me.user.id)?.state ?? null;
+  return trip.ended_at === null && state !== null && !isBack(state);
+}
+
 /** Whether a copy's time is over: a week after this user's last day, unless they are still out. */
 export function copyIsOver(trip: TripDto, now: Date): boolean {
-  const state = statusFor(trip, trip.me.user.id)?.state ?? null;
-  if (trip.ended_at === null && state !== null && !isBack(state)) return false;
-  const last = Date.parse(`${ownDates(trip, trip.me).to}T00:00:00Z`) + PHONE_TRIP_DAYS * DAY_MS;
-  return Date.parse(`${easternTime(now).day}T00:00:00Z`) > last;
+  if (stillOut(trip)) return false;
+  return Date.parse(`${easternTime(now).day}T00:00:00Z`) > lastDayKept(trip);
+}
+
+/**
+ * Until when a message, or a photo, sent now waits for a signal: as long as the copy of its trip, which the Privacy page
+ * promises. One written after that waits a day, or a week while its user is still out, as the copy then stays. A check-in has no
+ * such time: that someone is safe is worth the wait.
+ */
+export function messageKeptUntil(trip: TripDto, now: Date): string {
+  const atLeast = now.getTime() + (stillOut(trip) ? PHONE_TRIP_DAYS : 1) * DAY_MS;
+  return new Date(Math.max(lastDayKept(trip) + DAY_MS, atLeast)).toISOString();
 }
 
 /** The trips list from the copies, as the site would give it: these trips and no others. */

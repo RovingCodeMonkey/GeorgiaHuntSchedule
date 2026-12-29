@@ -3,7 +3,7 @@
  * - two-step send (`POST /messages` with photo slots -> `PUT /photos/:id?size=thumb` & `PUT /photos/:id`)
  * - streaming > 64 KB JPEG upload (verifies body-limit exception before default 64 KB limit)
  * - EXIF GPS stripped while Orientation=6 preserved on download
- * - `GET` headers: `image/jpeg`, `nosniff`, `Cache-Control: private, max-age=86400`
+ * - `GET` headers: `image/jpeg`, `nosniff`, `Cache-Control: no-store`
  * - `POST /api/auth/sign-out` emits `Clear-Site-Data: "cache"`
  * - limits (wrong content-type/magic, >1.5 MiB, >10/message, >200/trip, >60/hour)
  * - security (non-member 404, cross-trip photoId 404, non-sender PUT 403, followers never see photos, no storage_key leaked)
@@ -18,6 +18,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { extractExifOrientation, type PhotoStore } from '../../src/domain/photos.js';
+import { TRIP_USER_HEADER } from '../../src/domain/trip-user.js';
 import type {
   TripChangesResponse,
   TripFollowerAddedResponse,
@@ -225,7 +226,10 @@ describe('trip photos', () => {
     expect(getFull.status).toBe(200);
     expect(getFull.headers.get('content-type')).toBe('image/jpeg');
     expect(getFull.headers.get('x-content-type-options')).toBe('nosniff');
-    expect(getFull.headers.get('cache-control')).toBe('private, max-age=86400');
+    // A copy the browser keeps by itself would go on showing after the sign-in was ended from another device.
+    expect(getFull.headers.get('cache-control')).toBe('no-store');
+    const getThumb = await rawReq(dale, `${path()}/photos/${String(photo.id)}?size=thumb`, { method: 'GET' });
+    expect(getThumb.headers.get('cache-control')).toBe('no-store');
 
     const downloaded = new Uint8Array(await getFull.arrayBuffer());
     expect(new TextDecoder('latin1').decode(downloaded)).not.toContain('SECRET_GPS_30.7612_-84.8701');
@@ -300,6 +304,20 @@ describe('trip photos', () => {
       body: tooBig,
     });
     expect(bigRes.status).toBe(413);
+  });
+
+  it('refuses a photo sent for someone who isn’t the one signed in, and still takes it from them', async () => {
+    const { message } = await sendPhotoMessage(sam, [{ width: 800, height: 600 }]);
+    const url = `${path()}/photos/${String(message.photos[0]?.id)}`;
+    const put = (who: Person, size: string) =>
+      rawReq(who, `${url}${size}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'image/jpeg', [TRIP_USER_HEADER]: sam.userId },
+        body: new Uint8Array(makeJpegWithGps(6, 'GPS', 500)),
+      });
+    // Sam's page was left open, and Dale has signed in since. A 403 would have the phone give the photo up.
+    for (const size of ['?size=thumb', '']) expect((await put(dale, size)).status).toBe(401);
+    for (const size of ['?size=thumb', '']) expect((await put(sam, size)).status).toBe(200);
   });
 
   it('hides messages and photos from followers', async () => {
