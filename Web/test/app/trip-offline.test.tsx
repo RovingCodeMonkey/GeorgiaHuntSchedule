@@ -1,5 +1,6 @@
 /** Trips without signal: opened from the phone's own copy, checked in on, kept up to date, and gone at sign-out. */
 import type { MeUser, TripDto } from '@ga-hunts/api/rpc';
+import { TRIP_USER_HEADER } from '@ga-hunts/api/trip-user';
 import { notifications } from '@mantine/notifications';
 import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -479,6 +480,68 @@ describe('signing out', () => {
     });
     // For when Sam signs in again; the rest went.
     expect((await waitingCheckIns()).map((i) => i.client_id)).toEqual([HOME_SAFE.client_id]);
+  });
+
+  describe('on a page left open, with someone else signed in here since', () => {
+    const daleIn = meHandler({ config: INVITE_CONFIG, user: sam({ id: DALE.id, name: DALE.name }) });
+    /** The site refuses all that Sam's page sends, and ends nobody's sign-in. */
+    const daleSignsIn = (): { readonly named: (string | null)[] } => {
+      const named: (string | null)[] = [];
+      const refuse = ({ request }: { readonly request: Request }): Response => {
+        named.push(request.headers.get(TRIP_USER_HEADER));
+        return HttpResponse.json({ error: { code: 'UNAUTHORIZED', message: 'Someone else' } }, { status: 401 });
+      };
+      server.use(
+        daleIn,
+        http.post('*/api/auth/sign-out', refuse),
+        http.post('*/api/trips/:id/check-ins', refuse),
+        http.post('*/api/trips/:id/messages', refuse),
+      );
+      return { named };
+    };
+
+    it('ends nobody’s sign-in, and takes what was Sam’s off the page and the phone', async () => {
+      useTripServer(() => onTrip(), sam({ phone_trips: [{ id: 5, rev: 3 }] }));
+      const user = userEvent.setup();
+      renderAt('/trips');
+      await waitFor(async () => {
+        expect(await savedTrips()).toHaveLength(1);
+      });
+      const { named } = daleSignsIn();
+      await signOut(user);
+      expect(await screen.findByText('Someone else is signed in here now. They stay signed in.')).toBeInTheDocument();
+      expect(named).toEqual([SAM.id]);
+      expect(await savedTrips()).toEqual([]);
+      // The page is Dale's now.
+      await user.click(await screen.findByRole('button', { name: /^Account menu/ }));
+      expect(await screen.findByText(DALE.name)).toBeInTheDocument();
+    });
+
+    it('doesn’t wait for what can’t go: a check-in stays for its user, a message goes, and both are said', async () => {
+      useTripServer(() => onTrip());
+      const user = userEvent.setup();
+      renderAt('/trips');
+      await screen.findByRole('button', { name: /^Account menu/ });
+      await keepCheckIn(HOME_SAFE);
+      await keepCheckIn({ ...HOME_SAFE, client_id: 'words', said: { message: 'Bye' } });
+      daleSignsIn();
+      await signOut(user);
+      expect(await screen.findByText('A check-in is still on this phone')).toBeInTheDocument();
+      expect(await screen.findByText('Someone else is signed in here now. They stay signed in.')).toBeInTheDocument();
+      expect((await waitingCheckIns()).map((i) => i.client_id)).toEqual([HOME_SAFE.client_id]);
+    });
+
+    it('says that a message didn’t go', async () => {
+      useTripServer(() => onTrip());
+      const user = userEvent.setup();
+      renderAt('/trips');
+      await screen.findByRole('button', { name: /^Account menu/ });
+      await keepCheckIn({ ...HOME_SAFE, said: { message: 'Bye' } });
+      daleSignsIn();
+      await signOut(user);
+      expect(await screen.findByText('A message didn’t go')).toBeInTheDocument();
+      expect(await waitingCheckIns()).toEqual([]);
+    });
   });
 
   it('forgets what was half-written, also for the same user on this page', async () => {

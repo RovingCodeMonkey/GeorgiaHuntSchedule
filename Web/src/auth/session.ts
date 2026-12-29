@@ -2,6 +2,7 @@ import { hasPermission, type Permissions } from '@ga-hunts/api/permissions';
 import type { MeResponse, MeUser } from '@ga-hunts/api/rpc';
 import { queryOptions, useQuery, useQueryClient, type QueryClient, type UseQueryResult } from '@tanstack/react-query';
 import { api, unwrap } from '../api/client';
+import { ME_KEY } from '../api/pageUser';
 
 export type { MeResponse, MeUser };
 
@@ -11,7 +12,7 @@ export type { MeResponse, MeUser };
  * again: its answer also says whether the public data changed (`api/dataVersion.ts`), so nothing else needs asking.
  */
 export const meQuery = queryOptions({
-  queryKey: ['me'] as const,
+  queryKey: ME_KEY,
   queryFn: () => unwrap(api.me.$get()),
   staleTime: 60_000,
   refetchOnWindowFocus: true,

@@ -1,6 +1,8 @@
 import type { ApiRoutes, ErrorBody } from '@ga-hunts/api/rpc';
+import { TRIP_USER_HEADER } from '@ga-hunts/api/trip-user';
 import { hc, type InferRequestType } from 'hono/client';
 import { heardVersion, nextRequest } from './dataVersion';
+import { askWhoIsIn, pageUserId } from './pageUser';
 
 export type {
   AnimalIconKey,
@@ -90,12 +92,32 @@ export type {
 } from '@ga-hunts/api/rpc';
 
 /**
+ * `fetch` for anything under `/api/trips`: names the user the page shows, unless the request names one itself (what was kept
+ * for a user names that one). The site refuses it with 401 when someone else is signed in here by now, or nobody is: the
+ * page then asks who.
+ */
+export const tripFetch: typeof fetch = async (input, init) => {
+  const headers = new Headers(init?.headers);
+  const user = pageUserId();
+  if (user !== null && !headers.has(TRIP_USER_HEADER)) headers.set(TRIP_USER_HEADER, user);
+  const response = await fetch(input, { ...init, headers });
+  if (response.status === 401) askWhoIsIn();
+  return response;
+};
+
+/** Every trip request goes out by `tripFetch`, whatever it is: a list of those that need it would miss the next one. */
+const apiFetch: typeof fetch = (input, init) => {
+  const { pathname } = new URL(input instanceof Request ? input.url : input, window.location.origin);
+  return pathname === '/api/trips' || pathname.startsWith('/api/trips/') ? tripFetch(input, init) : fetch(input, init);
+};
+
+/**
  * Typed client for the API (Hono RPC): request and response types come straight from
  * the API's route definitions, so the two can't drift apart. Same origin: Vite proxies
  * /api in development and the API serves this app in production.
  */
 export function createApiClient(origin: string = window.location.origin): ReturnType<typeof hc<ApiRoutes>> {
-  return hc<ApiRoutes>(`${origin}/api`);
+  return hc<ApiRoutes>(`${origin}/api`, { fetch: apiFetch });
 }
 
 export const api = createApiClient();

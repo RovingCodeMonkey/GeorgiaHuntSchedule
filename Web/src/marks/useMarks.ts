@@ -6,6 +6,7 @@ import { notifications } from '@mantine/notifications';
 import { useQuery, useQueryClient, type Query, type QueryClient, type UseQueryResult } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { api, ApiError, unwrap, type AnimalIconKey } from '../api/client';
+import { ME_KEY } from '../api/pageUser';
 import { meQuery, useMe, type MeResponse } from '../auth/session';
 import { dropFriendQueries, HUNT_INVITES_KEY } from '../friends/useFriends';
 import { resetCalendarFriends } from '../state/calendarFriends';
@@ -335,24 +336,39 @@ export function useSetShowMarks(): (show: readonly MarkView[]) => Promise<void> 
   );
 }
 
-/** Drops the previous user's marks and marked searches whenever the signed-in user changes. */
+/** Whose answer of `/api/me` this is: null signed out, undefined while there is none. */
+const ownerOf = (me: MeResponse | undefined): string | null | undefined => (me ? (me.user?.id ?? null) : undefined);
+
+/** Drops all that is the previous user's whenever the signed-in user changes. */
 export function useMarksOwner(): void {
   const queryClient = useQueryClient();
+  // With the answer itself, before the page draws it: a trip still shown as the last user saw it would send what is tapped
+  // there in the new user's name (`api/pageUser.ts`).
+  useEffect(() => {
+    let shown = ownerOf(queryClient.getQueryData<MeResponse>(ME_KEY));
+    return queryClient.getQueryCache().subscribe(({ query }) => {
+      if (query.queryKey[0] !== ME_KEY[0]) return;
+      const owner = ownerOf(query.state.data as MeResponse | undefined);
+      if (owner === undefined || owner === shown) return;
+      const changed = shown !== undefined;
+      shown = owner;
+      if (changed) dropPersonalQueries(queryClient);
+    });
+  }, [queryClient]);
   const me = useMe().data;
   // Unknown while /api/me loads: not "signed out". Reading it as signed out made the user's first
   // answer look like a change, which dropped the marked searches just started and left them pending.
-  const userId = me === undefined ? undefined : (me.user?.id ?? null);
+  const userId = ownerOf(me);
   const previous = useRef<string | null | undefined>(undefined);
   useEffect(() => {
     if (userId === undefined) return;
     const changed = previous.current !== undefined && previous.current !== userId;
     const { wasSignedIn, signedInAs, setSignedInAs } = useUiStore.getState();
-    if (changed) dropPersonalQueries(queryClient);
     // Signed out elsewhere, or someone else signed in, since the last visit counts too.
     if (changed || (wasSignedIn && (userId === null || userId !== signedInAs))) dropTripPhotos();
     previous.current = userId;
     setSignedInAs(userId);
-  }, [queryClient, userId]);
+  }, [userId]);
 }
 
 /** The mark as the server will return it; a new mark's icon is the default until the reply (milliseconds later). */

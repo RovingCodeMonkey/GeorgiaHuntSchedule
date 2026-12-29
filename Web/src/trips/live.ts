@@ -31,6 +31,8 @@ export type SendLiveResult = 'sent' | { readonly refused: string } | 'fallback';
 
 export interface TripLiveClientOptions {
   readonly url: string;
+  /** Whose page it is: named with all it says, as the connection can be someone else's by now. The site then ends it. */
+  readonly userId: string;
   readonly onConnectionChange: (connected: boolean) => void;
   readonly onHello: (hello: {
     readonly rev: number;
@@ -335,7 +337,7 @@ export function createTripLiveClient(options: TripLiveClientOptions): TripLiveCl
     if (pendingSeenRev === null || stopped) return;
     const rev = pendingSeenRev;
     pendingSeenRev = null;
-    if (sendFrame({ type: 'seen', rev })) lastSeenSentAt = now();
+    if (sendFrame({ type: 'seen', rev, user_id: options.userId })) lastSeenSentAt = now();
   };
 
   const onWindowOnline = (): void => {
@@ -398,7 +400,7 @@ export function createTripLiveClient(options: TripLiveClientOptions): TripLiveCl
     sendSeen(rev) {
       const elapsed = now() - lastSeenSentAt;
       if (elapsed >= WS_SEEN_SEND_MS && seenTimer === null) {
-        if (sendFrame({ type: 'seen', rev })) lastSeenSentAt = now();
+        if (sendFrame({ type: 'seen', rev, user_id: options.userId })) lastSeenSentAt = now();
         return;
       }
       pendingSeenRev = Math.max(pendingSeenRev ?? rev, rev);
@@ -408,7 +410,7 @@ export function createTripLiveClient(options: TripLiveClientOptions): TripLiveCl
     sendTyping() {
       const at = now();
       if (at - lastTypingSentAt < WS_TYPING_SEND_MS) return;
-      if (sendFrame({ type: 'typing' })) lastTypingSentAt = at;
+      if (sendFrame({ type: 'typing', user_id: options.userId })) lastTypingSentAt = at;
     },
 
     handleOnline() {

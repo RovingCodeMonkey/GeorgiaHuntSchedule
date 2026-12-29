@@ -193,25 +193,26 @@ async function noteOnPhone(): Promise<void> {
 /** Photos are heavy: signing out doesn't wait for them longer than this. */
 const PHOTOS_MS = 10_000;
 
+/** What of theirs waits on the phone and can still go: what matters most of it, or null when nothing does. */
+export async function whatWaits(userId: string): Promise<'check-in' | 'message' | 'photo' | null> {
+  const mine = (await waitingCheckIns()).filter((i) => i.user_id === userId && i.refused === null);
+  if (mine.length > 0) return mine.every(isMessage) ? 'message' : 'check-in';
+  const photos = (await pendingPhotoUploads()).some((i) => i.userId === userId && i.error === null);
+  return photos ? 'photo' : null;
+}
+
 /**
  * Before signing out: sends what waits. What of theirs didn't go, and signing out would lose; null when nothing. One the site
  * refused doesn't count: it can't go.
  */
 export async function stillWaiting(userId: string): Promise<'check-in' | 'message' | 'photo' | null> {
-  const wordsWait = async (): Promise<'check-in' | 'message' | null> => {
-    if ((await sendWaiting(userId)) === 0) return null;
-    const mine = (await waitingCheckIns()).filter((i) => i.user_id === userId && i.refused === null);
-    if (mine.length === 0) return null;
-    return mine.every(isMessage) ? 'message' : 'check-in';
-  };
-  const words = await wordsWait();
-  if (words !== null) return words;
-  const photosWait = async (): Promise<boolean> =>
-    (await pendingPhotoUploads()).some((i) => i.userId === userId && i.error === null);
-  if (!(await photosWait())) return null;
+  await sendWaiting(userId);
+  const waits = await whatWaits(userId);
+  if (waits !== 'photo') return waits;
   await Promise.race([flushPhotoUploads(userId), new Promise((resolve) => setTimeout(resolve, PHOTOS_MS))]);
   // Something may have been tapped while the photos went.
-  return (await wordsWait()) ?? ((await photosWait()) ? 'photo' : null);
+  await sendWaiting(userId);
+  return whatWaits(userId);
 }
 
 /**

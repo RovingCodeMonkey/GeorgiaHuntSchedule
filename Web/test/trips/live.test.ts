@@ -97,6 +97,7 @@ describe('createTripLiveClient', () => {
   const makeClient = (random = () => 0.5) =>
     createTripLiveClient({
       url: 'ws://localhost/api/trips/5/live',
+      userId: 'u1',
       initialRev: 1,
       random,
       createSocket: () => {
@@ -233,7 +234,7 @@ describe('createTripLiveClient', () => {
     expect(s.sent.filter((x) => x.includes('"seen"'))).toHaveLength(1);
     vi.advanceTimersByTime(WS_SEEN_SEND_MS);
     expect(s.sent.filter((x) => x.includes('"seen"'))).toHaveLength(2);
-    expect(lastSent(s)).toEqual({ type: 'seen', rev: 4 });
+    expect(lastSent(s)).toEqual({ type: 'seen', rev: 4, user_id: 'u1' });
 
     client.sendTyping();
     client.sendTyping();
@@ -241,6 +242,7 @@ describe('createTripLiveClient', () => {
     vi.advanceTimersByTime(WS_TYPING_SEND_MS);
     client.sendTyping();
     expect(s.sent.filter((x) => x.includes('"typing"'))).toHaveLength(2);
+    expect(lastSent(s)).toEqual({ type: 'typing', user_id: 'u1' });
     client.stop();
   });
 

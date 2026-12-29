@@ -14,6 +14,7 @@ import type {
   TripStatusDto,
   TripSummaryDto,
 } from '@ga-hunts/api/rpc';
+import { TRIP_USER_HEADER } from '@ga-hunts/api/trip-user';
 import { http, HttpResponse, ws } from 'msw';
 
 export const SAM = { id: 'u1', name: 'Sam Hunter', image: null };
@@ -328,6 +329,13 @@ export interface Sent {
   readonly body: unknown;
 }
 
+/** As the site does: what changes something on a trip names its user, or goes no further. */
+const namesItsUser = http.all(/[/]api[/]trips([/?]|$)/, ({ request }) =>
+  request.method === 'GET' || request.headers.has(TRIP_USER_HEADER)
+    ? undefined
+    : HttpResponse.json({ error: { code: 'VALIDATION', message: 'This page names no user' } }, { status: 400 }),
+);
+
 /** Handlers for one trip and the list; every write records its body in `sent` and answers `answer(body)`. */
 export function tripHandlers(
   trip: () => TripDto,
@@ -348,6 +356,7 @@ export function tripHandlers(
     return options.answer?.(route, body) ?? HttpResponse.json({ trip: trip(), check_in: { id: 31 } });
   };
   return [
+    namesItsUser,
     http.get('*/api/trips', () => HttpResponse.json(options.list ?? NO_TRIPS)),
     http.post('*/api/trips', async ({ request }) => reply('POST /', await request.json())),
     http.get('*/api/trips/:id', () => HttpResponse.json({ trip: trip() })),

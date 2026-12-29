@@ -13,6 +13,7 @@ import { notifications } from '@mantine/notifications';
 import { useMutation, useQuery, useQueryClient, type QueryClient, type UseQueryResult } from '@tanstack/react-query';
 import { useCallback } from 'react';
 import { api, ApiError, unwrap } from '../api/client';
+import { PHONE_USER_KEY } from '../api/pageUser';
 import { refreshMe, useMe } from '../auth/session';
 import { refreshMarks } from '../marks/useMarks';
 import type { SavedTrip } from './core/waiting';
@@ -25,11 +26,7 @@ export type { TripDto, TripsResponse };
 export const cachedTrip = (queryClient: QueryClient, id: number): TripDto | undefined =>
   queryClient.getQueryData<TripDto>([...TRIP_KEY, id]);
 
-/**
- * Whose copies on the phone the pages opened from, while the site hasn't said who is signed in (`openSaved.ts`). A name to go
- * by, never a session. Under the trips' key, so whatever drops trips drops it too.
- */
-export const PHONE_USER_KEY = [...TRIP_KEY, 'phone'] as const;
+export { PHONE_USER_KEY };
 export type PhoneUser = SavedTrip['user'];
 
 export function usePhoneUser(): PhoneUser | null {
