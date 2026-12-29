@@ -73,7 +73,7 @@
     "drizzle-orm": "^0.45.4",
     "exceljs": "^4.4.0",
     "hono": "^5.0.3",
-    "nodemailer": "^10.6.7",
+    "nodemailer": "^11.1.0",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^6.5.438",
     "polylabel": "^2.1.0",
