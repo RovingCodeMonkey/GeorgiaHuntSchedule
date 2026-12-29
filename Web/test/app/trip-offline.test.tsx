@@ -354,7 +354,8 @@ describe('signing out', () => {
     expect(useUiStore.getState().tripsOnPhone).toBe(false);
     await signOut(user);
     await waitFor(async () => {
-      expect(worker.told).toContainEqual({ type: 'drop-trip-photos' });
+      // Photos and pages: the worker keeps nothing else beside the public site.
+      expect(worker.told).toContainEqual({ type: 'drop-trip-pages' });
       expect(await pendingPhotoUploads()).toEqual([]);
     });
     worker.remove();

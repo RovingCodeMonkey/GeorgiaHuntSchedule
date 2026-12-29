@@ -21,7 +21,7 @@ import {
   saveTrip,
   waitingCheckIns,
 } from './phoneStore';
-import { dropTripPhotos } from './photoCache';
+import { dropTripCaches } from './photoCache';
 import { sendWaiting, tellCheckInNews } from './sendWaiting';
 import {
   cachedTrip,
@@ -200,6 +200,6 @@ export async function emptyPhone(userId: string): Promise<void> {
   await dropPhotoUploads(myUploads.map((i) => i.key));
   tellCheckInNews(null);
   dropUnsent();
-  dropTripPhotos();
+  dropTripCaches();
   await dropCopies('all');
 }
