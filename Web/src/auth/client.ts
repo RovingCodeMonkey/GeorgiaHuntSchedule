@@ -1,5 +1,6 @@
 import { createAuthClient } from 'better-auth/client';
 import { adminClient, twoFactorClient } from 'better-auth/client/plugins';
+import { pageFetch } from '../api/client';
 
 /**
  * Small inline equivalent of `oauthProviderClient()`: when the page URL carries a signed OAuth
@@ -61,7 +62,8 @@ export const authClient = createAuthClient({
   basePath: '/api/auth',
   plugins: [adminClient(), twoFactorClient(), oauthQueryPlugin],
   fetchOptions: {
-    customFetchImpl: (input, init) => globalThis.fetch(input, init),
+    // Names the page's user, as on every request: the account changed is never whoever's signed in here since.
+    customFetchImpl: pageFetch,
   },
 });
 

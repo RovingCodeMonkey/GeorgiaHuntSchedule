@@ -425,6 +425,68 @@ describe('MCP OAuth 2.1 linking, free dates, plan card, and undo', () => {
     expect(revokedCall.res.status).toBe(401);
   });
 
+  it('asks on our page each time, also for an assistant that is linked already', async () => {
+    // Its name is the same for everyone who uses it: this one can be someone else's, at the same computer.
+    const cookie = adminCookie;
+    const assistant = { clientId: CLAUDE_CLIENT_ID, redirectUri: CLAUDE_REDIRECT_URI };
+    const first = await linkAssistant(cookie, assistant);
+    const asked = (prompt?: string): URLSearchParams =>
+      new URLSearchParams({
+        response_type: 'code',
+        client_id: CLAUDE_CLIENT_ID,
+        redirect_uri: CLAUDE_REDIRECT_URI,
+        scope: 'hunts:read hunts:write offline_access',
+        resource: `${APP_URL}/mcp`,
+        code_challenge: makePkce().challenge,
+        code_challenge_method: 'S256',
+        state: 'someone-elses',
+        ...(prompt !== undefined && { prompt }),
+      });
+    for (const prompt of [undefined, 'none', 'consent', '']) {
+      const byAddress = await ctx.request(`/api/auth/oauth2/authorize?${asked(prompt).toString()}`, {
+        cookie,
+        headers: { Accept: 'application/json' },
+      });
+      const byForm = await ctx.app.request('/api/auth/oauth2/authorize', {
+        method: 'POST',
+        headers: {
+          cookie,
+          origin: APP_URL,
+          accept: 'application/json',
+          'content-type': 'application/x-www-form-urlencoded',
+        },
+        body: asked(prompt).toString(),
+      });
+      for (const res of [byAddress, byForm]) {
+        const { url } = (await res.json()) as { url: string };
+        expect(new URL(url, APP_URL).pathname, `prompt ${String(prompt)}`).toBe('/link-assistant');
+        expect(url).not.toMatch(/[?&]code=/);
+      }
+    }
+    // Signing in again when the assistant asks for it still comes first.
+    const login = await ctx.request(`/api/auth/oauth2/authorize?${asked('login').toString()}`, {
+      cookie,
+      headers: { Accept: 'application/json' },
+    });
+    const { url: loginUrl } = (await login.json()) as { url: string };
+    expect(new URL(loginUrl, APP_URL).pathname).toBe('/login');
+    expect(new URL(loginUrl, APP_URL).searchParams.get('prompt')).toBe('login consent');
+
+    // Continue on the page works a second time, and the linked one renews its key without being asked.
+    expect((await linkAssistant(cookie, assistant)).accessToken).toBeTruthy();
+    const renewed = await ctx.app.request('/api/auth/oauth2/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        grant_type: 'refresh_token',
+        refresh_token: first.refreshToken ?? '',
+        client_id: CLAUDE_CLIENT_ID,
+        resource: `${APP_URL}/mcp`,
+      }).toString(),
+    });
+    expect(renewed.status).toBe(200);
+  });
+
   it('plans around saved free dates (less booked days), hides Ignored marks, isolates users, and keeps logs clean', async () => {
     const hunterA = await signedInUser(ctx, { email: 'hunter-a@example.org', role: 'user' });
     const hunterB = await signedInUser(ctx, { email: 'hunter-b@example.org', role: 'user' });

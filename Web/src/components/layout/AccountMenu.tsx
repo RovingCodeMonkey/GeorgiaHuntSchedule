@@ -1,3 +1,4 @@
+import { PAGE_USER_HEADER } from '@ga-hunts/api/page-user';
 import { Badge, Box, Indicator, Menu, Text, Tooltip, UnstyledButton, VisuallyHidden } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import {
@@ -13,10 +14,11 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useLocation, useNavigate } from '@tanstack/react-router';
 import type { JSX } from 'react';
 import { api, unwrap } from '../../api/client';
-import { refreshMe, useMe } from '../../auth/session';
+import { SEARCH_LINK } from '../../app/addresses';
+import { meQuery, useMe } from '../../auth/session';
 import { showMarksLabel } from '../../marks/marks';
 import { useGoingCalendar } from '../../marks/useGoingCalendar';
-import { dropPersonalQueries, useShowMarks } from '../../marks/useMarks';
+import { useShowMarks } from '../../marks/useMarks';
 import { useUiStore } from '../../state/ui';
 import { ActionIconLink } from '../ActionIconLink';
 import { ButtonLink } from '../ButtonLink';
@@ -69,24 +71,36 @@ function SignInButton(): JSX.Element {
   );
 }
 
-/** How long signing out waits to hear whether it happened after all. */
+/** How long signing out waits to hear who is signed in. */
 const ASK_MS = 10_000;
 
-/** Ends this browser's sign-in; false when the site didn't say that it did. */
-async function endSession(): Promise<boolean> {
+/** Whether this user's sign-in is this browser's still: `other` once someone else signed in here, null when the site didn't say. */
+async function signInOf(userId: string): Promise<'theirs' | 'over' | 'other' | null> {
+  try {
+    const { user } = await unwrap(api.me.$get({}, { init: { signal: AbortSignal.timeout(ASK_MS) } }));
+    return user === null ? 'over' : user.id === userId ? 'theirs' : 'other';
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Ends this user's sign-in in this browser, and never someone else's: the request names them, and the site refuses it when
+ * another is signed in here by now. Named here, not by `pageFetch`: the page can have become the next user's while signing
+ * out waited, and would name them. Says how that sign-in stands then (`signInOf`).
+ */
+async function endSession(userId: string): ReturnType<typeof signInOf> {
   try {
     // Loaded on demand: public pages never download the auth client.
     const { authClient } = await import('../../auth/client');
-    if ((await authClient.signOut()).error === null) return true;
+    const { error } = await authClient.signOut({ fetchOptions: { headers: { [PAGE_USER_HEADER]: userId } } });
+    if (error === null) return 'over';
+    // Only ever for someone else's sign-in: without one, signing out works.
+    if (error.status === 401) return 'other';
   } catch {
     // Maybe only the answer was lost.
   }
-  try {
-    const me = await unwrap(api.me.$get({}, { init: { signal: AbortSignal.timeout(ASK_MS) } }));
-    return me.user === null;
-  } catch {
-    return false;
-  }
+  return signInOf(userId);
 }
 
 /**
@@ -118,7 +132,8 @@ export function AccountMenu(): JSX.Element | null {
     // Always: a flag that says nothing is here can be wrong, and what is left would be the next person's to read.
     const phone = await import('../../trips/copies');
     const waits = await phone.stillWaiting(user.id);
-    if (waits !== null) {
+    // Someone else is signed in here by now: it can't go from this page, whatever the signal, and the sign-in isn't this user's.
+    if (waits !== null && (await signInOf(user.id)) !== 'other') {
       notifications.show({
         color: 'yellow',
         title: `A ${waits} is still waiting for signal`,
@@ -130,7 +145,8 @@ export function AccountMenu(): JSX.Element | null {
       return;
     }
     // Before anything here goes: emptied, the phone would look signed out to them while the site still knows them.
-    if (!(await endSession())) {
+    const signIn = await endSession(user.id);
+    if (signIn !== 'over' && signIn !== 'other') {
       notifications.show({
         color: 'red',
         title: 'You’re still signed in',
@@ -138,6 +154,7 @@ export function AccountMenu(): JSX.Element | null {
       });
       return;
     }
+    const lost = await phone.whatWaits(user.id);
     if (await phone.emptyPhone(user.id)) {
       notifications.show({
         color: 'yellow',
@@ -145,12 +162,29 @@ export function AccountMenu(): JSX.Element | null {
         title: 'A check-in is still on this phone',
         message: 'You signed out before it went, so the others don’t have it. Sign in again to send it.',
       });
+    } else if (lost !== null) {
+      notifications.show({
+        color: 'yellow',
+        autoClose: false,
+        title: `A ${lost} didn’t go`,
+        message: 'You signed out before it went, so it was removed from this phone.',
+      });
     }
-    if (useUiStore.getState().pushFor !== null) await (await import('../../notify/browserPush')).forgetHere();
-    await refreshMe(queryClient);
-    // Drop anything fetched with the old session (admin data, account settings, marks, friends, personal searches).
-    dropPersonalQueries(queryClient);
+    // Nobody's from here on, whether or not the site answers again: that drops all that was this user's (`useMarksOwner`).
+    queryClient.setQueryData(meQuery.queryKey, (me) => me && { ...me, user: null });
+    // Then what the site says. It fails without a word: the page is nobody's until it is looked at again.
+    void queryClient.invalidateQueries({ queryKey: meQuery.queryKey });
+    if (signIn === 'other') {
+      // Their notifications here are `PushKeeper`'s to see to.
+      notifications.show({
+        title: 'You’re signed out',
+        message: 'Someone else is signed in here now. They stay signed in.',
+      });
+      await navigate(SEARCH_LINK);
+      return;
+    }
     await navigate({ to: '/login', search: { notice: 'signed-out' } });
+    if (useUiStore.getState().pushFor !== null) await (await import('../../notify/browserPush')).forgetHere();
   };
 
   return (

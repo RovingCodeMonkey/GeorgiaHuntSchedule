@@ -29,6 +29,14 @@ describe('auth messages', () => {
     expect(authErrorMessage(null)).toBe('Something went wrong. Try again.');
   });
 
+  it('reads the site’s own refusals too, which come in another shape', () => {
+    const message = 'Someone else is signed in here now. Sign in again to go on.';
+    expect(authErrorMessage({ status: 401, error: { code: 'UNAUTHORIZED', message } })).toBe(message);
+    expect(authErrorMessage({ status: 401, code: 'UNAUTHORIZED', message })).toBe(message);
+    expect(authErrorMessage({ error: { code: 'MFA_REQUIRED', message: 'x' } })).toMatch(/authenticator app/);
+    expect(authErrorMessage({ error: 'invalid_request', message: 'Invalid origin' })).toBe('Invalid origin');
+  });
+
   it('explains OAuth callback errors', () => {
     expect(oauthErrorMessage(undefined)).toBeNull();
     expect(oauthErrorMessage('signup_disabled')).toMatch(/invitation/);

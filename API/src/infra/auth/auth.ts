@@ -96,6 +96,20 @@ const MFA_PATHS = new Set(['/two-factor/verify-totp', '/two-factor/verify-backup
  */
 export const MFA_STEP_UP_LIMIT = { max: 10, windowMs: 60 * 60_000 } as const;
 
+/**
+ * The `prompt` of a request to link an assistant, with the question on our page always in it. The library leaves it out for
+ * someone who said yes to the same assistant before, but its name is the same for everyone who uses it: on a shared computer
+ * the assistant asking now can be someone else's than the one that was linked. A linked assistant renews its key without this.
+ */
+const alwaysAsk = (prompt: unknown): string => {
+  const asked = typeof prompt === 'string' ? prompt.split(' ') : [];
+  return [...new Set([...asked.filter((p) => p !== '' && p !== 'none'), 'consent'])].join(' ');
+};
+
+/** Whether the browser's own request went to this endpoint of the library (which also calls some of them itself). */
+const cameFrom = (request: Request | undefined, path: string): boolean =>
+  request !== undefined && new URL(request.url).pathname.endsWith(path);
+
 /** Fields safe to copy into the audit log (never tokens or secrets). */
 const auditUser = (u: Partial<User> & Record<string, unknown>): Record<string, unknown> => ({
   email: u.email,
@@ -348,6 +362,12 @@ export function createBetterAuth(deps: AuthDeps) {
             });
           }
           return;
+        }
+        // The library asks for the authorization once more by itself, right after a yes on our page.
+        if (ctx.path === '/oauth2/authorize' && !cameFrom(ctx.request, '/oauth2/consent')) {
+          const sent = (ctx.method === 'POST' ? ctx.body : ctx.query) as { prompt?: unknown } | undefined;
+          const prompt = alwaysAsk(sent?.prompt);
+          return { context: ctx.method === 'POST' ? { body: { prompt } } : { query: { prompt } } };
         }
         if (!ctx.path.startsWith(USER_ADMIN_PREFIX)) return;
         const session = ctx.context.session ?? (await getSessionUser(ctx));

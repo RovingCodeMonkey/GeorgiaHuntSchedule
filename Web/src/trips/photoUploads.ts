@@ -3,7 +3,7 @@
  * Sends thumb first, then full JPEG via `PUT /api/trips/:id/photos/:photoId`. `TripKeeper` tries again on every page, so
  * leaving the conversation doesn't stop one. Signed out, they wait for their user to sign in again.
  */
-import { TRIP_USER_HEADER } from '@ga-hunts/api/trip-user';
+import { PAGE_USER_HEADER } from '@ga-hunts/api/page-user';
 import { useEffect, useState } from 'react';
 import { useUiStore } from '../state/ui';
 import {
@@ -43,7 +43,7 @@ async function putBlob(url: string, userId: string, blob: Blob): Promise<Answer>
   try {
     const res = await fetch(url, {
       method: 'PUT',
-      headers: { 'Content-Type': 'image/jpeg', [TRIP_USER_HEADER]: userId },
+      headers: { 'Content-Type': 'image/jpeg', [PAGE_USER_HEADER]: userId },
       body: blob,
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });

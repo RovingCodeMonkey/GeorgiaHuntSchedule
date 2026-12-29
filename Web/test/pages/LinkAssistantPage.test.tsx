@@ -1,7 +1,10 @@
+import { PAGE_USER_HEADER } from '@ga-hunts/api/page-user';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi, type Mock } from 'vitest';
+import { createQueryClient } from '../../src/app/providers';
 import { LinkAssistantPage } from '../../src/pages/LinkAssistantPage';
+import { INVITE_CONFIG, meUser } from '../msw/auth';
 import { InRouter } from '../router';
 
 /** The answers sent to the consent address. The page's header asks for other things (the filter options) too. */
@@ -88,6 +91,47 @@ describe('LinkAssistantPage', () => {
     const [, init] = consentCalls(fetchMock)[0] ?? [];
     // Both `ba_param`s one by one: written as one list they would no longer match the signature.
     expect(JSON.parse(init?.body as string)).toEqual({ accept: true, oauth_query: CLAUDE.slice(2) });
+  });
+
+  describe('for an account', () => {
+    const openAs = (over: Parameters<typeof meUser>[0]) =>
+      render(
+        <InRouter url={CLAUDE} me={{ config: INVITE_CONFIG, user: meUser(over) }}>
+          <LinkAssistantPage />
+        </InRouter>,
+      );
+
+    it('says whose it is, by the email when there is no name', async () => {
+      const { unmount } = openAs({ name: 'Sam Carter', email: 'sam@example.org' });
+      const said = await screen.findByText(/^This links it to/);
+      expect(said).toHaveTextContent('This links it to Sam Carter’s account (sam@example.org).');
+      unmount();
+      openAs({ name: '', email: 'sam@example.org' });
+      expect(await screen.findByText(/^This links it to/)).toHaveTextContent(
+        'This links it to the account of sam@example.org.',
+      );
+    });
+
+    it('names it to the site, and says when someone else is signed in by then', async () => {
+      const said = 'Someone else is signed in here now. Sign in again to go on.';
+      const fetchMock = vi.fn<typeof fetch>(() =>
+        Promise.resolve(Response.json({ error: { code: 'UNAUTHORIZED', message: said } }, { status: 401 })),
+      );
+      globalThis.fetch = fetchMock;
+      // `createQueryClient` is what tells the API client whose page this is.
+      const queryClient = createQueryClient({ retry: false });
+      render(
+        <InRouter url={CLAUDE} queryClient={queryClient} me={{ config: INVITE_CONFIG, user: meUser({ id: 'u1' }) }}>
+          <LinkAssistantPage />
+        </InRouter>,
+      );
+      const user = userEvent.setup();
+      await user.click(await screen.findByRole('radio', { name: /I approve plans in the chat/i }));
+      await user.click(screen.getByRole('button', { name: /Continue/i }));
+      expect(await screen.findByText(said)).toBeInTheDocument();
+      const [, init] = consentCalls(fetchMock)[0] ?? [];
+      expect(new Headers(init?.headers).get(PAGE_USER_HEADER)).toBe('u1');
+    });
   });
 
   it.each([

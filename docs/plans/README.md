@@ -39,9 +39,6 @@ deploy or announcing Trips**:
    `/security-review` skill, and updated `review-checklist` / `build-plan` / `ship-pr` gates are in place; build PR 2
    (`chore/security-ratchet-guards`, `Opus, medium` / `Orchestrator (Neon)`) next, now that the hardening it waited for is
    done, to lock in automated rate-limit, sign-out cleanup, Drizzle snapshot, ops-doc env, and abuse-matrix tests.
-2. [Every trip request that changes something names its user](2026-12-trip-requests-name-their-user.md)
-   (`fix/trip-requests-name-user`, no migration, `Opus, high` / `Neon, high`): on a shared computer, a tap on a page left open
-   goes out as whoever is signed in by then.
 
 ### Priority 2: pre-launch UX polish and Help page (before July 2027 public launch)
 

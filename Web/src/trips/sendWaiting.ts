@@ -4,7 +4,7 @@
  * phone's list before the site has answered for it. No React and no `window` here.
  */
 import type { MeResponse, TripCheckInResponse, TripMessageResponse } from '@ga-hunts/api/rpc';
-import { TRIP_USER_HEADER } from '@ga-hunts/api/trip-user';
+import { PAGE_USER_HEADER } from '@ga-hunts/api/page-user';
 import {
   isMessage,
   requestFor,
@@ -89,7 +89,7 @@ async function ask(path: string, init?: RequestInit): Promise<{ status: number; 
 /** `userId`: whose it is. The browser sends whoever's sign-in it has, which can be another's by now: the site refuses it then. */
 const withBody = (method: 'POST' | 'PUT', userId: string, body: object): RequestInit => ({
   method,
-  headers: { 'Content-Type': 'application/json', [TRIP_USER_HEADER]: userId },
+  headers: { 'Content-Type': 'application/json', [PAGE_USER_HEADER]: userId },
   body: JSON.stringify(body),
 });
 

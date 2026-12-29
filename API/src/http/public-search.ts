@@ -1,7 +1,7 @@
 import type { Context } from 'hono';
 import type { HuntSearchInput } from '../domain/hunt-search.js';
 import { sortsByMarks } from '../services/hunt-search.js';
-import { optionalSessionUser } from './middleware/auth.js';
+import { pageViewer } from './middleware/auth.js';
 import { stableJson } from '../lib/stable-json.js';
 import type { CacheEntry } from './response-cache.js';
 import type { AppEnv } from './types.js';
@@ -35,7 +35,7 @@ export async function prepareSearch<T extends AnySearch>(c: Context<AppEnv>, sea
   const ranked = sortsByMarks(input);
   if (!input.marks && !ranked) return prepared(input, null);
   c.header('Cache-Control', 'private, no-store');
-  const viewer = await optionalSessionUser(c);
+  const viewer = await pageViewer(c);
   // Signed out, `marks` is refused by the service (401).
   if (viewer === null) return prepared(input, null);
 

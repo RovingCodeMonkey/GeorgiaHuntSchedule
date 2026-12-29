@@ -1,5 +1,6 @@
 import { onlineManager, QueryCache, QueryClient, type Query } from '@tanstack/react-query';
 import { ApiError } from '../api/client';
+import { servePage } from '../api/pageUser';
 import { ANON_SEARCH_QUERY_KEYS, isPublicQuery, REFERENCE_QUERY_KEYS, SEARCH_MAX_AGE } from './queryPersist';
 
 /**
@@ -34,6 +35,7 @@ export function createQueryClient(
   for (const queryKey of ANON_SEARCH_QUERY_KEYS) {
     client.setQueryDefaults(queryKey, { staleTime: Infinity, ...keep(SEARCH_MAX_AGE) });
   }
+  servePage(client);
   return client;
 }
 

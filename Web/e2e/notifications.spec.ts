@@ -3,6 +3,7 @@ import dayjs from 'dayjs';
 import { twoFriends } from './support/accounts';
 import { ADMIN_E2E_URL } from './support/admin-env';
 import { deliver, onScreen, pushesTo, tapButton, withPush } from './support/push';
+import { tripRequest } from './support/trip-requests';
 
 /**
  * Notifications on a phone, against the sign-in e2e server: turned on from a trip's page, another's check-in arrives, and
@@ -34,7 +35,7 @@ test('a trip’s news comes to the phone, and “Are you back?” is answered fr
   const endpoint = await withPush(context);
   const today = dayjs(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date()));
   const { trip } = await given<{ trip: { id: number } }>(
-    page.request.post('/api/trips', {
+    tripRequest(page).post('/api/trips', {
       ...FRESH,
       data: {
         name: 'Lake weekend',
@@ -46,13 +47,13 @@ test('a trip’s news comes to the phone, and “Are you back?” is answered fr
   );
   const tripPath = `/api/trips/${String(trip.id)}`;
   const { trip: withStand } = await given<{ trip: { plans: { id: number }[] } }>(
-    page.request.post(`${tripPath}/items`, {
+    tripRequest(page).post(`${tripPath}/items`, {
       ...FRESH,
       data: { kind: 'spot', name: 'Food plot stand', spot: { lat: 30.7612, lon: -84.8701 }, audience: 'everyone' },
     }),
   );
-  await given(page.request.post(`${tripPath}/invites`, { ...FRESH, data: { user_ids: [kaylaId] } }));
-  await given(kayla.request.put(`${tripPath}/me`, { ...FRESH, data: { status: 'going' } }));
+  await given(tripRequest(page).post(`${tripPath}/invites`, { ...FRESH, data: { user_ids: [kaylaId] } }));
+  await given(tripRequest(kayla).put(`${tripPath}/me`, { ...FRESH, data: { status: 'going' } }));
 
   // The trip's page asks, and the browser only after a tap.
   await page.goto(`/trips/${String(trip.id)}`);
@@ -76,7 +77,7 @@ test('a trip’s news comes to the phone, and “Are you back?” is answered fr
       ...(backBy === null ? {} : { back_by: at(backBy) }),
     };
   };
-  await given(kayla.request.post(`${tripPath}/check-ins`, { ...FRESH, data: checkIn(0, null) }));
+  await given(tripRequest(kayla).post(`${tripPath}/check-ins`, { ...FRESH, data: checkIn(0, null) }));
   await expect.poll(() => pushesTo(endpoint).length, { timeout: 60_000 }).toBe(1);
   const [news] = pushesTo(endpoint);
   if (!news) throw new Error('nothing was sent');
@@ -87,7 +88,7 @@ test('a trip’s news comes to the phone, and “Are you back?” is answered fr
   expect(arrived).toEqual({ title: news.title, body: news.body, buttons: [] });
 
   // Sam's own time to be back passed three hours ago: the phone asks, and one tap answers with no page open.
-  await given(page.request.post(`${tripPath}/check-ins`, { ...FRESH, data: checkIn(4, 3) }));
+  await given(tripRequest(page).post(`${tripPath}/check-ins`, { ...FRESH, data: checkIn(4, 3) }));
   await expect.poll(() => pushesTo(endpoint).some((m) => m.question !== null), { timeout: 60_000 }).toBe(true);
   const question = pushesTo(endpoint).find((m) => m.question !== null);
   if (!question) throw new Error('nothing was asked');

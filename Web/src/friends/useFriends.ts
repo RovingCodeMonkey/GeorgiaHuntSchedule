@@ -14,6 +14,7 @@ import {
 } from '@tanstack/react-query';
 import { useCallback } from 'react';
 import { api, ApiError, unwrap } from '../api/client';
+import { samePageUser } from '../api/pageUser';
 import { refreshMe, useMe } from '../auth/session';
 import { friendsByHunt, mergeFriendsOnHunts, type FriendsOnHunt } from './friendMarks';
 
@@ -99,8 +100,11 @@ export function useSaveFriendProfile(
         keep: (key: keyof FriendProfile) => boolean,
       ): Partial<FriendProfile> =>
         Object.fromEntries(Object.entries(from).filter(([key]) => keep(key as keyof FriendProfile)));
+      const stillTheirs = samePageUser();
       try {
         const saved = await unwrap(api.me.profile.$put({ json: pick(own, (key) => own[key] !== loaded[key]) }));
+        // Their name and phone number: never on the next user's page.
+        if (!stillTheirs()) return null;
         // Only this card's: the other card's save may have been answered first, and this answer be older.
         queryClient.setQueryData<FriendProfile>(FRIEND_PROFILE_KEY, (now) => ({
           ...(now ?? saved),
@@ -139,8 +143,10 @@ export function useFriendActions(): FriendActions {
 
   const run = useCallback(
     async (call: () => Promise<FriendsResponse | null>, success: string | null, failure: string): Promise<boolean> => {
+      const stillTheirs = samePageUser();
       try {
         const lists = await call();
+        if (!stillTheirs()) return true;
         if (lists) queryClient.setQueryData(FRIENDS_KEY, lists);
         else await queryClient.invalidateQueries({ queryKey: FRIENDS_KEY });
         // A friendship that began or ended changes whose marks show (and ending one withdraws invites).
@@ -216,7 +222,7 @@ export function dropFriendQueries(queryClient: QueryClient): void {
 /** Our own plain messages (offline, limits, caps, a request that's gone); a fixed sentence otherwise. */
 export function friendErrorText(err: unknown, fallback: string): string {
   if (!(err instanceof ApiError)) return fallback;
-  if (['NETWORK', 'CONFLICT', 'FORBIDDEN', 'RATE_LIMITED'].includes(err.code)) return err.message;
+  if (['NETWORK', 'UNAUTHORIZED', 'CONFLICT', 'FORBIDDEN', 'RATE_LIMITED'].includes(err.code)) return err.message;
   if (err.code === 'NOT_FOUND') return 'That request or person is no longer there.';
   if (err.code === 'VALIDATION_FAILED' && err.message === 'That is your own email address') return err.message;
   return fallback;

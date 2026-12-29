@@ -1,15 +1,23 @@
-# Plan: every trip request that changes something names its user
+# Every trip request that changes something names its user
 
-<!-- plan
-index: Every trip request that changes something names its user
-status: Todo
-next: Build as `fix/trip-requests-name-user` (no migration), before announcing Trips
-mockups: no
-build: Opus, high
-gemini: Neon, high
--->
+Status: **Done** (Dec 29, 2026), in PR #279 (no migration). Finding 5 (Low) of the security review of #275.
 
-Status: **Todo** (Dec 29, 2026). Finding 5 (Low) of the security review of #275.
+> Historical record, kept for the reasoning. The current rules are in
+> ["Whose page it is"](../architecture/api-auth-and-social.md#whose-page-it-is-apisrcdomainpage-userts-websrcapipageuserts).
+
+## How the build differed
+
+- **Sign out asks nothing first.** The request to sign out names its user and the server refuses it for anyone else, so nobody can sign in
+  between the question and the sign-out, and an ordinary sign-out costs no extra request. The page asks `/api/me` only when something
+  waits on the phone, or when the sign-out failed.
+- **The live connection's frames** name their user, not its `hello`. The server checks every frame but the heartbeat in one place.
+- **The old user's data leaves the page together with the answer that names the new one.** Before, the page drew once with the new
+  user's name over the old user's trip.
+- **Server and page went out together**, as the site isn't deployed yet: a page from before would have been refused.
+- **The security review of the PR** found three more ways (Low), fixed in it: an answer to the old user that came late brought their trip
+  back, a sign-out stopped halfway when the site went silent, and a half-filled "New trip" stayed for the next user.
+- **Left for later:** changes outside `/api/trips` (account settings, marks, friends, a sighting for another group) name nobody. The review
+  found that some leave something lasting on the other's account: [their own plan](2026-12-account-requests-name-their-user.md), built since. It renamed the header to `X-Page-User`.
 
 ## Why
 

@@ -18,7 +18,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { extractExifOrientation, type PhotoStore } from '../../src/domain/photos.js';
-import { TRIP_USER_HEADER } from '../../src/domain/trip-user.js';
+import { PAGE_USER_HEADER } from '../../src/domain/page-user.js';
 import type {
   TripChangesResponse,
   TripFollowerAddedResponse,
@@ -116,6 +116,7 @@ describe('trip photos', () => {
   const rawReq = (who: Person, url: string, init: RequestInit) => {
     const headers = new Headers(init.headers);
     headers.set('cookie', who.cookie);
+    if (!headers.has(PAGE_USER_HEADER)) headers.set(PAGE_USER_HEADER, who.userId);
     return ctx.app.request(`http://localhost:3000${url}`, { ...init, headers });
   };
   const sendPhotoMessage = async (
@@ -312,7 +313,7 @@ describe('trip photos', () => {
     const put = (who: Person, size: string) =>
       rawReq(who, `${url}${size}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'image/jpeg', [TRIP_USER_HEADER]: sam.userId },
+        headers: { 'Content-Type': 'image/jpeg', [PAGE_USER_HEADER]: sam.userId },
         body: new Uint8Array(makeJpegWithGps(6, 'GPS', 500)),
       });
     // Sam's page was left open, and Dale has signed in since. A 403 would have the phone give the photo up.

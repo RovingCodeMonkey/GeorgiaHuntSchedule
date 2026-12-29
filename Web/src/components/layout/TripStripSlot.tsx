@@ -14,13 +14,15 @@ const PhoneTripStrip = lazy(() => import('../trips/PhoneTripStrip').catch(() => 
 export function TripStripSlot(): JSX.Element | null {
   const me = useMe();
   const kept = useUiStore((s) => s.tripsOnPhone);
-  const trip = me.data?.user?.trip_now;
+  const user = me.data?.user;
+  const trip = user?.trip_now;
   const unanswered = me.data === undefined && (me.isError || me.fetchStatus === 'paused');
   if (!trip && !(kept && unanswered)) return null;
   return (
     <div className={classes.stripSlot}>
       <Suspense fallback={<div className={classes.stripRoom} />}>
-        {trip ? <TripStrip key={trip.id} trip={trip} /> : <PhoneTripStrip />}
+        {/* Its Check in sheet is one user's: the next one can be on the same trip. */}
+        {trip ? <TripStrip key={`${user.id} ${String(trip.id)}`} trip={trip} /> : <PhoneTripStrip />}
       </Suspense>
     </div>
   );

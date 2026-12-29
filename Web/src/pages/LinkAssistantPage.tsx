@@ -5,6 +5,8 @@ import { Alert, Button, Container, List, Paper, Radio, Stack, Text, Title } from
 import { IconAlertTriangle, IconRobot } from '@tabler/icons-react';
 import { useRouter } from '@tanstack/react-router';
 import { useMemo, useState, type JSX } from 'react';
+import { pageFetch } from '../api/client';
+import { useMe } from '../auth/session';
 import { AnchorLink } from '../components/AnchorLink';
 import { PageShell } from '../components/layout/PageShell';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
@@ -109,6 +111,7 @@ export function LinkAssistantPage(): JSX.Element {
  */
 function LinkForm({ request }: { readonly request: LinkRequest }): JSX.Element {
   const { host, isLocalhost } = parseAssistantHost(request.clientId);
+  const user = useMe().data?.user;
   const [choice, setChoice] = useState<LinkChoice | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -126,7 +129,7 @@ function LinkForm({ request }: { readonly request: LinkRequest }): JSX.Element {
     setError(null);
     try {
       const accept = choice === 'approve-in-chat';
-      const res = await fetch('/api/auth/oauth2/consent', {
+      const res = await pageFetch('/api/auth/oauth2/consent', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'same-origin',
@@ -136,8 +139,14 @@ function LinkForm({ request }: { readonly request: LinkRequest }): JSX.Element {
         }),
       });
       if (!res.ok) {
-        const body = (await res.json().catch(() => null)) as { error_description?: string; message?: string } | null;
-        setError(body?.error_description ?? body?.message ?? 'Could not complete linking. Try again.');
+        // OAuth's own refusals, Better Auth's, and the site's (someone else is signed in here by now).
+        const body = (await res.json().catch(() => null)) as {
+          error_description?: string;
+          message?: string;
+          error?: string | { message?: string };
+        } | null;
+        const own = typeof body?.error === 'object' ? body.error.message : undefined;
+        setError(own ?? body?.error_description ?? body?.message ?? 'Could not complete linking. Try again.');
         return;
       }
       const data = (await res.json()) as { redirect?: boolean; url?: string };
@@ -163,6 +172,21 @@ function LinkForm({ request }: { readonly request: LinkRequest }): JSX.Element {
           <strong>{host}</strong> is asking to connect to your account. Always check the host name above—it comes from
           the assistant’s verified address.
         </Text>
+        {user && (
+          <Text size="sm">
+            This links it to{' '}
+            {user.name ? (
+              <>
+                <strong>{user.name}</strong>’s account ({user.email})
+              </>
+            ) : (
+              <>
+                the account of <strong>{user.email}</strong>
+              </>
+            )}
+            .
+          </Text>
+        )}
       </Stack>
 
       {isLocalhost && (

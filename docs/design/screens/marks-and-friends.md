@@ -19,7 +19,7 @@ out, the controls aren't shown and nothing asks to sign in: the header's Sign in
     which hunt: "Plan Allatoona WMA, Deer · Archery, Sep 12 – Oct 16" or "Going: Allatoona WMA, …". It opens the plan
     sheet. A cluster's controls set all its hunts alike ("Plan all of …").
 - **Plan sheet** ("Plan: Deer · Archery"): a bottom sheet on phones (up to 92% of the screen), a centred dialog from
-  48em. It is loaded only when opened.
+  48em. It is loaded only when opened. It closes when someone else signs in on this computer, with what was picked in it.
   - **Your mark:** Going, Interested, Ignore, Not marked (a segmented control; on phones words only, 44 px tall). It starts on the
     current mark, or Going for an unmarked hunt.
   - **Your days** (Going or Interested, dated hunts): hunts run for weeks, so the days come in as many batches as the

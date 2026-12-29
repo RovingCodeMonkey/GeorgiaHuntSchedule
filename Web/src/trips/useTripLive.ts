@@ -110,6 +110,7 @@ export function useTripLiveConnection(trip: Pick<TripDto, 'id' | 'rev' | 'me'>):
 
     const client = createTripLiveClient({
       url: tripLiveUrl(id),
+      userId: meId,
       initialRev: cachedTrip(queryClient, id)?.rev ?? initialRevRef.current,
       onConnectionChange: setConnected,
       onHello: ({ rev, seen }) => {
@@ -184,7 +185,7 @@ export function useTripLiveConnection(trip: Pick<TripDto, 'id' | 'rev' | 'me'>):
       setOnlineIds(EMPTY_IDS);
       setTypingIds(EMPTY_IDS);
     };
-  }, [active, askWhoIsIn, id, queryClient]);
+  }, [active, askWhoIsIn, id, meId, queryClient]);
 
   const sendMessage = useCallback(
     async (input: {

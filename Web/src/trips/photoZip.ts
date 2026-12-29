@@ -5,6 +5,7 @@
  */
 import { PHOTO_ZIP_CHUNK_SIZE } from '@ga-hunts/api/photos';
 import type { TripPhotoListItemDto } from '@ga-hunts/api/rpc';
+import { pageFetch } from '../api/client';
 
 const encoder = new TextEncoder();
 
@@ -142,7 +143,7 @@ export async function downloadPhotoZipChunk(
   for (let i = 0; i < photos.length; i++) {
     const photo = photos[i];
     if (!photo) continue;
-    const response = await fetch(`/api/trips/${String(tripId)}/photos/${String(photo.id)}`, { signal });
+    const response = await pageFetch(`/api/trips/${String(tripId)}/photos/${String(photo.id)}`, { signal });
     if (!response.ok) {
       throw new Error(`Could not download photo ${String(photo.id)}`);
     }

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { samePageUser } from '../../api/pageUser';
 import { goingDays, overlapHunt, overlaps, overlapText } from '../../calendar/conflicts';
 import { daysOf, MAX_DAY_RANGES, rangesOf, wholeHunt, type DayRange } from '../../marks/days';
 import { markDays, type HuntMark, type HuntMarkDto, type MarkableHunt } from '../../marks/marks';
@@ -47,7 +48,8 @@ export interface PlanForm {
   readonly saving: boolean;
   /**
    * Saves the mark and days; `then` (invites) runs after a good save. Resolves to whether all of it
-   * saved. A failed mark write puts the old mark back and says so (`useSetMarks`).
+   * saved. A failed mark write puts the old mark back and says so (`useSetMarks`). Once someone else is signed in, `then`
+   * doesn't start: each step asks whose page it is anew, so it would go out in the next user's name.
    */
   readonly save: (then?: () => Promise<boolean>) => Promise<boolean>;
 }
@@ -108,10 +110,11 @@ export function usePlanForm({ hunt, hunts, mark, initialDays, initialStatus }: P
     saving,
     save: async (then) => {
       setSaving(true);
+      const stillTheirs = samePageUser();
       const status = choice === 'none' ? null : choice;
       // Nothing picked, or every day, is the whole hunt.
       const days = picked.length === 0 || picked.length === whole.length ? null : ranges;
-      const ok = await setMarks(list, status, withDays ? days : undefined);
+      const ok = (await setMarks(list, status, withDays ? days : undefined)) && stillTheirs();
       const done = ok && then ? await then() : ok;
       setSaving(false);
       return done;

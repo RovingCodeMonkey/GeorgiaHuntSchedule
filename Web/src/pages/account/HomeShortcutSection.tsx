@@ -7,6 +7,7 @@ import { IconCheck, IconCopy } from '@tabler/icons-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRef, useState, type JSX } from 'react';
 import { api, unwrap } from '../../api/client';
+import { samePageUser } from '../../api/pageUser';
 import { QueryErrorAlert } from '../../components/QueryErrorAlert';
 import { ErrorText, Section } from './shared';
 
@@ -37,10 +38,14 @@ export function HomeShortcutSection(): JSX.Element {
   const run = async (what: 'make' | 'off', change: () => Promise<HomeShortcutResponse>): Promise<void> => {
     setBusy(what);
     setError(null);
+    const stillTheirs = samePageUser();
     try {
       // An answer on its way must not put the old state back.
       await queryClient.cancelQueries({ queryKey: HOME_SHORTCUT_KEY });
+      if (!stillTheirs()) return;
       const { shortcut: now } = await change();
+      // Emptied with the page once someone else is signed in (`signedInRoute`), a new key too. The next user has their own.
+      if (!stillTheirs()) return;
       queryClient.setQueryData<HomeShortcutResponse>(HOME_SHORTCUT_KEY, { shortcut: now });
     } catch (e) {
       setError(e instanceof Error ? e.message : 'That didn’t work. Try again.');
