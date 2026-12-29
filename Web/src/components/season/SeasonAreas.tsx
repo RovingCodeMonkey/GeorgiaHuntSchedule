@@ -129,17 +129,35 @@ function Lines({
     );
   return (
     <Stack gap={6}>
-      {area.lines.map((line, i) => (
-        <div key={i}>
-          <LineName line={line} severalAnimals={severalAnimals} />
-          <DaysList days={line.days} differ={differ} />
-        </div>
+      {byPlace(area.lines).map(({ place, lines }) => (
+        <Stack key={place} gap={6}>
+          {place !== '' && lettersOf(place) !== lettersOf(area.name) && (
+            <Text size="xs" fw={500}>
+              {place}
+            </Text>
+          )}
+          {lines.map((line, i) => (
+            <div key={i}>
+              <LineName line={line} severalAnimals={severalAnimals} />
+              <DaysList days={line.days} differ={differ} />
+            </div>
+          ))}
+        </Stack>
       ))}
     </Stack>
   );
 }
 
-/** "Archery", "Duck", "Archery · Buffalo Swamp Tract"; nothing when the page's own animal is all there is to say. */
+/** The booklet writes a name's spaces and dashes in more ways than one. */
+const lettersOf = (name: string): string => name.toLowerCase().replace(/[^a-z0-9]+/g, '');
+
+/** The lines of each part of an area together, so its name, often long, is said once. The whole area's come first. */
+function byPlace(lines: readonly SeasonLine[]): { place: string; lines: SeasonLine[] }[] {
+  const places = [...new Set(lines.map((l) => l.place))].sort((a, b) => Number(a !== '') - Number(b !== ''));
+  return places.map((place) => ({ place, lines: lines.filter((l) => l.place === place) }));
+}
+
+/** "Archery", "Duck"; nothing when the page's own animal is all there is to say. */
 function LineName({
   line,
   severalAnimals,
@@ -150,7 +168,6 @@ function LineName({
   const name = [
     ...(severalAnimals ? [line.animal] : []),
     ...(line.weapon === null ? [] : [line.weapon]),
-    ...(line.place === '' ? [] : [line.place]),
   ].join(' · ');
   if (name === '') return null;
   return (

@@ -43,6 +43,8 @@ export function SortControl({ rules, hasLocation, recommend, trophy, onChange }:
         aria-label="Sort by"
         size="sm"
         w={{ base: '100%', xs: 220 }}
+        // Narrower where the list is: beside the filters and the map it has less than this and its neighbour need.
+        miw={0}
         data={data}
         value={preset?.id ?? CUSTOM}
         allowDeselect={false}

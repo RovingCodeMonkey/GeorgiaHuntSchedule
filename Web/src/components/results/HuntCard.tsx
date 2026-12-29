@@ -1,19 +1,18 @@
-import { Badge, Button, Card, Collapse, Group, Stack, Text } from '@mantine/core';
+import { Button, Card, Collapse, Group, Stack, Text } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { IconCalendarEvent, IconChartBar, IconMapPin, IconStack2, IconTarget } from '@tabler/icons-react';
 import { useState, type JSX } from 'react';
 import { areaPageLink } from '../../app/addresses';
 import type { HuntDto } from '../../api/client';
 import { dateRangeLabel, huntTitle, milesLabel } from '../../search/format';
-import { typeBadgeProps } from '../../map/typeBadge';
 import { useMarkLookup } from '../../marks/useMarks';
 import { FriendBubbles } from '../friends/FriendBubbles';
 import { NoticeBadges } from '../notices/NoticeBadges';
+import { CardTop } from './CardTop';
 import { LandChangeBadge } from './LandChangeBadge';
 import { MapLinks } from './MapLinks';
 import { noticePlaceOf } from '../../notices/notices';
 import { MarkButton } from '../marks/MarkButton';
-import { AnchorLink } from '../AnchorLink';
 import { ButtonLink } from '../ButtonLink';
 import type { DateWindow } from '../../search/when';
 import { HuntRutLine } from '../rut/RutTags';
@@ -133,31 +132,16 @@ export function HuntCard({
       }
     >
       <Stack gap={6}>
-        <Group justify="space-between" align="flex-start" wrap="nowrap" gap="xs">
-          {areaLink && hunt.public_land_id !== null ? (
-            <AnchorLink
-              {...areaPageLink(hunt.public_land_id, hunt.location_name)}
-              search={{ season: hunt.season_start_year }}
-              fw={600}
-              size="sm"
-              lh={1.3}
-            >
-              {hunt.location_name}
-            </AnchorLink>
-          ) : (
-            <Text fw={600} size="sm" lh={1.3}>
-              {hunt.location_name}
-            </Text>
-          )}
-          <Group gap={4} justify="flex-end" style={{ flex: '0 1 auto' }} maw="65%">
-            <AntlerBadge antlers={hunt.antlers} />
-            <LandChangeBadge change={hunt.land_change} />
-            <NoticeBadges notices={hunt.notices} place={noticePlaceOf(hunt.location_type)} />
-            <Badge size="sm" {...typeBadgeProps(hunt.location_type)}>
-              {hunt.location_type}
-            </Badge>
-          </Group>
-        </Group>
+        <CardTop
+          name={hunt.location_name}
+          landId={areaLink ? hunt.public_land_id : null}
+          season={hunt.season_start_year}
+          type={hunt.location_type}
+        >
+          <AntlerBadge antlers={hunt.antlers} />
+          <LandChangeBadge change={hunt.land_change} />
+          <NoticeBadges notices={hunt.notices} place={noticePlaceOf(hunt.location_type)} />
+        </CardTop>
         <Group gap="xs">
           <Group gap={4}>
             <IconTarget size={15} aria-hidden />
@@ -181,7 +165,8 @@ export function HuntCard({
         </Group>
         {shown}
         <TagBadges tags={hunt.specifications} />
-        <Group gap="xs" wrap="wrap">
+        {/* The buttons bring space of their own. */}
+        <Group gap={4} wrap="wrap">
           <Button
             variant="subtle"
             size="compact-sm"
