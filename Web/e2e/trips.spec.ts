@@ -3,6 +3,7 @@ import dayjs from 'dayjs';
 import { ADMIN_E2E_URL } from './support/admin-env';
 import { acceptInviteAndSignIn, invite, staffSignIn, twoFriends } from './support/accounts';
 import { answerLink, nextStepNow, putAtStep } from './support/late';
+import { tripRequest } from './support/trip-requests';
 
 /**
  * Trips, against the sign-in e2e server (its own database): two Going hunts become a trip on New
@@ -145,7 +146,7 @@ test('invites a friend, who joins without one hunt and stays longer', async ({ p
   const iso = (d: dayjs.Dayjs): string => d.format('YYYY-MM-DD');
   const a = await huntOn(page.request, iso(first), []);
   const b = await huntOn(page.request, iso(last), [a.public_land_id ?? 0]);
-  const made = await page.request.post('/api/trips', {
+  const made = await tripRequest(page).post('/api/trips', {
     ...FRESH,
     data: {
       name: 'Lake weekend',
@@ -200,7 +201,7 @@ test('invites a friend, who joins without one hunt and stays longer', async ({ p
   await expect(dates.getByRole('radio', { name: 'Not staying the night' })).toBeChecked();
   await kayla.screenshot({ path: `test-results/trip-dates-${project}.png` });
   await kayla.keyboard.press('Escape');
-  const longer = await kayla.request.put(`/api/trips/${String(trip.id)}/me`, {
+  const longer = await tripRequest(kayla).put(`/api/trips/${String(trip.id)}/me`, {
     ...FRESH,
     data: { status: 'going', from: iso(first), to: iso(last.add(1, 'day')) },
   });
@@ -226,7 +227,7 @@ test('checks in from the strip and the page, and the other sees it', async ({ pa
   const today = dayjs(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date()));
   const iso = (d: dayjs.Dayjs): string => d.format('YYYY-MM-DD');
   const post = async (from: Page, path: string, data: object): Promise<{ trip: { id: number } }> => {
-    const res = await from.request.post(path, { ...FRESH, data });
+    const res = await tripRequest(from).post(path, { ...FRESH, data });
     expect(res.ok(), `${path}: ${String(res.status())}`).toBe(true);
     return (await res.json()) as { trip: { id: number } };
   };
@@ -245,7 +246,7 @@ test('checks in from the strip and the page, and the other sees it', async ({ pa
     await post(page, `${tripPath}/items`, pin);
   }
   await post(page, `${tripPath}/invites`, { user_ids: [kaylaId] });
-  const joined = await kayla.request.put(`${tripPath}/me`, { ...FRESH, data: { status: 'going' } });
+  const joined = await tripRequest(kayla).put(`${tripPath}/me`, { ...FRESH, data: { status: 'going' } });
   expect(joined.ok(), String(joined.status())).toBe(true);
   await kayla.goto(`/trips/${String(trip.id)}`);
   await expect(kayla.getByRole('region', { name: 'Right now' })).toContainText('Hasn’t checked in yet');
@@ -386,7 +387,7 @@ test.describe('without signal', () => {
     const today = dayjs(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date()));
     const iso = (d: dayjs.Dayjs): string => d.format('YYYY-MM-DD');
     const send = async (from: Page, method: 'post' | 'put', path: string, data: object): Promise<unknown> => {
-      const res = await from.request[method](path, { ...FRESH, data });
+      const res = await tripRequest(from)[method](path, { ...FRESH, data });
       expect(res.ok(), `${path}: ${String(res.status())}`).toBe(true);
       return res.json();
     };
@@ -472,17 +473,17 @@ test('a phone set up on the account page marks its owner home safe, who takes it
   await expect(section.getByText(/^Your phone last got through at /)).toBeVisible({ timeout: 15_000 });
 
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
-  const made = await page.request.post('/api/trips', {
+  const made = await tripRequest(page).post('/api/trips', {
     ...FRESH,
     data: { name: 'Lake weekend', from: today, to: dayjs(today).add(2, 'day').format('YYYY-MM-DD'), hunts: [] },
   });
   const { trip } = (await made.json()) as { trip: { id: number } };
   const tripPath = `/api/trips/${String(trip.id)}`;
-  const invited = await page.request.post(`${tripPath}/invites`, { ...FRESH, data: { user_ids: [kaylaId] } });
+  const invited = await tripRequest(page).post(`${tripPath}/invites`, { ...FRESH, data: { user_ids: [kaylaId] } });
   expect(invited.ok(), await invited.text()).toBe(true);
-  const joined = await kayla.request.put(`${tripPath}/me`, { ...FRESH, data: { status: 'going' } });
+  const joined = await tripRequest(kayla).put(`${tripPath}/me`, { ...FRESH, data: { status: 'going' } });
   expect(joined.ok(), await joined.text()).toBe(true);
-  const out = await page.request.post(`${tripPath}/check-ins`, {
+  const out = await tripRequest(page).post(`${tripPath}/check-ins`, {
     ...FRESH,
     data: {
       client_id: `out-${project}-${String(Date.now())}`,
@@ -532,27 +533,27 @@ test('someone misses their time: asked, overdue, the other told, and answered fr
     return (await answer.json()) as T;
   };
   const { trip } = await sent<{ trip: { id: number } }>(
-    page.request.post('/api/trips', {
+    tripRequest(page).post('/api/trips', {
       ...FRESH,
       data: { name: 'Lake weekend', from: iso(today), to: iso(today.add(2, 'day')), hunts: [] },
     }),
   );
   const tripPath = `/api/trips/${String(trip.id)}`;
   const made = await sent<{ trip: { plans: { id: number; name: string }[] } }>(
-    page.request.post(`${tripPath}/items`, {
+    tripRequest(page).post(`${tripPath}/items`, {
       ...FRESH,
       data: { kind: 'spot', name: 'Food plot stand', spot: { lat: 30.7612, lon: -84.8701 }, audience: 'everyone' },
     }),
   );
-  await sent(page.request.post(`${tripPath}/invites`, { ...FRESH, data: { user_ids: [kaylaId] } }));
-  await sent(kayla.request.put(`${tripPath}/me`, { ...FRESH, data: { status: 'going' } }));
+  await sent(tripRequest(page).post(`${tripPath}/invites`, { ...FRESH, data: { user_ids: [kaylaId] } }));
+  await sent(tripRequest(kayla).put(`${tripPath}/me`, { ...FRESH, data: { status: 'going' } }));
   const contact = { status: 'going', phone: '(404) 555-0142', vehicle: 'White Ford F-150', tag: 'ABC 1234' };
-  await sent(page.request.put(`${tripPath}/me`, { ...FRESH, data: contact }));
+  await sent(tripRequest(page).put(`${tripPath}/me`, { ...FRESH, data: contact }));
 
   // A check-in tapped four hours ago without a signal, whose time to be back has passed: the timer asks at once.
   const ago = (hours: number): string => new Date(Date.now() - hours * 3_600_000).toISOString();
   const { check_in } = await sent<{ check_in: { id: number } }>(
-    page.request.post(`${tripPath}/check-ins`, {
+    tripRequest(page).post(`${tripPath}/check-ins`, {
       ...FRESH,
       data: {
         client_id: `late-${project}-${String(Date.now())}`,
@@ -567,7 +568,7 @@ test('someone misses their time: asked, overdue, the other told, and answered fr
   );
   // Somewhere no pin is, so it can be looked for in every answer.
   await sent(
-    page.request.put(`${tripPath}/check-ins/${String(check_in.id)}/place`, {
+    tripRequest(page).put(`${tripPath}/check-ins/${String(check_in.id)}/place`, {
       ...FRESH,
       data: { lat: 30.7634, lon: -84.8729, accuracy_m: 9 },
     }),
@@ -646,7 +647,7 @@ test('someone at home follows by a link, a friend by their account, until it is 
   const { stamp, kayla, samId, close } = await twoFriends(page, browser, testInfo);
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
   const post = async <T>(path: string, data: object): Promise<T> => {
-    const res = await page.request.post(path, { ...FRESH, data });
+    const res = await tripRequest(page).post(path, { ...FRESH, data });
     expect(res.ok(), await res.text()).toBe(true);
     return (await res.json()) as T;
   };
@@ -670,7 +671,7 @@ test('someone at home follows by a link, a friend by their account, until it is 
     name: 'Food plot stand',
   });
   const contact = { status: 'going', phone: '(404) 555-0142', vehicle: 'White Ford F-150', tag: 'ABC 1234' };
-  expect((await page.request.put(`${tripPath}/me`, { ...FRESH, data: contact })).ok()).toBe(true);
+  expect((await tripRequest(page).put(`${tripPath}/me`, { ...FRESH, data: contact })).ok()).toBe(true);
   await post(`${tripPath}/check-ins`, {
     client_id: `follow-${project}-${String(Date.now())}`,
     what: 'arrived',
@@ -773,13 +774,13 @@ test('sends a photo and the other person sees it appear live and opens the light
   const today = dayjs(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date())).format(
     'YYYY-MM-DD',
   );
-  const created = await page.request.post('/api/trips', {
+  const created = await tripRequest(page).post('/api/trips', {
     ...FRESH,
     data: { name: 'Photo E2E trip', from: today, to: today, hunts: [], invite: [kaylaId] },
   });
   expect(created.ok(), String(created.status())).toBe(true);
   const { trip } = (await created.json()) as { trip: { id: number } };
-  const joined = await kayla.request.put(`/api/trips/${String(trip.id)}/me`, {
+  const joined = await tripRequest(kayla).put(`/api/trips/${String(trip.id)}/me`, {
     ...FRESH,
     data: { status: 'going' },
   });
@@ -799,7 +800,7 @@ test('sends a photo and the other person sees it appear live and opens the light
     0x01, 0x00, 0x01, 0x01, 0x01, 0x11, 0x00, 0xff, 0xda, 0x00, 0x08, 0x01, 0x01, 0x00, 0x00, 0x3f, 0x00, 0x00, 0xff,
     0xd9,
   ]);
-  const msgRes = await page.request.post(`/api/trips/${String(trip.id)}/messages`, {
+  const msgRes = await tripRequest(page).post(`/api/trips/${String(trip.id)}/messages`, {
     ...FRESH,
     data: {
       client_id: `e2e-photo-${String(Date.now())}`,
@@ -816,7 +817,7 @@ test('sends a photo and the other person sees it appear live and opens the light
   // Wait for pending slot to show up live on Kayla's open page without reload.
   await expect(kayla.getByText('Photo on its way')).toBeVisible({ timeout: 10_000 });
 
-  const uploadRes = await page.request.put(`/api/trips/${String(trip.id)}/photos/${String(photoId)}`, {
+  const uploadRes = await tripRequest(page).put(`/api/trips/${String(trip.id)}/photos/${String(photoId)}`, {
     ...FRESH,
     headers: { 'content-type': 'image/jpeg' },
     data: jpeg,
@@ -845,13 +846,13 @@ test('a member reports a message with a photo, staff sees only that message and 
     'YYYY-MM-DD',
   );
   const secretTripName = `PrivateTripName-${stamp}`;
-  const created = await page.request.post('/api/trips', {
+  const created = await tripRequest(page).post('/api/trips', {
     ...FRESH,
     data: { name: secretTripName, from: today, to: today, hunts: [], invite: [kaylaId] },
   });
   expect(created.ok(), String(created.status())).toBe(true);
   const { trip } = (await created.json()) as { trip: { id: number } };
-  const joined = await kayla.request.put(`/api/trips/${String(trip.id)}/me`, {
+  const joined = await tripRequest(kayla).put(`/api/trips/${String(trip.id)}/me`, {
     ...FRESH,
     data: { status: 'going' },
   });
@@ -867,7 +868,7 @@ test('a member reports a message with a photo, staff sees only that message and 
     0xd9,
   ]);
   const badText = `ReportedText-${stamp}`;
-  const msgRes = await page.request.post(`/api/trips/${String(trip.id)}/messages`, {
+  const msgRes = await tripRequest(page).post(`/api/trips/${String(trip.id)}/messages`, {
     ...FRESH,
     data: {
       client_id: `e2e-rep-${stamp}`,
@@ -880,7 +881,7 @@ test('a member reports a message with a photo, staff sees only that message and 
   const { message } = (await msgRes.json()) as { message: { photos: { id: number }[] } };
   const photoId = message.photos[0]?.id;
   expect(photoId).toBeTruthy();
-  const uploadRes = await page.request.put(`/api/trips/${String(trip.id)}/photos/${String(photoId)}`, {
+  const uploadRes = await tripRequest(page).put(`/api/trips/${String(trip.id)}/photos/${String(photoId)}`, {
     ...FRESH,
     headers: { 'content-type': 'image/jpeg' },
     data: jpeg,
@@ -927,6 +928,56 @@ test('a member reports a message with a photo, staff sees only that message and 
   await expect(adminPage.getByText('report.view').first()).toBeVisible();
 
   await adminContext.close();
+  await close();
+});
+
+test('a page left open changes nothing, and signs nobody out, once someone else signed in here', async ({
+  page,
+  browser,
+}, testInfo) => {
+  test.setTimeout(300_000);
+  const { kayla, kaylaId, close } = await twoFriends(page, browser, testInfo, '10.0.10');
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
+  const created = await tripRequest(page).post('/api/trips', {
+    ...FRESH,
+    data: { name: 'Shared computer', from: today, to: dayjs(today).add(2, 'day').format('YYYY-MM-DD'), hunts: [] },
+  });
+  expect(created.ok(), String(created.status())).toBe(true);
+  const { trip } = (await created.json()) as { trip: { id: number } };
+  const tripPath = `/api/trips/${String(trip.id)}`;
+  const invited = await tripRequest(page).post(`${tripPath}/invites`, { ...FRESH, data: { user_ids: [kaylaId] } });
+  expect(invited.ok(), String(invited.status())).toBe(true);
+  const joined = await tripRequest(kayla).put(`${tripPath}/me`, { ...FRESH, data: { status: 'going' } });
+  expect(joined.ok(), String(joined.status())).toBe(true);
+
+  // Sam's page stays open while Kayla signs in on the same browser: its cookies are hers from here on.
+  const context = page.context();
+  const sams = await context.cookies();
+  await page.goto(`/trips/${String(trip.id)}`);
+  await page.getByRole('button', { name: 'Share' }).click();
+  const share = page.getByRole('dialog', { name: 'Let someone follow you' });
+  await share.getByRole('textbox', { name: 'Who is it for?' }).fill('Mom');
+  await context.addCookies(await kayla.context().cookies());
+
+  // Sam's tap would have shared where Kayla is. The page turns out to be Kayla's now, and nothing was made.
+  const refused = page.waitForResponse((r) => r.request().method() === 'POST' && r.url().includes(tripPath));
+  await share.getByRole('button', { name: 'Make the link' }).click();
+  expect((await refused).status()).toBe(401);
+  await kayla.goto(`/trips/${String(trip.id)}`);
+  await kayla.getByRole('tab', { name: 'People' }).click();
+  await expect(kayla.getByRole('heading', { name: 'Shared computer' })).toBeVisible();
+  await expect(kayla.getByRole('button', { name: 'More for Mom' })).toHaveCount(0);
+
+  // The same again with "Sign out": Kayla stays signed in.
+  await context.addCookies(sams);
+  await page.goto(`/trips/${String(trip.id)}`);
+  await expect(page.getByRole('button', { name: 'Share' })).toBeVisible();
+  await page.getByRole('button', { name: /^Account/ }).click();
+  await context.addCookies(await kayla.context().cookies());
+  await page.getByRole('menuitem', { name: 'Sign out' }).click();
+  await expect(page.getByText('Someone else is signed in here now. They stay signed in.')).toBeVisible();
+  const me = (await (await kayla.request.get('/api/me')).json()) as { user: { id: string } | null };
+  expect(me.user?.id).toBe(kaylaId);
   await close();
 });
 
