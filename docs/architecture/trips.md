@@ -444,8 +444,8 @@ The one place personal data is kept offline: `trips/phoneStore.ts`, three Indexe
     closed by someone else (409), it goes once more in words (`secondTry`).
   - The user can't sign out while a check-in, message or photo waits (`stillWaiting`): that would lose it. A message or photo that can't go has **Remove**. If the session
     ends by itself it stays, and goes once the same user signs in.
-  - **Whose it is** goes with what is sent, never whoever is signed in by then ([Whose page it is](#whose-page-it-is-apisrcdomaintrip-userts-websrcapipageuserts)). The server refuses it for anyone else, and the phone
-    keeps the item.
+  - **Whose it is** goes with what is sent, never whoever is signed in by then ([Whose page it is](api-auth-and-social.md#whose-page-it-is-apisrcdomainpage-userts-websrcapipageuserts)).
+    The server refuses it for anyone else, and the phone keeps the item. Every change to a trip must name its user (`requireNamedUser`), and the live connection's frames carry `user_id`.
   - **How long** (`waitedTooLong`): a check-in waits up to 30 days. A message or photo goes with its trip's copy, a week after the trip (`messageKeptUntil`, kept with it as
     `until`); one written later has a day, or a week while its user is still out. Never more than 30 days, however far off the trip is. The Privacy page says so.
 - **What the page shows** (`trips/core/waiting.ts`): `withWaiting` puts the user where they last said, on their own page only. `WaitingPanel` says what the
@@ -455,25 +455,6 @@ The one place personal data is kept offline: `trips/phoneStore.ts`, three Indexe
   installs only once it has them all. `/trips` then opens from the phone, also on a weak signal.
 - **The map** draws its borders and pins without a picture of the ground: `useBasemapFallback({ drawAnyway: true })` takes the topo style, which is part of the
   site, when the street style doesn't come.
-
-## Whose page it is (`API/src/domain/trip-user.ts`, `Web/src/api/pageUser.ts`)
-
-A page left open can belong to someone who signed out since, on a shared computer. The browser sends whoever's sign-in it has now, so a tap would go out as theirs.
-
-- **Every trip request that changes something names its user** in `X-Trip-User`. `requireNamedUser` (on `tripRoutes` and `tripFollowerRoutes`) answers 401 for another
-  user's id ("Someone else is signed in here now. Sign in again to go on.") and 400 for none, before any work. A `GET` may leave it out, as a picture or a download can't send
-  one; with another's id it is refused too. The name only ever refuses: the session decides who asks.
-- **In the Web** `tripFetch` (`api/client.ts`) adds it to whatever goes to `/api/trips`: the user `/api/me` said, else the one whose copies the phone opened from (`pageUserId`).
-  What was kept names its own user, and that stays. The live connection's frames carry `user_id`.
-- **On a 401** the page asks `/api/me` (`askWhoIsIn`). When that names someone else, `useMarksOwner` drops the old user's personal queries in the same step, before
-  React draws, so nothing of theirs shows under the new user's name.
-- **Signing out** (`endSession` in `AccountMenu`) names its user as well, and the server (`app.ts`, before the auth library) refuses it with 401 when someone else is
-  signed in. The page then takes its own user's things off the phone, says that the other stays signed in, and opens the search.
-- **An answer that comes late**, once the page is someone else's, is not kept (`keepTrip` in `useTrips.ts`): the trip as the last user saw it would send what is tapped on it
-  in the new user's name. New trip starts afresh for another user.
-- **Once signed out** the page is nobody's at once (`user: null` in `['me']`), whether or not the site answers again, which drops all that was the user's.
-- Outside `/api/trips` nothing names its user yet: a sighting for another group (`/api/nearby`), marks, friends and account settings
-  ([plan](../plans/2026-12-account-requests-name-their-user.md)).
 
 ## Photos (`API/src/domain/photos.ts`, `API/src/infra/photos/`, `Web/src/trips/shrink.ts`, `photoZip.ts`)
 

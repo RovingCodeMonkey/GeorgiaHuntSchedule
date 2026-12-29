@@ -3,7 +3,7 @@
 Status: **Done** (Dec 29, 2026), in PR #279 (no migration). Finding 5 (Low) of the security review of #275.
 
 > Historical record, kept for the reasoning. The current rules are in
-> [Trips, "Whose page it is"](../architecture/trips.md#whose-page-it-is-apisrcdomaintrip-userts-websrcapipageuserts).
+> ["Whose page it is"](../architecture/api-auth-and-social.md#whose-page-it-is-apisrcdomainpage-userts-websrcapipageuserts).
 
 ## How the build differed
 
@@ -17,7 +17,7 @@ Status: **Done** (Dec 29, 2026), in PR #279 (no migration). Finding 5 (Low) of t
 - **The security review of the PR** found three more ways (Low), fixed in it: an answer to the old user that came late brought their trip
   back, a sign-out stopped halfway when the site went silent, and a half-filled "New trip" stayed for the next user.
 - **Left for later:** changes outside `/api/trips` (account settings, marks, friends, a sighting for another group) name nobody. The review
-  found that some leave something lasting on the other's account: [their own plan](../plans/2026-12-account-requests-name-their-user.md).
+  found that some leave something lasting on the other's account: [their own plan](2026-12-account-requests-name-their-user.md), built since. It renamed the header to `X-Page-User`.
 
 ## Why
 

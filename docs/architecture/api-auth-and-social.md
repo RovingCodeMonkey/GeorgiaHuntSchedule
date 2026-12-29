@@ -43,6 +43,24 @@ Better Auth (`src/infra/auth`), mounted at `/api/auth/*`:
   - Log lines (`lib/logger.ts`, `logLine`) never throw: errors are written with name, message, stack, `code` and their `cause` chain (cut after 5 links), BigInts as strings, and an object that contains itself as `"[circular]"`.
 - **Auth schema & tests:** `src/infra/db/sqlite/auth-schema.ts` property names must match Better Auth's field names. `test/helpers/auth.ts` exercises the real invite → password → TOTP flow.
 
+## Whose page it is (`API/src/domain/page-user.ts`, `Web/src/api/pageUser.ts`)
+
+A page left open can belong to someone who signed out since, on a shared computer. The browser sends whoever's sign-in it has now, so a tap would go out as theirs.
+
+- **Every request the page makes under `/api` names its user** in `X-Page-User` (`PAGE_USER_HEADER`), but `GET /api/me`, which is how a page finds out who is in. The name only ever refuses: the session decides who asks.
+- **The server refuses another user's name** with 401, "Someone else is signed in here now. Sign in again to go on.", before any work:
+  - `signedIn` (`http/middleware/auth.ts`), which `requireSession`, `requirePermission` and `requireStaff` all go through, so a new signed-in route is covered by itself.
+  - `app.ts`, before the auth library, on every `/api/auth/*` address but those in `FROM_ANY_PAGE` (starting a sign-in or an account, a new password, the confirmation email): nobody can be locked out by the name on a page. The list names what is let through, never what is checked.
+- **No name is allowed**, as links in emails, pictures and downloads can't send one, but not on a change to a trip: `requireNamedUser` (on `tripRoutes` and `tripFollowerRoutes`) answers 400 without one.
+- **Not asked at all:** what goes by a key of its own and never looks at the session (`/api/trips/home-shortcut`, `/api/follow`, `/api/answers`, `/mcp`), and the public searches, which only read.
+- **In the Web** `pageFetch` (`api/client.ts`) adds the name: the user `/api/me` said, else the one whose copies the phone opened from (`pageUserId`). `api`, the auth client and the page that links an assistant all send through it. What was kept for later names its own user, and that stays. A bare `fetch` to `/api` fails a test.
+- **On a 401** to a request that was named, the page asks `/api/me` (`askWhoIsIn`). When that names someone else, `useMarksOwner` drops the old user's personal queries in the same step, before React draws, so nothing of theirs shows under the new user's name. The page also asks each time it is looked at again (`meQuery`).
+- **What was typed or shown goes with its user:** `SignedInPages` keys every page behind sign-in by the user's id, so forms, open sheets and a new home safe key are gone for the next one. A page opened from the phone's copies doesn't start again when the site confirms the same user.
+- **An answer that comes late, or a refused one,** never puts the last user back. Whatever writes to the page after an answer takes `samePageUser()` before the request and asks it again after. Without that, a refused setting would put back the whole of `['me']` as the last user had it. `patchMe` (`auth/session.ts`) does it for `['me']`, `keepTrip` (`useTrips.ts`) for trips.
+- **Signing out** (`endSession` in `AccountMenu`) names the user it started for, as the page can become someone else's while it waits. Refused, the page takes its own user's things off the phone, says that the other stays signed in, and opens the search.
+- **Once signed out** the page is nobody's at once (`user: null` in `['me']`), whether or not the site answers again, which drops all that was the user's.
+- **Tests:** `API/test/http/page-user.test.ts` reads every route that isn't a `GET` from `apiRoutes`, and the auth library's endpoints from its own list: another's name gives 401 and the database stays as it was. Those that need no session, or are let through, are named there. `trip-named-user.test.ts` covers the 400. `Web/test/app/page-user.test.tsx` has late and refused answers for each hook and section, `trip-page-user.test.tsx` the trips', and `Web/e2e/account-left-open.spec.ts` the account page in a browser.
+
 ## Account data (marks, free days and user settings)
 
 `http/routes/me.ts`, port `HuntMarkStore` = `stores.marks`, `infra/db/sqlite/hunt-mark-store.ts`; tables `hunt_marks`, `hunt_mark_days`, `user_settings`, `free_days`.

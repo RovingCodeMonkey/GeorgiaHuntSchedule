@@ -38,9 +38,11 @@ prefixes, a flag on the screen, a header to skip on) misses the next case that i
 - **Sign-out** on a device clears every Cache Storage bucket but the precache, every IndexedDB store of the user's and every
   query cache holding their data, **always**. Never only when a screen's flag (`tripsOnPhone`) says there is something, and only
   once the site has ended the sign-in. The one thing that stays is a check-in tapped meanwhile: "home safe" is never lost. The browser's own HTTP cache can't be cleared from another device: personal answers are `no-store`.
-- **A page left open, and sending later:** the browser attaches whoever's sign-in it has by then, so every trip request that changes
-  something, every live frame and signing out name the user they are for, and the server refuses them for anyone else
-  (`requireNamedUser`), with an answer on which the phone keeps what waited. The name never says who is asking: the session does.
+- **A page left open, and sending later:** the browser attaches whoever's sign-in it has by then, so every request, live frame
+  and sign-out names the user it is for, and the server refuses it for anyone else (`refuseOtherUser`, in the one place every
+  signed-in route passes), with an answer on which the phone keeps what waited. The name never says who is asking: the session does.
+  In the Web, send through `api` or `pageFetch`, never a bare `fetch`, and write an answer to the page only while it is still the
+  same user's (`samePageUser`).
 - **Moderated and uploaded records** are written once: overwriting one, or changing a closed, stopped, removed or reported one,
   answers `409`. A retry or a replayed `client_id` changes and sends nothing.
 - **Untrusted files:** don't hand-roll a binary parser without adversarial fixtures (several scans, trailing bytes, huge

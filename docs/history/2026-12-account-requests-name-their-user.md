@@ -1,22 +1,26 @@
 # Plan: every signed-in request names its user, not only trips
 
-<!-- plan
-index: Every signed-in request names its user, not only trips
-status: Todo
-next: Build as `fix/account-requests-name-user` (no migration), before the first live deploy
-mockups: no
-build: Opus, high
-gemini: Neon, extra
--->
+Status: **Done** (Dec 29, 2026), in PR #PRNUMBER (no migration). Finding 4 (Medium) of the security review of #279.
 
-Status: **Todo** (Dec 29, 2026). Finding 4 (Medium) of the security review of #279. No migration, and nothing for the owner to decide.
-**Build it before the first live deploy:** page and server can still change together then.
+> Historical record, kept for the reasoning. The current rules are in
+> ["Whose page it is"](../architecture/api-auth-and-social.md#whose-page-it-is-apisrcdomainpage-userts-websrcapipageuserts).
+
+## How the build differed
+
+- **The auth library's `GET`s are checked too,** not only its `POST`s, when they carry a name: on Sam's old page the list of signed-in devices would
+  otherwise be Dale's. The code step of a sign-in needs no exception, as there is no session yet to protect.
+- **The name is added by the auth client's own `fetch`** (`pageFetch`, the same as the API client's), not by a plugin.
+- **Signing out still names its user by hand.** The page can become Dale's while the sign-out waits for what the phone keeps, and it would then name Dale.
+- **More places kept a late answer** than step 6 lists: a season plan's "Saved" with its **Undo**, a search waiting to be saved, turning notifications on, and
+  the staff forms for a hunt, a land and an import.
+- **The key is on the pages behind sign-in** (`SignedInPages`), not on the route: a route has no key of its own.
+- **Public searches don't look at the name.** They only read, and what they show with the user's marks goes when the page becomes someone else's.
 
 ## Why
 
 A browser sends whoever's sign-in it has now. On a shared computer, Sam's page can be open while Dale signs in in another tab. #279
 made every trip request name the user its page belongs to, so the server refuses Sam's tap once Dale is in
-([how](../architecture/trips.md#whose-page-it-is-apisrcdomaintrip-userts-websrcapipageuserts)). Everything outside `/api/trips` still goes out as Dale's.
+([how](../architecture/api-auth-and-social.md#whose-page-it-is-apisrcdomainpage-userts-websrcapipageuserts)). Everything outside `/api/trips` still goes out as Dale's.
 Four of these leave something lasting on Dale's account, and Dale isn't told:
 
 | On Sam's old page                                      | What happens to Dale                                                                                                                                                  | Where                             |

@@ -31,8 +31,13 @@ setting (`SIGNUP_MODE`) can close registration, or have an admin approve each ne
   verified address, never a name it gives itself, with an orange warning for an app on one's own computer. Two choices, neither
   picked: **I review each plan on this site** (ends linking and shares nothing) or **I approve plans in the chat**, which lists what
   the assistant can and cannot do. **Continue**.
+  - It says whose account it is, as someone else may have signed in on this computer: "This links it to **Sam Carter**’s account
+    (sam@example.org)."
   - A link that lacks its signed part, or a request that ran out, shows no name and no choices: "This link is incomplete, so there is
     nothing to approve here." or "This request to link has expired.", to start again from the assistant, and a link to the guide.
+- **A page left open for someone who signed out since**, on a shared computer, changes nothing for whoever is signed in now, on every
+  page behind sign-in. A tap says "Someone else is signed in here now. Sign in again to go on.", and the page turns into theirs: what was typed, an open form and a new
+  key on the screen are gone. It also turns into theirs as soon as it is looked at again. Signing out there is in [Trips](trips.md).
 - **Account and security** (`/account`): stacked sections for profile, friends (see [Friends](marks-and-friends.md#friends-signed-in-users)), notifications, home safe from your phone, asking nearby groups, search, authenticator app (QR code, then backup
   codes), password, linked Google/Microsoft accounts, linked assistants, signed-in devices, and delete account.
   - **Notifications** (about [trips](trips.md); not there on a site without its keys): this phone or computer by name ("Chrome on Android", "This phone · on since Dec 22") with
