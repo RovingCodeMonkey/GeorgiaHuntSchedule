@@ -154,9 +154,11 @@ async function plan(user: User, button: RegExp, choice: string): Promise<void> {
   await user.click(within(sheet).getByRole('button', { name: /^Save/ }));
 }
 
+let router: ReturnType<typeof createAppRouter>;
 function renderAt(url: string): QueryClient {
   const queryClient = createQueryClient({ retry: false });
-  render(<App router={createAppRouter(url)} queryClient={queryClient} />);
+  router = createAppRouter(url);
+  render(<App router={router} queryClient={queryClient} />);
   return queryClient;
 }
 
@@ -680,7 +682,7 @@ describe('a plan sheet left open, with someone else signed in here since', () =>
   };
 
   /** The first user's sheet for Allatoona: Going, with Lee to invite and a trip to put it on. */
-  async function filledIn(user: User) {
+  async function filledIn(user: User, trip = /^Allatoona weekend/) {
     const state = signedIn({}, []);
     const invites = invitesHandlers();
     const trips: Sent[] = [];
@@ -702,7 +704,7 @@ describe('a plan sheet left open, with someone else signed in here since', () =>
     const sheet = await openPlan(user, /^Plan Allatoona WMA/);
     await user.click(await within(sheet).findByRole('checkbox', { name: 'Lee Woods' }));
     await user.click(await within(sheet).findByRole('combobox', { name: 'Trip (optional)' }));
-    await user.click(await screen.findByRole('option', { name: /^Allatoona weekend/, hidden: true }));
+    await user.click(await screen.findByRole('option', { name: trip, hidden: true }));
     return {
       state,
       invites: invites.state,
@@ -743,6 +745,22 @@ describe('a plan sheet left open, with someone else signed in here since', () =>
     await settled();
     expect(invites.sent).toEqual([]);
     expect(trips).toEqual([]);
+  });
+
+  it('doesn’t take them to the new trip the hunt was for', async () => {
+    const user = userEvent.setup();
+    const { invites, save } = await filledIn(user, /^New trip/);
+    server.use(
+      http.post('*/api/me/invites', () => {
+        nextIsIn();
+        return HttpResponse.json(invites.lists);
+      }),
+    );
+    await user.click(save);
+    await closed();
+    await settled();
+    // By the address: the page itself would take longer to come.
+    expect(router.history.location.pathname).toBe('/hunt/georgia');
   });
 
   it('puts the hunt on no trip in their name once the invites went', async () => {

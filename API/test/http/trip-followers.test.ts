@@ -18,6 +18,7 @@ import { noticeLinks, tripNoticeEmail } from '../../src/infra/mail/trip-notices.
 import { createLogger } from '../../src/lib/logger.js';
 import { outboxSender, type OutboxSender } from '../../src/services/notices/outbox.js';
 import { APP_URL, authApp, signedInUser, type AuthApp } from '../helpers/auth.js';
+import { forged } from '../helpers/link-key.js';
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -215,7 +216,7 @@ describe('following a trip from home', () => {
     expect((await send('', { key })).status).toBe(200);
     expect((await as(sam, `${path()}/followers/${String(id)}`, { method: 'DELETE' })).status).toBe(200);
     const answers = new Set<string>();
-    for (const bad of [key, stop, 'x', `999999.${'a'.repeat(43)}`, `${key.slice(0, -2)}xx`]) {
+    for (const bad of [key, stop, 'x', `999999.${'a'.repeat(43)}`, forged(key)]) {
       const res = await send('', { key: bad });
       expect(res.status).toBe(404);
       answers.add(((await res.json()) as { error: { message: string } }).error.message);
