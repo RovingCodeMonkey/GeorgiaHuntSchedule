@@ -36,7 +36,7 @@ The request is also the job's only handle:
 
 ## Prerequisites and design notes (Dec 27 review)
 
-Before building `feat/staff-jobs` (next free migration after `0055` once security hardening merges):
+Before building `feat/staff-jobs` (the next free migration was `0056` on Dec 29, 2026):
 
 - **RBAC permissions (`API/src/domain/permissions.ts`):** `admin-permissions.test.ts` fails on any `/api/admin/*` route without
   an explicit `allow(...)` check. Decide whether `GET /api/admin/jobs`, `GET /api/admin/jobs/:id`, and job downloads reuse
@@ -79,6 +79,27 @@ Before building `feat/staff-jobs` (next free migration after `0055` once securit
    - Leaving the page doesn't stop the job; the imports list shows running jobs.
 5. **Request timeout:** with uploads no longer waiting for the work, `REQUEST_TIMEOUT_MS` can drop to a few minutes,
    enough for a 60 MB upload on a slow line.
+
+## Abuse and failure cases
+
+Each gets a test in the PR that builds this:
+
+- **Someone without the permission** (signed out, not staff, or staff without `import: run`) starts, lists or opens a job, or
+  downloads its rows: refused before the upload is read or anything about the job is looked up, as on every `/api/admin` route.
+- **A guessed job id, or a download link passed on:** the link is an `/api/admin` address with the same checks, never a key that
+  works by itself. An id that doesn't exist and a kind of job the person may not see get the same answer.
+- **A second click, a retry or a second member of staff** for the same year: `409` naming the first job. One import, one audit entry.
+- **Many uploads at once:** the hourly limit counts before the file is stored, and only so many jobs may wait. Past that the upload is
+  refused, so a stolen session can't fill the disk with 60 MB files.
+- **A file that isn't a booklet, or is made to be slow or huge:** the worker has a memory limit and a time limit. It ends as
+  `failed`, and the public site goes on answering meanwhile.
+- **The server stops or crashes halfway** (a deploy, out of memory): the stored hunts are those from before or those from after,
+  never half of each. `running` jobs become `failed`, `queued` ones start again or fail, and no year stays blocked.
+- **The uploaded PDF and the finished files:** deleted when the job ends or fails, and by the daily clean-up when neither happened.
+  Their names on disk are the server's own, never the uploaded name.
+- **An error's words:** `error` and the log hold no path of the server, key or text of the file beyond what staff see today.
+- **The person who started it loses their role or account meanwhile:** the job finishes and the audit entry still names them; they
+  can't open it any more.
 
 ## Compatibility
 

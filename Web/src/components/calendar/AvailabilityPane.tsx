@@ -140,7 +140,8 @@ export function AvailabilityPane(props: AvailabilityPaneProps): JSX.Element {
     );
   }
   if (season === null) return <Skeleton height={360} radius="md" aria-busy />;
-  return <Availability {...props} season={season} wide={wide} tab={tab} onTab={setTab} />;
+  // By user: a first day one person picked must not wait for the next one's tap on the same open page.
+  return <Availability key={me.data.user.id} {...props} season={season} wide={wide} tab={tab} onTab={setTab} />;
 }
 
 function Availability(

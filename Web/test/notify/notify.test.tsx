@@ -292,6 +292,11 @@ describe('when someone else signs in here meanwhile', () => {
   it('leaves Dale’s on, when the answer to Sam comes after Dale turned them on', async () => {
     withNotifications();
     const { daleIsIn } = await openSams();
+    /** Whose they were said to be, each time that changed. */
+    const named: (string | null)[] = [];
+    const stop = useUiStore.subscribe((now, before) => {
+      if (now.pushFor !== before.pushFor) named.push(now.pushFor);
+    });
     server.use(
       http.put('*/api/me/notifications/device', () => {
         daleIsIn();
@@ -300,9 +305,11 @@ describe('when someone else signs in here meanwhile', () => {
       }),
     );
     await turnOn();
-    // Said once the answer is in, just before the page would note whose they are.
+    // Said once the answer is in. The page would note whose they are a moment later.
     expect(await screen.findByText('Notifications are on for this computer.')).toBeInTheDocument();
-    expect(useUiStore.getState().pushFor).toBe(DALE.id);
+    await act(() => new Promise((done) => setTimeout(done, 100)));
+    stop();
+    expect(named).toEqual([DALE.id]);
   });
 });
 
