@@ -27,7 +27,7 @@ while it ran, and a timed-out import kept running unseen.
 - **`REQUEST_TIMEOUT_MS`** is 5 minutes by default (it was 15).
 - **After a finished fetch** the page links the load to review instead of opening it: by then staff may be typing something else.
 - **No email** when an import is done, the plan's default. The owner hasn't answered the question at the end.
-- **Left for later:** [a bear summary staff upload](../plans/2026-12-bear-summary-off-main-thread.md) is still read on the main thread.
+- **Left for later:** [a bear summary staff upload](2026-12-bear-summary-off-main-thread.md) was still read on the main thread; it is built since.
 
 ## The problem
 

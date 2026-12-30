@@ -6,9 +6,11 @@
 import { readFile } from 'node:fs/promises';
 import type { BookletProfile } from '../config/profile.js';
 import type { DocumentSource } from '../domain/document.js';
+import { ConflictError, PdfError } from '../domain/errors.js';
 import type { BookletImportResult, JobProgress, JobRowFormat, OnProgress } from '../domain/jobs.js';
 import type { HuntRecord } from '../domain/hunt.js';
 import type { AuditActor, ImportSummary, Stores } from '../domain/stores.js';
+import type { PageText } from '../domain/text.js';
 import type { VerificationReport } from '../domain/verification.js';
 import type { LlmProvider } from '../infra/llm/types.js';
 import type { Logger } from '../lib/logger.js';
@@ -47,14 +49,26 @@ export interface OutlineTask {
   readonly input: OutlineTaskInput;
 }
 
-export type JobTask = BookletImportTask | BookletPicturesTask | OutlineTask;
+/** Reads the text of a small PDF while staff wait for the answer. It needs no database. */
+export interface PdfTextTask {
+  readonly type: 'pdf-text';
+  readonly bytes: Uint8Array;
+}
+
+export type JobTask = BookletImportTask | BookletPicturesTask | OutlineTask | PdfTextTask;
 /** What a task answers; a job's own task stores its result instead. */
-export type JobTaskResult<T extends JobTask> = T extends OutlineTask ? OutlineBuild : null;
+export type JobTaskResult<T extends JobTask> = T extends OutlineTask
+  ? OutlineBuild
+  : T extends PdfTextTask
+    ? readonly PageText[]
+    : null;
 
 /** Runs tasks off the server's main thread (`infra/workers/job-thread.ts`). */
 export interface JobTaskRunner {
   /** Waits for the tasks before it. JobStoppedError when it was ended from outside. */
   run<T extends JobTask>(task: T): Promise<JobTaskResult<T>>;
+  /** For a request that waits for the answer: `taskRunningError` instead of waiting for another task. */
+  runNow<T extends JobTask>(task: T): Promise<JobTaskResult<T>>;
   /** Ends the running task and refuses the others. */
   close(): Promise<void>;
 }
@@ -67,7 +81,7 @@ export interface JobTaskDeps {
   readonly logger: Logger;
   /** Absent: this server keeps no page pictures. */
   readonly pages: BookletPageDeps | null;
-  loadPdf(bytes: Uint8Array): Promise<DocumentSource>;
+  readonly loadPdf: (bytes: Uint8Array) => Promise<DocumentSource>;
   /** Keeps an import's rows for download. */
   saveRows(jobId: number, format: JobRowFormat, bytes: Uint8Array): Promise<void>;
 }
@@ -75,9 +89,44 @@ export interface JobTaskDeps {
 export const VERIFICATION_FAILED =
   'Booklet verification failed. Review the failed checks or force the import to override.';
 
+const RUNNING: Readonly<Record<JobTask['type'], string>> = {
+  'booklet-import': 'a booklet is being imported',
+  'booklet-pictures': 'the page pictures of a booklet are being drawn',
+  'outline-build': 'the land outlines are being matched',
+  'pdf-text': 'another PDF is being read',
+};
+
+/** One task at a time: two together could need more memory than the server has. */
+export const taskRunningError = (running: JobTask['type']): ConflictError =>
+  new ConflictError(`The server can’t read this file now, because ${RUNNING[running]}. Try again in a few minutes.`);
+
+/**
+ * The most `pdf-text` answers: the server's own thread takes the answer over and reads tables from it, so a PDF made to
+ * hold millions of words would stop every other answer after all. DNR's bear summary has 2 pages, 660 items and 2,252 characters.
+ */
+export const PDF_TEXT_LIMITS = { pages: 100, items: 5_000, characters: 100_000 } as const;
+
+export async function readPdfText(
+  { bytes }: PdfTextTask,
+  loadPdf: JobTaskDeps['loadPdf'],
+): Promise<readonly PageText[]> {
+  const tooLong = new PdfError('This PDF has far more pages or text than expected. Is it the right file?');
+  const pdf = await loadPdf(bytes);
+  // After the first page: a small file can hold 30,000, half a minute's work that a booklet import would wait for.
+  const pages = await pdf.pages((_done, total) => {
+    if (total > PDF_TEXT_LIMITS.pages) throw tooLong;
+  });
+  const items = pages.flatMap((page) => page.items);
+  const characters = items.reduce((sum, item) => sum + item.str.length, 0);
+  if (items.length > PDF_TEXT_LIMITS.items || characters > PDF_TEXT_LIMITS.characters) throw tooLong;
+  return pages;
+}
+
 export async function runJobTask<T extends JobTask>(task: T, deps: JobTaskDeps): Promise<JobTaskResult<T>>;
-export async function runJobTask(task: JobTask, deps: JobTaskDeps): Promise<OutlineBuild | null> {
+export async function runJobTask(task: JobTask, deps: JobTaskDeps): Promise<JobTaskResult<JobTask>> {
   switch (task.type) {
+    case 'pdf-text':
+      return readPdfText(task, deps.loadPdf);
     case 'outline-build':
       return buildLandOutlines({ ...task.input, profile: deps.profile });
     case 'booklet-import':

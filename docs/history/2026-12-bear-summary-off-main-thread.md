@@ -1,16 +1,27 @@
 # Plan: read an uploaded bear summary off the main thread
 
-<!-- plan
-index: Read an uploaded bear harvest summary in a thread of its own
-status: Todo
-next: Build as `fix/bear-upload-thread` (no migration)
-mockups: no
-build: Opus, high
-gemini: Neon, high
--->
-
-Status: **Todo** (Dec 29, 2026). Left out of [staff's background jobs](../history/2026-12-staff-background-jobs.md)
+Status: **Done** (Dec 29, 2026), built as `fix/bear-upload-thread`. Left out of [staff's background jobs](2026-12-staff-background-jobs.md)
 (`feat/staff-jobs`), which moved every other PDF off the main thread. Priority **low**: it happens once a year.
+
+> Historical record, kept for the reasoning. The current rules are in
+> [Background jobs](../architecture/api-auth-and-social.md#background-jobs) and
+> [the request rules](../../.claude/rules/api-http.md).
+
+## How the build differed from the plan
+
+- **A `409`, not a second thread.** A booklet import takes up to 670 MB, and a second thread beside it could push the server past the
+  limit that ends both. While anything is in the thread, the upload is refused with what is running. The other way round, a job started
+  while a summary is read waits for it, 30 seconds at most.
+- **The answer has a limit too** (`PDF_TEXT_LIMITS`). The main thread takes the thread's answer over and reads the tables from it, so a
+  small PDF made to hold millions of words would have stopped it after all.
+- **The upload limit was already 2 MB** (`MAX_SOURCE_UPLOAD_BYTES`), not `MAX_UPLOAD_MB`. A small file can still unpack to a huge one.
+- **The page changed in one way:** staff now read the server's own words for a file that can't be read or took too long, where it said
+  "Something went wrong. Try again.".
+- **What the security review found** (four low findings, all fixed here): too many pages are refused after the first, as 30,000 empty ones
+  kept a waiting import for 28 seconds; every limit has a test; and an answer that comes after someone else signed in no longer opens the
+  last person's preview, on every data source page. Hunts and public lands
+  [have a plan of their own](../plans/2026-12-staff-forms-page-user.md).
+- **The HTTP tests** are in `test/http/admin-jobs.test.ts`, beside those of the jobs, whose helpers they use.
 
 ## Why
 

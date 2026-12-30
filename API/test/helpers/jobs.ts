@@ -10,7 +10,13 @@ import { folderJobFiles, type JobFiles } from '../../src/infra/data/job-files.js
 import { pdfPageRenderer } from '../../src/infra/pdf/page-pictures.js';
 import { PdfSource } from '../../src/infra/pdf/pdf-source.js';
 import { createLogger } from '../../src/lib/logger.js';
-import { runJobTask, type JobTask, type JobTaskDeps, type JobTaskRunner } from '../../src/services/job-tasks.js';
+import {
+  runJobTask,
+  taskRunningError,
+  type JobTask,
+  type JobTaskDeps,
+  type JobTaskRunner,
+} from '../../src/services/job-tasks.js';
 import { StaffJobs } from '../../src/services/jobs.js';
 
 const logger = createLogger('error');
@@ -34,6 +40,7 @@ export function taskDeps(stores: Stores, files: JobFiles, archive: SourceArchive
  */
 export class InlineTasks implements JobTaskRunner {
   readonly ran: JobTask[] = [];
+  private readonly unfinished: JobTask['type'][] = [];
   private gate: { readonly opened: Promise<void>; readonly open: () => void } | null = null;
 
   constructor(private readonly deps: JobTaskDeps) {}
@@ -52,9 +59,20 @@ export class InlineTasks implements JobTaskRunner {
   }
 
   run: JobTaskRunner['run'] = async (task) => {
-    await this.gate?.opened;
-    this.ran.push(task);
-    return runJobTask(task, this.deps);
+    this.unfinished.push(task.type);
+    try {
+      await this.gate?.opened;
+      this.ran.push(task);
+      return await runJobTask(task, this.deps);
+    } finally {
+      this.unfinished.shift();
+    }
+  };
+
+  runNow: JobTaskRunner['runNow'] = async (task) => {
+    const [running] = this.unfinished;
+    if (running) throw taskRunningError(running);
+    return this.run(task);
   };
 
   close(): Promise<void> {

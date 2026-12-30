@@ -19,6 +19,7 @@ import {
   type LandOutlinesResult,
 } from '../domain/jobs.js';
 import type { AuditActor, Stores } from '../domain/stores.js';
+import type { PageText } from '../domain/text.js';
 import type { JobFiles } from '../infra/data/job-files.js';
 import type { Logger } from '../lib/logger.js';
 import { checkOwnPdf } from './booklet-pages.js';
@@ -126,6 +127,15 @@ export class StaffJobs {
   /** Matches fetched outlines to our lands off the main thread; also for the daily check, which is no job. */
   buildOutlines(input: OutlineTaskInput): Promise<OutlineBuild> {
     return this.deps.runner.run({ type: 'outline-build', input });
+  }
+
+  /**
+   * The text of a small PDF, for a request that waits for it. ConflictError while anything else is in the thread;
+   * a job started meanwhile waits for this, 30 seconds at most.
+   */
+  async readPdf(bytes: Uint8Array): Promise<readonly PageText[]> {
+    assertPdf(bytes);
+    return this.deps.runner.runNow({ type: 'pdf-text', bytes });
   }
 
   /** The rows of a finished import; NotFoundError when there are none (any more). */

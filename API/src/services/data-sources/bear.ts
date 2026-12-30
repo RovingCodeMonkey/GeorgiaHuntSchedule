@@ -225,8 +225,8 @@ export const bear = defineSource<BearLoad>({
     async parse(file, deps) {
       const url = file.fields.sourceUrl?.trim() ?? '';
       if (!/^https?:\/\//i.test(url)) throw new ValidationError('Give the link DNR published the PDF at');
-      const pdf = await PdfSource.load(file.bytes);
-      const read = parseBearSummary(await pdf.pages());
+      const pages = await (deps.readPdf?.(file.bytes) ?? PdfSource.load(file.bytes).then((pdf) => pdf.pages()));
+      const read = parseBearSummary(pages);
       if (read.season === null || read.counties.length === 0) {
         throw new ValidationError(
           'This PDF has no “North Georgia Black Bear Harvest Summary” tables we can read: type it in the form instead',
