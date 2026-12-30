@@ -222,6 +222,7 @@ function CheckNowButton({ source, working }: FetchProps): JSX.Element {
         return;
       }
       await queryClient.invalidateQueries({ queryKey: ['admin', 'data'] });
+      if (!stillTheirs()) return;
       notifications.show({ color: report.outcome === 'failed' ? 'red' : 'blue', message: checkResultText(report) });
       const [staged] = report.staged;
       if (report.staged.length === 1 && staged !== undefined) {
@@ -273,6 +274,7 @@ function FetchForm({ source, working }: FetchProps): JSX.Element {
         return;
       }
       await queryClient.invalidateQueries({ queryKey: ['admin', 'data'] });
+      if (!stillTheirs()) return;
       await navigate({ to: '/admin/data/loads/$loadId', params: { loadId: String(load.id) } });
     } catch (err) {
       setError(err);
@@ -354,8 +356,8 @@ function UploadForm({ source }: { readonly source: DataSourceSummary }): JSX.Ele
         ...(withLink ? { sourceUrl: link } : {}),
         ...(withListSource ? { sourceName: listName, sourceUrl: link } : {}),
       });
-      if (!stillTheirs()) return;
       await queryClient.invalidateQueries({ queryKey: ['admin', 'data'] });
+      if (!stillTheirs()) return;
       await navigate({ to: '/admin/data/loads/$loadId', params: { loadId: String(load.id) } });
     } catch (err) {
       setError(err);
@@ -503,8 +505,8 @@ function RestoreButton({ loadId }: { readonly loadId: number }): JSX.Element {
           void adminWrites
             .restoreLoad(loadId)
             .then(async (load) => {
-              if (!stillTheirs()) return;
               await queryClient.invalidateQueries({ queryKey: ['admin', 'data'] });
+              if (!stillTheirs()) return;
               await navigate({ to: '/admin/data/loads/$loadId', params: { loadId: String(load.id) } });
             })
             .catch(setError)

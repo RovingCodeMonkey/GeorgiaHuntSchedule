@@ -27,6 +27,7 @@ import { adminWrites, refreshAfterWrite, useLandAmenities, type LandAmenities } 
 import { saved } from '../../../admin/format';
 import { isConflict } from '../../../admin/messages';
 import { ConfirmButton, ErrorAlert, QueryView } from '../../../admin/ui';
+import { samePageUser } from '../../../api/pageUser';
 import { can, useMe } from '../../../auth/session';
 
 /**
@@ -87,12 +88,13 @@ function AmenitiesPanel({
 
   const write = async (values: AmenitiesFormValues | null, message: string): Promise<void> => {
     setError(null);
+    const stillTheirs = samePageUser();
     try {
       await adminWrites.setAmenities(landId, version, values === null ? null : amenitiesBody(values));
       // The land's version moved: reload it and its amenities.
       await queryClient.invalidateQueries({ queryKey: ['admin', 'public-lands', landId] });
       await refreshAfterWrite(queryClient);
-      saved(message);
+      if (stillTheirs()) saved(message);
     } catch (err) {
       // A stale version shows the page's "changed while you were editing" alert.
       if (isConflict(err)) onError(err);

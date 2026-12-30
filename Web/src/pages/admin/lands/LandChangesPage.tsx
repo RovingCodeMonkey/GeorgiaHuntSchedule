@@ -43,6 +43,7 @@ import {
 } from '../../../admin/land-changes';
 import { AdminPageHeader, ConfirmButton, ErrorAlert, QueryView } from '../../../admin/ui';
 import { useSeasons } from '../../../api/queries';
+import { samePageUser } from '../../../api/pageUser';
 import { can, useMe } from '../../../auth/session';
 import { AnchorLink } from '../../../components/AnchorLink';
 import { landChangeSentence } from '../../../lands/changes';
@@ -150,9 +151,10 @@ export function LandChangesTable({
   }
   const act = async (write: Promise<unknown>, message: string): Promise<void> => {
     onError(null);
+    const stillTheirs = samePageUser();
     try {
       await write;
-      saved(message);
+      if (stillTheirs()) saved(message);
     } catch (err) {
       onError(err);
     } finally {
@@ -248,8 +250,9 @@ export function LandChangesTable({
                           message="The badge goes from its hunts and the area page, and the next booklet import keeps it removed. You can restore it here."
                           confirmLabel="Remove flag"
                           onConfirm={async () => {
+                            const stillTheirs = samePageUser();
                             await adminWrites.dismissLandChange(c.id, c.version);
-                            saved('Flag removed');
+                            if (stillTheirs()) saved('Flag removed');
                             await refreshAfterWrite(queryClient);
                           }}
                         />
@@ -289,9 +292,10 @@ function AddLandChange({
         onSubmit={form.onSubmit(async (values) => {
           onError(null);
           setBusy(true);
+          const stillTheirs = samePageUser();
           try {
             await adminWrites.addLandChange(landChangeBody(values));
-            saved('Flag added');
+            if (stillTheirs()) saved('Flag added');
             form.reset();
             await refreshAfterWrite(queryClient);
           } catch (err) {

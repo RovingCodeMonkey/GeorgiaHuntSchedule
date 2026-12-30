@@ -4,6 +4,7 @@ import { useState, type JSX } from 'react';
 import { adminWrites, useReports, type AdminReportDto, type AdminReportPhotoDto } from '../../admin/api';
 import { saved, whenLabel } from '../../admin/format';
 import { AdminPageHeader, ErrorAlert, QueryView } from '../../admin/ui';
+import { samePageUser } from '../../api/pageUser';
 import { can, useMe } from '../../auth/session';
 import { AnchorLink } from '../../components/AnchorLink';
 import { NearbyReports } from './NearbyReports';
@@ -44,10 +45,11 @@ export function ReportsPage(): JSX.Element {
   const handleDismiss = async (report: AdminReportDto): Promise<void> => {
     setBusyId(report.id);
     setError(null);
+    const stillTheirs = samePageUser();
     try {
       await adminWrites.dismissReport(report.id);
       await refresh();
-      saved(`Dismissed report #${String(report.id)}`);
+      if (stillTheirs()) saved(`Dismissed report #${String(report.id)}`);
     } catch (err) {
       setError(err);
     } finally {
@@ -58,11 +60,12 @@ export function ReportsPage(): JSX.Element {
   const handleRemove = async (report: AdminReportDto): Promise<void> => {
     setBusyId(report.id);
     setError(null);
+    const stillTheirs = samePageUser();
     try {
       await adminWrites.removeReportedMessage(report.id);
       await refresh();
       setConfirmRemove(null);
-      saved(`Removed message from report #${String(report.id)}`);
+      if (stillTheirs()) saved(`Removed message from report #${String(report.id)}`);
     } catch (err) {
       setError(err);
     } finally {

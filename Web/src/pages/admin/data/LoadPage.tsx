@@ -98,15 +98,16 @@ export function LoadPreviewView({ load }: { readonly load: DataLoad }): JSX.Elem
   const run = async (what: 'apply' | 'discard' | 'preview'): Promise<void> => {
     setBusy(what);
     setError(null);
+    const stillTheirs = samePageUser();
     try {
       if (what === 'apply') {
         await adminWrites.applyLoad(load.id);
         await refreshAfterWrite(queryClient);
-        saved('Applied');
+        if (stillTheirs()) saved('Applied');
       } else if (what === 'discard') {
         await adminWrites.discardLoad(load.id);
         await queryClient.invalidateQueries({ queryKey: ['admin', 'data'] });
-        saved('Discarded');
+        if (stillTheirs()) saved('Discarded');
       } else {
         await adminWrites.previewLoad(load.id);
         await queryClient.invalidateQueries({ queryKey: ['admin', 'data'] });
@@ -393,7 +394,7 @@ function MatchTo({ loadId, sourceName }: { readonly loadId: number; readonly sou
       if (!stillTheirs()) return;
       await adminWrites.previewLoad(loadId);
       await queryClient.invalidateQueries({ queryKey: ['admin', 'data'] });
-      saved(`Saved the spelling “${sourceName}”`);
+      if (stillTheirs()) saved(`Saved the spelling “${sourceName}”`);
     } catch (err) {
       setError(err);
     } finally {

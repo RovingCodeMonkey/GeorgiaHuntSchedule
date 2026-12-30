@@ -6,6 +6,7 @@ import { originLabel, seasonsHeld } from '../../../admin/data';
 import { SourceBadgeView } from './SourceBadgeView';
 import { saved, whenLabel } from '../../../admin/format';
 import { AdminPageHeader, ConfirmButton, QueryView } from '../../../admin/ui';
+import { samePageUser } from '../../../api/pageUser';
 import { can, useMe } from '../../../auth/session';
 import { AnchorLink } from '../../../components/AnchorLink';
 
@@ -145,9 +146,10 @@ function AliasesSection(): JSX.Element {
                               message={`Previews will stop matching “${alias.sourceName}” this way.`}
                               confirmLabel="Remove"
                               onConfirm={async () => {
+                                const stillTheirs = samePageUser();
                                 await adminWrites.deleteAlias(alias.id, alias.version);
                                 await queryClient.invalidateQueries({ queryKey: ['admin', 'data'] });
-                                saved('Spelling removed');
+                                if (stillTheirs()) saved('Spelling removed');
                               }}
                             />
                           </Group>

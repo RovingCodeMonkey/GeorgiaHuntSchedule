@@ -5,6 +5,7 @@ import { useState, type JSX } from 'react';
 import { useUsers } from '../../admin/api';
 import { saved, whenLabel } from '../../admin/format';
 import { AdminPageHeader, ErrorAlert, QueryView } from '../../admin/ui';
+import { samePageUser } from '../../api/pageUser';
 import { can, useMe } from '../../auth/session';
 import { AnchorLink } from '../../components/AnchorLink';
 import { InviteDialog } from './users/InviteDialog';
@@ -25,10 +26,11 @@ export function UsersPage(): JSX.Element {
   const refresh = (): Promise<void> => queryClient.invalidateQueries({ queryKey: ['admin'] });
   const run = async (work: () => Promise<unknown>, message: string): Promise<void> => {
     setError(null);
+    const stillTheirs = samePageUser();
     try {
       await work();
       await refresh();
-      saved(message);
+      if (stillTheirs()) saved(message);
     } catch (err) {
       setError(err);
     }

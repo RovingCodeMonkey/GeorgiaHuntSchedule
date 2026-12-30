@@ -32,6 +32,7 @@ import { adminWrites, refreshAfterWrite, useLandAntlers, type LandAntlersDto } f
 import { saved, whenLabel } from '../../../admin/format';
 import { isConflict } from '../../../admin/messages';
 import { ConfirmButton, ErrorAlert, QueryView } from '../../../admin/ui';
+import { samePageUser } from '../../../api/pageUser';
 import { can, useMe } from '../../../auth/session';
 
 const EIGHTHS = Array.from({ length: 8 }, (_, n) => ({ value: String(n), label: `${String(n)}/8` }));
@@ -103,12 +104,13 @@ function AntlersPanel({
     if (values !== null && body === null) return;
     setBusy(true);
     setError(null);
+    const stillTheirs = samePageUser();
     try {
       await adminWrites.setAntlers(landId, data.version, body);
       // The land's version moved: reload it and its score.
       await queryClient.invalidateQueries({ queryKey: ['admin', 'public-lands', landId] });
       await refreshAfterWrite(queryClient);
-      saved(message);
+      if (stillTheirs()) saved(message);
     } catch (err) {
       // A stale version shows the page's "changed while you were editing" alert.
       if (isConflict(err)) onError(err);

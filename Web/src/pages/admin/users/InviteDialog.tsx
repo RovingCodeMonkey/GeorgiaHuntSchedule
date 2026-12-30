@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { adminWrites } from '../../../admin/api';
 import { saved } from '../../../admin/format';
 import { ErrorAlert } from '../../../admin/ui';
+import { samePageUser } from '../../../api/pageUser';
 import { ROLE_OPTIONS } from './labels';
 
 const inviteSchema = z.object({
@@ -39,10 +40,11 @@ export function InviteDialog({
   const submit = form.onSubmit(async (values) => {
     setBusy(true);
     setError(null);
+    const stillTheirs = samePageUser();
     try {
       await adminWrites.inviteUser({ email: values.email.trim(), name: values.name.trim(), role: values.role });
       await onDone();
-      saved(`Invitation sent to ${values.email.trim()}`);
+      if (stillTheirs()) saved(`Invitation sent to ${values.email.trim()}`);
       close();
     } catch (err) {
       setError(err);
