@@ -174,8 +174,8 @@ function CwdForm({
     const stillTheirs = samePageUser();
     try {
       const load = await adminWrites.stageForm(source.key, null, list);
-      if (!stillTheirs()) return;
       await queryClient.invalidateQueries({ queryKey: ['admin', 'data'] });
+      if (!stillTheirs()) return;
       await navigate({ to: '/admin/data/loads/$loadId', params: { loadId: String(load.id) } });
     } catch (err) {
       setError(err);
@@ -328,8 +328,8 @@ function RutForm({ source, start }: { readonly source: DataSourceSummary; readon
     const stillTheirs = samePageUser();
     try {
       const load = await adminWrites.stageForm(source.key, null, map);
-      if (!stillTheirs()) return;
       await queryClient.invalidateQueries({ queryKey: ['admin', 'data'] });
+      if (!stillTheirs()) return;
       await navigate({ to: '/admin/data/loads/$loadId', params: { loadId: String(load.id) } });
     } catch (err) {
       setError(err);

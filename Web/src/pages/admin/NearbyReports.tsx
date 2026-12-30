@@ -4,6 +4,7 @@ import { useState, type JSX } from 'react';
 import { adminWrites, useNearbyReports, type AdminNearbyReportDto, type AdminReportPersonDto } from '../../admin/api';
 import { saved, whenLabel } from '../../admin/format';
 import { ErrorAlert, QueryView } from '../../admin/ui';
+import { samePageUser } from '../../api/pageUser';
 
 const ASK_STATUS: Readonly<Record<AdminNearbyReportDto['ask_status'], string>> = {
   open: 'Still open',
@@ -52,10 +53,11 @@ export function NearbyReports({
   const dismiss = async (report: AdminNearbyReportDto): Promise<void> => {
     setBusyId(report.id);
     setError(null);
+    const stillTheirs = samePageUser();
     try {
       await adminWrites.dismissNearbyReport(report.id);
       await queryClient.invalidateQueries({ queryKey: ['admin'] });
-      saved(`Dismissed nearby report #${String(report.id)}`);
+      if (stillTheirs()) saved(`Dismissed nearby report #${String(report.id)}`);
     } catch (err) {
       setError(err);
     } finally {

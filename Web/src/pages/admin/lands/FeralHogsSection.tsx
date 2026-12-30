@@ -15,6 +15,7 @@ import {
 import { saved } from '../../../admin/format';
 import { isConflict } from '../../../admin/messages';
 import { ConfirmButton, ErrorAlert, QueryView } from '../../../admin/ui';
+import { samePageUser } from '../../../api/pageUser';
 import { can, useMe } from '../../../auth/session';
 
 /**
@@ -74,12 +75,13 @@ function HogsPanel({
 
   const save = async (): Promise<void> => {
     setError(null);
+    const stillTheirs = samePageUser();
     try {
       await adminWrites.setFeralHogs(landId, { version: data.version, marks });
       // The land's version moved and its hog hunts were rebuilt.
       await queryClient.invalidateQueries({ queryKey: ['admin', 'public-lands', landId] });
       await refreshAfterWrite(queryClient);
-      saved('Feral hogs saved');
+      if (stillTheirs()) saved('Feral hogs saved');
     } catch (err) {
       if (isConflict(err)) onError(err);
       else setError(err);

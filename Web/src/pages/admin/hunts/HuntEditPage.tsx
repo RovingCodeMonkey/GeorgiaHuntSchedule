@@ -10,7 +10,7 @@ import { adminWrites, refreshAfterWrite, useAdminHunt, useAudit, type AdminHuntD
 import { saved, whenLabel } from '../../../admin/format';
 import { isConflict } from '../../../admin/messages';
 import { AdminPageHeader, ConfirmButton, OriginBadge, QueryView } from '../../../admin/ui';
-import { pageUserId } from '../../../api/pageUser';
+import { pageUserId, samePageUser } from '../../../api/pageUser';
 import { useSeasons } from '../../../api/queries';
 import { can, useMe } from '../../../auth/session';
 import { BookletPanel } from './BookletPanel';
@@ -53,10 +53,11 @@ function HuntEditor({ hunt }: { readonly hunt: AdminHuntDetailDto }): JSX.Elemen
   };
   const afterWrite = async (updated: AdminHuntDetailDto, message: string): Promise<void> => {
     // Someone else is signed in here by now: this answer isn't for them.
-    if (pageUserId() !== user?.id) return;
+    const stillTheirs = (): boolean => pageUserId() === user?.id;
+    if (!stillTheirs()) return;
     queryClient.setQueryData(['admin', 'hunts', hunt.id], updated);
     await refreshAfterWrite(queryClient);
-    saved(message);
+    if (stillTheirs()) saved(message);
   };
 
   const hogRule = hunt.origin === 'hog-rule';
@@ -169,8 +170,10 @@ function HuntEditor({ hunt }: { readonly hunt: AdminHuntDetailDto }): JSX.Elemen
                       }
                       confirmLabel="Delete hunt"
                       onConfirm={async () => {
+                        const stillTheirs = samePageUser();
                         await adminWrites.deleteHunt(hunt.id, hunt.version);
                         await refreshAfterWrite(queryClient);
+                        if (!stillTheirs()) return;
                         saved('Hunt deleted');
                         await navigate({ to: '/admin/hunts' });
                       }}
@@ -255,12 +258,14 @@ export function HuntNewPage(): JSX.Element {
               onSubmit={async (values) => {
                 setBusy(true);
                 setError(null);
+                const stillTheirs = samePageUser();
                 try {
                   const created = await adminWrites.createHunt({
                     ...huntBody(values),
                     season_start_year: Number(values.season_start_year),
                   });
                   await refreshAfterWrite(queryClient);
+                  if (!stillTheirs()) return;
                   saved('Hunt added');
                   await navigate({ to: '/admin/hunts/$huntId', params: { huntId: String(created.id) } });
                 } catch (err) {

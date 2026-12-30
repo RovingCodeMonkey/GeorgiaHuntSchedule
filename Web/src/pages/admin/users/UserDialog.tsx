@@ -4,6 +4,7 @@ import { useState, type JSX, type ReactNode } from 'react';
 import { adminWrites, useUserSessions } from '../../../admin/api';
 import { saved, whenLabel } from '../../../admin/format';
 import { ErrorAlert, QueryView } from '../../../admin/ui';
+import { samePageUser } from '../../../api/pageUser';
 import { can, useMe } from '../../../auth/session';
 import { roleLabel, ROLE_OPTIONS, type Dialog, type DialogType } from './labels';
 
@@ -37,10 +38,11 @@ export function UserDialog({
   const act = async (work: () => Promise<unknown>, message: string): Promise<void> => {
     setBusy(true);
     setError(null);
+    const stillTheirs = samePageUser();
     try {
       await work();
       await onDone();
-      saved(message);
+      if (stillTheirs()) saved(message);
       onClose();
     } catch (err) {
       setError(err);

@@ -8,6 +8,7 @@ import { useState, type JSX, type SubmitEvent } from 'react';
 import { adminWrites, refreshAfterWrite, useLookups, type LookupEntry, type LookupKind } from '../../admin/api';
 import { saved } from '../../admin/format';
 import { AdminPageHeader, ErrorAlert, QueryView } from '../../admin/ui';
+import { samePageUser } from '../../api/pageUser';
 import { can, useMe } from '../../auth/session';
 
 const route = getRouteApi('/signed-in/admin/lookups');
@@ -55,10 +56,11 @@ function LookupList({ kind, singular }: { readonly kind: LookupKind; readonly si
 
   const run = async (work: () => Promise<unknown>, message: string): Promise<void> => {
     setError(null);
+    const stillTheirs = samePageUser();
     try {
       await work();
       await refreshAfterWrite(queryClient);
-      saved(message);
+      if (stillTheirs()) saved(message);
     } catch (err) {
       setError(err);
     }
@@ -165,10 +167,7 @@ function LookupList({ kind, singular }: { readonly kind: LookupKind; readonly si
                 }}
                 onRename={(entry, name) => adminWrites.renameLookup(kind, entry.id, name)}
                 onMerge={(entry, into) => adminWrites.mergeLookup(kind, entry.id, into)}
-                onDone={async (message) => {
-                  await refreshAfterWrite(queryClient);
-                  saved(message);
-                }}
+                onDone={() => refreshAfterWrite(queryClient)}
               />
             </Table.ScrollContainer>
           );
@@ -225,7 +224,7 @@ function EntryDialog({
   readonly onClose: () => void;
   readonly onRename: (entry: LookupEntry, name: string) => Promise<unknown>;
   readonly onMerge: (entry: LookupEntry, into: number) => Promise<unknown>;
-  readonly onDone: (message: string) => Promise<void>;
+  readonly onDone: () => Promise<void>;
 }): JSX.Element {
   const [value, setValue] = useState<string | null>(null);
   const [busy, { open: start, close: stop }] = useDisclosure(false);
@@ -242,15 +241,17 @@ function EntryDialog({
     if (!dialog || !entry || !value) return;
     start();
     setError(null);
+    const stillTheirs = samePageUser();
     try {
-      if (dialog.type === 'rename') {
-        await onRename(entry, value);
-        await onDone(`Renamed to "${value}"`);
-      } else {
+      let message = `Renamed to "${value}"`;
+      if (dialog.type === 'rename') await onRename(entry, value);
+      else {
         const target = entries.find((x) => String(x.id) === value);
+        message = `Merged "${entry.name}" into "${target?.name ?? ''}"`;
         await onMerge(entry, Number(value));
-        await onDone(`Merged "${entry.name}" into "${target?.name ?? ''}"`);
       }
+      await onDone();
+      if (stillTheirs()) saved(message);
       close();
     } catch (err) {
       setError(err);

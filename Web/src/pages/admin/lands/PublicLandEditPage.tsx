@@ -36,7 +36,7 @@ import { saved } from '../../../admin/format';
 import { guessCaption, isWorkedOut, OUTLINE_SOURCE_LABELS, SEED_SOURCE, seedSourceLabel } from '../../../admin/outline';
 import { isConflict } from '../../../admin/messages';
 import { AdminPageHeader, ConfirmButton, ErrorAlert, QueryView } from '../../../admin/ui';
-import { pageUserId } from '../../../api/pageUser';
+import { pageUserId, samePageUser } from '../../../api/pageUser';
 import { can, useMe } from '../../../auth/session';
 import { AnchorLink } from '../../../components/AnchorLink';
 import { AmenitiesSection } from './AmenitiesSection';
@@ -168,10 +168,11 @@ function LandEditor({ land }: { readonly land: PublicLandDetail }): JSX.Element 
 
   const afterWrite = async (updated: PublicLandDetail, message: string): Promise<void> => {
     // Someone else is signed in here by now: this answer isn't for them.
-    if (pageUserId() !== user?.id) return;
+    const stillTheirs = (): boolean => pageUserId() === user?.id;
+    if (!stillTheirs()) return;
     queryClient.setQueryData(['admin', 'public-lands', land.id], updated);
     await refreshAfterWrite(queryClient);
-    saved(message);
+    if (stillTheirs()) saved(message);
   };
   const reload = async (): Promise<void> => {
     setError(null);
@@ -216,8 +217,10 @@ function LandEditor({ land }: { readonly land: PublicLandDetail }): JSX.Element 
                 message={`Its ${String(land.hunts)} hunts stay in search under their booklet names, but lose their map location.`}
                 confirmLabel="Delete land"
                 onConfirm={async () => {
+                  const stillTheirs = samePageUser();
                   await adminWrites.deleteLand(land.id, land.version);
                   await refreshAfterWrite(queryClient);
+                  if (!stillTheirs()) return;
                   saved('Public land deleted');
                   await navigate({ to: '/admin/public-lands' });
                 }}
@@ -440,9 +443,11 @@ export function PublicLandNewPage(): JSX.Element {
           error={error}
           onSubmit={async (values) => {
             setError(null);
+            const stillTheirs = samePageUser();
             try {
               const created = await adminWrites.createLand(landBody(values));
               await refreshAfterWrite(queryClient);
+              if (!stillTheirs()) return;
               saved('Public land added');
               await navigate({ to: '/admin/public-lands/$landId', params: { landId: String(created.id) } });
             } catch (err) {

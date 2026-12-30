@@ -78,7 +78,6 @@ Built: [staff imports as background jobs](../history/2026-12-staff-background-jo
 ### Priority 5: conditional and post-season (later)
 
 - [What `/health` tells the public](2026-12-security-hygiene.md) (`chore/health-detail`, only if owner opts to show less).
-- [A saved hunt or land never moves the next person's page](2026-12-staff-forms-page-user.md) (`fix/staff-forms-page-user`).
 - [Trips, stage 5: phone app](2026-12-trips-5-phone-app.md) (after a season of real trips).
 
 ### Parked (pick up only if asked)
