@@ -70,13 +70,14 @@ test('marks free days, opens their hunts in the List, and loses booked days', as
   await showPanel(page, phone);
   const panel = page.getByRole('complementary', { name: 'My free dates' });
   await expect(panel.getByText('11 days free')).toBeVisible();
-  const show = panel.getByRole('link', { name: /^Show \d+ hunts?,/ });
+  // Every animal's hunts are over a thousand: "1,917".
+  const show = panel.getByRole('link', { name: /^Show [1-9][\d,]* hunts?,/ });
   await expect(show).toBeVisible();
-  const count = Number(/Show (\d+)/.exec((await show.textContent()) ?? '')?.[1]);
-  expect(count).toBeGreaterThan(0);
+  const count = /Show ([\d,]+)/.exec((await show.textContent()) ?? '')?.[1] ?? 'no number';
   await show.click();
   await expect(page).toHaveURL(/view=list/);
-  await expect(page.getByText(new RegExp(`^${String(count)} hunts?`)).first()).toBeVisible();
+  // Without an animal the List goes by area: "153 areas · 1,917 hunts".
+  await expect(page.getByText(new RegExp(`^(\\d+ areas? · )?${count} hunts?`)).first()).toBeVisible();
   const back = page.getByRole('link', { name: /^Back to Availability · / });
   await expect(back).toBeVisible();
   await back.click();
