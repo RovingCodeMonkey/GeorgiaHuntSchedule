@@ -30,7 +30,7 @@ const STAYS: Readonly<Record<string, string>> = {
   'ga-hunts-ui': 'how the page looks on this device: field by field in `SETTINGS_THAT_STAY`',
   'ga-hunts-notify-not-now': 'the numbers of trips where they said "Not now" to notifications: a number opens no trip',
   'ga-hunts-calendar-return':
-    'the calendar’s own address, for "Back to calendar" in this tab only, whose history has it too. The user’s location is never in an address',
+    'the calendar’s own address, for "Back to calendar" in this tab only, whose history has it too. The user’s saved location is never in an address; the place of a shared link can be (`near`, rounded)',
   'mantine-color-scheme-value': 'light or dark, for this device',
   'better-auth.message': 'the auth library tells the other tabs that someone signed in or out, and not who',
   'tsr-scroll-restoration-v1_3': 'the router: how far each page of this tab was scrolled',
@@ -104,7 +104,8 @@ function storeNames(files: typeof sources): string[] {
     if (!text.includes("from 'zustand/middleware'")) return [];
     const names = [...text.matchAll(/\bname: '([^']+)'/g)].map((match) => match[1] ?? '');
     const stores = [...text.matchAll(/\bpersist\(/g)];
-    if (names.length !== stores.length) throw new Error(`${path}: write each store's name as name: '…', and nothing else so`);
+    if (names.length !== stores.length)
+      throw new Error(`${path}: write each store's name as name: '…', and nothing else so`);
     return names;
   });
 }
@@ -179,7 +180,8 @@ describe('what the site keeps in the browser', () => {
     const store = "import { persist } from 'zustand/middleware'; persist(make, { name: nameOf(user) })";
     expect(() => storeNames([{ path: 'x.ts', text: store }])).toThrow(/x\.ts/);
     // Written to directly, or handed on: only `createJSONStorage(() => localStorage)` may name them in code.
-    const direct = /\b(?:local|session)Storage\s*(?:\??\.\s*\w|\[)|(?<!createJSONStorage\(\(\) => )\b(?:local|session)Storage\s*[),;]/;
+    const direct =
+      /\b(?:local|session)Storage\s*(?:\??\.\s*\w|\[)|(?<!createJSONStorage\(\(\) => )\b(?:local|session)Storage\s*[),;]/;
     expect(direct.test("window.localStorage.setItem('a', 'b')")).toBe(true);
     expect(direct.test('const kept = sessionStorage;')).toBe(true);
     const others = sources.filter(({ text }) => direct.test(text.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '')));

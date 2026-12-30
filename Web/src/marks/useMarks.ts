@@ -3,7 +3,14 @@
  * when the user changes. Signed out, there are no marks and nothing is filtered.
  */
 import { notifications } from '@mantine/notifications';
-import { useQuery, useQueryClient, type Query, type QueryClient, type UseQueryResult } from '@tanstack/react-query';
+import {
+  useIsRestoring,
+  useQuery,
+  useQueryClient,
+  type Query,
+  type QueryClient,
+  type UseQueryResult,
+} from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { api, errorText, unwrap, type AnimalIconKey } from '../api/client';
 import { ME_KEY, samePageUser } from '../api/pageUser';
@@ -357,14 +364,28 @@ function lastUserIsGone(userId: string | null): boolean {
   return wasSignedIn && (userId === null || userId !== signedInAs);
 }
 
+let channel: BroadcastChannel | null = null;
+
+/** The channel to the site's other tabs: says that the last user is gone, and who is signed in now. None in an old browser. */
+function otherTabs(): BroadcastChannel | null {
+  if (typeof BroadcastChannel !== 'undefined') channel ??= new BroadcastChannel('ga-hunts-last-user');
+  return channel;
+}
+
+/** Clears the location this tab knows, and the searches made from it. */
+function dropLocation(queryClient: QueryClient): void {
+  useUiStore.getState().forgetLocation();
+  dropLocationSearches(queryClient);
+}
+
 /**
- * Clears the location the last user left in this browser, and the searches made from it. That of someone who wasn't signed
- * in stays, also when they sign in.
+ * Clears the location the last user left in this browser, here and in the other tabs. That of someone who wasn't signed in
+ * stays, also when they sign in.
  */
 function dropLastLocation(queryClient: QueryClient, userId: string | null): void {
   if (!lastUserIsGone(userId)) return;
-  useUiStore.getState().forgetLocation();
-  dropLocationSearches(queryClient);
+  dropLocation(queryClient);
+  otherTabs()?.postMessage(userId);
 }
 
 /** Drops all that is the previous user's whenever the signed-in user changes. */
@@ -384,20 +405,36 @@ export function useMarksOwner(): void {
       dropLastLocation(queryClient, owner);
     });
   }, [queryClient]);
+  // A tab opened before the sign-in, and not looked at since, never hears of it: it would keep the location, and save it
+  // again with the next setting changed there. It notes who is signed in now, so that it doesn't clear, once it is looked
+  // at, what the next person has set by then.
+  useEffect(() => {
+    const tabs = otherTabs();
+    if (tabs === null) return;
+    tabs.onmessage = ({ data }: MessageEvent<string | null>) => {
+      dropLocation(queryClient);
+      useUiStore.getState().setSignedInAs(data);
+    };
+    return () => {
+      tabs.onmessage = null;
+    };
+  }, [queryClient]);
+  // The saved copy of public answers brings back the searches made from the location when it is read after /api/me answered.
+  const isRestoring = useIsRestoring();
   const me = useMe().data;
   // Unknown while /api/me loads: not "signed out". Reading it as signed out made the user's first
   // answer look like a change, which dropped the marked searches just started and left them pending.
   const userId = ownerOf(me);
   const previous = useRef<string | null | undefined>(undefined);
   useEffect(() => {
-    if (userId === undefined) return;
+    if (userId === undefined || isRestoring) return;
     const changed = previous.current !== undefined && previous.current !== userId;
     if (changed || lastUserIsGone(userId)) dropTripPhotos();
-    // Again, for an answer that was there before the page listened above.
+    // Again, for an answer that was there before the page listened above, or before the saved copy was read.
     dropLastLocation(queryClient, userId);
     previous.current = userId;
     useUiStore.getState().setSignedInAs(userId);
-  }, [queryClient, userId]);
+  }, [queryClient, userId, isRestoring]);
 }
 
 /** The mark as the server will return it; a new mark's icon is the default until the reply (milliseconds later). */

@@ -40,12 +40,12 @@ test('signing out clears the location, and the search doesn’t look it up again
   await context.grantPermissions(['geolocation']);
 
   const search = '/hunt/georgia?view=list&when=any&animal=%5B%22Bear%22%5D';
-  const openDistance = async (): Promise<void> => {
-    await page.goto(search);
-    await expect(page.getByText(/hunts? in 2026–2027$/)).toBeVisible();
-    if (phone) await page.getByRole('button', { name: 'Filters' }).click();
+  const openDistance = async (tab: Page = page): Promise<void> => {
+    await tab.goto(search);
+    await expect(tab.getByText(/hunts? in 2026–2027$/)).toBeVisible();
+    if (phone) await tab.getByRole('button', { name: 'Filters' }).click();
     // The browser remembers an open section, signed out too: a second tap would close it.
-    const section = page.getByRole('button', { name: /^Distance from me, / });
+    const section = tab.getByRole('button', { name: /^Distance from me, / });
     await expect(section).toBeVisible();
     if ((await section.getAttribute('aria-expanded')) !== 'true') await section.click();
     await expect(section).toHaveAttribute('aria-expanded', 'true');
@@ -56,6 +56,12 @@ test('signing out clears the location, and the search doesn’t look it up again
   await page.getByRole('button', { name: 'Use my location' }).click();
   await expect(page.getByText('Using your device location')).toBeVisible();
   await expect.poll(async () => (await kept(page)).match(new RegExp(PLACE, 'g'))?.length ?? 0).toBeGreaterThan(2);
+
+  // Another tab, which never hears that anyone signs in.
+  const other = await context.newPage();
+  await openDistance(other);
+  await expect(other.getByText('Using your device location')).toBeVisible();
+  await page.bringToFront();
 
   const email = `sam-out-${project}-${String(Date.now())}@example.org`;
   await acceptInviteAndSignIn(page, invite(email, 'user'), email);
@@ -68,6 +74,14 @@ test('signing out clears the location, and the search doesn’t look it up again
   await page.getByRole('menuitem', { name: 'Sign out' }).click();
   await expect(page).toHaveURL(/\/login/);
   await expect.poll(() => kept(page)).not.toMatch(PLACE);
+
+  // The other tab has let go of it too: a setting changed there saves all of them again.
+  await other.bringToFront();
+  await expect(other.getByText('Set your location to see distances and pick how far to look.')).toBeVisible();
+  await other.getByRole('button', { name: /^Weapon, / }).click();
+  await expect.poll(() => kept(other)).toMatch(/"filterSections":\[[^\]]*"weapon"/);
+  expect(await kept(other)).not.toMatch(PLACE);
+  await other.close();
 
   await openDistance();
   await expect(page.getByText('Set your location to see distances and pick how far to look.')).toBeVisible();

@@ -1,9 +1,9 @@
-import { QueryClientProvider } from '@tanstack/react-query';
+import { IsRestoringProvider, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, renderHook, waitFor } from '@testing-library/react';
 import { delay, http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import type { ReactNode } from 'react';
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createQueryClient } from '../../src/app/providers';
 import { meQuery } from '../../src/auth/session';
 import { useMarksOwner } from '../../src/marks/useMarks';
@@ -210,6 +210,80 @@ describe('useMarksOwner', () => {
       expectKept(queryClient);
       cleanup();
       expectKept(await open(as('u1')));
+    });
+
+    it('goes from the saved copy too when that is read after the site’s answer', () => {
+      useUiStore.setState({ wasSignedIn: true, signedInAs: 'u1' });
+      const queryClient = createQueryClient({ retry: false });
+      queryClient.setQueryData(meQuery.queryKey, nobody);
+      let reading = true;
+      const wrapper = ({ children }: { children: ReactNode }) => (
+        <QueryClientProvider client={queryClient}>
+          <IsRestoringProvider value={reading}>{children}</IsRestoringProvider>
+        </QueryClientProvider>
+      );
+      const { rerender } = renderHook(useMarksOwner, { wrapper });
+      // Closed now, the next visit still knows that someone was signed in.
+      expect(useUiStore.getState().signedInAs).toBe('u1');
+      queryClient.setQueryData(anonRecKey, { total: 3 });
+      for (const key of nearKeys) queryClient.setQueryData(key, { total: 4 });
+      reading = false;
+      rerender();
+      expectGone(queryClient);
+      expect(useUiStore.getState()).toMatchObject({ wasSignedIn: false, signedInAs: null });
+    });
+
+    describe('with another tab open', () => {
+      let otherTab: BroadcastChannel;
+      const heard: unknown[] = [];
+      beforeEach(() => {
+        heard.length = 0;
+        otherTab = new BroadcastChannel('ga-hunts-last-user');
+        otherTab.onmessage = ({ data }: MessageEvent<unknown>) => {
+          heard.push(data);
+        };
+      });
+      afterEach(() => {
+        otherTab.close();
+      });
+
+      it('tells it that the last user is gone and who is in now, and nothing when nobody left', async () => {
+        const queryClient = await open(nobody);
+        queryClient.setQueryData(meQuery.queryKey, as('u1'));
+        await delay(20);
+        expect(heard).toEqual([]);
+        queryClient.setQueryData(meQuery.queryKey, as('u2'));
+        await waitFor(() => {
+          expect(new Set(heard)).toEqual(new Set(['u2']));
+        });
+      });
+
+      it('goes when that tab says so, though this one never heard of the sign-in', async () => {
+        const queryClient = await open(nobody);
+        expectKept(queryClient);
+        otherTab.postMessage('u2');
+        await waitFor(() => {
+          expectGone(queryClient);
+        });
+        // Noted for this browser's next visit, and not passed on.
+        expect(useUiStore.getState()).toMatchObject({ wasSignedIn: true, signedInAs: 'u2' });
+        await delay(20);
+        expect(heard).toEqual([]);
+      });
+
+      it('doesn’t clear what the next person set, once this tab hears who is signed in', async () => {
+        const queryClient = await open(as('u1'));
+        otherTab.postMessage(null);
+        await waitFor(() => {
+          expectGone(queryClient);
+        });
+        useUiStore.setState({ userLocation: HOME, shareWithLocation: true });
+        for (const key of nearKeys) queryClient.setQueryData(key, { total: 4 });
+        queryClient.setQueryData(meQuery.queryKey, nobody);
+        await delay(20);
+        expectKept(queryClient);
+        expect(heard).toEqual([]);
+      });
     });
 
     it('stays while the site doesn’t say who is signed in', async () => {
