@@ -421,7 +421,7 @@ export function useMarksOwner(): void {
   }, [queryClient]);
   // The saved copy of public answers brings back the searches made from the location when it is read after /api/me answered.
   const isRestoring = useIsRestoring();
-  const me = useMe().data;
+  const { data: me, dataUpdatedAt } = useMe();
   // Unknown while /api/me loads: not "signed out". Reading it as signed out made the user's first
   // answer look like a change, which dropped the marked searches just started and left them pending.
   const userId = ownerOf(me);
@@ -433,8 +433,11 @@ export function useMarksOwner(): void {
     // Again, for an answer that was there before the page listened above, or before the saved copy was read.
     dropLastLocation(queryClient, userId);
     previous.current = userId;
-    useUiStore.getState().setSignedInAs(userId);
-  }, [queryClient, userId, isRestoring]);
+    // With every answer, also one that changes nothing here: another tab may have said that this user is gone, and they
+    // signed in again since. Only when it differs, as each save writes all of this tab's settings.
+    const { wasSignedIn, signedInAs, setSignedInAs } = useUiStore.getState();
+    if (signedInAs !== userId || wasSignedIn !== (userId !== null)) setSignedInAs(userId);
+  }, [queryClient, userId, isRestoring, dataUpdatedAt]);
 }
 
 /** The mark as the server will return it; a new mark's icon is the default until the reply (milliseconds later). */

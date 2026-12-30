@@ -262,6 +262,8 @@ describe('what the site keeps in the browser', () => {
       );
     // A new setting: give it a value of Sam's above.
     expect(Object.keys(savedSettings()).filter((field) => !set().includes(field))).toEqual(['tripsOnPhone']);
+    // Another tab said that they were gone, and this one hasn't heard that they signed in again: the page is still Sam's.
+    useUiStore.setState({ wasSignedIn: false, signedInAs: null });
 
     await user.click(await screen.findByRole('menuitem', { name: 'Sign out', hidden: true }));
     await waitFor(() => {

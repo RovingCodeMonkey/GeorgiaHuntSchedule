@@ -271,6 +271,23 @@ describe('useMarksOwner', () => {
         expect(heard).toEqual([]);
       });
 
+      it('goes when someone signed out and in again there, and then signs out here', async () => {
+        const queryClient = await open(as('u1'));
+        otherTab.postMessage(null);
+        await waitFor(() => {
+          expect(useUiStore.getState().signedInAs).toBeNull();
+        });
+        // The page was theirs all the time: for it, the answer is no change.
+        await queryClient.refetchQueries({ queryKey: meQuery.queryKey });
+        await waitFor(() => {
+          expect(useUiStore.getState()).toMatchObject({ wasSignedIn: true, signedInAs: 'u1' });
+        });
+        useUiStore.setState({ userLocation: HOME, shareWithLocation: true });
+        for (const key of nearKeys) queryClient.setQueryData(key, { total: 4 });
+        queryClient.setQueryData(meQuery.queryKey, nobody);
+        expectGone(queryClient);
+      });
+
       it('doesn’t clear what the next person set, once this tab hears who is signed in', async () => {
         const queryClient = await open(as('u1'));
         otherTab.postMessage(null);
