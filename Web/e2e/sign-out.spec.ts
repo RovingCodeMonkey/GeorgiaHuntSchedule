@@ -44,7 +44,11 @@ test('signing out clears the location, and the search doesn’t look it up again
     await page.goto(search);
     await expect(page.getByText(/hunts? in 2026–2027$/)).toBeVisible();
     if (phone) await page.getByRole('button', { name: 'Filters' }).click();
-    await page.getByRole('button', { name: /^Distance from me, / }).click();
+    // The browser remembers an open section, signed out too: a second tap would close it.
+    const section = page.getByRole('button', { name: /^Distance from me, / });
+    await expect(section).toBeVisible();
+    if ((await section.getAttribute('aria-expanded')) !== 'true') await section.click();
+    await expect(section).toHaveAttribute('aria-expanded', 'true');
   };
 
   // Set before signing in, so the saved copy has a search made from it.
