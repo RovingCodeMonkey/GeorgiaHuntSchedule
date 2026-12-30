@@ -130,4 +130,96 @@ describe('useMarksOwner', () => {
     expect(await seenBy('u2')).toEqual([{ type: 'drop-trip-photos' }]);
     worker.remove();
   });
+
+  describe('the location kept in this browser', () => {
+    const HOME = { lat: 33.748997, lon: -84.387985, source: 'gps' } as const;
+    const nobody = { config: INVITE_CONFIG, user: null };
+    const as = (id: string) => ({ config: INVITE_CONFIG, user: meUser({ id }) });
+    /** A signed-out search made from it, as the saved copy of public answers has it. */
+    const nearKeys = [
+      ['hunts', 'anon', { season: ['2026'], lat: 33.75, lon: -84.39 }],
+      ['locations', 'anon', { season: ['2026'], lat: 33.75, lon: -84.39 }],
+    ];
+    const saved = (): string => localStorage.getItem('ga-hunts-ui') ?? '';
+
+    /** Opens the page with a location saved, once the site has said who is signed in. */
+    async function open(me: ReturnType<typeof as> | typeof nobody) {
+      useUiStore.setState({ userLocation: HOME, shareWithLocation: true });
+      expect(saved()).toContain('33.748997');
+      server.use(http.get('*/api/me', () => HttpResponse.json(me)));
+      const queryClient = setup();
+      for (const key of nearKeys) queryClient.setQueryData(key, { total: 4 });
+      await waitFor(() => {
+        expect(queryClient.getQueryData(meQuery.queryKey)).toBeDefined();
+      });
+      await delay(20);
+      return queryClient;
+    }
+    const expectGone = (queryClient: ReturnType<typeof setup>): void => {
+      expect(useUiStore.getState()).toMatchObject({ userLocation: null, shareWithLocation: false });
+      expect(saved()).not.toContain('33.7');
+      for (const key of nearKeys) expect(queryClient.getQueryData(key)).toBeUndefined();
+      expect(queryClient.getQueryData(anonRecKey)).toEqual({ total: 3 });
+    };
+    const expectKept = (queryClient: ReturnType<typeof setup>): void => {
+      expect(useUiStore.getState()).toMatchObject({ userLocation: HOME, shareWithLocation: true });
+      expect(saved()).toContain('33.748997');
+      for (const key of nearKeys) expect(queryClient.getQueryData(key)).toEqual({ total: 4 });
+    };
+
+    afterEach(() => {
+      useUiStore.setState({ userLocation: null, shareWithLocation: false });
+    });
+
+    it('goes at once when the sign-in ends, or someone else signs in', async () => {
+      for (const next of [nobody, as('u2')]) {
+        const queryClient = await open(as('u1'));
+        expectKept(queryClient);
+        // With the answer itself: a search drawn in between would start from it, and be saved.
+        queryClient.setQueryData(meQuery.queryKey, next);
+        expectGone(queryClient);
+        cleanup();
+        useUiStore.setState({ wasSignedIn: false, signedInAs: null });
+      }
+    });
+
+    it('goes when the sign-in ended, or someone else signed in, since the last visit', async () => {
+      for (const now of [nobody, as('u2')]) {
+        useUiStore.setState({ wasSignedIn: true, signedInAs: 'u1' });
+        expectGone(await open(now));
+        cleanup();
+      }
+    });
+
+    it('goes when the answer was there before the page listened', () => {
+      useUiStore.setState({ wasSignedIn: true, signedInAs: 'u1', userLocation: HOME });
+      const queryClient = createQueryClient({ retry: false });
+      queryClient.setQueryData(meQuery.queryKey, nobody);
+      const wrapper = ({ children }: { children: ReactNode }) => (
+        <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+      );
+      renderHook(useMarksOwner, { wrapper });
+      expect(useUiStore.getState().userLocation).toBeNull();
+    });
+
+    it('stays for someone who never signs in, when they do sign in, and on their next visit', async () => {
+      const queryClient = await open(nobody);
+      expectKept(queryClient);
+      queryClient.setQueryData(meQuery.queryKey, as('u1'));
+      await delay(20);
+      expectKept(queryClient);
+      cleanup();
+      expectKept(await open(as('u1')));
+    });
+
+    it('stays while the site doesn’t say who is signed in', async () => {
+      useUiStore.setState({ wasSignedIn: true, signedInAs: 'u1', userLocation: HOME });
+      server.use(http.get('*/api/me', () => HttpResponse.error()));
+      const queryClient = setup();
+      await waitFor(() => {
+        expect(queryClient.getQueryState(meQuery.queryKey)?.status).toBe('error');
+      });
+      expect(useUiStore.getState().userLocation).toEqual(HOME);
+    });
+  });
 });

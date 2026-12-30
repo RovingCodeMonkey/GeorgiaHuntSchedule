@@ -34,8 +34,14 @@ export function useGeolocation(onFailed?: (message: string) => void): { status: 
       return;
     }
     setStatus('locating');
+    const { locationClears } = useUiStore.getState();
     navigator.geolocation.getCurrentPosition(
       (position) => {
+        // Cleared while the device was looking, maybe by signing out: it would come back for the next person.
+        if (useUiStore.getState().locationClears !== locationClears) {
+          setStatus('idle');
+          return;
+        }
         setUserLocation({
           lat: position.coords.latitude,
           lon: position.coords.longitude,
@@ -57,8 +63,9 @@ export function useGeolocation(onFailed?: (message: string) => void): { status: 
 }
 
 /**
- * On first load, refresh the GPS location silently, but only when the user already
- * granted permission earlier. It never triggers a permission prompt on its own.
+ * On first load, refresh the saved GPS location silently, but only when the user already
+ * granted permission earlier. It never triggers a permission prompt on its own. With none
+ * saved it does nothing, so a location that was cleared, or went with a sign-in, stays away.
  */
 export function useAutoLocate(locate: () => void): void {
   useEffect(() => {
@@ -67,7 +74,8 @@ export function useAutoLocate(locate: () => void): void {
     navigator.permissions
       .query({ name: 'geolocation' })
       .then((permission) => {
-        if (!cancelled && permission.state === 'granted') locate();
+        if (cancelled || permission.state !== 'granted') return;
+        if (useUiStore.getState().userLocation?.source === 'gps') locate();
       })
       .catch(() => {
         // Permissions API unsupported for geolocation: wait for the user to ask.

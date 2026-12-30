@@ -165,13 +165,18 @@ export function hasSignedInScope(query: Query): boolean {
 }
 
 /** Search/location cache entries carrying device or shared `lat`/`lon` coordinates. */
-export function hasLocationBody(query: Query): boolean {
+function hasLocationBody(query: Query): boolean {
   return query.queryKey.some(
     (part) =>
       typeof part === 'object' &&
       part !== null &&
       (('lat' in part && part.lat !== undefined) || ('lon' in part && part.lon !== undefined)),
   );
+}
+
+/** Drops every search made from a place: the saved copy of public answers has the signed-out ones, with the place (rounded). */
+export function dropLocationSearches(queryClient: QueryClient): void {
+  queryClient.removeQueries({ predicate: hasLocationBody });
 }
 
 /** Drops the user's marks, free days, trips, admin/account caches, personal searches, and friends on sign-out or user switch. */
@@ -346,11 +351,27 @@ export function useSetShowMarks(): (show: readonly MarkView[]) => Promise<void> 
 /** Whose answer of `/api/me` this is: null signed out, undefined while there is none. */
 const ownerOf = (me: MeResponse | undefined): string | null | undefined => (me ? (me.user?.id ?? null) : undefined);
 
+/** Whether the sign-in this browser last noted is over: signed out elsewhere, or someone else signed in, since the last visit counts too. */
+function lastUserIsGone(userId: string | null): boolean {
+  const { wasSignedIn, signedInAs } = useUiStore.getState();
+  return wasSignedIn && (userId === null || userId !== signedInAs);
+}
+
+/**
+ * Clears the location the last user left in this browser, and the searches made from it. That of someone who wasn't signed
+ * in stays, also when they sign in.
+ */
+function dropLastLocation(queryClient: QueryClient, userId: string | null): void {
+  if (!lastUserIsGone(userId)) return;
+  useUiStore.getState().forgetLocation();
+  dropLocationSearches(queryClient);
+}
+
 /** Drops all that is the previous user's whenever the signed-in user changes. */
 export function useMarksOwner(): void {
   const queryClient = useQueryClient();
   // With the answer itself, before the page draws it: a trip still shown as the last user saw it would send what is tapped
-  // there in the new user's name (`api/pageUser.ts`).
+  // there in the new user's name (`api/pageUser.ts`), and a search would start from the last user's location.
   useEffect(() => {
     let shown = ownerOf(queryClient.getQueryData<MeResponse>(ME_KEY));
     return queryClient.getQueryCache().subscribe(({ query }: { readonly query: Query }) => {
@@ -360,6 +381,7 @@ export function useMarksOwner(): void {
       const changed = shown !== undefined;
       shown = owner;
       if (changed) dropPersonalQueries(queryClient);
+      dropLastLocation(queryClient, owner);
     });
   }, [queryClient]);
   const me = useMe().data;
@@ -370,12 +392,12 @@ export function useMarksOwner(): void {
   useEffect(() => {
     if (userId === undefined) return;
     const changed = previous.current !== undefined && previous.current !== userId;
-    const { wasSignedIn, signedInAs, setSignedInAs } = useUiStore.getState();
-    // Signed out elsewhere, or someone else signed in, since the last visit counts too.
-    if (changed || (wasSignedIn && (userId === null || userId !== signedInAs))) dropTripPhotos();
+    if (changed || lastUserIsGone(userId)) dropTripPhotos();
+    // Again, for an answer that was there before the page listened above.
+    dropLastLocation(queryClient, userId);
     previous.current = userId;
-    setSignedInAs(userId);
-  }, [userId]);
+    useUiStore.getState().setSignedInAs(userId);
+  }, [queryClient, userId]);
 }
 
 /** The mark as the server will return it; a new mark's icon is the default until the reply (milliseconds later). */

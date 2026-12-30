@@ -400,7 +400,7 @@ export function helpSections(facts: HelpFacts): readonly HelpSection[] {
             [
               'Our server doesn’t. A search sends your place rounded to about 0.6 miles, and it is neither stored nor logged. Your browser remembers it on that device until you tap ',
               t('Clear'),
-              '. More on the ',
+              ' or sign out. More on the ',
               { text: 'privacy page', page: PRIVACY_PATH },
               '.',
             ],

@@ -1,6 +1,7 @@
 /**
- * Everything the site can keep in this browser's databases and caches, and that signing out empties it. A new store is in here
- * by itself: it is empty after signing out, or it is named in `PUBLIC_STORES` with the reason.
+ * Everything the site can keep in this browser: its databases and caches, `localStorage` and `sessionStorage`. Signing out
+ * empties it. A new store is in here by itself: it is empty after signing out, or it is named in `PUBLIC_STORES`, `STAYS` or
+ * `SETTINGS_THAT_STAY` with the reason.
  */
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -22,7 +23,25 @@ import { addServiceWorker } from '../serviceWorker';
 /** Databases that hold nothing of anyone's. */
 const PUBLIC_STORES: Readonly<Record<string, string>> = {
   'keyval-store':
-    'the saved copy of public answers: `shouldDehydratePublicQuery` lets nothing personal in (queryPersist.test.ts)',
+    'the saved copy of public answers: `shouldDehydratePublicQuery` lets nothing personal in (queryPersist.test.ts), and the searches made from a place go with the location (useMarksOwner.test.tsx)',
+};
+/** What may still be in `localStorage` and `sessionStorage` after signing out. The site's own are the first three. */
+const STAYS: Readonly<Record<string, string>> = {
+  'ga-hunts-ui': 'how the page looks on this device: field by field in `SETTINGS_THAT_STAY`',
+  'ga-hunts-notify-not-now': 'the numbers of trips where they said "Not now" to notifications: a number opens no trip',
+  'ga-hunts-calendar-return':
+    'the calendar’s own address, for "Back to calendar" in this tab only, whose history has it too. The user’s location is never in an address',
+  'mantine-color-scheme-value': 'light or dark, for this device',
+  'better-auth.message': 'the auth library tells the other tabs that someone signed in or out, and not who',
+  'tsr-scroll-restoration-v1_3': 'the router: how far each page of this tab was scrolled',
+};
+/** The fields of `ga-hunts-ui` that may keep what they were set to. The others are as on a first visit. */
+const SETTINGS_THAT_STAY: Readonly<Record<string, string>> = {
+  basemap: 'the look of the map',
+  accent: 'the site’s colour',
+  filtersHidden: 'the look of the page',
+  filterSections: 'which sections of the filters are open, not what is picked in them',
+  notCounted: 'staff said it of the device, for when nobody is signed in too',
 };
 /** Workbox's own: the site's public files. */
 const PRECACHE = 'workbox-precache-v2-https://example.org/';
@@ -79,6 +98,21 @@ function cacheNames(files: typeof sources): string[] {
   );
 }
 
+/** The names under which the site's stores (zustand) are kept. Throws on one this can't read. */
+function storeNames(files: typeof sources): string[] {
+  return files.flatMap(({ path, text }) => {
+    if (!text.includes("from 'zustand/middleware'")) return [];
+    const names = [...text.matchAll(/\bname: '([^']+)'/g)].map((match) => match[1] ?? '');
+    const stores = [...text.matchAll(/\bpersist\(/g)];
+    if (names.length !== stores.length) throw new Error(`${path}: write each store's name as name: '…', and nothing else so`);
+    return names;
+  });
+}
+
+/** What `ga-hunts-ui` holds now, field by field. */
+const savedSettings = (): Record<string, unknown> =>
+  (JSON.parse(localStorage.getItem('ga-hunts-ui') ?? '{}') as { state?: Record<string, unknown> }).state ?? {};
+
 /** The site's own files, loaded anew: test/setup.ts loads some of them before the databases above are in place. */
 async function loadSite() {
   vi.resetModules();
@@ -86,6 +120,8 @@ async function loadSite() {
     ...(await import('../../src/app/App')),
     ...(await import('../../src/app/providers')),
     ...(await import('../../src/app/router')),
+    ...(await import('../../src/notify/notNow')),
+    ...(await import('../../src/state/calendarReturn')),
     ...(await import('../../src/state/ui')),
     ...(await import('../../src/trips/phoneStore')),
   };
@@ -138,8 +174,21 @@ describe('what the site keeps in the browser', () => {
     expect(() => cacheNames([{ path: 'x.ts', text: 'caches.open(nameOf(user))' }])).toThrow(/x\.ts/);
   });
 
+  it('goes into `localStorage` and `sessionStorage` only through stores that this test can see', () => {
+    expect(storeNames(sources).sort()).toEqual(Object.keys(STAYS).slice(0, 3).sort());
+    const store = "import { persist } from 'zustand/middleware'; persist(make, { name: nameOf(user) })";
+    expect(() => storeNames([{ path: 'x.ts', text: store }])).toThrow(/x\.ts/);
+    // Written to directly, or handed on: only `createJSONStorage(() => localStorage)` may name them in code.
+    const direct = /\b(?:local|session)Storage\s*(?:\??\.\s*\w|\[)|(?<!createJSONStorage\(\(\) => )\b(?:local|session)Storage\s*[),;]/;
+    expect(direct.test("window.localStorage.setItem('a', 'b')")).toBe(true);
+    expect(direct.test('const kept = sessionStorage;')).toBe(true);
+    const others = sources.filter(({ text }) => direct.test(text.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '')));
+    expect(others.map((f) => f.path)).toEqual([]);
+  });
+
   it('is gone after signing out, although the site’s own note says that nothing is on the phone', async () => {
-    const { App, createAppRouter, createQueryClient, keepCheckIn, keepPhotoUpload, saveTrip, useUiStore } = site;
+    const { App, createAppRouter, createQueryClient, keepCheckIn, keepPhotoUpload, saveTrip } = site;
+    const { useCalendarReturn, useNotNow, useUiStore } = site;
     const phone = addServiceWorker();
     server.use(
       meHandler({ config: INVITE_CONFIG, user: meUser({ id: SAM.id, role: 'user', staff: false, name: SAM.name }) }),
@@ -191,7 +240,26 @@ describe('what the site keeps in the browser', () => {
     // A new database: put something of Sam's in it above.
     expect(kept.filter((name) => databases.get(name)?.size === 0)).toEqual([]);
     for (const name of [PRECACHE, ...cacheNames(sources)]) cacheStorage.add(name);
-    useUiStore.setState({ tripsOnPhone: false });
+    useNotNow.getState().say(5);
+    useCalendarReturn.getState().set({ view: 'calendar', cal: 'mine' });
+    useUiStore.setState({
+      userLocation: { lat: 33.748997, lon: -84.387985, source: 'gps', accuracyMeters: 12 },
+      basemap: 'topo',
+      accent: 'river',
+      shareWithLocation: true,
+      filtersHidden: true,
+      filterSections: ['distance'],
+      pushFor: SAM.id,
+      notCounted: true,
+      tripsOnPhone: false,
+    });
+    const first: Readonly<Record<string, unknown>> = { ...useUiStore.getInitialState() };
+    const set = (): string[] =>
+      Object.entries(savedSettings()).flatMap(([field, value]) =>
+        JSON.stringify(value) === JSON.stringify(first[field]) ? [] : [field],
+      );
+    // A new setting: give it a value of Sam's above.
+    expect(Object.keys(savedSettings()).filter((field) => !set().includes(field))).toEqual(['tripsOnPhone']);
 
     await user.click(await screen.findByRole('menuitem', { name: 'Sign out', hidden: true }));
     await waitFor(() => {
@@ -204,6 +272,13 @@ describe('what the site keeps in the browser', () => {
       }
       expect([...cacheStorage]).toEqual([PRECACHE]);
     });
+    await waitFor(() => {
+      expect(set().sort()).toEqual(Object.keys(SETTINGS_THAT_STAY).sort());
+    });
+    const storages = [localStorage, sessionStorage];
+    expect(storages.flatMap((storage) => Object.keys(storage)).filter((key) => !(key in STAYS))).toEqual([]);
+    const texts = storages.flatMap((storage) => Object.values(storage) as string[]).join('\n');
+    for (const theirs of ['33.7', '-84.3', SAM.name, `"${SAM.id}"`]) expect(texts).not.toContain(theirs);
     phone.remove();
   });
 });

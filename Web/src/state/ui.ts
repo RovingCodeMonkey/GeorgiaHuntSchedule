@@ -33,6 +33,8 @@ export type LocationSource = 'shared' | UserLocation['source'];
  */
 interface UiState {
   userLocation: UserLocation | null;
+  /** How often the location was cleared on this page: one the device was asked for before that isn't kept (`useGeolocation`). */
+  locationClears: number;
   basemap: Basemap;
   /** Accent colour theme. */
   accent: AccentId;
@@ -58,6 +60,8 @@ interface UiState {
   removedOnSeasonChange: readonly string[];
   setUserLocation: (location: UserLocation) => void;
   clearUserLocation: () => void;
+  /** Clears the last user's location and their choice to share it: their sign-in here is over (`useMarksOwner`). */
+  forgetLocation: () => void;
   setBasemap: (basemap: Basemap) => void;
   setAccent: (accent: AccentId) => void;
   setPickingLocation: (picking: boolean) => void;
@@ -75,6 +79,7 @@ export const useUiStore = create<UiState>()(
   persist(
     (set) => ({
       userLocation: null,
+      locationClears: 0,
       basemap: 'streets',
       accent: DEFAULT_ACCENT,
       pickingLocation: false,
@@ -91,7 +96,15 @@ export const useUiStore = create<UiState>()(
         set({ userLocation, pickingLocation: false });
       },
       clearUserLocation: () => {
-        set({ userLocation: null });
+        set((s) => ({ userLocation: null, locationClears: s.locationClears + 1 }));
+      },
+      forgetLocation: () => {
+        set((s) => ({
+          userLocation: null,
+          locationClears: s.locationClears + 1,
+          pickingLocation: false,
+          shareWithLocation: false,
+        }));
       },
       setBasemap: (basemap) => {
         set({ basemap });

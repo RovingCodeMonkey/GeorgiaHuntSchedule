@@ -35,8 +35,8 @@ prefixes, a flag on the screen, a header to skip on) misses the next case that i
   send one. A per-user limit comes on top. Every map that counts or tracks callers is bounded or pruned (the server has 2 GB).
 - **Ending a session** (sign-out, revocation, password change, deleted or suspended account) closes what it opened, through
   the auth library's own events (`AuthService.onSessionEnded`), never a hardcoded list of URL paths.
-- **Sign-out** on a device clears every Cache Storage bucket but the precache, every IndexedDB store of the user's and every
-  query cache holding their data, **always**. Never only when a screen's flag (`tripsOnPhone`) says there is something, and only
+- **Sign-out** on a device clears every Cache Storage bucket but the precache, every IndexedDB store of the user's, their saved
+  location and every query cache holding their data, **always**. Never only when a screen's flag (`tripsOnPhone`) says there is something, and only
   once the site has ended the sign-in. The one thing that stays is a check-in tapped meanwhile: "home safe" is never lost. The browser's own HTTP cache can't be cleared from another device: personal answers are `no-store`.
 - **A page left open, and sending later:** the browser attaches whoever's sign-in it has by then, so every request, live frame
   and sign-out names the user it is for, and the server refuses it for anyone else (`refuseOtherUser`, in the one place every
@@ -50,7 +50,8 @@ prefixes, a flag on the screen, a header to skip on) misses the next case that i
   file costs too (pieces, writes, steps), not only what is refused: 1.5 MB of fill bytes once took 20 s of CPU.
 - **Tests:** a change here has a test for what must be **refused**, not only for what works. It fails without the change.
 - **Two tests list everything by themselves:** `API/test/http/rate-limit-inventory.test.ts` (every address has a limit before
-  sign-in) and `Web/test/app/sign-out-storage.test.tsx` (every database and cache is empty after signing out). When a new one
+  sign-in) and `Web/test/app/sign-out-storage.test.tsx` (every database, cache and entry of `localStorage` and `sessionStorage`
+  is empty after signing out, the user's location included). When a new one
   fails there, fix it. An exception needs its reason beside it, and the owner hears of it in the PR.
 
 Before merging a change to these files, run the `security-review` skill in a fresh session (`ship-pr` says how).
