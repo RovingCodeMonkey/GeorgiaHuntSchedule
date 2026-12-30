@@ -17,6 +17,7 @@ import { noticeLinks, tripNoticeEmail } from '../../src/infra/mail/trip-notices.
 import { createLogger } from '../../src/lib/logger.js';
 import { outboxSender, type OutboxSender } from '../../src/services/notices/outbox.js';
 import { authApp, signedInUser, type AuthApp } from '../helpers/auth.js';
+import { forged } from '../helpers/link-key.js';
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -533,7 +534,7 @@ describe('someone on a trip is overdue', () => {
   it('answers every key that is wrong the same way', async () => {
     const key = keyIn((await asked())[0]);
     const texts = new Set<string>();
-    for (const bad of ['x', '999999.' + 'a'.repeat(43), `${key.slice(0, -2)}xx`]) {
+    for (const bad of ['x', '999999.' + 'a'.repeat(43), forged(key)]) {
       const res = await ctx.request('/api/answers/look', { json: { key: bad } });
       expect(res.status).toBe(404);
       texts.add(((await res.json()) as { error: { message: string } }).error.message);

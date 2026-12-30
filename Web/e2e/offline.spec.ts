@@ -8,6 +8,43 @@ async function landId(request: APIRequestContext, name = 'Allatoona WMA'): Promi
   return land.id;
 }
 
+/** Waits until the saved copy of public answers holds each of `parts`. It is written a second after an answer. */
+async function expectSaved(page: Page, ...parts: RegExp[]): Promise<void> {
+  await expect
+    .poll(async () => {
+      const saved = await page.evaluate(
+        () =>
+          new Promise<string>((resolve) => {
+            const open = indexedDB.open('keyval-store');
+            open.onerror = () => {
+              resolve('');
+            };
+            open.onsuccess = () => {
+              const db = open.result;
+              if (!db.objectStoreNames.contains('keyval')) {
+                db.close();
+                resolve('');
+                return;
+              }
+              const copy = db.transaction('keyval', 'readonly').objectStore('keyval').get('ga-hunts-query-cache');
+              copy.onerror = () => {
+                db.close();
+                resolve('');
+              };
+              copy.onsuccess = () => {
+                db.close();
+                resolve(JSON.stringify(copy.result ?? ''));
+              };
+            };
+          }),
+      );
+      return parts.filter((part) => !part.test(saved)).map(String);
+    })
+    .toEqual([]);
+}
+/** The List's answer: areas on a phone, single hunts on a wide screen. */
+const LIST = /"hunts",("areas",)?"anon"/;
+
 test.use({ serviceWorkers: 'allow' });
 
 test('a return visit shows the map and its outlines from the saved copy, and asks only who is signed in', async ({
@@ -81,6 +118,8 @@ test('works offline after visiting Search and an Area booklet excerpt', async ({
       }),
     )
     .toBe(true);
+  // Before leaving: a page left within that second saves as it goes, which the browser may cut short.
+  await expectSaved(page, LIST);
 
   // 2. Also cache a default Deer search (Recommended sort, anonymous viewer) and an area booklet excerpt.
   await page.goto('/hunt/georgia?view=list&when=any&animal=%5B%22Deer%22%5D');
@@ -91,6 +130,7 @@ test('works offline after visiting Search and an Area booklet excerpt', async ({
       .getByText(/\bDeer\b/)
       .first(),
   ).toBeVisible();
+  await expectSaved(page, /"-recommended"/);
 
   await page.goto(`/hunt/georgia/area/${String(id)}?season=2026`);
   await expect(page.getByRole('heading', { level: 1, name: 'Allatoona WMA' })).toBeVisible();
@@ -98,36 +138,7 @@ test('works offline after visiting Search and an Area booklet excerpt', async ({
   await page.getByRole('tab', { name: 'Notes' }).click();
   await expect(page.getByText('ALLATOONA WMA', { exact: true })).toBeVisible();
 
-  // Wait for TanStack Query persister (1s default throttle) to flush to IndexedDB.
-  await expect
-    .poll(() =>
-      page.evaluate(
-        () =>
-          new Promise<boolean>((resolve) => {
-            const req = indexedDB.open('keyval-store');
-            req.onerror = () => {
-              resolve(false);
-            };
-            req.onsuccess = () => {
-              const db = req.result;
-              if (!db.objectStoreNames.contains('keyval')) {
-                resolve(false);
-                return;
-              }
-              const tx = db.transaction('keyval', 'readonly');
-              const getReq = tx.objectStore('keyval').get('ga-hunts-query-cache');
-              getReq.onerror = () => {
-                resolve(false);
-              };
-              getReq.onsuccess = () => {
-                const raw = JSON.stringify(getReq.result ?? '');
-                resolve(raw.includes('"public-land"') && raw.includes('"booklet"') && raw.includes('"-recommended"'));
-              };
-            };
-          }),
-      ),
-    )
-    .toBe(true);
+  await expectSaved(page, LIST, /"-recommended"/, /"public-land"/, /"booklet"/);
 
   // 3. Go offline and reload: app shell, cached area + booklet excerpt, and offline banner render.
   await context.setOffline(true);
