@@ -23,7 +23,7 @@ Status: **Done** (Dec 29, 2026), in two PRs without a migration: #270 (the rules
 - **GitHub's settings:** every workflow's secrets and variables, not only the deploy's, and both ways, so a row whose setting is gone
   doesn't stay either.
 - **Abuse cases** are checked in a file of their own, `scripts/plan-abuse-cases.test.mjs`. The only plan without them was
-  [staff imports as background jobs](../plans/2026-12-staff-background-jobs.md), which has them now.
+  [staff imports as background jobs](2026-12-staff-background-jobs.md), which has them now.
 
 ## Why this exists
 
