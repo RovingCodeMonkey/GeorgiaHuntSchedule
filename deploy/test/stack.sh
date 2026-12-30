@@ -126,6 +126,8 @@ REQUIRE_EXISTING_DB=false ./deploy.sh r1
 expect 'running release' r1 "$(running)"
 expect 'the page' 200 "$(curl --silent --location --output /dev/null --write-out '%{http_code}' https://localhost/)"
 expect 'the app sees no database-copy key' '' "$(in_app printenv | grep -i litestream || true)"
+# A staff job ends before the container is full (API/src/infra/workers/job-thread.ts), so the app must know its limit.
+expect 'the memory the app may use' $((1200 * 1024 * 1024)) "$(in_app node -p 'process.constrainedMemory()')"
 
 step 'the visit counter counts, and shows its numbers to nobody'
 expect 'its set-up made one site' 1 "$(counted 'select count(*) from sites')"

@@ -13,3 +13,4 @@ export * from './harvest.js';
 export * from './social.js';
 export * from './trips.js';
 export * from './assistants.js';
+export * from './jobs.js';

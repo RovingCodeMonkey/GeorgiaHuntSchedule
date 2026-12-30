@@ -21,6 +21,7 @@ import {
 } from '../../../domain/data-sources.js';
 import type { CheckReport } from '../../../domain/data-checks.js';
 import { NotFoundError } from '../../../domain/errors.js';
+import { JOB_SOURCES } from '../../../domain/jobs.js';
 import {
   applyLoad,
   saveChoices,
@@ -64,7 +65,8 @@ const FileParamSchema = IdParamSchema.extend({ n: IdParamSchema.shape.id.max(100
 /**
  * /api/admin/data: data sources (domain/data-sources.ts). Loads are staged, previewed, then applied
  * or discarded; an applied load can be restored. "Check now" runs a source's daily check
- * (domain/data-checks.ts). Place aliases are staff-kept spellings.
+ * (domain/data-checks.ts). Place aliases are staff-kept spellings. Fetching or checking a source of
+ * `JOB_SOURCES` answers 202 with a job (jobs.ts) instead of the load or the report.
  */
 export const adminDataRoutes = new Hono<AppEnv>()
   .get('/sources', allow({ data: ['read'] }), async (c) => {
@@ -92,7 +94,13 @@ export const adminDataRoutes = new Hono<AppEnv>()
     zValidator('param', SourceKeyParamSchema, rejectInvalid),
     zValidator('json', FetchLoadBodySchema, rejectInvalid),
     async (c) => {
-      const load = await stageFetch(c.req.valid('param').key, c.req.valid('json').season, sourceDeps(c), actorOf(c));
+      const { key } = c.req.valid('param');
+      const deps = sourceDeps(c);
+      if (JOB_SOURCES.has(key) && c.var.deps.jobs) {
+        if (!adapterOf(key).canFetch(deps)) throw new NotFoundError('Fetching is turned off on this server');
+        return c.json(await c.var.deps.jobs.landOutlines(deps, actorOf(c), null), 202);
+      }
+      const load = await stageFetch(key, c.req.valid('json').season, deps, actorOf(c));
       const shown: DataLoad = toDataLoad(load);
       return c.json(shown, 201);
     },
@@ -106,15 +114,14 @@ export const adminDataRoutes = new Hono<AppEnv>()
       const { key } = c.req.valid('param');
       const deps = sourceDeps(c);
       if (!checksSource(adapterOf(key), deps)) throw new NotFoundError('This server doesn’t check this source');
-      const [result] = await runChecks(deps, {
-        keys: [key],
-        force: true,
-        maxRequests: c.var.deps.config.dataChecks.maxRequests,
-        actor: actorOf(c),
-      });
+      const { maxRequests } = c.var.deps.config.dataChecks;
+      if (JOB_SOURCES.has(key) && c.var.deps.jobs) {
+        return c.json(await c.var.deps.jobs.landOutlines(deps, actorOf(c), maxRequests), 202);
+      }
+      const [result] = await runChecks(deps, { keys: [key], force: true, maxRequests, actor: actorOf(c) });
       if (!result) throw new NotFoundError('This server doesn’t check this source');
       const shown: CheckReport = result;
-      return c.json(shown);
+      return c.json(shown, 200);
     },
   )
   .post(

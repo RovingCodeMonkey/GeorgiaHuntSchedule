@@ -75,10 +75,7 @@ export function createApp(deps: AppDeps): Hono<AppEnv> {
     c.header('X-Data-Version', version);
   });
 
-  // Staff routes take booklet PDFs and area shapes, and a booklet with LLM gap filling (or a
-  // throttled harvest import) can take minutes: fail cleanly rather than hang.
-  app.use('/api/admin/*', bodyAndTimeout(deps.config.maxUploadBytes, deps.config.requestTimeoutMs));
-  // Trip photos carry up to 1.5 MiB streamed JPEGs (separate from the default 64 KB JSON limit).
+  // Staff routes have limits of their own (`routes/admin/index.ts`). Trip photos carry up to 1.5 MiB streamed JPEGs (separate from the default 64 KB JSON limit).
   app.use('/api/trips/:tripId/photos/:photoId', bodyAndTimeout(MAX_PHOTO_BYTES, PHOTO_UPLOAD_TIMEOUT_MS));
   app.use('/api/*', except(['/api/admin/*', '/api/trips/:tripId/photos/:photoId'], publicBodyAndTimeout()));
 

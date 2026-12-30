@@ -63,12 +63,22 @@ Built: the layout and map polish and the [Help and FAQ page](../history/2026-12-
 
 ### Priority 4: before the August 2027 booklet
 
-1. [Staff imports as background jobs](2026-12-staff-background-jobs.md) (`feat/staff-jobs`, next free migration,
-   `Opus, high` / `Neon, extra`). Without it, importing the booklet slows the public site for minutes.
-2. A practice import of the 2026 booklet on a copy of the live database before the new August 2027 booklet lands.
+Built: [staff imports as background jobs](../history/2026-12-staff-background-jobs.md).
+
+1. A practice import of the 2026 booklet on a copy of the live database before the new August 2027 booklet lands. On the $12
+   server itself, as two limits can't be judged from another computer:
+   - **It must fit in the memory a job may use:** 960 MB for the whole server (`SERVER_MEMORY_SHARE` in
+     `API/src/infra/workers/job-thread.ts`). DNR's real PDF was never tried with it. The log's `job task ended` line has the
+     figures (`beforeMb`, `mostMb`), also when it says "This needed more memory than the server can spare". Import twice in a
+     row, as staff do after a refusal: `beforeMb` must not climb. Look through the page pictures too: an image over 16 million pixels is left out.
+   - **How long everyone else's saves wait:** `lockedMs` in the log's `import stored` line, about 2,000 on the owner's computer.
+     One save, sign-in or phone position in that time stops the whole site until it ends, and past 5,000 that save fails.
+     Over 3,000, write the rows to tables of their own first, then copy them over in one short transaction.
 
 ### Priority 5: conditional and post-season (later)
 
+- [Read an uploaded bear summary in a thread of its own](2026-12-bear-summary-off-main-thread.md) (`fix/bear-upload-thread`,
+  `Opus, high` / `Neon, high`): once a year, so any quiet week before summer 2027.
 - [What `/health` tells the public](2026-12-security-hygiene.md) (`chore/health-detail`, only if owner opts to show less).
 - [Trips, stage 5: phone app](2026-12-trips-5-phone-app.md) (after a season of real trips).
 

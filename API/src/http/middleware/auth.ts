@@ -126,6 +126,18 @@ export function allow(permissions: Permissions): MiddlewareHandler<AppEnv> {
   };
 }
 
+/** `allow` for a route that shows several kinds of things: any one of the permissions. It then checks each thing's own. */
+export function allowAny(permissions: readonly Permissions[]): MiddlewareHandler<AppEnv> {
+  return async (c, next) => {
+    const session = c.get('session') as SignedInSession | undefined;
+    if (!session) throw new UnauthorizedError('Sign in required');
+    if (!permissions.some((p) => hasPermission(session.user.role, p))) {
+      throw new ForbiddenError('You do not have permission to do this');
+    }
+    await next();
+  };
+}
+
 /**
  * A single staff endpoint outside the admin router: `requireStaff` plus `allow` in one.
  * Routes name the exact permission they need; never check role names.

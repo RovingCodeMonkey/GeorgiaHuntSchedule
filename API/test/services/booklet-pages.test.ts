@@ -41,9 +41,9 @@ describe('booklet page pictures', () => {
       drawPages: (pdf, onPage, onError) =>
         real.drawPages(
           pdf,
-          async (page, picture) => {
+          async (page, picture, total) => {
             drawn++;
-            await onPage(page, picture);
+            await onPage(page, picture, total);
           },
           onError,
         ),
@@ -107,9 +107,9 @@ describe('booklet page pictures', () => {
       drawPages: async (pdf, onPage, onError) => {
         await pdfPageRenderer().drawPages(
           pdf,
-          async (page, picture) => {
+          async (page, picture, total) => {
             if (page === 2) onError(page, new Error('bad page'));
-            else await onPage(page, picture);
+            else await onPage(page, picture, total);
           },
           onError,
         );

@@ -1,72 +1,57 @@
 import { zValidator } from '@hono/zod-validator';
 import { Hono } from 'hono';
 import { z } from 'zod';
+import { PdfFileSchema } from '../../../domain/api.js';
 import type { BookletPagesYearDto } from '../../../domain/booklet-pages.js';
 import { NotFoundError } from '../../../domain/errors.js';
-import { attachBookletPdf, bookletPagePicture, bookletPageYears } from '../../../services/booklet-pages.js';
+import { bookletPagePicture, bookletPageYears } from '../../../services/booklet-pages.js';
 import { actorOf, allow } from '../../middleware/auth.js';
 import { rateLimit } from '../../middleware/rate-limit.js';
-import { pageDepsOf } from '../../page-deps.js';
-import type { AppEnv } from '../../types.js';
+import type { AppDeps, AppEnv } from '../../types.js';
 import { rejectInvalid } from '../../validation.js';
 import { BOOKLET_IMPORT_LIMIT } from './imports.js';
+import { jobsOf, roomForJob } from './jobs.js';
 
 const SeasonParamSchema = z.object({ season: z.coerce.number().int().min(2000).max(2100) });
 const PageParamSchema = SeasonParamSchema.extend({ page: z.coerce.number().int().min(1).max(9999) });
-const AttachFormSchema = z.object({
-  file: z
-    .instanceof(File, { error: 'A PDF file is required in the "file" field' })
-    .refine((f) => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf'), 'File must be a PDF'),
-});
+const AttachFormSchema = z.object({ file: PdfFileSchema });
 
 /** A stored page picture changes only with a new booklet, whose pictures have a new ETag. */
 export const BOOKLET_PAGE_CACHE = 'private, max-age=86400';
 
-export interface AttachBookletResult {
-  readonly season: number;
-  /** Pages drawn now (0 when this booklet's pictures were stored already). */
-  readonly drawn: number;
-  readonly failed: readonly number[];
-  readonly skipped: boolean;
-}
+/** Whether this server keeps booklet page pictures: a job's thread draws them, into the same archive. */
+const drawsPages = (deps: AppDeps): boolean => Boolean(deps.sourceArchive && deps.jobs);
 
 /**
  * GET  /api/admin/booklets                        each hunt year with its stored page pictures (Booklet imports)
  * POST /api/admin/booklets/:season/pdf            Attach PDF: the year's own booklet (same SHA-256 as its hunts),
- *                                                 stored and drawn without touching hunts or excerpts
+ *                                                 stored and drawn without touching hunts or excerpts. Answers 202
+ *                                                 with the job (jobs.ts)
  * GET  /api/admin/booklets/:season/pages/:page    one page picture (WebP), cached privately for a day
  */
 export const adminBookletRoutes = new Hono<AppEnv>()
   .get('/', allow({ import: ['read'] }), async (c) => {
     const years: BookletPagesYearDto[] = await bookletPageYears(c.var.deps.stores);
-    return c.json({ years, drawing: pageDepsOf(c.var.deps, c.var.log) !== null });
+    return c.json({ years, drawing: drawsPages(c.var.deps) });
   })
   .post(
     '/:season/pdf',
-    allow({ import: ['run'] }), // before the body is parsed
+    // All before the body is parsed.
+    allow({ import: ['run'] }),
     rateLimit(BOOKLET_IMPORT_LIMIT), // the same hourly allowance as booklet imports
+    roomForJob,
     zValidator('param', SeasonParamSchema, rejectInvalid),
     zValidator('form', AttachFormSchema, rejectInvalid),
     async (c) => {
       const { season } = c.req.valid('param');
       const { file } = c.req.valid('form');
-      const pages = pageDepsOf(c.var.deps, c.var.log);
-      if (!pages) throw new NotFoundError('This server keeps no booklet page pictures');
-      const result = await attachBookletPdf(pages, season, new Uint8Array(await file.arrayBuffer()));
-      await c.var.deps.stores.audit.record({
+      if (!drawsPages(c.var.deps)) throw new NotFoundError('This server keeps no booklet page pictures');
+      const job = await jobsOf(c).drawPictures(season, {
+        fileName: file.name,
+        bytes: new Uint8Array(await file.arrayBuffer()),
         actor: actorOf(c),
-        action: 'booklet.attach',
-        entity: 'booklet',
-        entityId: String(season),
-        after: { sourceFile: file.name, fileSha256: result.sha256, drawn: result.drawn, failed: result.failed },
       });
-      const body: AttachBookletResult = {
-        season,
-        drawn: result.drawn,
-        failed: result.failed,
-        skipped: result.skipped,
-      };
-      return c.json(body);
+      return c.json(job, 202);
     },
   )
   .get(

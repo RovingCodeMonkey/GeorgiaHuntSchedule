@@ -7,6 +7,7 @@ import {
   bookletPageKey,
   bookletPdfKey,
   type BookletPage,
+  type BookletPageSet,
   type BookletPagesDto,
   type BookletPagesYearDto,
   type PageRenderer,
@@ -14,6 +15,7 @@ import {
 import type { BookletExcerpt } from '../domain/booklet.js';
 import type { SourceArchive } from '../domain/data-sources.js';
 import { ConflictError, NotFoundError } from '../domain/errors.js';
+import type { OnProgress } from '../domain/jobs.js';
 import type { Stores } from '../domain/stores.js';
 import type { Logger } from '../lib/logger.js';
 import { heldBooklet } from './booklet.js';
@@ -34,6 +36,13 @@ export interface DrawPagesResult {
   readonly skipped: boolean;
 }
 
+/** Pictures drawn into the archive, not yet the hunt year's: `recordPages` makes them so. */
+export interface DrawnPages {
+  readonly result: DrawPagesResult;
+  /** Null: there is nothing to record (skipped, or no page could be drawn). */
+  readonly set: BookletPageSet | null;
+}
+
 /**
  * Stores the booklet PDF and draws every page of it for the hunt year, unless the year's pictures already come
  * from this file (same SHA-256). A page that fails to draw is a warning: the others are kept.
@@ -43,18 +52,36 @@ export async function drawBookletPages(
   seasonStartYear: number,
   pdf: Uint8Array,
 ): Promise<DrawPagesResult> {
+  const drawn = await drawIntoArchive(deps, seasonStartYear, pdf);
+  await recordPages(deps.stores, drawn);
+  return drawn.result;
+}
+
+/** The hunt year's pictures are these from now on. */
+export async function recordPages(stores: Stores, drawn: DrawnPages | null): Promise<void> {
+  if (drawn?.set) await stores.booklet.replacePages(drawn.set);
+}
+
+/** The slow part of `drawBookletPages`, which writes nothing to the database. */
+export async function drawIntoArchive(
+  deps: BookletPageDeps,
+  seasonStartYear: number,
+  pdf: Uint8Array,
+  onProgress?: OnProgress,
+): Promise<DrawnPages> {
   const sha256 = createHash('sha256').update(pdf).digest('hex');
   const stored = await deps.stores.booklet.pages(seasonStartYear);
-  if (stored?.sha256 === sha256) return { drawn: 0, failed: [], skipped: true };
+  if (stored?.sha256 === sha256) return { result: { drawn: 0, failed: [], skipped: true }, set: null };
 
   await deps.archive.putAt(bookletPdfKey(sha256), pdf);
   const pages: BookletPage[] = [];
   const failed: number[] = [];
   await deps.renderer.drawPages(
     pdf,
-    async (page, picture) => {
+    async (page, picture, total) => {
       await deps.archive.putAt(bookletPageKey(sha256, page), picture.webp);
       pages.push({ page, width: picture.width, height: picture.height, bytes: picture.webp.byteLength });
+      onProgress?.({ step: 'drawing', done: page, total });
     },
     (page, error) => {
       failed.push(page);
@@ -65,21 +92,24 @@ export async function drawBookletPages(
       });
     },
   );
-  if (pages.length > 0) await deps.stores.booklet.replacePages({ seasonStartYear, sha256, pages });
-  deps.logger.info('booklet page pictures stored', { seasonStartYear, pages: pages.length, failed: failed.length });
-  return { drawn: pages.length, failed, skipped: false };
+  deps.logger.info('booklet page pictures drawn', { seasonStartYear, pages: pages.length, failed: failed.length });
+  return {
+    result: { drawn: pages.length, failed, skipped: false },
+    set: pages.length > 0 ? { seasonStartYear, sha256, pages } : null,
+  };
 }
 
 /** Draws the pages, logging instead of throwing: an import never fails for its pictures. */
-export async function drawBookletPagesQuietly(
+export async function drawQuietly(
   deps: BookletPageDeps,
   seasonStartYear: number,
   pdf: Uint8Array,
-): Promise<DrawPagesResult | null> {
+  onProgress?: OnProgress,
+): Promise<DrawnPages | null> {
   try {
-    return await drawBookletPages(deps, seasonStartYear, pdf);
+    return await drawIntoArchive(deps, seasonStartYear, pdf, onProgress);
   } catch (err) {
-    deps.logger.warn('booklet page pictures not stored', {
+    deps.logger.warn('booklet page pictures not drawn', {
       seasonStartYear,
       error: err instanceof Error ? err.message : String(err),
     });
@@ -89,15 +119,37 @@ export async function drawBookletPagesQuietly(
 
 /**
  * Attach PDF: draws the pictures for a hunt year imported before (or on another server) from its PDF, without
- * touching hunts or excerpts. Refused (ConflictError) unless it is the very booklet the year's hunts came from,
- * so the pictures always match our text; NotFoundError when the year has no hunts.
+ * touching hunts or excerpts, if `checkOwnPdf` allows it. `record` (default: just the pictures) stores what the caller
+ * has to store with them.
  */
 export async function attachBookletPdf(
   deps: BookletPageDeps,
   seasonStartYear: number,
   pdf: Uint8Array,
+  options: {
+    readonly onProgress?: OnProgress;
+    readonly record?: (result: DrawPagesResult & { readonly sha256: string }) => Promise<void>;
+  } = {},
 ): Promise<DrawPagesResult & { readonly sha256: string }> {
-  const held = await heldBooklet(deps.stores, seasonStartYear);
+  const { stores } = deps;
+  const sha256 = await checkOwnPdf(stores, seasonStartYear, pdf);
+  const drawn = await drawIntoArchive(deps, seasonStartYear, pdf, options.onProgress);
+  const result = { ...drawn.result, sha256 };
+  await stores.atomically(async () => {
+    // Drawing takes minutes: the year may have another booklet's hunts by now.
+    await checkOwnPdf(stores, seasonStartYear, pdf);
+    await recordPages(stores, drawn);
+    await options.record?.(result);
+  });
+  return result;
+}
+
+/**
+ * The PDF's SHA-256. ConflictError unless it is the very booklet the year's hunts came from, so the pictures always
+ * match our text; NotFoundError when the year has no hunts.
+ */
+export async function checkOwnPdf(stores: Stores, seasonStartYear: number, pdf: Uint8Array): Promise<string> {
+  const held = await heldBooklet(stores, seasonStartYear);
   if (!held) throw new NotFoundError(`No ${String(seasonStartYear)} hunts: import the booklet first`);
   const sha256 = createHash('sha256').update(pdf).digest('hex');
   if (sha256 !== held.sha256) {
@@ -106,7 +158,7 @@ export async function attachBookletPdf(
         'Attach that file, or import this one as the new booklet.',
     );
   }
-  return { ...(await drawBookletPages(deps, seasonStartYear, pdf)), sha256 };
+  return sha256;
 }
 
 /** One stored picture's bytes and its ETag, or null when the year has no picture of that page. */

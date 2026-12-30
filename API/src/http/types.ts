@@ -3,7 +3,6 @@ import type { SignedInSession } from '../domain/auth.js';
 import type { AuthService } from '../infra/auth/index.js';
 import type { BookletProfile } from '../config/profile.js';
 import type { SourceProbes } from '../domain/data-checks.js';
-import type { PageRenderer } from '../domain/booklet-pages.js';
 import type { SourceArchive } from '../domain/data-sources.js';
 import type { TurkeySource } from '../domain/county-harvest.js';
 import type { LandOutlineSource } from '../domain/land-outlines.js';
@@ -16,6 +15,7 @@ import type { SharePictures } from '../domain/share-picture.js';
 import type { LlmProvider } from '../infra/llm/index.js';
 import type { Logger } from '../lib/logger.js';
 import type { Stores } from '../domain/stores.js';
+import type { StaffJobs } from '../services/jobs.js';
 import type { DueTimer } from '../services/trips/due-timer.js';
 import type { PhotoDeleter } from '../services/photos/deleter.js';
 import type { TripLiveHub } from '../services/trips/live.js';
@@ -27,6 +27,7 @@ export interface AppDeps {
   readonly config: AppConfig;
   readonly logger: Logger;
   readonly profile: BookletProfile;
+  /** Whether there is one, and its name: a booklet import's thread makes its own. */
   readonly llm: LlmProvider | null;
   /** Database access (hunts, public lands). */
   readonly stores: Stores;
@@ -42,8 +43,8 @@ export interface AppDeps {
   readonly landOutlineSource?: LandOutlineSource | null;
   /** Raw files behind data loads, and booklet PDFs with their page pictures; absent or null: not kept (tests). */
   readonly sourceArchive?: SourceArchive | null;
-  /** Draws booklet page pictures (with `sourceArchive`); absent or null: none drawn (tests). */
-  readonly pageRenderer?: PageRenderer | null;
+  /** Runs staff's imports and land outline fetches in the background; absent or null: none can be started (tests). */
+  readonly jobs?: StaffJobs | null;
   /** The daily check's requests; absent or null: sources aren't checked here (DATA_CHECKS off). */
   readonly sourceProbes?: SourceProbes | null;
   /** Builds hunt downloads in worker threads; absent or null: built in the request (tests only). */

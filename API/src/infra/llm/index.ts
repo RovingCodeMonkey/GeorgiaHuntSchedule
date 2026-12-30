@@ -7,7 +7,7 @@ import type { LlmProvider } from './types.js';
 export type { ContentPart, LlmProvider, StructuredRequest, StructuredResult } from './types.js';
 
 /** Returns null when no LLM is configured (parser-only mode). */
-export function createLlmProvider(config: AppConfig, logger: Logger): LlmProvider | null {
+export function createLlmProvider(config: Pick<AppConfig, 'llm'>, logger: Logger): LlmProvider | null {
   const { llm } = config;
   switch (llm.provider) {
     case 'none':

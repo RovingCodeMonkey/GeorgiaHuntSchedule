@@ -49,6 +49,7 @@ import type { WmaInfoSource } from './domain/wma-info.js';
 import type { HarvestSource } from './domain/harvest.js';
 import { pruneLoads, syncSeedLoads } from './services/data-sources/loads.js';
 import type { DataSourceDeps } from './services/data-sources/types.js';
+import type { StaffJobs } from './services/jobs.js';
 
 /** What the data-source adapters need, from the config (the server, CLIs and start-up). */
 export function dataSourceDeps(parts: {
@@ -63,10 +64,13 @@ export function dataSourceDeps(parts: {
   readonly wmaInfoSource: WmaInfoSource | null;
   /** DNR's hunting map, its 2018 layer and PAD-US (null: fetches off, or start-up). */
   readonly landOutlineSource: LandOutlineSource | null;
+  /** Matches fetched outlines off the main thread (the server only). */
+  readonly jobs?: Pick<StaffJobs, 'buildOutlines'> | null;
   readonly archive: SourceArchive | null;
   /** The daily check's requests (null: off). */
   readonly probes: SourceProbes | null;
 }): DataSourceDeps {
+  const { jobs } = parts;
   return {
     stores: parts.stores,
     profile: parts.profile,
@@ -79,6 +83,7 @@ export function dataSourceDeps(parts: {
     wmaInfoSource: parts.wmaInfoSource,
     wmaInfoSeeds: wmaInfoSeedFiles(parts.config.seedDir),
     landOutlineSource: parts.landOutlineSource,
+    buildOutlines: jobs ? (input) => jobs.buildOutlines(input) : null,
     landShapeSeeds: landShapesSeedFiles(parts.config.seedDir),
     landAreaSeeds: landAreasSeedFiles(parts.config.seedDir),
     rutSeeds: rutSeedFiles(parts.config.seedDir),

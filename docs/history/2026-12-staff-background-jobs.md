@@ -1,17 +1,33 @@
 # Plan: staff imports as background jobs
 
-<!-- plan
-index: Staff imports as background jobs
-status: Todo
-next: Build as `feat/staff-jobs` with the next free migration, before the August 2027 booklet
-mockups: no
-build: Opus, high
-gemini: Neon, extra
--->
+Status: **Done** (Dec 29, 2026), built as `feat/staff-jobs` (migration `0056_jobs`). Found by the
+[architecture review](2026-12-architecture-review.md), priority medium: only staff could start this work, but it slowed the public site
+while it ran, and a timed-out import kept running unseen.
 
-Status: **Todo** (Dec 18, 2026). Found by the [architecture review](../history/2026-12-architecture-review.md),
-priority **medium**: only staff can start this work, but it slows the public site while it runs, and a timed-out
-import keeps running unseen.
+> Historical record, kept for the reasoning. The current rules are in
+> [Background jobs](../architecture/api-auth-and-social.md#background-jobs) and
+> [the request rules](../../.claude/rules/api-http.md).
+
+## How the build differed from the plan
+
+- **Permissions:** no `job` resource. Each kind of job needs what starting it needs (`import: run`, or `data: stage` for the land
+  outlines), and a kind someone may not start answers like a job that doesn't exist.
+- **Which land-outline actions are jobs:** the fetch and "Check now". The nightly check matches the outlines in the same thread, but is no
+  job: nobody waits for it. Preview, apply and restore stay in the request: they match no outlines, and applying needs the main thread's queue of seed files.
+- **A thread for each task,** not one kept waiting: what pdf.js and the canvas took is given back when it ends, and a crash ends one job.
+  The heap limit is 512 MB (not the 384 MB of downloads: the 2026 booklet takes 330 MB). It doesn't count canvases and file bytes, so
+  the thread also ends when the server has grown by 700 MB or takes 80% of its container, and after 30 minutes.
+- **The requests for the land outlines stay on the main thread,** with the one client that paces them. Only the matching goes to the thread.
+- **Jobs left by a restart all fail,** the waiting ones too: starting a booklet again by itself after a crash it may have caused would
+  crash the server again.
+- **An import whose hunt year isn't known yet** refuses every other import, as it could turn out to be the same year.
+- **Storing a booklet held the database for 12 to 14 seconds** on the owner's computer, longer than the 5 seconds another write waits. The
+  import now reads the earlier rows at once and writes in bulk, about 2 seconds. Old and new code stored the same rows, byte for byte, over five changed imports with staff rows and marks.
+- **The body limit of staff routes moved behind the sign-in check:** before, a stranger could make the server take in 60 MB.
+- **`REQUEST_TIMEOUT_MS`** is 5 minutes by default (it was 15).
+- **After a finished fetch** the page links the load to review instead of opening it: by then staff may be typing something else.
+- **No email** when an import is done, the plan's default. The owner hasn't answered the question at the end.
+- **Left for later:** [a bear summary staff upload](../plans/2026-12-bear-summary-off-main-thread.md) is still read on the main thread.
 
 ## The problem
 
@@ -24,7 +40,7 @@ These staff actions do minutes of CPU work inside one HTTP request, on the serve
   `API/src/services/land-outline-build.ts`) simplifies and merges every outline with turf.
 
 pdf.js runs in Node with its "fake worker", which is the main thread. So while an import runs, public searches wait, as
-they did during exports before [those moved to a worker thread](../history/2026-12-export-off-main-thread.md).
+they did during exports before [those moved to a worker thread](2026-12-export-off-main-thread.md).
 
 The request is also the job's only handle:
 
@@ -136,6 +152,6 @@ a 10-minute import. The default is no email.
 - Classify the `jobs` table as **non-public** in `API/src/infra/db/sqlite/data-version.ts` (so 2 s progress writes
   never flush the search cache).
 - **Source archive:** the worker makes its own with `createSourceArchive(config)`, so a booklet's PDF and pictures, and a load's
-  files, reach S3 in production ([built](../history/2026-12-source-archive-s3.md)). `services/data-sources/seed-archive.ts` saves
+  files, reach S3 in production ([built](2026-12-source-archive-s3.md)). `services/data-sources/seed-archive.ts` saves
   one seed file at a time within one thread only, so a load is still applied on the main thread, or that queue moves too.
 - Terminate idle workers to free pdf.js/canvas RAM on 2 GB Lightsail, and terminate cleanly on `SIGTERM`.

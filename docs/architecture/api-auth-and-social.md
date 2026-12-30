@@ -15,7 +15,10 @@ Better Auth (`src/infra/auth`), mounted at `/api/auth/*`:
 - **Staff writes go through store methods taking an `AuditActor` and writing `audit_log` in the same transaction.** Hunts and public lands carry `version`; stale writes return `409 CONFLICT`.
 - Editable lookup lists: `animal`, `weapon`, `county`, `zone`. Specification tags are fixed in code and never editable.
 - Uploaded GeoJSON shapes are validated by `src/domain/geojson.ts` (closed rings, WGS84 bounds, size caps); audit log records summary only, never coordinates.
-- **Booklet uploads (`POST /api/admin/imports`, multipart):** runs `verifyExtraction(result)` before `persistExtraction()`. If `report.passed` is `false` and `force` is not set, returns `422` with failed `checks` and `areas` summary; with `force` enabled, persists anyway. `npm run extract` follows the same rule (`importBooklet` in `services/import-booklet.ts`): it prints the failed checks, stores nothing and exits 1 unless given `--force`. Writes an `audit_log` entry (`action: 'import.booklet'`, `entity: 'import'`, `entityId`, actor, season, row counts, SHA-256, `force`).
+- **Booklet uploads (`POST /api/admin/imports`, multipart):** answer `202` with a [background job](#background-jobs), which runs `verifyExtraction(result)` before `persistExtraction()`.
+  - If `report.passed` is `false` and `force` is not set, nothing is stored and the job ends `failed`, with the `checks` and `areas` in its result; with `force`, it is stored anyway.
+  - `npm run extract` follows the same rule without a job (`importBooklet` in `services/import-booklet.ts`): it prints the failed checks, stores nothing and exits 1 unless given `--force`.
+  - Writes an `audit_log` entry (`action: 'import.booklet'`, `entity: 'import'`, `entityId`, actor, season, row counts, SHA-256, `force`).
 - **Permissions, never role names:** roles and permission statements live in `src/domain/permissions.ts`.
 - **`SIGNUP_MODE`** (`open | invite | approval`; `open` by default): in `invite` mode `/sign-up/email` is disabled, OAuth sign-up is off, and `validateUserInfo` blocks self-made accounts. Self-registered users always get role `user`. The last admin cannot be demoted, banned, or deleted.
 - **Open sign-up gives nothing away, and is hard to use for spam:**
@@ -24,7 +27,7 @@ Better Auth (`src/infra/auth`), mounted at `/api/auth/*`:
   - **Accounts never confirmed:** `deleteUnverifiedAccounts` (`infra/auth/unverified.ts`, the daily `unverified-accounts` task) deletes them after `UNVERIFIED_KEEP_DAYS` (7), audited as `user.delete` with reason `unverified`. Accounts with a Google or Microsoft sign-in are left alone: Better Auth can hold those as unverified while their owner signs in.
 - **Client IP:** Better Auth's sign-in rate limits key on `CLIENT_IP_HEADER`. `app.ts` replaces it with the socket address unless connected via `TRUSTED_PROXIES` (`http/client-address.ts`).
 - **Rate limits & storage:**
-  - `rateLimit` (`http/middleware/rate-limit.ts`, per user): 120 staff writes/minute (reads and `/search` POSTs excluded); booklet uploads capped at 10/hour (`429 RATE_LIMITED` + `Retry-After`).
+  - `rateLimit` (`http/middleware/rate-limit.ts`, per user): 120 staff writes/minute (reads and `/search` POSTs excluded); booklet uploads capped at 10/hour (`429 RATE_LIMITED` + `Retry-After`), counted before the file is read. The body limit and timeout of staff routes (`MAX_UPLOAD_MB`, `REQUEST_TIMEOUT_MS`) also come after `requireStaff`.
   - Windows under 1 hour live in memory per process. Windows ≥ 1 hour (`PERSISTENT_WINDOW_MS`) live in `limit_hits` (`LimitStore` = `stores.limits`) so deploys/restarts never reset daily/monthly limits; requires a unique `name`. `onceADay` (notice emails) shares `limit_hits`.
   - `/api/auth/*` allows each address `PUBLIC_REQUESTS_PER_MINUTE` in all, counted apart from the rest of `/api`. Better Auth's own limits come after it and count each path apart, so alone they never stopped someone who made up a new path every time. Better Auth keeps a `rate_limit` row for each path, with the whole path in its key, so `app.ts` answers 404 to one of over 200 characters first: long ones could fill the disk.
   - Better Auth's own limits live in `rate_limit`. It deletes an expired session only when somebody uses it again, and old links, codes and counts only while people sign in. `stores.clearExpiredSignIns` (the daily housekeeping, `services/housekeeping.ts`; indexes from migration `0044`) deletes expired `session` and `verification` rows (links, codes, trusted devices) and `rate_limit` rows a day old: longer than the longest limit, an hour for sign-up.
@@ -43,6 +46,28 @@ Better Auth (`src/infra/auth`), mounted at `/api/auth/*`:
   - `entity` is typed: `AuditEntity` (`AUDIT_ENTITIES` in `domain/stores/admin.ts`), so a new spelling can't slip in. Land writes, land-change flags included, use `publicLand`. Entries written before that as `public_land` stay as they are, but reads report them as `publicLand` (`LEGACY_AUDIT_ENTITIES`), and a query by either name finds both.
   - Log lines (`lib/logger.ts`, `logLine`) never throw: errors are written with name, message, stack, `code` and their `cause` chain (cut after 5 links), BigInts as strings, and an object that contains itself as `"[circular]"`.
 - **Auth schema & tests:** `src/infra/db/sqlite/auth-schema.ts` property names must match Better Auth's field names. `test/helpers/auth.ts` exercises the real invite → password → TOTP flow.
+
+## Background jobs
+
+Staff work that takes minutes never waits in a request (`domain/jobs.ts`, `services/jobs.ts`, table `jobs`, migration `0056`). The request answers `202` with the job; `GET /api/admin/jobs` (the latest 20) and `/jobs/:id` say how it goes, and `/jobs/:id/rows?format=xlsx|csv` downloads a finished import's rows.
+
+| Kind               | Started by                                         | Needs         | One at a time for                                               |
+| ------------------ | -------------------------------------------------- | ------------- | --------------------------------------------------------------- |
+| `booklet-import`   | `POST /api/admin/imports`                          | `import: run` | a hunt year; while the year isn't known, no other import starts |
+| `booklet-pictures` | `POST /api/admin/booklets/:season/pdf`             | `import: run` | a hunt year                                                     |
+| `land-outlines`    | `POST …/data/sources/land-outlines/fetch`, `check` | `data: stage` | all: the outlines have no year                                  |
+
+- **Who may see one:** whoever may start its kind (`JOB_PERMISSIONS`). Another kind, and an id that doesn't exist, get the same 404.
+- **Limits:** a second job of the same kind and key gets `409` naming the first (a unique index holds it). At most `MAX_UNFINISHED_JOBS` (4) run or wait; past that `429`, asked before the upload is read.
+- **The runner** (`StaffJobs`) works through them one by one. The heavy part is a `JobTask` (plain data, `services/job-tasks.ts`) in a thread of its own (`infra/workers/job-thread.ts`), which ends with the task. The thread opens its own database connection, and writes the job's `progress` itself.
+  - It ends after `JOB_TIMEOUT_MS` (30 minutes), past a 512 MB heap, when the server has grown by `JOB_MEMORY_BYTES` (700 MB: canvases and file bytes aren't heap), or when it takes `SERVER_MEMORY_SHARE` of its container (960 of 1200 MB; no such limit without a container). It looks every 50 ms, as a small PDF can unpack hundreds of MB in half a second. The job is then `failed`, and nothing else notices.
+  - A page or an image over 16 million pixels isn't drawn (`infra/pdf/page-pictures.ts`).
+  - `test/infra/workers/job-thread.test.ts` holds `GET /health` under 100 ms while a booklet is read.
+  - The land outlines' requests stay on the main thread, with the client that paces them; `buildOutlines` goes to the thread, for the nightly check too (which is no job).
+- **All or nothing:** what an import stores is one transaction (`Stores.atomically`), with the job's `done` in it, so a thread stopped halfway leaves the hunts as they were. It holds the database about 2 seconds for a whole booklet; another write waits (5 s at most, then it fails), and the server's waiting stops every answer. `lockedMs` in the log's `import stored` line is that time.
+- **A stop or a crash** ends every job as `failed` ("The server restarted…"), at the stop and again at the next start (`recover`). None starts again by itself.
+- **Files** (`infra/data/job-files.ts`) are in `.jobs` under `SOURCE_ARCHIVE_DIR`, named by the job's number: the upload until its job ends, the rows until the job is deleted, `JOB_KEEP_DAYS` (14) after it ended (the daily `old-jobs` task, which also clears files without a job).
+- **Words:** a job's `error` holds our own errors' messages only; any other says that the log has the reason.
 
 ## Whose page it is (`API/src/domain/page-user.ts`, `Web/src/api/pageUser.ts`)
 

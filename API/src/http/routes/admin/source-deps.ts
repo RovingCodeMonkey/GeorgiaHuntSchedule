@@ -15,6 +15,7 @@ export function sourceDeps(c: Context<AppEnv>): DataSourceDeps {
     turkeySource: deps.turkeySource ?? null,
     wmaInfoSource: deps.wmaInfoSource ?? null,
     landOutlineSource: deps.landOutlineSource ?? null,
+    jobs: deps.jobs ?? null,
     archive: deps.sourceArchive ?? null,
     probes: deps.sourceProbes ?? null,
   });

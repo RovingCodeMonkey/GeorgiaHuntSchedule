@@ -40,9 +40,15 @@ describe('importBooklet', () => {
     expect(await d.stores.hunts.listImports()).toEqual([]);
   });
 
-  it('stores it anyway when forced', async () => {
-    const d = deps();
+  it('stores it anyway when forced, and logs how long everyone else’s saves had to wait', async () => {
+    const lines: Record<string, unknown>[] = [];
+    const logger = {
+      ...createLogger('error'),
+      info: (_: string, data?: Record<string, unknown>) => lines.push(data ?? {}),
+    };
+    const d = { ...deps(), logger };
     const { verification, summary } = await importBooklet(partialBooklet, file, d, opts, true);
+    expect(lines.at(-1)).toMatchObject({ seasonStartYear: 2025, forced: true, lockedMs: expect.any(Number) as number });
     expect(verification.passed).toBe(false);
     expect(summary).not.toBeNull();
     expect((await d.stores.hunts.listImports()).map((i) => i.seasonStartYear)).toEqual([2025]);

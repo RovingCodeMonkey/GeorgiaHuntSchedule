@@ -46,7 +46,7 @@ export function openSqlite(path: string, options: OpenOptions = {}): SqliteConne
     sqlite.pragma('synchronous = NORMAL');
     sqlite.pragma('temp_store = MEMORY');
 
-    const db = drizzle(sqlite, { schema });
+    const db = lockingAtOnce(drizzle(sqlite, { schema }));
     if (options.migrate ?? true) migrateKeepingForeignKeys(sqlite, db, options.migrationsFolder ?? MIGRATIONS_FOLDER);
     sqlite.pragma('foreign_keys = ON');
     return {
@@ -63,6 +63,31 @@ export function openSqlite(path: string, options: OpenOptions = {}): SqliteConne
     };
   } catch (err) {
     sqlite.close();
+    throw err;
+  }
+}
+
+/**
+ * Transactions take the write lock when they begin (`BEGIN IMMEDIATE`), waiting up to `BUSY_TIMEOUT_MS` for it. By default
+ * SQLite takes it at the first write, and a transaction that has read by then fails at once when another connection wrote in
+ * between: a booklet import's own thread, or a command beside the running server.
+ */
+function lockingAtOnce<T extends SqliteDb>(db: T): T {
+  const transaction = db.transaction.bind(db);
+  db.transaction = (work, config) => transaction(work, { behavior: 'immediate', ...config });
+  return db;
+}
+
+/** `Stores.atomically`. The stores' own transactions inside it become savepoints. */
+export async function atomically<T>(sqlite: Database.Database, work: () => Promise<T>): Promise<T> {
+  sqlite.exec('BEGIN IMMEDIATE');
+  try {
+    const result = await work();
+    sqlite.exec('COMMIT');
+    return result;
+  } catch (err) {
+    // Some errors (a full disk) have rolled back already.
+    if (sqlite.inTransaction) sqlite.exec('ROLLBACK');
     throw err;
   }
 }

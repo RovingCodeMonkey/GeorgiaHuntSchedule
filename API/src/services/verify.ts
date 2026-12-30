@@ -1,37 +1,18 @@
 import type { HuntRecord } from '../domain/hunt.js';
 import { uprightItems, type PageText, type TextItem } from '../domain/text.js';
+import type { AreaSummary, VerificationCheck, VerificationReport } from '../domain/verification.js';
 import type { ExtractionResult } from './pipeline.js';
 import { DEFAULT_LAYOUT_OPTIONS } from '../parser/layout.js';
+
+/** Species that every Georgia booklet's statewide tables must provide. */
+const REQUIRED_STATEWIDE = ['Deer', 'Bear', 'Turkey', 'Squirrel', 'Rabbit', 'Quail', 'Dove', 'Duck', 'Canada Goose'];
+const BULLETS: ReadonlySet<string> = new Set(['»', '•']);
 
 /**
  * Build/test-cycle verification of an extraction against its source PDF.
  * Checks are independent of the parser's own bookkeeping where possible
  * (e.g. bullets are re-counted from raw page text).
  */
-export interface VerificationCheck {
-  readonly name: string;
-  readonly passed: boolean;
-  readonly detail: string;
-}
-
-export interface AreaSummary {
-  readonly name: string;
-  readonly type: string;
-  readonly pages: string;
-  readonly rows: number;
-  readonly status: 'ok' | 'no hunts this year' | 'MISSING';
-}
-
-export interface VerificationReport {
-  readonly passed: boolean;
-  readonly checks: readonly VerificationCheck[];
-  readonly areas: readonly AreaSummary[];
-}
-
-/** Species that every Georgia booklet's statewide tables must provide. */
-const REQUIRED_STATEWIDE = ['Deer', 'Bear', 'Turkey', 'Squirrel', 'Rabbit', 'Quail', 'Dove', 'Duck', 'Canada Goose'];
-const BULLETS: ReadonlySet<string> = new Set(['»', '•']);
-
 export function verifyExtraction(result: ExtractionResult): VerificationReport {
   const { stats, records, warnings, diagnostics, seasonStartYear } = result;
   const checks: VerificationCheck[] = [];

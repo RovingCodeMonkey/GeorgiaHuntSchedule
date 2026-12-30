@@ -71,11 +71,12 @@ const EnvSchema = z.object({
   MAX_UPLOAD_MB: z.coerce.number().positive().default(60),
   PAGES_PER_CHUNK: z.coerce.number().int().min(1).max(10).default(5),
   EXTRACTION_CONCURRENCY: z.coerce.number().int().min(1).max(10).default(2),
+  /** Staff's requests. The longest are throttled fetches from DNR, up to about 3 minutes; an import is a job, not a request. */
   REQUEST_TIMEOUT_MS: z.coerce
     .number()
     .int()
     .positive()
-    .default(15 * 60 * 1000),
+    .default(5 * 60 * 1000),
   LOCATIONS_CSV: z.string().min(1).default(DEFAULT_LOCATIONS_CSV),
   /** Seed files loaded into the database for any hunt year it doesn't have. */
   SEED_DIR: z.string().min(1).default(DEFAULT_SEED_DIR),

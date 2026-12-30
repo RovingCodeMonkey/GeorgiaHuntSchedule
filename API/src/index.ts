@@ -7,8 +7,8 @@ import { georgiaProfile } from './config/profiles/georgia.js';
 import { ConfigError } from './domain/errors.js';
 import { dataSourceDeps, openServices } from './bootstrap.js';
 import { HttpSourceProbes } from './infra/data-checks/http-probes.js';
+import { folderJobFiles, jobFilesDir } from './infra/data/job-files.js';
 import { createSourceArchive } from './infra/data/source-archive.js';
-import { pdfPageRenderer } from './infra/pdf/page-pictures.js';
 import { canvasSharePictures } from './infra/share-pictures.js';
 import {
   createArcgisClient,
@@ -19,12 +19,14 @@ import {
 } from './infra/harvest/index.js';
 import { createLlmProvider } from './infra/llm/index.js';
 import { ExportPool } from './infra/workers/export-pool.js';
+import { JobThread } from './infra/workers/job-thread.js';
 import { createLogger } from './lib/logger.js';
 import { watchParent } from './lib/parent-watch.js';
 import { createShutdown } from './lib/shutdown.js';
 import { startCheckTimer } from './services/data-sources/check-timer.js';
 import { startHeartbeat } from './services/heartbeat.js';
 import { housekeepingTasks, startHousekeeping } from './services/housekeeping.js';
+import { StaffJobs } from './services/jobs.js';
 import { WebSocketServer } from 'ws';
 import { WS_MAX_PAYLOAD } from './domain/trip-live.js';
 import { startDueTimer } from './services/trips/due-timer.js';
@@ -72,6 +74,17 @@ async function main(): Promise<void> {
   if (!auth) logger.info('sign-in is off (BETTER_AUTH_SECRET unset): the admin area and its API are disabled');
   else if (config.auth?.smtpUrl === null) logger.warn('SMTP_URL is not set: sign-in emails are written to the log');
   const huntExporter = new ExportPool({ workers: config.exportWorkers });
+  const { databaseUrl, backup, llm, logLevel, sourceArchiveDir, sourceBucket } = config;
+  const jobs = new StaffJobs({
+    stores,
+    runner: new JobThread({
+      config: { databaseUrl, backup, llm, logLevel, sourceArchiveDir, sourceBucket },
+      logger,
+    }),
+    files: folderJobFiles(jobFilesDir(config)),
+    logger,
+  });
+  await jobs.recover();
   const wss = new WebSocketServer({ noServer: true, maxPayload: WS_MAX_PAYLOAD });
   const tripLive = auth ? createTripLiveHub({ stores, auth, logger, wss }) : null;
   const dueTimer = startDueTimer({
@@ -96,7 +109,7 @@ async function main(): Promise<void> {
     wmaInfoSource,
     landOutlineSource,
     sourceArchive,
-    pageRenderer: pdfPageRenderer(),
+    jobs,
     sourceProbes,
     huntExporter,
     sharePictures: canvasSharePictures(),
@@ -115,6 +128,7 @@ async function main(): Promise<void> {
     turkeySource,
     wmaInfoSource,
     landOutlineSource,
+    jobs,
     archive: sourceArchive,
     probes: sourceProbes,
   });
@@ -122,11 +136,17 @@ async function main(): Promise<void> {
 
   const heartbeat = config.nodeEnv === 'production' ? startHeartbeat(stores, logger) : null;
   const housekeeping = startHousekeeping(
-    housekeepingTasks(stores, sourceDeps, auth, {
-      photoStore,
-      photoDeleter,
-      clearLeftUploads: (now, signal) => clearLeftUploads(uploadTempDir(config.tripPhotosDir), now, signal),
-    }),
+    housekeepingTasks(
+      stores,
+      sourceDeps,
+      auth,
+      {
+        photoStore,
+        photoDeleter,
+        clearLeftUploads: (now, signal) => clearLeftUploads(uploadTempDir(config.tripPhotosDir), now, signal),
+      },
+      jobs,
+    ),
     logger,
   );
 
@@ -147,6 +167,8 @@ async function main(): Promise<void> {
       () => heartbeat?.stop(),
       // Downloads still being built would hold up their requests.
       () => huntExporter.close(),
+      // An import that is running ends now, with nothing of it stored.
+      () => jobs.close(),
     ],
     finish: () => auth?.emailsSent() ?? Promise.resolve(),
     closeDatabase: () => stores.close(),
