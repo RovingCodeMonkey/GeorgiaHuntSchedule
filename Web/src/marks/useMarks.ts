@@ -3,7 +3,14 @@
  * when the user changes. Signed out, there are no marks and nothing is filtered.
  */
 import { notifications } from '@mantine/notifications';
-import { useQuery, useQueryClient, type Query, type QueryClient, type UseQueryResult } from '@tanstack/react-query';
+import {
+  useIsRestoring,
+  useQuery,
+  useQueryClient,
+  type Query,
+  type QueryClient,
+  type UseQueryResult,
+} from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { api, errorText, unwrap, type AnimalIconKey } from '../api/client';
 import { ME_KEY, samePageUser } from '../api/pageUser';
@@ -165,13 +172,18 @@ export function hasSignedInScope(query: Query): boolean {
 }
 
 /** Search/location cache entries carrying device or shared `lat`/`lon` coordinates. */
-export function hasLocationBody(query: Query): boolean {
+function hasLocationBody(query: Query): boolean {
   return query.queryKey.some(
     (part) =>
       typeof part === 'object' &&
       part !== null &&
       (('lat' in part && part.lat !== undefined) || ('lon' in part && part.lon !== undefined)),
   );
+}
+
+/** Drops every search made from a place: the saved copy of public answers has the signed-out ones, with the place (rounded). */
+export function dropLocationSearches(queryClient: QueryClient): void {
+  queryClient.removeQueries({ predicate: hasLocationBody });
 }
 
 /** Drops the user's marks, free days, trips, admin/account caches, personal searches, and friends on sign-out or user switch. */
@@ -346,11 +358,41 @@ export function useSetShowMarks(): (show: readonly MarkView[]) => Promise<void> 
 /** Whose answer of `/api/me` this is: null signed out, undefined while there is none. */
 const ownerOf = (me: MeResponse | undefined): string | null | undefined => (me ? (me.user?.id ?? null) : undefined);
 
+/** Whether the sign-in this browser last noted is over: signed out elsewhere, or someone else signed in, since the last visit counts too. */
+function lastUserIsGone(userId: string | null): boolean {
+  const { wasSignedIn, signedInAs } = useUiStore.getState();
+  return wasSignedIn && (userId === null || userId !== signedInAs);
+}
+
+let channel: BroadcastChannel | null = null;
+
+/** The channel to the site's other tabs: says that the last user is gone, and who is signed in now. None in an old browser. */
+function otherTabs(): BroadcastChannel | null {
+  if (typeof BroadcastChannel !== 'undefined') channel ??= new BroadcastChannel('ga-hunts-last-user');
+  return channel;
+}
+
+/** Clears the location this tab knows, and the searches made from it. */
+function dropLocation(queryClient: QueryClient): void {
+  useUiStore.getState().forgetLocation();
+  dropLocationSearches(queryClient);
+}
+
+/**
+ * Clears the location the last user left in this browser, here and in the other tabs. That of someone who wasn't signed in
+ * stays, also when they sign in.
+ */
+function dropLastLocation(queryClient: QueryClient, userId: string | null): void {
+  if (!lastUserIsGone(userId)) return;
+  dropLocation(queryClient);
+  otherTabs()?.postMessage(userId);
+}
+
 /** Drops all that is the previous user's whenever the signed-in user changes. */
 export function useMarksOwner(): void {
   const queryClient = useQueryClient();
   // With the answer itself, before the page draws it: a trip still shown as the last user saw it would send what is tapped
-  // there in the new user's name (`api/pageUser.ts`).
+  // there in the new user's name (`api/pageUser.ts`), and a search would start from the last user's location.
   useEffect(() => {
     let shown = ownerOf(queryClient.getQueryData<MeResponse>(ME_KEY));
     return queryClient.getQueryCache().subscribe(({ query }: { readonly query: Query }) => {
@@ -360,22 +402,42 @@ export function useMarksOwner(): void {
       const changed = shown !== undefined;
       shown = owner;
       if (changed) dropPersonalQueries(queryClient);
+      dropLastLocation(queryClient, owner);
     });
   }, [queryClient]);
-  const me = useMe().data;
+  // A tab opened before the sign-in, and not looked at since, never hears of it: it would keep the location, and save it
+  // again with the next setting changed there. It notes who is signed in now, so that it doesn't clear, once it is looked
+  // at, what the next person has set by then.
+  useEffect(() => {
+    const tabs = otherTabs();
+    if (tabs === null) return;
+    tabs.onmessage = ({ data }: MessageEvent<string | null>) => {
+      dropLocation(queryClient);
+      useUiStore.getState().setSignedInAs(data);
+    };
+    return () => {
+      tabs.onmessage = null;
+    };
+  }, [queryClient]);
+  // The saved copy of public answers brings back the searches made from the location when it is read after /api/me answered.
+  const isRestoring = useIsRestoring();
+  const { data: me, dataUpdatedAt } = useMe();
   // Unknown while /api/me loads: not "signed out". Reading it as signed out made the user's first
   // answer look like a change, which dropped the marked searches just started and left them pending.
   const userId = ownerOf(me);
   const previous = useRef<string | null | undefined>(undefined);
   useEffect(() => {
-    if (userId === undefined) return;
+    if (userId === undefined || isRestoring) return;
     const changed = previous.current !== undefined && previous.current !== userId;
-    const { wasSignedIn, signedInAs, setSignedInAs } = useUiStore.getState();
-    // Signed out elsewhere, or someone else signed in, since the last visit counts too.
-    if (changed || (wasSignedIn && (userId === null || userId !== signedInAs))) dropTripPhotos();
+    if (changed || lastUserIsGone(userId)) dropTripPhotos();
+    // Again, for an answer that was there before the page listened above, or before the saved copy was read.
+    dropLastLocation(queryClient, userId);
     previous.current = userId;
-    setSignedInAs(userId);
-  }, [userId]);
+    // With every answer, also one that changes nothing here: another tab may have said that this user is gone, and they
+    // signed in again since. Only when it differs, as each save writes all of this tab's settings.
+    const { wasSignedIn, signedInAs, setSignedInAs } = useUiStore.getState();
+    if (signedInAs !== userId || wasSignedIn !== (userId !== null)) setSignedInAs(userId);
+  }, [queryClient, userId, isRestoring, dataUpdatedAt]);
 }
 
 /** The mark as the server will return it; a new mark's icon is the default until the reply (milliseconds later). */

@@ -170,6 +170,8 @@ export function AccountMenu(): JSX.Element | null {
         message: 'You signed out before it went, so it was removed from this phone.',
       });
     }
+    // It was this user's sign-in that ended, whatever this tab last noted (another tab may have said they were gone).
+    if (signIn === 'over') useUiStore.getState().setSignedInAs(user.id);
     // Nobody's from here on, whether or not the site answers again: that drops all that was this user's (`useMarksOwner`).
     queryClient.setQueryData(meQuery.queryKey, (me) => me && { ...me, user: null });
     // Then what the site says. It fails without a word: the page is nobody's until it is looked at again.

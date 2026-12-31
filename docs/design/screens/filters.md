@@ -95,6 +95,8 @@ own search, "My marks" included, so a shown button never opens an empty list.
   - then the source ("Using your device location (±12 m)") with **Clear**, and **Within** as chips: Any, 10, 25, 50,
     100, 250 mi;
   - "Include my approximate location when sharing";
+  - the browser remembers the location. **Clear** ends that, and so does signing out, or someone else signing in: the sharing
+    switch is off again then too. It isn't looked up again until someone taps "Use my location". Someone who never signs in keeps theirs;
   - distances show as "Under 1 mi", then whole miles, because they are measured from a point rounded to about 0.6 miles.
     The dot stays where the hunter is; the radius circle is drawn around the rounded point.
 

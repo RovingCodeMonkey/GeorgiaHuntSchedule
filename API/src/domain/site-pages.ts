@@ -8,7 +8,7 @@
 import { ABOUT_PATH, PRIVACY_PATH, TERMS_PATH, huntYearLabel } from './addresses.js';
 
 /** When these words last changed in meaning: shown on the Privacy and Terms pages. */
-export const SITE_TEXT_DATE = 'December 26, 2026';
+export const SITE_TEXT_DATE = 'December 30, 2026';
 
 /** What the words depend on. */
 export interface SiteFacts {
@@ -154,7 +154,7 @@ function privacyPage(facts: SiteFacts): SitePage {
       {
         heading: 'Your location',
         text: [
-          'Your place is used only when you give it, by sharing your phone’s location or by picking a spot. Your browser remembers it on that device.',
+          'Your place is used only when you give it, by sharing your phone’s location or by picking a spot. Your browser remembers it on that device. If you are signed in, it is cleared there when you sign out or someone else signs in.',
           'A search for hunts near you sends it rounded to about 0.6 miles. Our server works out the distances, and neither stores nor logs it. It is part of a link only when you choose to share one with your location in it, and then it is rounded too.',
           'The one time the exact place is saved is a check-in on a trip, and only while “Save where my phone is” is ticked. See “Trips” below.',
         ],

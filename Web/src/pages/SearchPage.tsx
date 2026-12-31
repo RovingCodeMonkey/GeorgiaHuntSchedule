@@ -13,7 +13,7 @@ import {
   useHuntSearch,
   useZoneMap,
 } from '../api/queries';
-import { hasLocationBody } from '../marks/useMarks';
+import { dropLocationSearches } from '../marks/useMarks';
 import { BackToCalendar } from '../components/calendar/BackToCalendar';
 import { FilterPanel } from '../components/filters/FilterPanel';
 import { FilteredPageShell } from '../components/layout/FilteredPageShell';
@@ -218,9 +218,7 @@ export function SearchPage(): JSX.Element {
       }}
       onClearLocation={() => {
         clearUserLocation();
-        queryClient.removeQueries({
-          predicate: (q) => (q.queryKey[0] === 'hunts' || q.queryKey[0] === 'locations') && hasLocationBody(q),
-        });
+        dropLocationSearches(queryClient);
         update({ near: undefined, radius_miles: undefined });
       }}
       when={resolved.when}
